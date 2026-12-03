@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function member() { return signedIn() && exists(/databases/$(database)/documents/members/$(request.auth.token.email.lower())); }
+    function role() { return get(/databases/$(database)/documents/members/$(request.auth.token.email.lower())).data.role; }
+
+    // قائمة الأعضاء: يقرأ كل عضو سجله، ويكتبها مدير النظام فقط
+    match /members/{email} {
+      allow read: if signedIn() && (request.auth.token.email.lower() == email || role() == 'admin');
+      allow write: if member() && role() == 'admin';
+    }
+    // حالة المنصة المشتركة: للأعضاء المسجلين فقط. أصحاب المصلحة للقراءة فقط
+    match /masar/state {
+      allow read: if member();
+      allow write: if member() && !(role() in ['board', 'donor']);
+    }
+  }
+}
