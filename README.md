@@ -72,5 +72,5 @@
 
 ## الاختبارات
 ```bash
-npm i playwright && node tests/permissions.test.js && node tests/v4.test.js && node tests/worker.test.mjs
+npm i playwright && node tests/permissions.test.js && node tests/v4.test.js && node tests/org.test.js && node tests/worker.test.mjs
 ```

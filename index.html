@@ -327,9 +327,9 @@ const PERS=[
  {id:'ops',name:'العمليات الداخلية',color:'var(--brand)'},
  {id:'lrn',name:'التعلم والنمو',color:'var(--green)'}];
 const DEPTS=[
- {id:'exc',name:'التميز المؤسسي'},{id:'hr',name:'الموارد البشرية'},{id:'fin',name:'الإدارة المالية'},
+ {id:'exc',name:'التميز المؤسسي'},{id:'hr',name:'الموارد البشرية والشؤون الإدارية'},{id:'fin',name:'الإدارة المالية'},
  {id:'frd',name:'تنمية الموارد المالية'},{id:'vol',name:'التطوع'},{id:'pmo',name:'مكتب إدارة المشاريع'},
- {id:'prj',name:'إدارة المشاريع (المستفيدين)'},{id:'com',name:'الاتصال المؤسسي'}];
+ {id:'prj',name:'إدارة المشاريع والبرامج'},{id:'com',name:'الاتصال المؤسسي'}];
 const GOALS=[
  {id:'G1',p:'ben',t:'تمكين الشباب والنشء من الممارسات الإيجابية'},
  {id:'G2',p:'ben',t:'رفع أثر البرامج على المستفيدين'},
@@ -1082,7 +1082,7 @@ function downloadTemplate(){
    ['رفع تقرير الزيارات الميدانية','تنمية الموارد المالية','أخصائي تنمية الموارد','2026-10-20','A07','لا يتكرر',''],
    ['اجتماع فريق التطوع الشهري','التطوع','منسق التطوع','2026-10-12','','شهري','يتكرر يوم 12 من كل شهر'],
    ['تحديث لوحة مؤشرات الجودة','التميز المؤسسي','أخصائي الجودة','2026-10-15','A24','أسبوعي','كل خميس'],
-   ['إقفال سجل الحضور الربعي','إدارة المشاريع (المستفيدين)','مشرف البرامج','2026-12-28','A38','ربعي','']];
+   ['إقفال سجل الحضور الربعي','إدارة المشاريع والبرامج','مشرف البرامج','2026-12-28','A38','ربعي','']];
   if(dlFile('masar-tasks-template.csv',rows.map(r=>r.map(csvCell).join(',')).join('\r\n'))) toast('نُزّل القالب. افتحه في Excel، أضف المهام، ثم احفظه بصيغة CSV أو XLSX وارفعه هنا.');
 }
 function parseCSV(txt){
@@ -1998,17 +1998,30 @@ function openUserModal(id){
   <footer><button class="btn pri" type="submit">حفظ</button>${id?`<button class="btn bad" type="button" data-act="org-off" data-id="${id}">${u.active===false?'تفعيل':'إيقاف'} المستخدم</button>`:''}<button class="btn" type="button" data-act="close">إلغاء</button></footer></form>`);
 }
 const ORG_HEAD=['الاسم','المسمى الوظيفي','الإدارة','الدور (مسؤول إدارة / موظف)','المدير المباشر (الاسم)','البريد الإلكتروني'];
-function importOrg(rows){
+function importOrg(rows,opt={}){
   rows=rows.filter(r=>r&&r.some(c=>String(c??'').trim())); if(rows.length&&/الاسم/.test(String(rows[0][0])))rows=rows.slice(1);
-  const errs=[]; const nu=[];
-  rows.forEach((r,i)=>{const name=String(r[0]??'').trim(),d=findDept(r[2]),rl=/مسؤول|مدير/.test(String(r[3]))?'head':'member';
-    if(!name||!d){errs.push(i+2);return} nu.push({id:'u_'+d.id+'_'+hsh(name).toString(36),name,title:String(r[1]??'').trim(),role:rl,dept:d.id,mgrName:String(r[4]??'').trim(),email:String(r[5]??'').trim(),active:true})});
+  const errs=[]; const nu=[]; const old=S.users.slice();
+  rows.forEach((r,i)=>{const name=String(r[0]??'').trim(),title=String(r[1]??'').trim(),dv=String(r[2]??'').trim();
+    // مجلس الإدارة والإدارة التنفيذية ليستا إدارات في الخطة: تُحوَّلان إلى دوريهما
+    const rl=/مجلس الإدارة/.test(dv)||/رئيس مجلس|عضو مجلس/.test(title)?'board':/الإدارة التنفيذية/.test(dv)||/الرئيس التنفيذي|المدير التنفيذي/.test(title)?'exec':/مسؤول|مدير/.test(String(r[3]))?'head':'member';
+    const d=rl==='board'||rl==='exec'?null:findDept(dv);
+    if(!name||(!d&&(rl==='head'||rl==='member'))){errs.push(i+2+(dv?' ('+dv+')':''));return}
+    const prev=old.find(x=>x.name===name);
+    nu.push({...(prev||{}),id:prev?prev.id:'u_'+(d?d.id:rl)+'_'+hsh(name).toString(36),name,title,role:rl,dept:d?d.id:'',mgrName:String(r[4]??'').trim(),email:String(r[5]??'').trim()||(prev&&prev.email)||'',active:true,demo:false})});
   if(!nu.length){toast('لم يُعثر على صفوف صالحة. استخدم قالب الهيكل.');return}
-  const keep=S.users.filter(u=>!isStaff(u)); const all=keep.concat(nu);
-  nu.forEach(u=>{const m=all.find(x=>x.name===u.mgrName);u.manager=m?m.id:(u.role==='member'?(nu.find(x=>x.role==='head'&&x.dept===u.dept)||{}).id||'':'u_exec1');delete u.mgrName});
-  S.users=all; S.tasks.forEach(t=>{if(!uById(t.asg))t.asg=''}); S.recur.forEach(r=>{if(!uById(r.asg))r.asg=''});
-  log('استيراد الهيكل التنظيمي','',nu.length+' موظف'); save(); render(true);
-  toast(`استُورد ${nu.length} موظفًا وأُعيد إسناد المهام لمسؤولي الإدارات${errs.length?'. تعذّرت الصفوف: '+errs.join('، '):''}.`);
+  const has=rl=>nu.some(u=>u.role===rl);
+  // يُستبدل موظفو الإدارات كلهم، ويُستبدل أعضاء المجلس والإدارة التنفيذية التجريبيون إن وردوا في الملف
+  const keep=old.filter(u=>!isStaff(u)&&!nu.some(n=>n.id===u.id)&&!(u.demo&&has(u.role)&&(u.role==='exec'||u.role==='board')));
+  const all=keep.concat(nu); const ceo=nu.find(u=>u.role==='exec')||all.find(u=>u.role==='exec');
+  nu.forEach(u=>{const m=all.find(x=>x.name===u.mgrName&&x.id!==u.id);u.manager=m?m.id:(u.role==='member'?(nu.find(x=>x.role==='head'&&x.dept===u.dept)||{}).id||'':u.role==='head'&&ceo?ceo.id:'');delete u.mgrName});
+  S.users=all; if(!uById(S.uid))S.uid=(all.find(u=>u.role==='admin')||all[0]).id;
+  S.tasks.forEach(t=>{if(!uById(t.asg))t.asg=''}); S.recur.forEach(r=>{if(!uById(r.asg))r.asg=''});
+  ensureAsg();
+  const empty=DEPTS.filter(d=>!headOf(d.id)).map(d=>d.name);
+  log('استيراد الهيكل التنظيمي','',nu.length+' شخصًا'); if(opt.silent){return {n:nu.length,errs,empty}}
+  save(); render(true);
+  toast(`استُورد ${nu.length} شخصًا وأُعيد إسناد المهام لمسؤولي الإدارات${errs.length?'. تعذّرت الصفوف: '+errs.join('، '):''}${empty.length?'. إدارات بلا مسؤول: '+empty.join('، '):''}.`);
+  return {n:nu.length,errs,empty};
 }
 
 // A-01 المستخدمون والأدوار: المصفوفة تُولّد من نموذج الصلاحيات نفسه
@@ -2364,10 +2377,28 @@ function ensureYearDist(){
     if(!past) notify('u:'+h.id,`مهمة بداية السنة: وزّع مهام ${deptName(d.id)} لعام ${Y} على نفسك وفريقك`,{hash:'mytasks'});}));
   return n;
 }
+// الهيكل التنظيمي الفعلي للجمعية (ديسمبر 2026). يُطبَّق مرة واحدة على قاعدة البيانات الحية بواسطة مدير النظام
+const REAL_ORG=[ORG_HEAD,
+ ['سلطان صالح الحربي','رئيس مجلس الإدارة','مجلس الإدارة','مسؤول إدارة','الجمعية العمومية','Su-alharbi@alejabiah.org.sa'],
+ ['عثمان حسين حكمي','الرئيس التنفيذي','الإدارة التنفيذية','مسؤول إدارة','سلطان صالح الحربي','O_Alhakami@alejabiah.org.sa'],
+ ['بندر محسن الحارثي','مدير المشاريع والبرامج','إدارة المشاريع والبرامج','مسؤول إدارة','عثمان حسين حكمي','ba-AlHarithi@alejabiah.org.sa'],
+ ['نواف ضيف الله القرني','مدير الموارد البشرية','الموارد البشرية والشؤون الإدارية','مسؤول إدارة','عثمان حسين حكمي','NawafAlQarni@alejabiah.org.sa'],
+ ['مشاري حاتم الشطيري','مدير التميز المؤسسي','التميز المؤسسي','مسؤول إدارة','عثمان حسين حكمي','M-alshtari@alejabiah.org.sa'],
+ ['فارس سبتي الغامدي','مدير إدارة التطوع','إدارة التطوع','مسؤول إدارة','عثمان حسين حكمي','fa-Algamdi@alejabiah.org.sa'],
+ ['عبدالعزيز بن حمزة الغامدي','مدير الإدارة المالية','الإدارة المالية','مسؤول إدارة','عثمان حسين حكمي','az-alGhamdi@alejabiah.org.sa'],
+ ['محمد يحيى حكمي','أخصائي تقنية','إدارة المشاريع والبرامج','موظف','بندر محسن الحارثي','Muhammad-HK@alejabiah.org.sa'],
+ ['أمجد عبدالله الشهابي','أخصائي إدارة المشاريع الاحترافية','إدارة المشاريع والبرامج','موظف','بندر محسن الحارثي','Amjad.sh@alejabiah.org.sa']];
+function applyRealOrg(){
+  if(S.settings.orgReal) return false;
+  const r=importOrg(REAL_ORG,{silent:true}); if(!r) return false;
+  const a=uById('u_admin'); if(a&&a.demo){a.name='مدير النظام';a.title='حساب إدارة المنصة';a.demo=false}
+  S.settings.orgReal=new Date().toISOString(); return true;
+}
 function migrateV4(){
   let ch=false; const st=S.settings.storage||(S.settings.storage={root:'شواهد مَسار 2026',order:'dept',naming:'code'});
   if(st.provider!=='sharepoint'){st.provider='sharepoint';ch=true} if(st.clientId||st.driveId){delete st.clientId;delete st.driveId;ch=true}
   if(!S.users.some(u=>u.role==='auditor')){S.users.push({id:'u_aud1',name:'سلمان القحطاني',title:'المراجع الداخلي',role:'auditor',dept:'',manager:'',email:'',active:true,demo:true});ch=true}
+  if(FB.on&&curU().role==='admin'&&applyRealOrg()) ch=true;
   if(!FB.on||['admin','exec'].includes(curU().role)) if(ensureYearDist()) ch=true;
   return ch;
 }
