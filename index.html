@@ -1563,7 +1563,9 @@ async function storeFile(file,parts,name){ // يرجع {path, link, real}
 /* --- Firebase: قاعدة البيانات المشتركة والدخول بحساب Google (يعمل عند إدخال إعدادات المشروع) --- */
 const FB={on:false,user:null,db:null,unsub:null,pushing:false};
 const FB_KEYS=['users','acts','ev','tasks','recur','reqs','decisions','surveys','reports','changes','notifs','audit','snapshots','settings','imports','nextId','tId','rId','qId','dId'];
-function fbConfig(){try{return JSON.parse(localStorage.getItem('masar-fb')||'null')}catch(e){return null}}
+const FB_DEFAULT={apiKey:'AIzaSyDq9mKLO-rK8P-NW4M1pvkPM8KXzyw5dOU',authDomain:'masar-platform-12046.firebaseapp.com',projectId:'masar-platform-12046',storageBucket:'masar-platform-12046.firebasestorage.app',messagingSenderId:'13801665641',appId:'1:13801665641:web:1befc6a21e26d933eedef8'};
+const DRIVE_DEFAULT={clientId:'13801665641-rhr2amcc8qlvu4mnljsec5glfi0b1bdv.apps.googleusercontent.com',driveId:'14WPFpM55RV5_-lmzei2tofoCKCOwtREb'};
+function fbConfig(){try{const v=localStorage.getItem('masar-fb');if(v==='off')return null;return v?JSON.parse(v):(location.protocol==='https:'?FB_DEFAULT:null)}catch(e){return null}}
 async function fbStart(){
   const cfg=fbConfig(); if(!cfg||!cfg.apiKey||!cfg.projectId) return false;
   const v='10.12.5';
@@ -1578,7 +1580,12 @@ async function fbStart(){
     FB.unsub&&FB.unsub();
     FB.unsub=ref.onSnapshot(doc=>{
       if(FB.pushing) return;
-      if(!doc.exists){ if(curU().role==='admin'||S.users.some(u=>u.email===user.email&&u.role==='admin')) fbPush(); return }
+      if(!doc.exists){ // أول تشغيل: يهيّئ مدير النظام المسجّل في members قاعدة البيانات
+        FB.db.collection('members').doc(user.email.toLowerCase()).get().then(m=>{
+          const md=m.exists?m.data():null; if(!md||md.role!=='admin'){FB.denied=true;render();return}
+          const a=uById(md.uid)||S.users.find(u=>u.role==='admin'); if(!a){FB.denied=true;render();return}
+          a.email=user.email.toLowerCase(); if(md.name)a.name=md.name; a.demo=false; S.uid=a.id; S.role=VIEW_OF.admin; FB.denied=false; save(); render(true);
+        }).catch(()=>{FB.denied=true;render()}); return }
       const d=doc.data(); FB_KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=JSON.parse(d[k])});
       const me=S.users.find(u=>u.email&&u.email.toLowerCase()===user.email.toLowerCase()&&u.active!==false);
       if(!me){FB.denied=true;render();return}
@@ -2125,7 +2132,7 @@ document.addEventListener('click',ev=>{
    case 'gd-connect': {const st=S.settings.storage; st.clientId=document.getElementById('gdClient').value.trim(); st.driveId=document.getElementById('gdDrive').value.trim(); save();
      driveConnect().then(ok=>{if(ok){toast('تم الربط مع Google Drive. الشواهد الجديدة تُرفع فعليًا.');render(true)}}); break;}
    case 'gd-test': {const f=new Blob(['اختبار ربط منصة مسار '+new Date().toISOString()],{type:'text/plain'}); storeFile(f,[S.settings.storage.root,'_اختبار'],'test-'+Date.now()+'.txt').then(r=>toast(r.real?'نجح الرفع: <a href="'+esc(r.link)+'" target="_blank" style="color:inherit">فتح الملف</a>':'لم يتم الرفع.')); break;}
-   case 'fb-save': {const v=document.getElementById('fbCfg').value.trim(); if(!v){localStorage.removeItem('masar-fb');toast('أُلغي ربط Firebase.');return}
+   case 'fb-save': {const v=document.getElementById('fbCfg').value.trim(); if(!v){localStorage.setItem('masar-fb','off');toast('أُلغي ربط Firebase في هذا المتصفح.');return}
      try{const c=JSON.parse(v.replace(/^[^{]*/,'').replace(/;?\s*$/,'').replace(/([{,]\s*)([A-Za-z]+)\s*:/g,'$1"$2":').replace(/'/g,'"'));if(!c.apiKey||!c.projectId)throw 0;localStorage.setItem('masar-fb',JSON.stringify(c));toast('حُفظت الإعدادات. أعد تحميل الصفحة للدخول بحساب Google.')}catch(e){toast('الصيغة غير صحيحة. الصق كائن firebaseConfig كما هو من إعدادات المشروع.')} break;}
    case 'fb-in': fbSignIn(); break;
    case 'fb-out': firebase.auth().signOut(); break;
@@ -2229,6 +2236,6 @@ document.getElementById('userSel').onchange=e=>setUser(e.target.value);
 document.getElementById('bell').onclick=openNotifs;
 window.addEventListener('hashchange',()=>render());
 
-load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'gdrive',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; genRecurring(); ensureAsg(); lateScan(); save(); render(); fbStart().catch(()=>toast('تعذّر الاتصال بـ Firebase. تعمل المنصة على بيانات هذا المتصفح.'));
+load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'gdrive',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; {const st=S.settings.storage; if(!st.clientId)st.clientId=DRIVE_DEFAULT.clientId; if(!st.driveId)st.driveId=DRIVE_DEFAULT.driveId;} genRecurring(); ensureAsg(); lateScan(); save(); render(); fbStart().catch(()=>toast('تعذّر الاتصال بـ Firebase. تعمل المنصة على بيانات هذا المتصفح.'));
 </script>
 </body></html>
