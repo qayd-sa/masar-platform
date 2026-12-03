@@ -2407,12 +2407,20 @@ function applyCleanStart(){
   S.tasks=[]; S.recur=[]; S.ev=[]; S.reqs=[]; S.notifs=[]; S.imports=[];
   S.settings.cleanStart=new Date().toISOString(); log('بداية نظيفة','المهام والشواهد','حُذفت المهام والشواهد التجريبية'); return true;
 }
+// وتُفرَّغ كذلك التقارير الشهرية ولقطات الأرباع وقرارات المجلس وتقييمات المانحين وطلبات تعديل الأنشطة التجريبية
+function applyCleanReports(){
+  if(S.settings.cleanReports) return false;
+  S.reports={}; REP_MONTHS.forEach(k=>S.reports[k]={status:'draft',shared:{board:false,donors:false},comment:'',highlights:'',recs:'',asks:''});
+  S.snapshots=[]; S.decisions=[]; S.surveys=[]; S.changes=[];
+  S.settings.cleanReports=new Date().toISOString(); log('بداية نظيفة','التقارير والقرارات والتقييمات','حُذفت البيانات التجريبية'); return true;
+}
 function migrateV4(){
   let ch=false; const st=S.settings.storage||(S.settings.storage={root:'شواهد مَسار 2026',order:'dept',naming:'code'});
   if(st.provider!=='sharepoint'){st.provider='sharepoint';ch=true} if(st.clientId||st.driveId){delete st.clientId;delete st.driveId;ch=true}
   if(!S.users.some(u=>u.role==='auditor')){S.users.push({id:'u_aud1',name:'سلمان القحطاني',title:'المراجع الداخلي',role:'auditor',dept:'',manager:'',email:'',active:true,demo:true});ch=true}
   if(FB.on&&curU().role==='admin'&&applyRealOrg()) ch=true;
   if(FB.on&&curU().role==='admin'&&applyCleanStart()) ch=true;
+  if(FB.on&&curU().role==='admin'&&applyCleanReports()) ch=true;
   if(!FB.on||['admin','exec'].includes(curU().role)) if(ensureYearDist()) ch=true;
   return ch;
 }

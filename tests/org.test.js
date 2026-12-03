@@ -20,6 +20,7 @@ const {chromium}=require('playwright'); const fs=require('fs');
  ok(await E(()=>{S.settings.orgReal=null;return applyRealOrg()&&!!S.settings.orgReal&&!applyRealOrg()&&uById('u_admin').name==='مدير النظام'}),'applyRealOrg once');
  ok(await E(()=>{const a=S.users.find(u=>u.name==='أمجد عبدالله الشهابي');const k=myKeys(a);return k.includes('dept:com')&&k.includes('dept:pmo')&&staffOf('pmo').some(u=>u.id===a.id)&&canAssignTo(a,S.users.find(u=>u.name==='بندر محسن الحارثي'))}),'amjad notif keys + assignable by bandar');
  ok(await E(()=>{S.settings.cleanStart=null;const ok1=applyCleanStart();return ok1&&!S.tasks.length&&!S.ev.length&&!S.recur.length&&!S.reqs.length&&!applyCleanStart()&&compute().org!==undefined}),'clean start');
+ ok(await E(()=>{S.settings.cleanReports=null;return applyCleanReports()&&!S.snapshots.length&&!S.decisions.length&&!S.surveys.length&&REP_MONTHS.every(k=>S.reports[k].status==='draft')&&!applyCleanReports()}),'clean reports');
  ok(await E(()=>{ensureYearDist();return DEPTS.every(d=>S.tasks.some(t=>t.src==='dist'&&t.dept===d.id&&t.asg===headOf(d.id).id))}),'dist tasks recreated for all heads');
  await E(()=>{const a=S.users.find(u=>u.name==='أمجد عبدالله الشهابي');S.uid=a.id;S.role='dept';S.dept='com';render()}); await p.waitForTimeout(100);
  ok(await E(()=>{const s=document.getElementById('myDept');return !!s&&!document.getElementById('myDeptWrap').hidden&&s.options.length===2}),'dept switcher');
