@@ -576,6 +576,7 @@ function render(keep){
   if(FB.on&&!FB.user){document.getElementById('nav').innerHTML='';el.innerHTML=loginHTML();return}
   if(FB.on&&FB.denied){document.getElementById('nav').innerHTML='';el.innerHTML=`<div class="card login"><h2>لا يمكن الدخول</h2><p class="muted">الحساب ${esc(loginName(FB.user.email))} غير مفعّل في المنصة أو موقوف${FB.err?' ('+esc(FB.err)+')':''}. تواصل مع مدير النظام.</p><button class="btn" data-act="fb-out">خروج</button></div>`;return}
   if(FB.on&&FB.mustChange){document.getElementById('nav').innerHTML='';el.innerHTML=mustChangeHTML();return}
+  if(FB.on&&FB.needInit){document.getElementById('nav').innerHTML='';el.innerHTML=msInitHTML();return}
   if(FB.on&&!FB.ready){el.innerHTML='<div class="card login"><p class="muted">جارٍ تحميل البيانات…</p></div>';return}
   const v=route(); renderChrome(v);
   el.innerHTML=(VIEWS[v]||VIEWS.dept)();
@@ -1629,6 +1630,7 @@ function applyViewFor(me){
 }
 function fbPush(){
   if(!FB.on||!FB.user||FB.denied||!FB.ready) return;
+  if(FB.mode==='ms') return msPush();
   const isAdmin=FB.member&&FB.member.role==='admin';
   const o={updatedAt:new Date().toISOString(),by:FB.user.email.toLowerCase()}, sent={};
   // يُرسل فقط ما تغيّر منذ آخر نسخة من الخادم، فلا يمسح تعديلات الآخرين على أقسام أخرى
@@ -1645,9 +1647,137 @@ async function syncOfficialEmails(){
     if(ch) save();
   }catch(e){}
 }
+
+/* --- الدخول بحساب Microsoft 365 (Entra ID) والبيانات على SharePoint عبر خادم المنصة ---
+   يُفعَّل بتعبئة المعرّفين أدناه (وتثبيت API_URL). حتى ذلك الحين تعمل المنصة على Firebase كما هي. */
+const MS_AUTH={tenantId:'',clientId:''};
+const msOn=()=>!!(MS_AUTH.tenantId&&MS_AUTH.clientId&&location.protocol==='https:'&&/^https:\/\//.test(apiUrl()));
+const MS_SCOPES=['openid','profile','email'];
+let MSAL=null;
+async function msStart(){
+  FB.on=true; FB.mode='ms'; render();
+  await loadScript('https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.27.0/lib/msal-browser.min.js');
+  MSAL=new msal.PublicClientApplication({auth:{clientId:MS_AUTH.clientId,authority:'https://login.microsoftonline.com/'+MS_AUTH.tenantId,redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage'}});
+  await MSAL.initialize();
+  const res=await MSAL.handleRedirectPromise().catch(e=>{FB.err=e.message;return null});
+  const acc=(res&&res.account)||MSAL.getActiveAccount()||MSAL.getAllAccounts()[0];
+  if(!acc){FB.user=null;FB.ready=true;render();return true}
+  MSAL.setActiveAccount(acc);
+  FB.user={email:String(acc.username||'').toLowerCase(),getIdToken:msToken};
+  await msBoot(); return true;
+}
+async function msToken(){
+  const account=MSAL.getActiveAccount();
+  let r=await MSAL.acquireTokenSilent({scopes:MS_SCOPES,account}).catch(()=>null);
+  const exp=r&&r.idTokenClaims&&r.idTokenClaims.exp;
+  if(r&&exp&&exp*1000-Date.now()<5*60000) r=await MSAL.acquireTokenSilent({scopes:MS_SCOPES,account,forceRefresh:true}).catch(()=>null);
+  if(!r){await MSAL.acquireTokenRedirect({scopes:MS_SCOPES,account});throw new Error('إعادة الدخول…')}
+  return r.idToken;
+}
+function msSignIn(){MSAL&&MSAL.loginRedirect({scopes:MS_SCOPES,prompt:'select_account'})}
+function msSignOut(){clearInterval(FB.poll);const a=MSAL&&MSAL.getActiveAccount();if(MSAL)MSAL.logoutRedirect({account:a,postLogoutRedirectUri:location.origin+location.pathname})}
+async function msBoot(){
+  FB.ready=false; FB.denied=false; FB.needInit=false; FB.err='';
+  let s; try{s=await fnCall('session',{})}catch(e){FB.denied=true;FB.err=e.message;FB.ready=true;render();return}
+  FB.member={role:s.role,uid:s.uid,active:true,officialEmail:s.email}; FB.mustChange=false;
+  if(s.empty){if(s.role!=='admin'){FB.denied=true;FB.err='لم تُهيّأ البيانات بعد';FB.ready=true;render();return} FB.needInit=true;FB.ready=true;render();return}
+  await msPull(true);
+  clearInterval(FB.poll); FB.poll=setInterval(()=>{if(!document.hidden)msPull().catch(()=>{})},30000);
+  if(!FB.visHook){FB.visHook=true;document.addEventListener('visibilitychange',()=>{if(!document.hidden&&FB.mode==='ms'&&FB.ready&&!FB.needInit)msPull().catch(()=>{})})}
+}
+async function msPull(first){
+  if(FB.pushing) return;
+  const r=await fnCall('state',{etag:FB.etag||null});
+  if(r.same||FB.pushing) return;
+  msApply(r.etag,r.data||{},first);
+}
+function msSetBase(d){FB.base={};FB_KEYS.forEach(k=>{if(d[k]!==undefined)FB.base[k]=JSON.stringify(d[k])})}
+function msApply(etag,d,first){
+  FB.etag=etag; msSetBase(d);
+  FB_KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=JSON.parse(FB.base[k])});
+  const me=uById(FB.member.uid);
+  if(!me||me.active===false){FB.denied=true;FB.ready=true;render();return}
+  S.uid=me.id; applyViewFor(me); FB.ready=true;
+  if(first&&me.role==='admin'&&migrateV4()) save();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  render(true);
+}
+// الفرق بين البيانات الحالية وآخر نسخة من الخادم: عناصر معدّلة أو جديدة أو محذوفة، لا القسم كاملًا
+function msDiff(){
+  const isAdmin=FB.member&&FB.member.role==='admin', ops=[];
+  FB_KEYS.forEach(k=>{
+    const cur=S[k]??null, v=JSON.stringify(cur), bs=FB.base&&FB.base[k];
+    if(bs===v) return; if(!isAdmin&&FB_ADMIN_KEYS.includes(k)) return;
+    const base=bs===undefined?null:JSON.parse(bs);
+    if(Array.isArray(cur)&&(base===null||Array.isArray(base))){
+      const all=[...(base||[]),...cur];
+      if(all.every(x=>x&&typeof x==='object'&&typeof x.id==='string')){
+        const bm=new Map((base||[]).map(x=>[x.id,JSON.stringify(x)])), ids=new Set(cur.map(x=>x.id));
+        const up=cur.filter(x=>bm.get(x.id)!==JSON.stringify(x)), del=[...bm.keys()].filter(id=>!ids.has(id));
+        if(up.length||del.length) ops.push({k,up,del,new:up.filter(x=>!bm.has(x.id)).map(x=>x.id)});
+      } else {
+        const count=a=>{const m=new Map();a.forEach(x=>{const s=JSON.stringify(x);m.set(s,(m.get(s)||0)+1)});return m};
+        const bm=count(base||[]), cm=count(cur), add=[], rm=[];
+        cm.forEach((n,s)=>{for(let i=bm.get(s)||0;i<n;i++)add.push(JSON.parse(s))});
+        bm.forEach((n,s)=>{for(let i=cm.get(s)||0;i<n;i++)rm.push(JSON.parse(s))});
+        if(add.length||rm.length) ops.push({k,add,rm});
+      }
+    } else ops.push({k,set:cur});
+  });
+  return ops;
+}
+function msPush(){
+  if(FB.needInit) return;
+  const ops=msDiff(); if(!ops.length) return;
+  if(FB.pushing){FB.again=true;return}
+  FB.pushing=true;
+  fnCall('save',{ops}).then(r=>{
+    FB.pushing=false;
+    if(r.ignored&&r.ignored.length) toast('بعض التعديلات خارج صلاحيتك فلم تُحفظ، وأُعيد تحميل البيانات.');
+    if(FB.again){FB.again=false;FB.etag=r.etag;msSetBase(r.data||{});msPush()} else msApply(r.etag,r.data||{},false);
+    mailFlush();
+  },e=>{FB.pushing=false;toast('لم يُحفظ التغيير على الخادم: '+esc(e.message||''))});
+}
+const msLoginHTML=()=>`<div class="card login"><h1 style="margin:0">مَسار</h1><p class="muted" style="margin:0">ادخل بحساب Microsoft 365 الخاص بالجمعية</p>
+  ${FB.err?`<p class="muted" style="margin:0;color:var(--bad)" role="alert">${esc(FB.err)}</p>`:''}
+  <button class="btn pri" data-act="ms-in" style="width:100%" ${MSAL?'':'disabled'}>الدخول بحساب Microsoft</button>
+  <p class="muted" style="margin:0;font-size:12px">لا يوجد حساب لك في المنصة؟ يربط مدير النظام بريدك من صفحة «حسابات الدخول».</p></div>`;
+const msInitHTML=()=>{const local=S.users&&S.users.some(u=>!u.demo);return `<div class="card login" style="max-width:560px"><h2 style="margin:0">تهيئة البيانات على SharePoint</h2>
+  <div class="note" style="margin:0">لا توجد بيانات للمنصة على SharePoint بعد. انقل البيانات الحالية مرة واحدة، وسيُربط بريدك <b dir="ltr">${esc(FB.user.email)}</b> بحساب مدير النظام.</div>
+  <button class="btn pri" data-act="ms-import-local" style="width:100%">${local?'نقل البيانات المحفوظة في هذا المتصفح (آخر نسخة من المنصة)':'البدء بالبيانات الافتراضية في هذا المتصفح'}</button>
+  <div class="field" style="width:100%"><label for="msImpFile">أو استيراد ملف نسخة كاملة (JSON) نُزّل من صفحة «التخزين والأرشفة»</label><input id="msImpFile" type="file" accept="application/json,.json"></div>
+  <p id="lgErr" class="muted" style="margin:0;color:var(--bad);min-height:1em" role="alert"></p>
+  <button class="btn" data-act="fb-out">خروج</button></div>`};
+async function msImport(src){
+  const data={}; FB_KEYS.forEach(k=>{if(src[k]!==undefined)data[k]=JSON.parse(JSON.stringify(src[k]))});
+  if(!Array.isArray(data.users)){showErr('الملف لا يحتوي على المستخدمين.');return}
+  const me=FB.user.email, a=data.users.find(u=>u.role==='admin'&&String(u.email||'').toLowerCase()===me)||data.users.find(u=>u.role==='admin'&&u.active!==false);
+  if(!a){showErr('لا يوجد مستخدم بدور مدير النظام في البيانات.');return}
+  a.email=me; a.acct=a.acct||new Date().toISOString(); a.demo=false;
+  try{await fnCall('importState',{data}); FB.etag=null; await msBoot(); toast('نُقلت البيانات إلى SharePoint.')}
+  catch(e){showErr('تعذّر النقل: '+esc(e.message||''))}
+}
+document.addEventListener('change',ev=>{
+  if(ev.target.id!=='msImpFile'||!ev.target.files[0]) return;
+  const fr=new FileReader(); fr.onload=()=>{let d=null;try{d=JSON.parse(fr.result)}catch(e){}
+    if(!d){showErr('ملف غير صالح.');return}
+    // يقبل نسخة المنصة أو نسخة Firebase (الأقسام نصوص JSON)
+    FB_KEYS.forEach(k=>{if(typeof d[k]==='string'){try{d[k]=JSON.parse(d[k])}catch(e){}}}); msImport(d)};
+  fr.readAsText(ev.target.files[0]);
+});
+function msAccountsView(){
+  const list=S.users.slice().sort((a,b)=>(a.email?1:0)-(b.email?1:0)), none=S.users.filter(u=>!u.email&&u.active!==false);
+  return `<div class="ph"><div><h1>حسابات الدخول<span class="scr">A-07</span></h1><p>يدخل كل مستخدم بحساب Microsoft 365 الخاص بالجمعية. اربط كل مستخدم في الهيكل ببريده كما هو في Microsoft 365، وعليه تصله الإشعارات أيضًا</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#org">الهيكل التنظيمي</a></div></div>
+  <div class="stats"><div class="stat"><span class="v">${N(S.users.filter(u=>u.email).length)}</span><span class="l">مرتبطون بحساب Microsoft</span></div><div class="stat"><span class="v" style="color:var(--over)">${N(none.length)}</span><span class="l">بلا ربط</span></div></div>
+  <div class="card"><h2>المستخدمون</h2><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الدور</th><th>الإدارة</th><th>بريد Microsoft 365</th><th>الحالة</th></tr></thead><tbody>${list.map(u=>`<tr><td><b>${esc(u.name)}</b><span class="sub">${esc(u.title||'')}</span></td><td>${ROLE7_NAME[u.role]||esc(u.role)}</td><td>${u.dept?uDepts(u).map(deptName).join('، '):'—'}</td>
+   <td><span style="display:flex;gap:6px"><input id="am-${u.id}" dir="ltr" type="email" value="${esc(u.email||'')}" placeholder="name@org.sa" style="min-width:200px"><button class="btn" data-act="acct-mail" data-id="${u.id}">حفظ</button></span></td>
+   <td>${u.active===false?'<span class="pill e-returned">موقوف</span>':u.email?'<span class="pill e-accepted">يدخل بحسابه</span>':'<span class="pill e-due">بلا ربط</span>'}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note" style="margin:12px 0 0">إيقاف المستخدم من الهيكل أو حذف بريده يمنعه من الدخول فورًا. كلمات المرور والتحقق بخطوتين تُدار من Microsoft 365.</p></div>`;
+}
 const AUTH_ERR={'auth/invalid-credential':'اسم المستخدم أو كلمة المرور غير صحيحة.','auth/wrong-password':'اسم المستخدم أو كلمة المرور غير صحيحة.','auth/user-not-found':'اسم المستخدم أو كلمة المرور غير صحيحة.','auth/invalid-email':'اسم المستخدم غير صحيح.','auth/too-many-requests':'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.','auth/user-disabled':'الحساب موقوف. تواصل مع مدير النظام.','auth/network-request-failed':'تعذّر الاتصال بالخادم. تحقق من الإنترنت.','auth/weak-password':'كلمة المرور ضعيفة.','auth/requires-recent-login':'لأمان حسابك، اخرج وادخل مرة أخرى ثم غيّر كلمة المرور.'};
 const authMsg=e=>AUTH_ERR[e&&e.code]||('تعذّر الإجراء: '+esc((e&&e.message)||''));
-const loginHTML=()=>`<form id="loginForm" class="card login" autocomplete="on"><h1 style="margin:0">مَسار</h1><p class="muted" style="margin:0">ادخل باسم المستخدم وكلمة المرور التي سلّمك إياها مدير النظام</p>
+const loginHTML=()=>FB.mode==='ms'?msLoginHTML():`<form id="loginForm" class="card login" autocomplete="on"><h1 style="margin:0">مَسار</h1><p class="muted" style="margin:0">ادخل باسم المستخدم وكلمة المرور التي سلّمك إياها مدير النظام</p>
   <div class="field" style="width:100%"><label for="lgUser">اسم المستخدم</label><input id="lgUser" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
   <div class="field" style="width:100%"><label for="lgPass">كلمة المرور</label><input id="lgPass" type="password" dir="ltr" autocomplete="current-password" required></div>
   <p id="lgErr" class="muted" style="margin:0;color:var(--bad);min-height:1em" role="alert"></p>
@@ -2237,7 +2367,14 @@ document.addEventListener('click',ev=>{
      if(dlFile('masar-org-template.csv',rows.map(r=>r.map(csvCell).join(',')).join('\r\n'))) toast('نُزّل قالب الهيكل. عبّئه بالهيكل الفعلي ثم استورده.'); break;}
    case 'fb-save': {const v=document.getElementById('fbCfg').value.trim(); if(!v){localStorage.setItem('masar-fb','off');toast('أُلغي ربط Firebase في هذا المتصفح.');return}
      try{const c=JSON.parse(v.replace(/^[^{]*/,'').replace(/;?\s*$/,'').replace(/([{,]\s*)([A-Za-z]+)\s*:/g,'$1"$2":').replace(/'/g,'"'));if(!c.apiKey||!c.projectId)throw 0;localStorage.setItem('masar-fb',JSON.stringify(c));toast('حُفظت الإعدادات. أعد تحميل الصفحة للدخول بحساب Google.')}catch(e){toast('الصيغة غير صحيحة. الصق كائن firebaseConfig كما هو من إعدادات المشروع.')} break;}
-   case 'fb-out': firebase.auth().signOut(); break;
+   case 'fb-out': if(FB.mode==='ms'){msSignOut();break} firebase.auth().signOut(); break;
+   case 'ms-in': msSignIn(); break;
+   case 'ms-import-local': msImport(S); break;
+   case 'data-export': dlFile('masar-data-'+TODAY_S+'.json',JSON.stringify(Object.fromEntries(FB_KEYS.map(k=>[k,S[k]??null])))); break;
+   case 'acct-mail': {if(!can('acct.manage'))return; const id=t.dataset.id, u=uById(id), inp=document.getElementById('am-'+id), v=(inp&&inp.value||'').trim().toLowerCase();
+     if(!u)return; if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('اكتب بريدًا صحيحًا.');return}
+     if(v&&S.users.some(x=>x.id!==u.id&&String(x.email||'').toLowerCase()===v)){toast('هذا البريد مرتبط بمستخدم آخر.');return}
+     u.email=v; if(v&&!u.acct)u.acct=new Date().toISOString(); u.demo=false; log(v?'ربط حساب Microsoft':'إلغاء ربط حساب Microsoft',u.name,v); save(); render(true); toast(v?'رُبط '+u.name+' بالبريد '+v+'.':'أُلغي الربط.'); break;}
    case 'fb-push': fbPush(); toast('رُفعت البيانات الحالية إلى Firestore.'); break;
    case 'mtf': mtF=t.dataset.v; render(true); break;
    case 'task-done-old': {const x=S.tasks.find(y=>y.id===t.dataset.id); const late=x.due<TODAY_S; x.status='done'; x.doneAt=TODAY_S; log('إنجاز مهمة',x.title,deptName(x.dept)); save(); render(true); toast(`سُجّلت «${esc(x.title)}» منجزة${late?' بعد موعدها':''}، وتنعكس في التقرير الشهري.`); break;}
@@ -2362,7 +2499,7 @@ renderChrome=function(view){
   let md=document.getElementById('myDeptWrap'); const ds=me.role==='head'&&S.role==='dept'?uDepts(me):[];
   if(!md){md=document.createElement('label');md.id='myDeptWrap';md.className='ctl';md.htmlFor='myDept';wh.parentNode.insertBefore(md,wh)}
   md.hidden=ds.length<2; if(ds.length>1) md.innerHTML=`الإدارة <select id="myDept">${ds.map(d=>`<option value="${d}" ${d===S.dept?'selected':''}>${esc(deptName(d))}</option>`).join('')}</select>`;
-  if(FB.on&&FB.user) wh.innerHTML=`${esc(me.name)} · ${ROLE7_NAME[me.role]} <button class="btn" data-act="pw-change">كلمة المرور</button> <button class="btn" data-act="fb-out">خروج</button>`;
+  if(FB.on&&FB.user) wh.innerHTML=`${esc(me.name)} · ${ROLE7_NAME[me.role]} ${FB.mode==='ms'?'':'<button class="btn" data-act="pw-change">كلمة المرور</button> '}<button class="btn" data-act="fb-out">خروج</button>`;
 };
 function setViewAs(v){const [r,x]=v.split(':');S.role=r;if(r==='dept')S.dept=x;if(r==='stk')S.aud=x;FB.viewAs={role:r,dept:r==='dept'?x:null,aud:r==='stk'?x:null};location.hash='';render()}
 
@@ -2464,6 +2601,7 @@ VIEWS.mytasks=()=>{
 
 /* --- صفحة حسابات الدخول (مدير النظام) --- */
 VIEWS.accounts=()=>{
+  if(FB.mode==='ms') return msAccountsView();
   const list=S.users.slice().sort((a,b)=>(a.acct?1:0)-(b.acct?1:0)); const none=S.users.filter(u=>!u.acct&&u.active!==false);
   return `<div class="ph"><div><h1>حسابات الدخول<span class="scr">A-07</span></h1><p>ينشئ النظام اسم المستخدم وكلمة مرور مؤقتة آليًا. عند أول دخول يغيّر المستخدم كلمة المرور ويُدخل بريده الرسمي إلزاميًا لتصله الإشعارات</p></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#org">الهيكل التنظيمي</a>${none.length?`<button class="btn pri" data-act="acct-all">إنشاء حسابات لكل من ليس له حساب (${N(none.length)})</button>`:''}</div></div>
@@ -2495,7 +2633,7 @@ VIEWS.storage=()=>{
   <div class="card"><h2>خادم المنصة وSharePoint والبريد <span class="pill ${FB.on&&FB.user?'s-ontrack':'e-due'}">${FB.on?(FB.user?'متصل بقاعدة البيانات':'بانتظار الدخول'):'وضع التجربة المحلي'}</span></h2>
    <p class="muted" style="margin:0 0 10px">الرفع إلى SharePoint وإرسال الإشعارات بالبريد يتمان من خادم المنصة (Cloudflare Worker مجاني)، فلا يحتاج الموظف حساب Microsoft ولا يرى مكان الملف.</p>
    ${can('acct.manage')?`<div class="field" style="max-width:520px;margin-bottom:10px"><label for="stApi">رابط خادم المنصة ${API_URL?'(مثبّت)':'(للتجربة على هذا الجهاز)'}</label><input id="stApi" form="stoForm" dir="ltr" placeholder="https://masar-api.xxxx.workers.dev" value="${esc(apiUrl())}"><span class="muted" style="font-size:12px">للتجربة فقط على جهازك. الرابط الدائم لكل المستخدمين يُثبّت في الكود.</span></div>`:''}
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="sp-health" ${FB.on&&FB.user?'':'disabled'}>اختبار الاتصال بـ SharePoint والبريد</button><span id="spHealth" class="muted" style="align-self:center;font-size:12.5px"></span></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="sp-health" ${FB.on&&FB.user?'':'disabled'}>اختبار الاتصال بـ SharePoint والبريد</button>${can('acct.manage')?'<button class="btn" data-act="data-export">تنزيل نسخة كاملة من البيانات (JSON)</button>':''}<span id="spHealth" class="muted" style="align-self:center;font-size:12.5px"></span></div>
    <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">خطوات الإعداد (مرة واحدة)</summary><ol style="font-size:12.5px;line-height:1.9;margin:8px 0 0">
     <li>إنشاء حساب Cloudflare مجاني، ثم Worker باسم <span dir="ltr">masar-api</span> ولصق ملف <span dir="ltr">worker/worker.js</span> من المستودع.</li>
     <li>في Microsoft Entra ID: تسجيل تطبيق باسم «Masar Platform» بصلاحيات Application: <span dir="ltr">Sites.ReadWrite.All</span> و<span dir="ltr">Mail.Send</span>، مع Grant admin consent، وإنشاء Client secret.</li>
@@ -2526,7 +2664,7 @@ document.addEventListener('click',async ev=>{
    case 'ev-open': openEvidence(t.dataset.path); break;
    case 'pw-change': modal(`<header><h3>تغيير كلمة المرور</h3><button class="btn" data-act="close">إغلاق</button></header><form id="pwForm"><div class="body">${pwFields('كلمة المرور الجديدة')}<p id="lgErr" class="muted" style="margin:0;color:var(--bad)" role="alert"></p></div><footer><button class="btn pri" type="submit">حفظ</button><button class="btn" type="button" data-act="close">إلغاء</button></footer></form>`); break;
    case 'sp-health': {const el=document.getElementById('spHealth'); el.textContent='جارٍ الاختبار…';
-     try{const r=await fnCall('health',{}); el.innerHTML=`SharePoint: <b>${r.site?'متصل ('+esc(r.site)+')':'غير متصل'}</b> · البريد: <b>${r.mail?'جاهز ('+esc(r.mail)+')':'غير مُعدّ'}</b> · إعادة تعيين كلمات المرور: <b>${r.reset?'مفعّلة':'غير مفعّلة'}</b>`}
+     try{const r=await fnCall('health',{}); el.innerHTML=`SharePoint: <b>${r.site?'متصل ('+esc(r.site)+')':'غير متصل'}</b> · البريد: <b>${r.mail?'جاهز ('+esc(r.mail)+')':'غير مُعدّ'}</b> · الدخول: <b>${r.mode==='microsoft'?'Microsoft 365':'Firebase'}</b>`}
      catch(e){el.textContent='خادم المنصة غير مُفعّل بعد: '+(e.code||e.message||'')} break;}
   }
 });
@@ -2551,6 +2689,6 @@ document.getElementById('userSel').onchange=e=>setUser(e.target.value);
 document.getElementById('bell').onclick=openNotifs;
 window.addEventListener('hashchange',()=>render());
 
-load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); genRecurring(); ensureAsg(); lateScan(); save(); render(); fbStart().catch(()=>{FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
+load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); genRecurring(); ensureAsg(); lateScan(); save(); render(); (msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
 </body></html>
