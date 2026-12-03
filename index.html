@@ -449,7 +449,7 @@ function seed(){
     if(x.ret) ev.push({id:'E'+(n++),act:r[0],q:x.ret.q,qty:x.ret.qty,accQty:0,status:'returned',ver:1,file:fileName(r[0],x.ret.q),at:dayOffset(6).toISOString(),decidedAt:dayOffset(4).toISOString(),reason:x.ret.r,note:x.ret.n,by:'مسؤول الإدارة'});
   });
   const st={acts,ev,nextId:n,role:'dept',dept:'vol',
-    settings:{on:90,slight:70,sla:3,resub:5,weights:{ben:1,stk:1,fin:1,ops:1,lrn:1},storage:{provider:'gdrive',root:'شواهد مَسار 2026',order:'dept',naming:'code'}},aud:'board',
+    settings:{on:90,slight:70,sla:3,resub:5,weights:{ben:1,stk:1,fin:1,ops:1,lrn:1},storage:{provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}},aud:'board',
     notifs:[
       {to:'dept:vol',t:'بدأ أسبوع جديد: لديك 4 مهام مستحقة أو متأخرة هذا الأسبوع',at:dayOffset(2).toISOString(),read:false},
       {to:'dept:vol',t:'أُرجع شاهد «التنفيذ والتتبع للفرص التطوعية» (ر3): ناقص عن الكمية',at:dayOffset(4).toISOString(),read:false},
@@ -563,16 +563,20 @@ function renderChrome(view){
   document.getElementById('nav').innerHTML=`<div class="nav-h">${ROLE7_NAME[curU().role]}</div>`+navItems().map(([k,t,c])=>`<a href="#${k}" class="${k===view?'on':''}"><span>${t}</span><span class="code">${c}</span></a>`).join('');
   const ws=weekStart(CUR_WEEK),we=new Date(ws.getTime()+4*DAY);
   document.getElementById('weekInfo').innerHTML=`<b>الأسبوع ${N(CUR_WEEK)} · ${fmtG(ws,{day:'numeric'})}–${fmtG(we,{day:'numeric',month:'long',year:'numeric'})}</b><span>${fmtH(ws)} · الربع الرابع · آخر لقطة مقفلة: نهاية الربع الثالث</span>`;
-  const us=document.getElementById('userSel'); const grp=[['الإدارة التنفيذية',S.users.filter(u=>u.role==='exec')],['المشرف ومدير النظام',S.users.filter(u=>u.role==='sup'||u.role==='admin')]].concat(DEPTS.map(d=>[d.name,staffOf(d.id)])).concat([['مجلس الإدارة',S.users.filter(u=>u.role==='board')],['الجهات المانحة',S.users.filter(u=>u.role==='donor')]]);
+  const us=document.getElementById('userSel'); const grp=[['الإدارة التنفيذية',S.users.filter(u=>u.role==='exec')],['المشرف ومدير النظام والمراجع',S.users.filter(u=>['sup','admin','auditor'].includes(u.role))]].concat(DEPTS.map(d=>[d.name,staffOf(d.id)])).concat([['مجلس الإدارة',S.users.filter(u=>u.role==='board')],['الجهات المانحة',S.users.filter(u=>u.role==='donor')]]);
   us.innerHTML=grp.map(([g,l])=>`<optgroup label="${g}">${l.filter(u=>u.active!==false).map(u=>`<option value="${u.id}">${esc(u.name)} · ${u.role==='head'?'مسؤول الإدارة':u.role==='member'?esc(u.title):ROLE7_NAME[u.role]}</option>`).join('')}</optgroup>`).join(''); us.value=S.uid;
-  document.getElementById('userWrap').hidden=!!(FB.on&&FB.user); const wh=document.getElementById('whoami'); wh.hidden=!(FB.on&&FB.user); if(FB.user) wh.innerHTML=`${esc(curU().name)} · ${ROLE7_NAME[curU().role]} <button class="btn" data-act="fb-out">خروج</button>`;
+  document.getElementById('userWrap').hidden=!!FB.on; const wh=document.getElementById('whoami'); wh.hidden=!(FB.on&&FB.user); if(FB.user) wh.innerHTML=`${esc(curU().name)} · ${ROLE7_NAME[curU().role]} <button class="btn" data-act="fb-out">خروج</button>`;
   document.getElementById('avatar').textContent=(curU().name||'م').trim()[0];
   const n=myNotifs().filter(x=>!isRead(x)).length;const dot=document.getElementById('bellDot');dot.hidden=!n;dot.textContent=n;
 }
 function render(keep){
   const el=document.getElementById('view');
-  if(FB.on&&!FB.user){document.getElementById('nav').innerHTML='';el.innerHTML=`<div class="card login"><h1 style="margin:0">مَسار</h1><p class="muted" style="margin:0">ادخل بحساب Google المسجل لدى الجمعية</p><button class="btn pri" data-act="fb-in">الدخول بحساب Google</button></div>`;return}
-  if(FB.on&&FB.denied){el.innerHTML=`<div class="card login"><h2>لا يوجد حساب مطابق</h2><p class="muted">البريد ${esc(FB.user.email)} غير مسجل في الهيكل التنظيمي. اطلب من مدير النظام إضافته.</p><button class="btn" data-act="fb-out">خروج</button></div>`;return}
+  if(FB.on){document.getElementById('userWrap').hidden=true;const sf=document.querySelector('.side-foot');if(sf)sf.hidden=true}
+  if(FB.on&&!FB.user&&!FB.ready){document.getElementById('nav').innerHTML='';el.innerHTML='<div class="card login"><p class="muted">جارٍ التحميل…</p></div>';return}
+  if(FB.on&&!FB.user){document.getElementById('nav').innerHTML='';el.innerHTML=loginHTML();return}
+  if(FB.on&&FB.denied){document.getElementById('nav').innerHTML='';el.innerHTML=`<div class="card login"><h2>لا يمكن الدخول</h2><p class="muted">الحساب ${esc(loginName(FB.user.email))} غير مفعّل في المنصة أو موقوف${FB.err?' ('+esc(FB.err)+')':''}. تواصل مع مدير النظام.</p><button class="btn" data-act="fb-out">خروج</button></div>`;return}
+  if(FB.on&&FB.mustChange){document.getElementById('nav').innerHTML='';el.innerHTML=mustChangeHTML();return}
+  if(FB.on&&!FB.ready){el.innerHTML='<div class="card login"><p class="muted">جارٍ تحميل البيانات…</p></div>';return}
   const v=route(); renderChrome(v);
   el.innerHTML=(VIEWS[v]||VIEWS.dept)();
   if(!keep) window.scrollTo({top:0});
@@ -1122,7 +1126,7 @@ function parseRows(rows,src){
     if(!due) errs.push(String(g('due')??'').toString().trim()?'تاريخ غير مفهوم: «'+esc(String(g('due')))+'»':'التاريخ فارغ');
     if(actC){const a=actById(actC);if(!a)errs.push('رمز نشاط غير موجود: '+esc(actC));else if(d&&a.dept!==d.id)errs.push('النشاط '+actC+' لا يتبع '+d.name);else act=a.id}
     if(!freq) errs.push('قيمة التكرار غير معروفة');
-    if(!owner) warns.push('بلا مسؤول: تُسند لمسؤول الإدارة');
+    if(!owner) warns.push('بلا مكلّف: تذهب لمسؤول الإدارة ليوزّعها');
     if(!errs.length){const key=title+'|'+d.id+'|'+due;
       if(seen.has(key)) errs.push('مكررة داخل الملف');
       else if(S.tasks.some(t=>t.title===title&&t.dept===d.id&&t.due===due)||(freq!=='none'&&S.recur.some(x=>x.title===title&&x.dept===d.id))) errs.push('موجودة مسبقًا في المنصة');
@@ -1148,11 +1152,11 @@ async function readImportFile(f){
 function commitImport(){
   const ok=impPreview.rows.filter(r=>!r.errs.length); let tasks=0,recs=0; const byDept={};
   ok.forEach(r=>{byDept[r.dept]=(byDept[r.dept]||0)+1;
-    if(r.freq==='none'){S.tasks.push({id:'T'+(S.tId++),title:r.title,dept:r.dept,owner:r.owner,act:r.act,due:r.due,status:'open',src:'import',note:r.note});tasks++}
+    if(r.freq==='none'){S.tasks.push({id:'T'+(S.tId++),title:r.title,dept:r.dept,owner:r.owner,act:r.act,due:r.due,status:'open',src:'import',note:r.note,dist:r.owner==='مسؤول الإدارة'});tasks++}
     else{S.recur.push(mkRecur(r));recs++}});
   const gen=genRecurring();
   S.imports.push({at:TODAY_S,file:impPreview.src,rows:ok.length,skipped:impPreview.rows.length-ok.length,tasks,recs,gen});
-  Object.entries(byDept).forEach(([d,c])=>notify('dept:'+d,`أُضيفت ${c} مهمة لإدارتك عبر الاستيراد الجماعي`));
+  Object.entries(byDept).forEach(([d,c])=>{const k=ok.filter(r=>r.dept===d&&r.freq==='none'&&r.owner==='مسؤول الإدارة').length;notify('dept:'+d,`أُضيفت ${c} مهمة لإدارتك عبر الاستيراد الجماعي${k?`، منها ${k} بانتظار توزيعك على الفريق`:''}`,{hash:'mytasks'})});
   log('استيراد مهام',impPreview.src,`${tasks} مهمة · ${recs} قالب متكرر · ${gen} مهمة مولّدة`);
   impPreview=null; save(); render();
   toast(`تم الاستيراد: ${tasks} مهمة مفردة و${recs} مهمة متكررة وُلّد منها ${gen} موعدًا حتى نهاية الشهر.`);
@@ -1328,7 +1332,7 @@ VIEWS.archive=()=>{
     ${g.ms.map(m=>{const fs=g.de.filter(e=>mKey(e.at)===m).sort((a,b)=>a.at.localeCompare(b.at));return `<details><summary><span class="folder">${FOLDER}${N(m)}</span><span class="muted">${mLabel(m)}</span><span class="tag">${N(fs.length)}</span><button class="btn" style="padding:2px 8px;font-size:11.5px" data-act="arch-csv" data-d="${g.d.id}" data-m="${m}">تصدير</button></summary>
      <div class="files">${fs.map(e=>{const a=actById(e.act);return `<div class="f"><span><span class="num">${esc(evDriveName(e))}</span><span class="sub muted">${a.title} · ر${e.q} · ${fmtD(e.at)}</span></span><span style="display:flex;gap:6px;align-items:center">${e.superseded?'<span class="tag">نسخة سابقة</span>':''}${epill(e.status)}</span></div>`}).join('')}</div></details>`}).join('')}
    </details>`).join('')||'<p class="muted">لا شواهد في هذا الشهر.</p>'}</div>
-   <p class="note" style="margin:12px 0 0">في التشغيل الفعلي ترفع المنصة الملف إلى Google Drive عبر حساب خدمة، وتنشئ المجلد إن لم يوجد، وتحفظ رابط الملف مع الشاهد. التنزيل كملف ZIP يتم من Drive مباشرة لأي مجلد إدارة أو شهر.</p></div>`;
+   <p class="note" style="margin:12px 0 0">يرفع خادم المنصة الملف إلى SharePoint الخاص بالجمعية في مجلد الإدارة والشهر، وينشئ المجلد إن لم يوجد. لا يظهر رابط التخزين للموظف. التنزيل كملف ZIP يتم من Drive مباشرة لأي مجلد إدارة أو شهر.</p></div>`;
 };
 
 // A-04 التخزين والأرشفة
@@ -1451,35 +1455,39 @@ function navItems(){
 }
 
 /* --- نموذج الصلاحيات الموحد: المصفوفة المعروضة وفحوص المنصة من المصدر نفسه --- */
-// الترتيب: مدير النظام، الإدارة التنفيذية، المشرف، مسؤول الإدارة، الموظف، مجلس الإدارة، جهة مانحة · Y مسموح · P ضمن نطاقه · - ممنوع
+// الترتيب: مدير النظام، الإدارة التنفيذية، المشرف، مسؤول الإدارة، الموظف، مجلس الإدارة، جهة مانحة، المراجع. مدير النظام يملك كل الصلاحيات · Y مسموح · P ضمن نطاقه · - ممنوع
 const PERMS=[
- ['org.manage','إدارة الهيكل التنظيمي والمستخدمين والأدوار','Y------'],
- ['settings','ضبط العتبات والأوزان والتخزين وربط Google Drive','Y------'],
- ['task.viewAll','عرض مهام كل الإدارات','YYY----'],
- ['task.viewOwn','عرض مهام إدارته أو المسندة إليه','---PP--'],
- ['task.create','إنشاء مهمة وإسنادها','YY-P---','مسؤول الإدارة: لموظفيه في الهيكل فقط'],
- ['task.route','توجيه مهمة لموظف في أي إدارة','YY-----'],
- ['task.import','الاستيراد من Excel والمهام المتكررة','YY-----'],
- ['task.propose','اقتراح مهام الإدارة','---P---'],
- ['task.approveProp','اعتماد المهام المقترحة من الإدارات','YY-----'],
- ['task.work','إنجاز المهمة ورفع شواهد متعددة داخلها','---PP--','المكلّف والمتعاون ومسؤول الإدارة'],
- ['req.create','طلب تمديد أو تعاون مشترك أو مشاركة أو استفسار','---PP--','على مهامه فقط'],
- ['req.ext','اعتماد طلبات التمديد','-Y-P---','مسؤول الإدارة لموظفيه، والتنفيذية لمسؤولي الإدارات'],
- ['req.collab','اعتماد طلبات التعاون والمشاركة','-Y-----','إلا إذا كان الموظف المختار تحت مسؤول الإدارة نفسه'],
- ['req.inq','البت في الاستفسارات وطلبات القرار والدعم وتوجيهها','-Y-----'],
- ['ev.review','مراجعة شواهد الخطة (قبول، جزئي، إرجاع)','--Y----'],
- ['plan.build','بناء الخطة وإقفال اللقطات','--Y----'],
- ['plan.change','طلب تعديل على الخطة المعتمدة','---P---'],
- ['plan.changeApprove','اعتماد طلبات تعديل الخطة','-Y-----'],
- ['rep.draft','إعداد مسودة التقرير الشهري','--Y----'],
- ['rep.approve','اعتماد التقرير ومشاركته مع أصحاب المصلحة','-Y-----'],
- ['rep.view','عرض التقارير الشهرية المنشورة','YYY--PP','كل جهة ترى نسختها'],
- ['board.decide','إصدار قرار على نشاط وتوجيهه للإدارة والموظفين','-----Y-'],
- ['decisions.view','متابعة قرارات المجلس','YYYP-Y-','مسؤول الإدارة: قرارات إدارته'],
- ['survey.fill','تقييم التنفيذ (استبيان الرضا)','------Y'],
- ['survey.view','نتائج استبيانات الرضا','YYY----'],
- ['archive','أرشيف الشواهد وتصديره','YYY----'],
- ['audit','سجل التدقيق','YP-----']];
+ ['org.manage','إدارة الهيكل التنظيمي والمستخدمين والأدوار','Y-------'],
+ ['settings','ضبط العتبات والأوزان والتخزين في SharePoint','Y-------'],
+ ['task.viewAll','عرض مهام كل الإدارات','YYY----Y'],
+ ['task.viewOwn','عرض مهام إدارته أو المسندة إليه','Y--PP---'],
+ ['task.create','إنشاء مهمة وإسنادها','YY-P----','مسؤول الإدارة: لموظفيه في الهيكل فقط'],
+ ['task.route','توجيه مهمة لموظف في أي إدارة','YY------'],
+ ['task.import','الاستيراد من Excel والمهام المتكررة','YY------'],
+ ['task.propose','اقتراح مهام الإدارة','Y--P----'],
+ ['task.approveProp','اعتماد المهام المقترحة من الإدارات','YY------'],
+ ['task.work','إنجاز المهمة ورفع شواهد متعددة داخلها','Y--PP---','المكلّف والمتعاون ومسؤول الإدارة'],
+ ['req.create','طلب تمديد أو تعاون مشترك أو مشاركة أو استفسار','Y--PP---','على مهامه فقط'],
+ ['req.ext','اعتماد طلبات التمديد','YY-P----','مسؤول الإدارة لموظفيه، والتنفيذية لمسؤولي الإدارات'],
+ ['req.collab','اعتماد طلبات التعاون والمشاركة','YY------','إلا إذا كان الموظف المختار تحت مسؤول الإدارة نفسه'],
+ ['req.inq','البت في الاستفسارات وطلبات القرار والدعم وتوجيهها','YY------'],
+ ['ev.review','مراجعة شواهد الخطة (قبول، جزئي، إرجاع)','Y-Y-----'],
+ ['plan.build','بناء الخطة وإقفال اللقطات','Y-Y-----'],
+ ['plan.change','طلب تعديل على الخطة المعتمدة','Y--P----'],
+ ['plan.changeApprove','اعتماد طلبات تعديل الخطة','YY------'],
+ ['rep.draft','إعداد مسودة التقرير الشهري','Y-Y-----'],
+ ['rep.approve','اعتماد التقرير ومشاركته مع أصحاب المصلحة','YY------'],
+ ['rep.view','عرض التقارير الشهرية المنشورة','YYY--PPY','كل جهة ترى نسختها'],
+ ['board.decide','إصدار قرار على نشاط وتوجيهه للإدارة والموظفين','Y----Y--'],
+ ['decisions.view','متابعة قرارات المجلس','YYYP-Y-Y','مسؤول الإدارة: قرارات إدارته'],
+ ['survey.fill','تقييم التنفيذ (استبيان الرضا)','Y-----Y-'],
+ ['survey.view','نتائج استبيانات الرضا','YYY----Y'],
+ ['archive','أرشيف الشواهد وتصديره','YYY----Y'],
+ ['audit','سجل التدقيق','YP-----Y'],
+ ['task.distribute','توزيع مهام الإدارة على نفسه وفريقه (المهام المستوردة بلا مكلّف، ومهمة التوزيع السنوي)','YY-P----','مسؤول الإدارة: لفريقه في الهيكل فقط'],
+ ['aud.note','تسجيل ملاحظات المراجعة على المهام والشواهد','Y------Y'],
+ ['acct.manage','إنشاء حسابات الدخول وإعادة تعيين كلمات المرور','Y-------'],
+ ['ev.link','فتح ملفات الشواهد في SharePoint','Y-------']];
 function can(k,u){u=u||curU();const p=PERMS.find(x=>x[0]===k);return !!p&&p[2][ROLES7.indexOf(u.role)]!=='-'}
 function canSeeTask(t,u){u=u||curU();if(can('task.viewAll',u))return true;if(u.role==='head'&&(u.dept===t.dept||subTree(u.id).includes(t.asg)))return true;return [t.asg,...(t.collab||[]),...(t.sup||[])].includes(u.id)}
 function canWork(t,u){u=u||curU();return t.status==='open'&&isStaff(u)&&(t.asg===u.id||(t.collab||[]).includes(u.id)||(u.role==='head'&&u.dept===t.dept))}
@@ -1529,79 +1537,155 @@ function lateScan(){
 }
 const hist=(t,txt)=>{t.hist=t.hist||[];t.hist.push({at:new Date().toISOString(),by:curU().name,t:txt})};
 
-/* --- Google Drive الفعلي (يعمل عند إدخال Client ID ومعرّف الـ Shared Drive وتشغيل المنصة من رابط https) --- */
-const DRIVE={token:null,exp:0,email:''};
-const driveReady=()=>{const s=S.settings.storage;return s.provider==='gdrive'&&!!s.clientId&&!!s.driveId&&!!DRIVE.token&&Date.now()<DRIVE.exp};
+/* --- التخزين: SharePoint عبر خادم المنصة (Firebase Functions). لا يظهر للموظف أي رابط تخزين --- */
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-async function driveConnect(){
-  const s=S.settings.storage; if(!s.clientId||!s.driveId){toast('أدخل Client ID ومعرّف الـ Shared Drive أولًا.');return false}
-  if(location.protocol!=='https:'&&location.hostname!=='localhost'){toast('الربط مع Google يعمل فقط عند فتح المنصة من رابط https (مثل GitHub Pages)، لا من ملف محلي.');return false}
-  try{await loadScript('https://accounts.google.com/gsi/client')}catch(e){toast('تعذّر تحميل مكتبة Google.');return false}
-  return new Promise(res=>{const c=google.accounts.oauth2.initTokenClient({client_id:s.clientId,scope:'https://www.googleapis.com/auth/drive',callback:r=>{if(r.error){toast('رُفض الربط: '+esc(r.error));return res(false)}DRIVE.token=r.access_token;DRIVE.exp=Date.now()+((+r.expires_in||3600)-60)*1000;res(true)}});c.requestAccessToken()});
+const FN_REGION='me-central2';
+const SP_MAX_DIRECT=7*1048576;
+const spReady=()=>S.settings.storage.provider==='sharepoint'&&FB.on&&!!FB.user&&!!FB.fn;
+const fnCall=(name,data)=>FB.fn.httpsCallable(name,{timeout:540000})(data).then(r=>r.data);
+const b64=buf=>{let s='';const a=new Uint8Array(buf);for(let i=0;i<a.length;i+=0x8000)s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000));return btoa(s)};
+async function spUpload(file,parts,name){
+  if(file.size<=SP_MAX_DIRECT) return fnCall('uploadEvidence',{parts,name,mime:file.type||'application/octet-stream',data:b64(await file.arrayBuffer())});
+  const {uploadUrl}=await fnCall('evidenceSession',{parts,name,size:file.size});
+  const CH=320*1024*16;
+  for(let o=0;o<file.size;o+=CH){const end=Math.min(o+CH,file.size);
+    const r=await fetch(uploadUrl,{method:'PUT',headers:{'Content-Range':`bytes ${o}-${end-1}/${file.size}`},body:file.slice(o,end)});
+    if(!r.ok&&r.status!==202) throw new Error('SharePoint '+r.status)}
+  return {ok:true};
 }
-async function gfetch(url,opt={}){const r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+DRIVE.token,...(opt.headers||{})}});if(!r.ok)throw new Error('Drive '+r.status+': '+(await r.text()).slice(0,200));return r.json()}
-const folderCache={};
-async function ensureFolder(parent,name){
-  const key=parent+'/'+name; if(folderCache[key]) return folderCache[key];
-  const q=encodeURIComponent(`name='${name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}' and '${parent}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`);
-  const r=await gfetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)&supportsAllDrives=true&includeItemsFromAllDrives=true&corpora=allDrives`);
-  if(r.files&&r.files.length) return folderCache[key]=r.files[0].id;
-  const c=await gfetch('https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})});
-  return folderCache[key]=c.id;
-}
-async function driveUpload(file,parts,name){
-  let p=S.settings.storage.driveId; for(const n of parts) p=await ensureFolder(p,n);
-  const fd=new FormData(); fd.append('metadata',new Blob([JSON.stringify({name,parents:[p]})],{type:'application/json'})); fd.append('file',file);
-  return gfetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=id,webViewLink',{method:'POST',body:fd});
-}
-async function storeFile(file,parts,name){ // يرجع {path, link, real}
+async function storeFile(file,parts,name){ // يرجع {path, real}
   const path=parts.join('/')+'/'+name;
-  if(driveReady()&&file instanceof Blob){try{const r=await driveUpload(file,parts,name);return {path,link:r.webViewLink,id:r.id,real:true}}catch(e){toast('تعذّر الرفع إلى Drive: '+esc(e.message)+'. حُفظ السجل دون الملف.');}}
-  return {path,link:'',real:false};
+  if(spReady()&&file instanceof Blob){
+    try{await spUpload(file,parts,name);return {path,real:true}}
+    catch(e){toast('تعذّر حفظ الملف في الأرشيف: '+esc(e.message||'')+'. سُجّل الشاهد، ويمكن إعادة رفعه لاحقًا.');return {path,real:false,failed:true}}}
+  return {path,real:false};
+}
+async function openEvidence(path){
+  if(!can('ev.link')){toast('فتح الملفات من صلاحية مدير النظام.');return}
+  if(!(FB.on&&FB.fn)){toast('يعمل عند تشغيل المنصة على الخادم.');return}
+  const w=window.open('','_blank');
+  try{const r=await fnCall('evidenceLink',{path}); if(w) w.location=r.webUrl; else location.href=r.webUrl}
+  catch(e){if(w)w.close();toast('تعذّر فتح الملف: '+esc(e.message||''))}
 }
 
-/* --- Firebase: قاعدة البيانات المشتركة والدخول بحساب Google (يعمل عند إدخال إعدادات المشروع) --- */
-const FB={on:false,user:null,db:null,unsub:null,pushing:false};
+/* --- Firebase: قاعدة البيانات المشتركة، والدخول باسم مستخدم وكلمة مرور يصدرها مدير النظام --- */
+const FB={on:false,ready:false,user:null,db:null,fn:null,unsub:null,pushing:false,member:null,denied:false,mustChange:false,viewAs:null};
 const FB_KEYS=['users','acts','ev','tasks','recur','reqs','decisions','surveys','reports','changes','notifs','audit','snapshots','settings','imports','nextId','tId','rId','qId','dId'];
 const FB_DEFAULT={apiKey:'AIzaSyDq9mKLO-rK8P-NW4M1pvkPM8KXzyw5dOU',authDomain:'masar-platform-12046.firebaseapp.com',projectId:'masar-platform-12046',storageBucket:'masar-platform-12046.firebasestorage.app',messagingSenderId:'13801665641',appId:'1:13801665641:web:1befc6a21e26d933eedef8'};
-const DRIVE_DEFAULT={clientId:'13801665641-rhr2amcc8qlvu4mnljsec5glfi0b1bdv.apps.googleusercontent.com',driveId:'14WPFpM55RV5_-lmzei2tofoCKCOwtREb'};
 function fbConfig(){try{const v=localStorage.getItem('masar-fb');if(v==='off')return null;return v?JSON.parse(v):(location.protocol==='https:'?FB_DEFAULT:null)}catch(e){return null}}
+const loginEmail=u=>{u=String(u||'').trim().toLowerCase();return u.includes('@')?u:u+'@'+(fbConfig()||FB_DEFAULT).authDomain};
+const loginName=e=>String(e||'').split('@')[0];
 async function fbStart(){
   const cfg=fbConfig(); if(!cfg||!cfg.apiKey||!cfg.projectId) return false;
-  const v='10.12.5';
-  await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-app-compat.js`);
-  await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-auth-compat.js`);
-  await loadScript(`https://www.gstatic.com/firebasejs/${v}/firebase-firestore-compat.js`);
+  const base='https://www.gstatic.com/firebasejs/10.12.5/';
+  await loadScript(base+'firebase-app-compat.js');
+  await Promise.all(['auth','firestore','functions'].map(x=>loadScript(base+`firebase-${x}-compat.js`)));
   if(!firebase.apps.length) firebase.initializeApp(cfg);
-  FB.db=firebase.firestore(); FB.on=true;
+  FB.db=firebase.firestore(); FB.fn=firebase.app().functions(FN_REGION); FB.on=true; render();
   firebase.auth().onAuthStateChanged(async user=>{
-    FB.user=user; if(!user){render();return}
-    const ref=FB.db.collection('masar').doc('state');
-    FB.unsub&&FB.unsub();
-    FB.unsub=ref.onSnapshot(doc=>{
+    FB.user=user; FB.unsub&&FB.unsub(); FB.unsub=null; FB.member=null; FB.denied=false; FB.mustChange=false; FB.ready=false;
+    if(!user){FB.ready=true;render();return}
+    try{const m=await FB.db.collection('members').doc(user.email.toLowerCase()).get(); FB.member=m.exists?m.data():null}catch(e){FB.member=null}
+    if(!FB.member||FB.member.active===false){FB.denied=true;FB.ready=true;render();return}
+    FB.mustChange=!!FB.member.mustChange;
+    FB.unsub=FB.db.collection('masar').doc('state').onSnapshot(doc=>{
       if(FB.pushing) return;
-      if(!doc.exists){ // أول تشغيل: يهيّئ مدير النظام المسجّل في members قاعدة البيانات
-        FB.db.collection('members').doc(user.email.toLowerCase()).get().then(m=>{
-          const md=m.exists?m.data():null; if(!md||md.role!=='admin'){FB.denied=true;render();return}
-          const a=uById(md.uid)||S.users.find(u=>u.role==='admin'); if(!a){FB.denied=true;render();return}
-          a.email=user.email.toLowerCase(); if(md.name)a.name=md.name; a.demo=false; S.uid=a.id; S.role=VIEW_OF.admin; FB.denied=false; save(); render(true);
-        }).catch(()=>{FB.denied=true;render()}); return }
+      if(!doc.exists){ // أول تشغيل: مدير النظام المسجّل في members يهيّئ قاعدة البيانات
+        if(FB.member.role!=='admin'){FB.denied=true;FB.ready=true;render();return}
+        const a=uById(FB.member.uid)||S.users.find(u=>u.role==='admin'); if(!a){FB.denied=true;FB.ready=true;render();return}
+        a.login=loginName(user.email); a.acct=a.acct||new Date().toISOString(); a.demo=false; if(FB.member.officialEmail)a.email=FB.member.officialEmail;
+        S.uid=a.id; applyViewFor(a); FB.ready=true; save(); render(true); return}
       const d=doc.data(); FB_KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=JSON.parse(d[k])});
-      const me=S.users.find(u=>u.email&&u.email.toLowerCase()===user.email.toLowerCase()&&u.active!==false);
-      if(!me){FB.denied=true;render();return}
-      FB.denied=false; S.uid=me.id; S.role=VIEW_OF[me.role]; if(me.dept)S.dept=me.dept; S.aud=me.role==='donor'?'donors':'board';
+      const me=uById(FB.member.uid);
+      if(!me||me.active===false){FB.denied=true;FB.ready=true;render();return}
+      S.uid=me.id; applyViewFor(me); FB.ready=true;
+      let changed=migrateV4(); if(!me.login||!me.acct){me.login=me.login||loginName(user.email);me.acct=me.acct||new Date().toISOString();changed=true}
+      if(FB.member.officialEmail&&me.email!==FB.member.officialEmail){me.email=FB.member.officialEmail;changed=true} if(changed&&me.role!=='donor'&&me.role!=='board') save();
       try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} render(true);
-    });
+    },e=>{FB.denied=true;FB.err=e.message;FB.ready=true;render()});
   });
   return true;
 }
+function applyViewFor(me){
+  if(me.role==='admin'&&FB.viewAs){S.role=FB.viewAs.role;if(FB.viewAs.dept)S.dept=FB.viewAs.dept;if(FB.viewAs.aud)S.aud=FB.viewAs.aud;return}
+  S.role=VIEW_OF[me.role]; if(me.dept)S.dept=me.dept; S.aud=me.role==='donor'?'donors':'board';
+}
 function fbPush(){
-  if(!FB.on||!FB.user||FB.denied) return;
+  if(!FB.on||!FB.user||FB.denied||!FB.ready) return;
   const o={updatedAt:new Date().toISOString(),by:FB.user.email}; FB_KEYS.forEach(k=>o[k]=JSON.stringify(S[k]??null));
-  if(curU().role==='admin'){const b=FB.db.batch();S.users.filter(u=>u.email&&u.active!==false).forEach(u=>b.set(FB.db.collection('members').doc(u.email.toLowerCase()),{role:u.role,name:u.name,uid:u.id}));b.commit().catch(e=>toast('تعذّر تحديث قائمة الأعضاء: '+esc(e.message)))}
+  if(FB.member&&FB.member.role==='admin'){const b=FB.db.batch();S.users.filter(u=>u.login&&u.acct).forEach(u=>b.set(FB.db.collection('members').doc(loginEmail(u.login)),{role:u.role,name:u.name,uid:u.id,active:u.active!==false},{merge:true}));b.commit().catch(e=>toast('تعذّر تحديث قائمة الأعضاء: '+esc(e.message)))}
   FB.pushing=true; FB.db.collection('masar').doc('state').set(o).then(()=>FB.pushing=false,e=>{FB.pushing=false;toast('لم يُحفظ التغيير على الخادم: '+esc(e.message))});
 }
-const fbSignIn=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>toast('تعذّر الدخول: '+esc(e.message)));
+const AUTH_ERR={'auth/invalid-credential':'اسم المستخدم أو كلمة المرور غير صحيحة.','auth/wrong-password':'اسم المستخدم أو كلمة المرور غير صحيحة.','auth/user-not-found':'اسم المستخدم أو كلمة المرور غير صحيحة.','auth/invalid-email':'اسم المستخدم غير صحيح.','auth/too-many-requests':'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.','auth/user-disabled':'الحساب موقوف. تواصل مع مدير النظام.','auth/network-request-failed':'تعذّر الاتصال بالخادم. تحقق من الإنترنت.','auth/weak-password':'كلمة المرور ضعيفة.','auth/requires-recent-login':'لأمان حسابك، اخرج وادخل مرة أخرى ثم غيّر كلمة المرور.'};
+const authMsg=e=>AUTH_ERR[e&&e.code]||('تعذّر الإجراء: '+esc((e&&e.message)||''));
+const loginHTML=()=>`<form id="loginForm" class="card login" autocomplete="on"><h1 style="margin:0">مَسار</h1><p class="muted" style="margin:0">ادخل باسم المستخدم وكلمة المرور التي سلّمك إياها مدير النظام</p>
+  <div class="field" style="width:100%"><label for="lgUser">اسم المستخدم</label><input id="lgUser" dir="ltr" autocomplete="username" autocapitalize="none" spellcheck="false" required></div>
+  <div class="field" style="width:100%"><label for="lgPass">كلمة المرور</label><input id="lgPass" type="password" dir="ltr" autocomplete="current-password" required></div>
+  <p id="lgErr" class="muted" style="margin:0;color:var(--bad);min-height:1em" role="alert"></p>
+  <button class="btn pri" type="submit" style="width:100%">دخول</button>
+  <p class="muted" style="margin:0;font-size:12px">نسيت كلمة المرور؟ يعيد مدير النظام تعيينها لك من صفحة الحسابات.</p></form>`;
+const pwFields=(lbl)=>`<div class="field" style="width:100%"><label for="pw1">${lbl}</label><input id="pw1" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></div>
+  <div class="field" style="width:100%"><label for="pw2">تأكيد كلمة المرور</label><input id="pw2" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></div>
+  <p class="muted" style="margin:0;font-size:12px">8 أحرف على الأقل، وتجمع بين حروف إنجليزية وأرقام.</p>`;
+const mustChangeHTML=()=>{const me=uById(FB.member&&FB.member.uid);return `<form id="firstForm" class="card login"><h2 style="margin:0">مرحبًا ${esc(me?me.name:'')}</h2>
+  <div class="note" style="margin:0">هذا أول دخول لك. لإكمال تفعيل حسابك غيّر كلمة المرور المؤقتة، وأدخل بريدك الرسمي لتصلك إشعارات المنصة عليه.</div>
+  ${pwFields('كلمة المرور الجديدة')}
+  <div class="field" style="width:100%"><label for="pwMail">البريد الإلكتروني الرسمي (إلزامي)</label><input id="pwMail" type="email" dir="ltr" autocomplete="email" value="${esc(me&&me.email||'')}" required></div>
+  <p id="lgErr" class="muted" style="margin:0;color:var(--bad);min-height:1em" role="alert"></p>
+  <button class="btn pri" type="submit" style="width:100%">حفظ ومتابعة</button><button class="btn" type="button" data-act="fb-out">خروج</button></form>`};
+function pwCheck(){const a=document.getElementById('pw1').value,b=document.getElementById('pw2').value;
+  if(a.length<8||!/[A-Za-z]/.test(a)||!/\d/.test(a)) return 'كلمة المرور يجب أن تكون 8 أحرف على الأقل وتجمع بين حروف إنجليزية وأرقام.';
+  if(a!==b) return 'كلمتا المرور غير متطابقتين.'; return ''}
+const showErr=m=>{const e=document.getElementById('lgErr');if(e)e.innerHTML=m;else toast(m)};
+
+/* --- حسابات الدخول: يولّدها النظام آليًا، ويغيّر المستخدم كلمة المرور عند أول دخول --- */
+function genPass(){const L='abcdefghjkmnpqrstuvwxyz',U='ABCDEFGHJKLMNPQRSTUVWXYZ',D='23456789',A=L+U+D;
+  const r=n=>[...crypto.getRandomValues(new Uint32Array(n))];
+  const p=[L,U,D,D].map(s=>s[r(1)[0]%s.length]); r(6).forEach(x=>p.push(A[x%A.length]));
+  for(let i=p.length-1;i>0;i--){const j=r(1)[0]%(i+1);[p[i],p[j]]=[p[j],p[i]]} return p.join('')}
+const LOGIN_PREFIX={admin:'admin',exec:'exec',sup:'pmo',board:'board',donor:'donor',auditor:'audit'};
+function genLogin(u){
+  const base=(u.dept||LOGIN_PREFIX[u.role]||'user').toLowerCase().replace(/[^a-z0-9]/g,'')||'user';
+  const taken=new Set(S.users.map(x=>x.login).filter(Boolean));
+  for(let i=0;i<2000;i++){const c=base+'.'+(100+Math.floor(Math.random()*900));if(!taken.has(c))return c}
+  return base+'.'+Date.now().toString(36);
+}
+async function createAccount(u){
+  let login=u.login||genLogin(u); const pass=genPass();
+  if(FB.on&&FB.user){
+    const app2=firebase.apps.find(a=>a.name==='creator')||firebase.initializeApp(fbConfig(),'creator');
+    for(let k=0;;k++){try{await app2.auth().createUserWithEmailAndPassword(loginEmail(login),pass);break}
+      catch(e){if(e.code==='auth/email-already-in-use'&&k<5){login=genLogin(u);continue}throw e}}
+    await app2.auth().signOut();
+    await FB.db.collection('members').doc(loginEmail(login)).set({role:u.role,name:u.name,uid:u.id,active:u.active!==false,mustChange:true,createdAt:new Date().toISOString()});
+  }
+  u.login=login; u.acct=new Date().toISOString(); u.demo=false; log('إنشاء حساب دخول',u.name,login);
+  return {name:u.name,login,pass};
+}
+async function resetAccount(u){
+  const pass=genPass();
+  if(FB.on&&FB.user) await fnCall('resetPassword',{login:u.login,password:pass});
+  log('إعادة تعيين كلمة المرور',u.name,u.login); return {name:u.name,login:u.login,pass};
+}
+let lastCreds=[];
+function showCreds(list,title){
+  lastCreds=list;
+  modal(`<header><h3>${title}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+   <div class="warnbox"><b>تظهر كلمات المرور مرة واحدة فقط.</b> نزّلها أو انسخها الآن وسلّم كل موظف بياناته. سيُطلب منه تغيير كلمة المرور وإدخال بريده الرسمي عند أول دخول.</div>
+   <div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>كلمة المرور المؤقتة</th></tr></thead><tbody>${list.map(c=>`<tr><td>${esc(c.name)}</td><td class="num" dir="ltr">${esc(c.login)}</td><td class="num" dir="ltr"><b>${esc(c.pass)}</b></td></tr>`).join('')}</tbody></table></div>
+   <p class="muted" style="margin:0;font-size:12px">رابط الدخول: <span dir="ltr">${esc(location.origin+location.pathname)}</span></p></div>
+  <footer><button class="btn pri" data-act="cred-csv">تنزيل ملف Excel (CSV)</button><button class="btn" data-act="cred-copy">نسخ</button><button class="btn" data-act="close">تم</button></footer>`,true);
+}
+const credText=()=>lastCreds.map(c=>`${c.name}\t${c.login}\t${c.pass}`).join('\n');
+async function runCreate(users){
+  if(!can('acct.manage')) return; const out=[],errs=[];
+  toast(`جارٍ إنشاء ${users.length} حساب…`);
+  for(const u of users){try{out.push(await createAccount(u))}catch(e){errs.push(u.name+': '+authMsg(e))}}
+  if(out.length) save(); render(true);
+  if(out.length) showCreds(out,`أُنشئ ${out.length} حساب دخول`);
+  if(errs.length) toast('تعذّر إنشاء بعض الحسابات: '+errs.join(' · '));
+}
+
 
 /* --- البذور الإضافية للإصدار 3 --- */
 const SURVEY_Q=['وضوح التقارير الدورية وشفافيتها','الالتزام بالجدول الزمني للتنفيذ','جودة تنفيذ البرامج والأنشطة','أثر البرامج على المستفيدين','سرعة التواصل والاستجابة للاستفسارات','توافق التنفيذ مع بنود الاتفاقية'];
@@ -1681,7 +1765,7 @@ function openTask(id,pane){
   let body=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${tpill(t)}<span class="tag">${deptName(t.dept)}</span><span class="tag">${TSRC[t.src]||'مهمة'}</span>${t.act?`<span class="tag">${t.act} · ${esc(actById(t.act).title)}</span>`:''}</div>
    ${dec?`<div class="askbox"><b>قرار مجلس الإدارة (${fmtD(dec.at)}):</b> ${esc(dec.text)}</div>`:''}
    <div class="grid g3" style="font-size:13px"><div><span class="muted">المكلّف</span><br><b>${uLabel(t.asg)}</b></div><div><span class="muted">الاستحقاق</span><br><b>${fmtD(t.due)}</b>${t.origDue&&t.origDue!==t.due?`<span class="sub">مُدّد من ${fmtD(t.origDue)}</span>`:''}${t.doneAt?`<span class="sub">أُنجزت ${fmtD(t.doneAt)}</span>`:''}</div><div><span class="muted">المتعاونون والمتابعون</span><br>${[...t.collab.map(x=>uName(x)+' (متعاون)'),...t.sup.map(x=>uName(x)+' (متابع)')].join('، ')||'<span class="muted">—</span>'}</div></div>
-   <div><b style="font-size:13px">الشواهد (${N(t.files.length)})</b><div class="files">${t.files.map(f=>`<div class="f"><span><span class="num">${esc(f.name)}</span><span class="sub muted">${esc(f.by)} · ${fmtD(f.at)} · ${esc(f.path)}</span></span>${f.link?`<a class="btn" href="${esc(f.link)}" target="_blank" rel="noopener">فتح في Drive</a>`:'<span class="tag">مؤرشف</span>'}</div>`).join('')||'<span class="muted" style="font-size:12.5px">لا شواهد بعد.</span>'}</div>
+   <div><b style="font-size:13px">الشواهد (${N(t.files.length)})</b><div class="files">${t.files.map(f=>`<div class="f"><span><span class="num">${esc(f.name)}</span><span class="sub muted">${esc(f.by)} · ${fmtD(f.at)} · ${esc(f.path)}</span></span>${can('ev.link')&&f.sp?`<button class="btn" data-act="ev-open" data-path="${esc(f.sp)}">فتح في SharePoint</button>`:'<span class="tag">مؤرشف ✓</span>'}</div>`).join('')||'<span class="muted" style="font-size:12.5px">لا شواهد بعد.</span>'}</div>
    ${work?`<label class="drop" for="tFiles" style="padding:14px">أضف شاهدًا أو أكثر (يمكن اختيار عدة ملفات)<input id="tFiles" data-task="${t.id}" type="file" multiple hidden></label>`:''}</div>
    ${pend.length?`<div class="note"><b>طلبات معلقة:</b> ${pend.map(q=>`${REQ_T[q.type]} بانتظار ${q.appr==='exec'?'الإدارة التنفيذية':uName(q.appr)}`).join(' · ')}</div>`:''}
    ${reqs.length?`<details><summary style="cursor:pointer;font-weight:700;font-size:13px">سجل الطلبات (${N(reqs.length)})</summary><div class="list" style="font-size:12.5px">${reqs.map(q=>`<div class="it"><span>${REQ_T[q.type]} · ${uName(q.by)}${q.to?' ← '+uName(q.to):''}${q.newDue?' ← '+q.newDue:''}<span class="sub muted">${esc(q.reason||'')}${q.answer?' · القرار: '+esc(q.answer):''}</span></span>${reqPill(q)}</div>`).join('')}</div></details>`:''}
@@ -1715,10 +1799,10 @@ async function addTaskFiles(t,files){
   for(const f of files){ if(f.size>20*1048576){toast(`«${esc(f.name)}» أكبر من 20 ميغابايت.`);continue}
     const parts=[S.settings.storage.root,...(S.settings.storage.order==='month'?[CUR_M,deptName(t.dept)]:[deptName(t.dept),CUR_M])];
     const name=`${t.id}_${f.name}`; const r=await storeFile(f,parts,name); if(r.real) real++;
-    t.files.push({name:f.name,size:f.size,at:new Date().toISOString(),by:me.name,path:parts.join('/')+'/',link:r.link||''});}
+    t.files.push({name:f.name,size:f.size,at:new Date().toISOString(),by:me.name,path:parts.join('/')+'/',sp:r.real?r.path:''});}
   hist(t,`أُضيف ${files.length} شاهد`); notify('dept:'+t.dept,`${me.name} رفع ${files.length} شاهد في «${t.title}»`,{task:t.id});
   t.sup.forEach(s=>notify('u:'+s,`شواهد جديدة في «${t.title}»`,{task:t.id})); log('رفع شواهد مهمة',t.title,files.length+' ملف');
-  save(); openTask(t.id); render(true); toast(`أُضيفت ${files.length} شواهد${real?` ورُفع ${real} إلى Google Drive`:' وأُرشفت في مجلد الإدارة والشهر'}.`);
+  save(); openTask(t.id); render(true); toast(`أُضيفت ${files.length} شواهد وحُفظت في أرشيف الإدارة والشهر.`);
 }
 function completeTask(t){
   const me=curU(); t.status='done'; t.doneAt=TODAY_S; hist(t,'سُجّلت المهمة منجزة');
@@ -1885,8 +1969,8 @@ VIEWS.org=()=>{
   <div class="grid g2">${DEPTS.map(d=>{const h=headOf(d.id);const st=staffOf(d.id);return `<div class="card"><h2>${d.name} <small>${N(st.length)} موظفين</small></h2>
    <div class="tree">${h?`<div class="orgn"><b>${esc(h.name)}</b> <span class="tag">مسؤول الإدارة</span><span class="sub muted">${esc(h.title)} · يرفع إلى ${uName(h.manager)}${h.email?' · '+esc(h.email):''}</span><button class="btn" data-act="org-edit" data-id="${h.id}">تعديل</button></div>`:'<div class="warnbox">لا يوجد مسؤول إدارة</div>'}
    ${st.filter(u=>u.role==='member').map(u=>`<div class="orgn" style="margin-inline-start:22px"><span>${esc(u.name)}</span> <span class="tag">موظف</span><span class="sub muted">${esc(u.title)} · المدير المباشر: ${uName(u.manager)}${u.email?' · '+esc(u.email):''}</span><button class="btn" data-act="org-edit" data-id="${u.id}">تعديل</button></div>`).join('')}</div></div>`}).join('')}</div>
-  <div class="card"><h2>المستخدمون الآخرون</h2><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الدور</th><th>المسمى</th><th>البريد (للدخول)</th><th></th></tr></thead><tbody>${sys.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${ROLE7_NAME[u.role]}</td><td>${esc(u.title)}</td><td class="num">${esc(u.email||'—')}</td><td><button class="btn" data-act="org-edit" data-id="${u.id}">تعديل</button></td></tr>`).join('')}</tbody></table></div>
-  <p class="note" style="margin:12px 0 0">عند تشغيل المنصة على Firebase يدخل كل مستخدم بحساب Google، ويُطابق بريده هنا لتحديد دوره. من لا يوجد بريده لا يدخل.</p></div>`;
+  <div class="card"><h2>المستخدمون الآخرون</h2><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الدور</th><th>المسمى</th><th>البريد الرسمي</th><th></th></tr></thead><tbody>${sys.map(u=>`<tr><td><b>${esc(u.name)}</b></td><td>${ROLE7_NAME[u.role]}</td><td>${esc(u.title)}</td><td class="num">${esc(u.email||'—')}</td><td><button class="btn" data-act="org-edit" data-id="${u.id}">تعديل</button></td></tr>`).join('')}</tbody></table></div>
+  <p class="note" style="margin:12px 0 0">يدخل كل مستخدم باسم مستخدم وكلمة مرور يُصدرها النظام من صفحة «حسابات الدخول»، ويُدخل بريده الرسمي عند أول دخول لتصله الإشعارات.</p></div>`;
 };
 function openUserModal(id){
   const u=id?uById(id):{name:'',title:'',role:'member',dept:DEPTS[0].id,manager:'',email:''};
@@ -1897,7 +1981,7 @@ function openUserModal(id){
    <div class="field"><label for="ufRole">الدور</label><select id="ufRole">${ROLES7.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE7_NAME[r]}</option>`).join('')}</select></div>
    <div class="field"><label for="ufDept">الإدارة</label><select id="ufDept"><option value="">—</option>${DEPTS.map(d=>`<option value="${d.id}" ${u.dept===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
    <div class="field"><label for="ufMgr">المدير المباشر</label><select id="ufMgr"><option value="">—</option>${S.users.filter(x=>x.id!==u.id&&['head','exec'].includes(x.role)).map(x=>`<option value="${x.id}" ${u.manager===x.id?'selected':''}>${esc(x.name)} · ${ROLE7_NAME[x.role]}</option>`).join('')}</select></div>
-   <div class="field"><label for="ufEmail">البريد (حساب Google للدخول)</label><input id="ufEmail" type="email" value="${esc(u.email||'')}" dir="ltr"></div></div>
+   <div class="field"><label for="ufEmail">البريد الرسمي (للإشعارات، يُدخله الموظف عند أول دخول)</label><input id="ufEmail" type="email" value="${esc(u.email||'')}" dir="ltr"></div></div>
    <p class="note" style="margin:0">مسؤول الإدارة وموظفوها يجب أن تكون لهم إدارة. كل إدارة لها مسؤول واحد.</p></div>
   <footer><button class="btn pri" type="submit">حفظ</button>${id?`<button class="btn bad" type="button" data-act="org-off" data-id="${id}">${u.active===false?'تفعيل':'إيقاف'} المستخدم</button>`:''}<button class="btn" type="button" data-act="close">إلغاء</button></footer></form>`);
 }
@@ -1918,34 +2002,14 @@ function importOrg(rows){
 // A-01 المستخدمون والأدوار: المصفوفة تُولّد من نموذج الصلاحيات نفسه
 VIEWS.users=()=>{
   const sym={Y:'<span class="yes">●</span>',P:'<span class="part">◐</span>','-':'<span class="no">—</span>'};
-  return `<div class="ph"><div><h1>الأدوار والصلاحيات<span class="scr">A-01</span></h1><p>سبعة أدوار. المصفوفة أدناه هي نفسها التي تفحص بها المنصة كل إجراء، فلا يختلف المعروض عن المطبّق</p></div></div>
+  return `<div class="ph"><div><h1>الأدوار والصلاحيات<span class="scr">A-01</span></h1><p>ثمانية أدوار، ومدير النظام يملك كل الصلاحيات ويستطيع العرض بصفة أي دور. المصفوفة أدناه هي نفسها التي تفحص بها المنصة كل إجراء، فلا يختلف المعروض عن المطبّق</p></div></div>
   <div class="stats">${ROLES7.map(r=>`<div class="stat"><span class="v">${N(S.users.filter(u=>u.role===r&&u.active!==false).length)}</span><span class="l">${ROLE7_NAME[r]}</span></div>`).join('')}</div>
   <div class="card"><h2>مصفوفة الصلاحيات</h2><div class="tbl-wrap"><table class="matrix"><thead><tr><th>الصلاحية</th>${ROLES7.map(r=>`<th>${ROLE7_NAME[r]}</th>`).join('')}</tr></thead><tbody>${PERMS.map(p=>`<tr><td>${p[1]}${p[3]?`<span class="sub">${p[3]}</span>`:''}</td>${[...p[2]].map(c=>`<td>${sym[c]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
   <div class="legend" style="margin-top:10px"><span><b class="yes">●</b> مسموح</span><span><b class="part">◐</b> ضمن نطاقه: إدارته، أو فريقه في الهيكل، أو المسند إليه، أو المنشور لجهته</span><span><b class="no">—</b> غير مسموح</span></div></div>
   <div class="card"><h2>قواعد الإشعارات <small>من يصله إشعار عند كل إجراء</small></h2><div class="tbl-wrap"><table><thead><tr><th>الإجراء</th><th>المستلمون</th></tr></thead><tbody>${NOTIF_RULES.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="grid g3"><div class="card"><h2>الدخول</h2><p class="muted" style="margin:0">في التشغيل على Firebase: دخول بحساب Google، ويُحدَّد الدور من البريد المسجل في الهيكل. في النموذج الحالي: قائمة «الدخول باسم» في الأعلى للتجربة.</p></div>
+  <div class="grid g3"><div class="card"><h2>الدخول</h2><p class="muted" style="margin:0">اسم مستخدم وكلمة مرور يولّدهما النظام آليًا. عند أول دخول يغيّر المستخدم كلمة المرور ويُدخل بريده الرسمي إلزاميًا، وتصله كل الإشعارات عليه.</p></div>
   <div class="card"><h2>فصل المهام</h2><p class="muted" style="margin:0">لا يراجع أحد شاهدًا رفعه بنفسه، ولا يعتمد أحد طلبه بنفسه. مدير النظام لا يعدل الإنجاز أو قرارات المراجعة.</p></div>
   <div class="card"><h2>التوجيه</h2><p class="muted" style="margin:0">التوجيه لأي إدارة: الإدارة التنفيذية ومدير النظام. مسؤول الإدارة: لفريقه في الهيكل فقط، وما عدا ذلك بطلب تعتمده الإدارة التنفيذية.</p></div></div>`;
-};
-
-// A-04 التخزين: إضافة إعدادات الربط الفعلي مع Google Drive وFirebase
-const _storageView=VIEWS.storage;
-VIEWS.storage=()=>{
-  const st=S.settings.storage; const fb=fbConfig()||{};
-  return _storageView()+`<div class="card"><h2>ربط Google Drive الفعلي <span class="pill ${driveReady()?'s-ontrack':'e-due'}">${driveReady()?'متصل':'غير متصل'}</span></h2>
-   <div class="grid g2"><div class="field"><label for="gdClient">OAuth Client ID</label><input id="gdClient" dir="ltr" value="${esc(st.clientId||'')}" placeholder="xxxx.apps.googleusercontent.com"></div>
-   <div class="field"><label for="gdDrive">معرّف الـ Shared Drive أو المجلد</label><input id="gdDrive" dir="ltr" value="${esc(st.driveId||'')}" placeholder="0AB...xyz"></div></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" data-act="gd-save">حفظ</button><button class="btn pri" data-act="gd-connect">ربط بحساب Google</button><button class="btn" data-act="gd-test" ${driveReady()?'':'disabled'}>اختبار رفع ملف</button></div>
-   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">خطوات الإعداد في Google Cloud</summary><ol style="font-size:12.5px;line-height:1.9;margin:8px 0 0">
-    <li>من console.cloud.google.com أنشئ مشروعًا للجمعية، وفعّل <b>Google Drive API</b>.</li>
-    <li>في شاشة الموافقة OAuth اختر نوع المستخدم <b>Internal</b> (داخلي لحسابات الجمعية).</li>
-    <li>أنشئ <b>OAuth Client ID</b> من نوع Web application، وأضف رابط المنصة (مثل https://qayd-sa.github.io) في Authorized JavaScript origins.</li>
-    <li>في Google Drive أنشئ Shared Drive باسم «شواهد مَسار» وأضف الموظفين أعضاء، ثم انسخ المعرّف من آخر رابط الـ Drive.</li>
-    <li>الصق القيمتين هنا واضغط «ربط بحساب Google».</li></ol></details></div>
-  <div class="card"><h2>قاعدة البيانات المشتركة (Firebase) <span class="pill ${FB.on&&FB.user?'s-ontrack':'e-due'}">${FB.on?(FB.user?'متصل: '+esc(FB.user.email):'مُعدّ، بانتظار الدخول'):'غير مُعدّ · البيانات في هذا المتصفح فقط'}</span></h2>
-   <div class="field"><label for="fbCfg">إعدادات مشروع Firebase (firebaseConfig بصيغة JSON)</label><textarea id="fbCfg" dir="ltr" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'>${fb.apiKey?esc(JSON.stringify(fb)):''}</textarea></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn pri" data-act="fb-save">حفظ وتشغيل</button>${FB.on&&!FB.user?'<button class="btn" data-act="fb-in">الدخول بحساب Google</button>':''}${FB.on&&FB.user?'<button class="btn" data-act="fb-push">رفع البيانات الحالية للخادم</button>':''}</div>
-   <p class="note" style="margin:10px 0 0">بعد الحفظ يُطلب الدخول بحساب Google عند فتح المنصة، ويُطابق البريد مع الهيكل التنظيمي لتحديد الدور، وتُحفظ البيانات في Firestore لكل المستخدمين. قواعد الحماية على الخادم في ملف firestore.rules بالمستودع.</p></div>`;
 };
 
 // الأرشيف: يشمل شواهد الخطة وشواهد المهام
@@ -2040,7 +2104,7 @@ document.addEventListener('click',ev=>{
   if(act==='close-bg'&&ev.target!==t) return;
   switch(act){
    case 'close': case 'close-bg': closeModal(); break;
-   case 'reset': localStorage.removeItem&&(()=>{try{localStorage.removeItem(KEY)}catch(e){}})(); seed(); save(); render(); toast('أُعيدت البيانات التجريبية إلى حالتها الأولى.'); break;
+   case 'reset': if(FB.on)return; localStorage.removeItem&&(()=>{try{localStorage.removeItem(KEY)}catch(e){}})(); seed(); save(); render(); toast('أُعيدت البيانات التجريبية إلى حالتها الأولى.'); break;
    case 'upload': openUpload(t.dataset.a,+t.dataset.q,t.dataset.prev); break;
    case 'upload-any': {const tk=deptTasks(S.dept).find(x=>x.btn.includes('data-act="upload"')); if(tk){const m=tk.btn.match(/data-a="(\w+)" data-q="(\d)"(?: data-prev="(\w+)")?/);openUpload(m[1],+m[2],m[3])} else toast('لا توجد مهام مستحقة تحتاج شاهدًا الآن.'); break;}
    case 'up-next': if(up.step===2){const q=+document.getElementById('upQty').value;if(!(q>=1&&q<=up.max)){toast('أدخل كمية بين 1 و'+up.max+'.');return}up.qty=q;up.note=document.getElementById('upNote').value} up.step++; drawUpload(); break;
@@ -2049,7 +2113,7 @@ document.addEventListener('click',ev=>{
      if(up.prev){const p=S.ev.find(e=>e.id===up.prev);p.superseded=true;ver=p.ver+1}
      S.ev.push({id:'E'+(S.nextId++),act:up.actId,q:up.q,qty:up.qty,accQty:0,status:'submitted',ver,file:up.file.name,at:TODAY.toISOString(),by:curU().name,note:up.note});
      notify('sup',`شاهد جديد من ${deptName(a.dept)}: «${a.title}» (ر${up.q})`,{hash:'review'});
-     {const ne=S.ev[S.ev.length-1],fo=up.fileObj; if(driveReady()&&fo) storeFile(fo,evFolder(ne),evDriveName(ne)).then(r=>{if(r.link){ne.link=r.link;save();toast('رُفع الشاهد إلى Google Drive.')}});}
+     {const ne=S.ev[S.ev.length-1],fo=up.fileObj; if(spReady()&&fo) storeFile(fo,evFolder(ne),evDriveName(ne)).then(r=>{if(r.real){ne.sp=r.path;save()}});}
      log('رفع شاهد',a.title+' · ر'+up.q,'النسخة '+ver+' · الكمية '+up.qty);
      save(); closeModal(); render(); toast(`أُرسل الشاهد للمراجعة وأُرشف في مجلد ${deptName(a.dept)} / ${CUR_M}. بدّل الدور إلى «المشرف» لمراجعته.`); break;}
    case 'view-ev': openReview(t.dataset.id); break;
@@ -2073,7 +2137,7 @@ document.addEventListener('click',ev=>{
    case 'qf': qFilter=t.dataset.v; render(); break;
    case 'period': execPeriod=t.dataset.v; render(); break;
    case 'act': openAct(t.dataset.id); break;
-   case 'dept-open': if(S.role==='sup'||S.role==='exec'){openDeptActs(t.dataset.id)} break;
+   case 'dept-open': if(['sup','exec','aud','admin'].includes(S.role)){openDeptActs(t.dataset.id)} break;
    case 'lock': {const id='W'+CUR_WEEK+'-'+S.snapshots.length;
      S.snapshots.push({id,label:'الأسبوع '+CUR_WEEK,type:'week',week:CUR_WEEK,lockedAt:TODAY.toISOString(),model:compute()});
      log('إقفال لقطة','الأسبوع '+CUR_WEEK,'لقطة أسبوعية مقفلة'); save(); render(); toast('أُقفلت لقطة الأسبوع '+CUR_WEEK+'، وتظهر الآن في اللوحة التنفيذية.'); break;}
@@ -2128,13 +2192,8 @@ document.addEventListener('click',ev=>{
    case 'org-off': {const u=uById(t.dataset.id); u.active=u.active===false; log(u.active?'تفعيل مستخدم':'إيقاف مستخدم',u.name,''); save(); closeModal(); render(true); break;}
    case 'org-tpl': {const rows=[ORG_HEAD,['سارة العتيبي','مدير التميز المؤسسي','التميز المؤسسي','مسؤول إدارة','عبدالله الشهري','sara@example.org'],['ريم القحطاني','أخصائي الجودة','التميز المؤسسي','موظف','سارة العتيبي','reem@example.org']];
      if(dlFile('masar-org-template.csv',rows.map(r=>r.map(csvCell).join(',')).join('\r\n'))) toast('نُزّل قالب الهيكل. عبّئه بالهيكل الفعلي ثم استورده.'); break;}
-   case 'gd-save': {const st=S.settings.storage; st.clientId=document.getElementById('gdClient').value.trim(); st.driveId=document.getElementById('gdDrive').value.trim(); log('تعديل إعداد','ربط Google Drive',''); save(); render(true); toast('حُفظت بيانات الربط.'); break;}
-   case 'gd-connect': {const st=S.settings.storage; st.clientId=document.getElementById('gdClient').value.trim(); st.driveId=document.getElementById('gdDrive').value.trim(); save();
-     driveConnect().then(ok=>{if(ok){toast('تم الربط مع Google Drive. الشواهد الجديدة تُرفع فعليًا.');render(true)}}); break;}
-   case 'gd-test': {const f=new Blob(['اختبار ربط منصة مسار '+new Date().toISOString()],{type:'text/plain'}); storeFile(f,[S.settings.storage.root,'_اختبار'],'test-'+Date.now()+'.txt').then(r=>toast(r.real?'نجح الرفع: <a href="'+esc(r.link)+'" target="_blank" style="color:inherit">فتح الملف</a>':'لم يتم الرفع.')); break;}
    case 'fb-save': {const v=document.getElementById('fbCfg').value.trim(); if(!v){localStorage.setItem('masar-fb','off');toast('أُلغي ربط Firebase في هذا المتصفح.');return}
      try{const c=JSON.parse(v.replace(/^[^{]*/,'').replace(/;?\s*$/,'').replace(/([{,]\s*)([A-Za-z]+)\s*:/g,'$1"$2":').replace(/'/g,'"'));if(!c.apiKey||!c.projectId)throw 0;localStorage.setItem('masar-fb',JSON.stringify(c));toast('حُفظت الإعدادات. أعد تحميل الصفحة للدخول بحساب Google.')}catch(e){toast('الصيغة غير صحيحة. الصق كائن firebaseConfig كما هو من إعدادات المشروع.')} break;}
-   case 'fb-in': fbSignIn(); break;
    case 'fb-out': firebase.auth().signOut(); break;
    case 'fb-push': fbPush(); toast('رُفعت البيانات الحالية إلى Firestore.'); break;
    case 'mtf': mtF=t.dataset.v; render(true); break;
@@ -2202,7 +2261,7 @@ document.addEventListener('submit',ev=>{
     const r=mkRecur(x); S.recur.push(r); const n=genRecurring(); const nx=nextDue(r);
     notify('dept:'+x.dept,`أُضيفت مهمة متكررة «${x.title}» (${freqText(r)})`); log('إنشاء مهمة متكررة',x.title,freqText(r)); save(); render(true);
     toast(`أُنشئ القالب ووُلّد ${n} موعدًا حتى نهاية ${mShort(CUR_M)}${nx?'. الموعد القادم '+fmtD(nx):''}.`);}
-  if(ev.target.id==='stoForm'){const st=S.settings.storage; st.provider=(document.querySelector('input[name=sto]:checked')||{}).value||'gdrive'; st.root=val('stRoot')||'شواهد مَسار 2026'; st.order=val('stOrder'); st.naming=val('stName');
+  if(ev.target.id==='stoForm'){const st=S.settings.storage; st.provider=(document.querySelector('input[name=sto]:checked')||{}).value||'sharepoint'; st.root=val('stRoot')||'شواهد مَسار 2026'; st.order=val('stOrder'); st.naming=val('stName');
     log('تعديل إعداد','التخزين والأرشفة',PROVIDERS[st.provider]+' · '+st.root); save(); render(true); toast('حُفظت إعدادات التخزين، وتنطبق على الشواهد الجديدة والأرشيف.');}
   if(ev.target.id==='cfgForm'){
     const s=S.settings; const on=+document.getElementById('cOn').value, sl=+document.getElementById('cSl').value;
@@ -2231,11 +2290,185 @@ document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.clos
 document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#impDrop');if(d)d.classList.remove('over')});
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#impDrop');if(d){e.preventDefault();d.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readImportFile(f)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+/* --- الأدوار: المراجع، وصلاحيات كاملة لمدير النظام --- */
+ROLES7.push('auditor'); ROLE7_NAME.auditor='المراجع'; VIEW_OF.auditor='aud';
+ORG_OTHERS.push(['u_aud1','سلمان القحطاني','المراجع الداخلي','auditor']);
+NAV.aud=[['depts','متابعة الإدارات','R-01'],['tasks','المهام','R-02'],['revnotes','ملاحظات المراجعة','R-03'],['archive','أرشيف الشواهد','R-04'],['decisions','قرارات المجلس','R-05'],['surveys','رضا المانحين','R-06'],['audit','سجل التدقيق','R-07']];
+NAV.admin.splice(2,0,['accounts','حسابات الدخول','A-07']);
+NAV.exec.push(['revnotes','ملاحظات المراجعة','E-12']);
+TSRC.dist='توزيع سنوي';
+NOTIF_RULES.push(['ملاحظة من المراجع على مهمة','مسؤول الإدارة، والمكلّف، والإدارة التنفيذية'],['توزيع مهمة من مسؤول الإدارة','الموظف المكلّف'],['مهمة التوزيع السنوي','مسؤول كل إدارة في بداية السنة'],['مهام مستوردة بلا مكلّف','مسؤول الإدارة لتوزيعها']);
+function canDecide(q,u){u=u||curU();if(q.status!=='pending')return false;if(u.role==='admin')return true;return q.appr==='exec'?u.role==='exec':q.appr===u.id}
+function canWork(t,u){u=u||curU();if(t.status!=='open')return false;if(u.role==='admin')return true;return isStaff(u)&&(t.asg===u.id||(t.collab||[]).includes(u.id)||(u.role==='head'&&u.dept===t.dept))}
+function myKeys(u){u=u||curU();const k=['u:'+u.id];if(['exec','sup','admin'].includes(u.role))k.push(u.role);if(u.role==='auditor')k.push('aud');if(u.role==='head')k.push('dept:'+u.dept);if(u.role==='board'||u.role==='donor')k.push('stk','stk:'+(u.role==='donor'?'donors':'board'));return k}
+function navItems(){
+  if(S.role==='stk'){const b=curU().role==='admin'?S.aud!=='donors':curU().role==='board';return [['board','التقرير الشهري','P-01']].concat(b?[['decisions','قرارات المجلس','P-03']]:[['survey','تقييم التنفيذ','P-04']]).concat([['boardarch','أرشيف التقارير','P-02']])}
+  return NAV[S.role];
+}
+const VIEW_AS=()=>[['admin','مدير النظام'],['exec','الإدارة التنفيذية'],['sup','المشرف'],['aud','المراجع']].concat(DEPTS.map(d=>['dept:'+d.id,'مسؤول '+d.name])).concat([['stk:board','مجلس الإدارة'],['stk:donors','جهة مانحة']]);
+const curViewAs=()=>S.role==='dept'?'dept:'+S.dept:S.role==='stk'?'stk:'+(S.aud||'board'):S.role;
+const _renderChrome=renderChrome;
+renderChrome=function(view){
+  _renderChrome(view); const me=curU(), wh=document.getElementById('whoami');
+  let w=document.getElementById('viewAsWrap');
+  if(!w){w=document.createElement('label');w.id='viewAsWrap';w.className='ctl';w.htmlFor='viewAs';wh.parentNode.insertBefore(w,wh)}
+  w.hidden=me.role!=='admin';
+  if(me.role==='admin') w.innerHTML=`عرض بصفة <select id="viewAs" style="max-width:220px">${VIEW_AS().map(([v,t])=>`<option value="${v}" ${v===curViewAs()?'selected':''}>${t}</option>`).join('')}</select>`;
+  if(FB.on&&FB.user) wh.innerHTML=`${esc(me.name)} · ${ROLE7_NAME[me.role]} <button class="btn" data-act="pw-change">كلمة المرور</button> <button class="btn" data-act="fb-out">خروج</button>`;
+};
+function setViewAs(v){const [r,x]=v.split(':');S.role=r;if(r==='dept')S.dept=x;if(r==='stk')S.aud=x;FB.viewAs={role:r,dept:r==='dept'?x:null,aud:r==='stk'?x:null};location.hash='';render()}
+
+/* --- ملاحظات المراجع على المهام --- */
+function addAudNote(t,text){
+  const me=curU(); t.notes=t.notes||[]; t.notes.push({by:me.id,at:new Date().toISOString(),text});
+  hist(t,'ملاحظة مراجعة من '+me.name);
+  notify('dept:'+t.dept,`ملاحظة مراجعة على «${t.title}»: ${text}`,{task:t.id}); if(t.asg) notify('u:'+t.asg,`ملاحظة مراجعة على مهمتك «${t.title}»: ${text}`,{task:t.id}); notify('exec',`ملاحظة مراجعة على «${t.title}» (${deptName(t.dept)})`,{task:t.id});
+  log('ملاحظة مراجعة',t.title,text);
+}
+const _openTask=openTask;
+openTask=function(id,pane){
+  _openTask(id,pane); const t=taskById(id); const dlg=layer.querySelector('.dlg'); if(!t||!dlg) return;
+  const body=dlg.querySelector('.body'), notes=t.notes||[];
+  if(body&&(notes.length||can('aud.note'))){const d=document.createElement('div');
+    d.innerHTML=`<b style="font-size:13px">ملاحظات المراجعة (${N(notes.length)})</b><div class="list" style="font-size:12.5px">${notes.map(n=>`<div class="it"><span>${esc(n.text)}</span><span class="muted">${uName(n.by)} · ${fmtD(n.at)}</span></div>`).join('')||'<span class="muted">لا ملاحظات.</span>'}</div>
+     ${can('aud.note')?`<div class="field" style="margin-top:8px"><label for="audNote">ملاحظة مراجعة جديدة</label><textarea id="audNote" rows="2"></textarea></div><div style="margin-top:6px"><button class="btn pri" data-act="aud-note" data-id="${t.id}">إرسال الملاحظة</button></div>`:''}`;
+    body.appendChild(d)}
+};
+VIEWS.revnotes=()=>{
+  const all=[];S.tasks.forEach(t=>(t.notes||[]).forEach(n=>all.push({t,n})));all.sort((a,b)=>b.n.at.localeCompare(a.n.at));
+  return `<div class="ph"><div><h1>ملاحظات المراجعة<span class="scr">R-03</span></h1><p>ملاحظات المراجع على المهام والشواهد. تصل لمسؤول الإدارة والمكلّف والإدارة التنفيذية فور تسجيلها</p></div></div>
+  <div class="stats"><div class="stat"><span class="v">${N(all.length)}</span><span class="l">ملاحظة</span></div><div class="stat"><span class="v">${N(new Set(all.map(x=>x.t.dept)).size)}</span><span class="l">إدارات</span></div></div>
+  <div class="card"><h2>كل الملاحظات</h2><div class="tbl-wrap"><table><thead><tr><th>المهمة</th><th>الإدارة</th><th>الملاحظة</th><th>المراجع</th><th>التاريخ</th></tr></thead><tbody>${all.map(({t,n})=>`<tr class="click" data-act="task-open" data-id="${t.id}"><td><b>${esc(t.title)}</b></td><td>${deptName(t.dept)}</td><td>${esc(n.text)}</td><td>${uName(n.by)}</td><td>${fmtD(n.at)}</td></tr>`).join('')||`<tr><td colspan="5" class="muted">لا ملاحظات بعد.${can('aud.note')?' افتح أي مهمة من صفحة «المهام» لتسجيل ملاحظة.':''}</td></tr>`}</tbody></table></div></div>`;
+};
+
+/* --- مسؤول الإدارة يوزّع المهام: مهمة التوزيع السنوي، والمهام المستوردة بلا مكلّف --- */
+function ensureYearDist(){
+  let n=0; const y=+TODAY_S.slice(0,4); const years=TODAY_S.slice(5,7)==='12'?[y,y+1]:[y];
+  years.forEach(Y=>DEPTS.forEach(d=>{const h=headOf(d.id); if(!h||S.tasks.some(t=>t.src==='dist'&&t.dept===d.id&&t.year===Y)) return;
+    const due=`${Y}-01-15`, past=TODAY_S>`${Y}-01-31`;
+    const t={id:'T'+(S.tId++),title:`توزيع مهام ${deptName(d.id)} لعام ${Y} على الفريق`,dept:d.id,owner:h.name,asg:h.id,act:'',due,status:past?'done':'open',src:'dist',year:Y,files:[],collab:[],sup:[],hist:[]};
+    if(past) t.doneAt=due; S.tasks.push(t); n++;
+    if(!past) notify('u:'+h.id,`مهمة بداية السنة: وزّع مهام ${deptName(d.id)} لعام ${Y} على نفسك وفريقك`,{hash:'mytasks'});}));
+  return n;
+}
+function migrateV4(){
+  let ch=false; const st=S.settings.storage||(S.settings.storage={root:'شواهد مَسار 2026',order:'dept',naming:'code'});
+  if(st.provider!=='sharepoint'){st.provider='sharepoint';ch=true} if(st.clientId||st.driveId){delete st.clientId;delete st.driveId;ch=true}
+  if(!S.users.some(u=>u.role==='auditor')){S.users.push({id:'u_aud1',name:'سلمان القحطاني',title:'المراجع الداخلي',role:'auditor',dept:'',manager:'',email:'',active:true,demo:true});ch=true}
+  if(!FB.on||['admin','exec'].includes(curU().role)) if(ensureYearDist()) ch=true;
+  return ch;
+}
+delete PROVIDERS.gdrive; PROVIDERS.sharepoint='SharePoint (Microsoft 365)';
+IMP_COLS.push(['head',/مسؤول الإدارة/]);
+function downloadTemplate(){
+  const hn=d=>(headOf(d)||{}).name||'';
+  const rows=[['اسم المهمة','الإدارة','مسؤول الإدارة (يوزّع المهمة)','المكلف (اختياري، يحدده مسؤول الإدارة)','تاريخ الاستحقاق','رمز النشاط (اختياري)','التكرار','ملاحظات'],
+   ['رفع تقرير الزيارات الميدانية','تنمية الموارد المالية',hn('frd'),'','2026-10-20','A07','لا يتكرر','بلا مكلّف: تذهب لمسؤول الإدارة ليوزّعها'],
+   ['اجتماع فريق التطوع الشهري','التطوع',hn('vol'),'منسق التطوع','2026-10-12','','شهري','يتكرر يوم 12 من كل شهر'],
+   ['تحديث لوحة مؤشرات الجودة','التميز المؤسسي',hn('exc'),'','2026-10-15','A24','أسبوعي','كل خميس']];
+  if(dlFile('masar-tasks-template.csv',rows.map(r=>r.map(csvCell).join(',')).join('\r\n'))) toast('نُزّل القالب. المهام التي تترك فيها «المكلف» فارغًا تذهب لمسؤول الإدارة ليوزّعها على فريقه.');
+}
+const _mytasks=VIEWS.mytasks;
+VIEWS.mytasks=()=>{
+  const u=curU(); const pend=S.tasks.filter(t=>t.dist&&t.status==='open'&&t.dept===S.dept).sort((a,b)=>a.due.localeCompare(b.due));
+  const yd=S.tasks.find(t=>t.src==='dist'&&t.dept===S.dept&&t.status==='open');
+  const team=[headOf(S.dept),...subTree((headOf(S.dept)||{}).id)].filter(Boolean).map(x=>typeof x==='string'?uById(x):x).filter(x=>x&&isStaff(x));
+  const canDist=can('task.distribute');
+  const card=(pend.length||yd)?`<div class="card" style="border-color:var(--brand)"><h2>بانتظار التوزيع <small>${N(pend.length)} مهمة · توزيعها من صلاحيتك</small></h2>
+   ${yd?`<div class="note" style="margin-bottom:10px"><b>مهمة بداية السنة:</b> ${esc(yd.title)} · الاستحقاق ${fmtD(yd.due)} <button class="btn" data-act="task-open" data-id="${yd.id}">فتح</button></div>`:''}
+   ${pend.length?`<div class="tbl-wrap"><table><thead><tr><th>المهمة</th><th>الاستحقاق</th><th>المصدر</th><th>التوزيع على</th><th></th></tr></thead><tbody>${pend.map(t=>`<tr><td><b>${esc(t.title)}</b>${t.act?`<span class="sub">${t.act}</span>`:''}</td><td>${fmtD(t.due)}</td><td>${TSRC[t.src]||''}</td>
+    <td>${canDist?`<select id="dist-${t.id}" aria-label="توزيع ${esc(t.title)}">${team.map(m=>`<option value="${m.id}">${esc(m.name)}${m.role==='head'?' (أنا)':''}</option>`).join('')}</select>`:uName(t.asg)}</td><td>${canDist?`<button class="btn pri" data-act="dist-one" data-id="${t.id}">توزيع</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:''}</div>`:'';
+  return _mytasks().replace('<div class="stats">',card+'<div class="stats">');
+};
+
+/* --- صفحة حسابات الدخول (مدير النظام) --- */
+VIEWS.accounts=()=>{
+  const list=S.users.slice().sort((a,b)=>(a.acct?1:0)-(b.acct?1:0)); const none=S.users.filter(u=>!u.acct&&u.active!==false);
+  return `<div class="ph"><div><h1>حسابات الدخول<span class="scr">A-07</span></h1><p>ينشئ النظام اسم المستخدم وكلمة مرور مؤقتة آليًا. عند أول دخول يغيّر المستخدم كلمة المرور ويُدخل بريده الرسمي إلزاميًا لتصله الإشعارات</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#org">الهيكل التنظيمي</a>${none.length?`<button class="btn pri" data-act="acct-all">إنشاء حسابات لكل من ليس له حساب (${N(none.length)})</button>`:''}</div></div>
+  ${FB.on?'':'<div class="warnbox"><b>وضع التجربة:</b> المنصة مفتوحة من ملف محلي، فالحسابات تُنشأ هنا شكليًا فقط. من الرابط المنشور تُنشأ حسابات فعلية في Firebase.</div>'}
+  <div class="stats"><div class="stat"><span class="v">${N(S.users.filter(u=>u.acct).length)}</span><span class="l">لهم حساب</span></div><div class="stat"><span class="v" style="color:var(--over)">${N(none.length)}</span><span class="l">بلا حساب</span></div><div class="stat"><span class="v">${N(S.users.filter(u=>u.email).length)}</span><span class="l">أدخلوا بريدهم الرسمي</span></div></div>
+  <div class="card"><h2>المستخدمون</h2><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الدور</th><th>الإدارة</th><th>اسم المستخدم</th><th>البريد الرسمي</th><th>الحالة</th><th></th></tr></thead><tbody>${list.map(u=>`<tr><td><b>${esc(u.name)}</b><span class="sub">${esc(u.title||'')}</span></td><td>${ROLE7_NAME[u.role]}</td><td>${u.dept?deptName(u.dept):'—'}</td><td class="num" dir="ltr">${esc(u.login||'—')}</td><td class="num" dir="ltr">${esc(u.email||'—')}</td>
+   <td>${u.active===false?'<span class="pill e-returned">موقوف</span>':u.acct?(u.email?'<span class="pill e-accepted">مفعّل</span>':'<span class="pill e-submitted">بانتظار أول دخول</span>'):'<span class="pill e-due">بلا حساب</span>'}</td>
+   <td>${u.active===false?'':u.acct?`<button class="btn" data-act="acct-reset" data-id="${u.id}">إعادة تعيين كلمة المرور</button>`:`<button class="btn pri" data-act="acct-one" data-id="${u.id}">إنشاء حساب</button>`}</td></tr>`).join('')}</tbody></table></div>
+  <p class="note" style="margin:12px 0 0">لإضافة موظفين جدد دفعة واحدة: استورد قالب الهيكل التنظيمي من صفحة «الهيكل التنظيمي»، ثم اضغط «إنشاء حسابات لكل من ليس له حساب» ونزّل ملف بيانات الدخول. إيقاف المستخدم من الهيكل يمنعه من الدخول فورًا.</p></div>`;
+};
+
+/* --- التخزين والأرشفة: SharePoint --- */
+VIEWS.storage=()=>{
+  const st=S.settings.storage; const sample={act:'A07',q:4,ver:1,file:'visit_report.pdf',at:TODAY.toISOString()};
+  return `<div class="ph"><div><h1>التخزين والأرشفة<span class="scr">A-04</span></h1><p>تُحفظ الشواهد في SharePoint الخاص بالجمعية، مرتبة حسب الإدارة والشهر. الموظف يرفع الملف من المنصة ولا يرى رابط التخزين</p></div></div>
+  <form id="stoForm" class="grid"><input type="radio" name="sto" value="sharepoint" checked hidden>
+   <div class="grid g2">
+    <div class="card"><h2>الترتيب والتسمية</h2><div class="grid">
+     <div class="field"><label for="stRoot">اسم المجلد الجذر في SharePoint</label><input id="stRoot" value="${esc(st.root)}"></div>
+     <div class="field"><label for="stOrder">ترتيب المجلدات</label><select id="stOrder"><option value="dept" ${st.order==='dept'?'selected':''}>الإدارة ثم الشهر (موصى به)</option><option value="month" ${st.order==='month'?'selected':''}>الشهر ثم الإدارة</option></select></div>
+     <div class="field"><label for="stName">تسمية الملف</label><select id="stName"><option value="code" ${st.naming!=='original'?'selected':''}>رمز النشاط + الربع + النسخة + الاسم الأصلي</option><option value="original" ${st.naming==='original'?'selected':''}>الاسم الأصلي</option></select></div>
+     <div class="field"><label>مثال على مسار ملف يُرفع اليوم</label><div class="path">${pathHTML(evFolder(sample))} / ${esc(evDriveName(sample))}</div></div></div></div>
+    <div class="card"><h2>من يرى الملفات</h2><div class="list" style="font-size:12.5px">
+     <div class="it"><span>الموظف ومسؤول الإدارة</span><b>يرفعان الشاهد فقط، ولا يظهر لهما رابط SharePoint</b></div>
+     <div class="it"><span>مدير النظام</span><b>يفتح الملفات من المنصة أو من SharePoint مباشرة</b></div>
+     <div class="it"><span>المراجع والإدارة التنفيذية</span><b>فهرس الشواهد ومساراتها</b></div>
+     <div class="it"><span>الحذف</span><b>ممنوع من المنصة، والنسخ السابقة محفوظة</b></div></div></div></div>
+   <div><button class="btn pri" type="submit">حفظ</button></div></form>
+  <div class="card"><h2>خادم المنصة وSharePoint والبريد <span class="pill ${FB.on&&FB.user?'s-ontrack':'e-due'}">${FB.on?(FB.user?'متصل بقاعدة البيانات':'بانتظار الدخول'):'وضع التجربة المحلي'}</span></h2>
+   <p class="muted" style="margin:0 0 10px">الرفع إلى SharePoint وإرسال الإشعارات بالبريد يتمان من خادم المنصة (Firebase Functions)، فلا يحتاج الموظف حساب Microsoft ولا يرى مكان الملف.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="sp-health" ${FB.on&&FB.user?'':'disabled'}>اختبار الاتصال بـ SharePoint والبريد</button><span id="spHealth" class="muted" style="align-self:center;font-size:12.5px"></span></div>
+   <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">خطوات الإعداد (مرة واحدة)</summary><ol style="font-size:12.5px;line-height:1.9;margin:8px 0 0">
+    <li>ترقية مشروع Firebase إلى خطة Blaze (الدفع حسب الاستخدام، مع حصة مجانية).</li>
+    <li>في Microsoft Entra ID: تسجيل تطبيق باسم «Masar Platform» بصلاحيات Application: <span dir="ltr">Sites.ReadWrite.All</span> و<span dir="ltr">Mail.Send</span>، مع Grant admin consent، وإنشاء Client secret.</li>
+    <li>إدخال القيم كأسرار في مستودع GitHub (التفاصيل في README)، وتشغيل النشر الآلي.</li>
+    <li>الضغط على «اختبار الاتصال» هنا.</li></ol></details></div>`;
+};
+const _archiveV4=VIEWS.archive;
+VIEWS.archive=()=>_archiveV4().replace(/ · Drive/g,'');
+
+/* --- أحداث الإصدار 4 --- */
+document.addEventListener('click',async ev=>{
+  const t=ev.target.closest&&ev.target.closest('[data-act]'); if(!t) return; const id=t.dataset.id;
+  switch(t.dataset.act){
+   case 'acct-one': {if(!can('acct.manage'))return; const u=uById(id); if(u) runCreate([u]); break;}
+   case 'acct-all': {if(!can('acct.manage'))return; runCreate(S.users.filter(u=>!u.acct&&u.active!==false)); break;}
+   case 'acct-reset': {if(!can('acct.manage'))return; const u=uById(id); if(!u||!u.login)return;
+     try{const c=await resetAccount(u); save(); showCreds([c],'كلمة مرور مؤقتة جديدة')}
+     catch(e){toast(/not-found|internal|unavailable/.test(e.code||'')?'إعادة التعيين تحتاج تشغيل خادم المنصة (خطة Blaze). حتى ذلك الحين احذف المستخدم من Authentication وأنشئ له حسابًا جديدًا.':'تعذّرت إعادة التعيين: '+esc(e.message||''))} break;}
+   case 'cred-csv': {const csv=[['الاسم','اسم المستخدم','كلمة المرور المؤقتة','رابط الدخول']].concat(lastCreds.map(c=>[c.name,c.login,c.pass,location.origin+location.pathname])).map(r=>r.map(csvCell).join(',')).join('\r\n'); dlFile('masar-accounts.csv',csv); break;}
+   case 'cred-copy': {try{await navigator.clipboard.writeText(credText());toast('نُسخت البيانات.')}catch(e){toast('تعذّر النسخ. استخدم التنزيل.')} break;}
+   case 'aud-note': {if(!can('aud.note'))return; const x=taskById(id), v=(document.getElementById('audNote')||{}).value||''; if(!v.trim()){toast('اكتب الملاحظة.');return}
+     addAudNote(x,v.trim()); save(); openTask(id); render(true); toast('سُجّلت الملاحظة وأُشعر مسؤول الإدارة والمكلّف والإدارة التنفيذية.'); break;}
+   case 'dist-one': {const x=taskById(id), to=(document.getElementById('dist-'+id)||{}).value, tu=uById(to);
+     if(!x||!tu||!can('task.distribute')||!canAssignTo(tu)){toast('خارج صلاحيتك.');return}
+     x.asg=to; x.owner=tu.name; x.dist=false; hist(x,'وزّعها '+curU().name+' على '+tu.name);
+     if(to!==curU().id) notify('u:'+to,`أُسندت إليك مهمة «${x.title}» · الاستحقاق ${fmtD(x.due)}`,{task:x.id});
+     log('توزيع مهمة',x.title,tu.name); save(); render(true); toast(`وُزّعت «${x.title}» على ${tu.name}.`); break;}
+   case 'ev-open': openEvidence(t.dataset.path); break;
+   case 'pw-change': modal(`<header><h3>تغيير كلمة المرور</h3><button class="btn" data-act="close">إغلاق</button></header><form id="pwForm"><div class="body">${pwFields('كلمة المرور الجديدة')}<p id="lgErr" class="muted" style="margin:0;color:var(--bad)" role="alert"></p></div><footer><button class="btn pri" type="submit">حفظ</button><button class="btn" type="button" data-act="close">إلغاء</button></footer></form>`); break;
+   case 'sp-health': {const el=document.getElementById('spHealth'); el.textContent='جارٍ الاختبار…';
+     try{const r=await fnCall('health',{}); el.innerHTML=`SharePoint: <b>${r.site?'متصل ('+esc(r.site)+')':'غير متصل'}</b> · البريد: <b>${r.mail?'جاهز ('+esc(r.mail)+')':'غير مُعدّ'}</b>`}
+     catch(e){el.textContent='خادم المنصة غير مُفعّل بعد: '+(e.code||e.message||'')} break;}
+  }
+});
+document.addEventListener('submit',async ev=>{
+  const f=ev.target;
+  if(f.id==='loginForm'){const u=document.getElementById('lgUser').value,p=document.getElementById('lgPass').value; showErr('');
+    try{await firebase.auth().signInWithEmailAndPassword(loginEmail(u),p)}catch(e){showErr(authMsg(e))}}
+  if(f.id==='firstForm'){const er=pwCheck(); const em=document.getElementById('pwMail').value.trim().toLowerCase(); if(er){showErr(er);return}
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){showErr('أدخل بريدًا إلكترونيًا صحيحًا.');return}
+    try{await FB.user.updatePassword(document.getElementById('pw1').value);
+      await FB.db.collection('members').doc(FB.user.email.toLowerCase()).update({mustChange:false,officialEmail:em,changedAt:new Date().toISOString()});
+      FB.member.mustChange=false; FB.member.officialEmail=em; FB.mustChange=false;
+      const me=uById(FB.member.uid); if(me){me.email=em; log('تفعيل الحساب وتغيير كلمة المرور',me.name,me.login||''); save()}
+      render(true); toast('فُعّل حسابك. ستصلك الإشعارات على '+em+'.')}catch(e){showErr(authMsg(e))}}
+  if(f.id==='pwForm'){const er=pwCheck(); if(er){showErr(er);return}
+    try{if(FB.on&&FB.user) await FB.user.updatePassword(document.getElementById('pw1').value); closeModal(); toast('تغيّرت كلمة المرور.')}catch(e){showErr(authMsg(e))}}
+});
+document.addEventListener('change',ev=>{if(ev.target.id==='viewAs') setViewAs(ev.target.value)});
+
 function setUser(id){const u=uById(id);if(!u)return;S.uid=id;S.role=VIEW_OF[u.role];if(u.dept)S.dept=u.dept;S.aud=u.role==='donor'?'donors':'board';save();location.hash='';render()}
 document.getElementById('userSel').onchange=e=>setUser(e.target.value);
 document.getElementById('bell').onclick=openNotifs;
 window.addEventListener('hashchange',()=>render());
 
-load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'gdrive',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; {const st=S.settings.storage; if(!st.clientId)st.clientId=DRIVE_DEFAULT.clientId; if(!st.driveId)st.driveId=DRIVE_DEFAULT.driveId;} genRecurring(); ensureAsg(); lateScan(); save(); render(); fbStart().catch(()=>toast('تعذّر الاتصال بـ Firebase. تعمل المنصة على بيانات هذا المتصفح.'));
+load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); genRecurring(); ensureAsg(); lateScan(); save(); render(); fbStart().catch(()=>{FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
 </body></html>

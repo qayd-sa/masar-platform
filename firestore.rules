@@ -1,19 +1,26 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
-    function member() { return signedIn() && exists(/databases/$(database)/documents/members/$(request.auth.token.email.lower())); }
-    function role() { return get(/databases/$(database)/documents/members/$(request.auth.token.email.lower())).data.role; }
-
-    // قائمة الأعضاء: يقرأ كل عضو سجله، ويكتبها مدير النظام فقط
+    // الدخول باسم مستخدم وكلمة مرور (Firebase Auth). العضوية والدور في members/{بريد الدخول}
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function me() { return /databases/$(database)/documents/members/$(request.auth.token.email.lower()); }
+    function member() { return signedIn() && exists(me()) && get(me()).data.active != false; }
+    function role() { return get(me()).data.role; }
     match /members/{email} {
-      allow read: if signedIn() && (request.auth.token.email.lower() == email || role() == 'admin');
-      allow write: if member() && role() == 'admin';
+      allow read: if signedIn() && (request.auth.token.email.lower() == email || (member() && role() == 'admin'));
+      allow create, delete: if member() && role() == 'admin';
+      // المستخدم يحدّث فقط: تغيير كلمة المرور المؤقتة وبريده الرسمي
+      allow update: if member() && (role() == 'admin' ||
+        (request.auth.token.email.lower() == email &&
+         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChange', 'officialEmail', 'changedAt']) &&
+         request.resource.data.mustChange == false));
     }
-    // حالة المنصة المشتركة: للأعضاء المسجلين فقط. أصحاب المصلحة للقراءة فقط
     match /masar/state {
-      allow read: if member();
-      allow write: if member() && !(role() in ['board', 'donor']);
+      allow read, write: if member();
+    }
+    match /uploads/{id} {
+      allow read: if member() && role() == 'admin';
+      allow write: if false;
     }
   }
 }
