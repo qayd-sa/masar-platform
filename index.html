@@ -1435,8 +1435,10 @@ const curU=()=>uById(S.uid)||S.users[0];
 const uName=id=>{const u=uById(id);return u?u.name:'—'};
 const uLabel=id=>{const u=uById(id);return u?`${u.name}<span class="sub">${esc(u.title)}${u.dept?' · '+deptName(u.dept):''}</span>`:'—'};
 const isStaff=u=>!!u&&u.active!==false&&(u.role==='head'||u.role==='member');
-const headOf=d=>S.users.find(u=>u.role==='head'&&u.dept===d&&u.active!==false);
-const staffOf=d=>S.users.filter(u=>isStaff(u)&&u.dept===d).sort((a,b)=>(a.role==='head'?0:1)-(b.role==='head'?0:1));
+// المسؤول قد يتولى أكثر من إدارة: الإدارة الأساسية في dept والإضافية في depts
+const uDepts=u=>u?[u.dept,...(u.depts||[])].filter(Boolean):[];
+const headOf=d=>S.users.find(u=>u.role==='head'&&uDepts(u).includes(d)&&u.active!==false);
+const staffOf=d=>S.users.filter(u=>isStaff(u)&&uDepts(u).includes(d)).sort((a,b)=>(a.role==='head'?0:1)-(b.role==='head'?0:1));
 function subTree(id){const out=[];const walk=m=>S.users.filter(u=>u.manager===m&&u.active!==false).forEach(u=>{if(!out.includes(u.id)){out.push(u.id);walk(u.id)}});walk(id);return out}
 function resolveAsg(dept,owner){const st=staffOf(dept);const o=String(owner||'').trim();return (st.find(u=>u.name===o)||st.find(u=>u.title===o)||headOf(dept)||st[0]||{}).id||''}
 function ensureAsg(){
@@ -1489,10 +1491,10 @@ const PERMS=[
  ['acct.manage','إنشاء حسابات الدخول وإعادة تعيين كلمات المرور','Y-------'],
  ['ev.link','فتح ملفات الشواهد في SharePoint','Y-------']];
 function can(k,u){u=u||curU();const p=PERMS.find(x=>x[0]===k);return !!p&&p[2][ROLES7.indexOf(u.role)]!=='-'}
-function canSeeTask(t,u){u=u||curU();if(can('task.viewAll',u))return true;if(u.role==='head'&&(u.dept===t.dept||subTree(u.id).includes(t.asg)))return true;return [t.asg,...(t.collab||[]),...(t.sup||[])].includes(u.id)}
-function canWork(t,u){u=u||curU();return t.status==='open'&&isStaff(u)&&(t.asg===u.id||(t.collab||[]).includes(u.id)||(u.role==='head'&&u.dept===t.dept))}
+function canSeeTask(t,u){u=u||curU();if(can('task.viewAll',u))return true;if(u.role==='head'&&(uDepts(u).includes(t.dept)||subTree(u.id).includes(t.asg)))return true;return [t.asg,...(t.collab||[]),...(t.sup||[])].includes(u.id)}
+function canWork(t,u){u=u||curU();return t.status==='open'&&isStaff(u)&&(t.asg===u.id||(t.collab||[]).includes(u.id)||(u.role==='head'&&uDepts(u).includes(t.dept)))}
 function canAssignTo(target,u){u=u||curU();if(!isStaff(target))return false;if(can('task.route',u))return true;if(u.role==='head')return target.id===u.id||subTree(u.id).includes(target.id);return false}
-function canReassign(t,u){u=u||curU();if(t.status!=='open')return false;if(can('task.route',u))return true;return u.role==='head'&&u.dept===t.dept}
+function canReassign(t,u){u=u||curU();if(t.status!=='open')return false;if(can('task.route',u))return true;return u.role==='head'&&uDepts(u).includes(t.dept)}
 const assignable=u=>S.users.filter(x=>canAssignTo(x,u));
 function approverOf(type,by,target){
   if(type==='ext'){if(by.role==='member'){const h=uById(by.manager);if(h&&h.role==='head'&&h.active!==false)return h.id}return 'exec'}
@@ -1503,7 +1505,7 @@ function canDecide(q,u){u=u||curU();if(q.status!=='pending')return false;return 
 
 /* --- الإشعارات حسب المستخدم والدور --- */
 function notify(to,t,link){const n={to,t,at:new Date().toISOString(),readBy:[],link:link||null};S.notifs.push(n);if(typeof FB!=='undefined'&&FB.on&&FB.ready&&!S.seeding)MAILQ.push({to,t,at:n.at})}
-function myKeys(u){u=u||curU();const k=['u:'+u.id];if(['exec','sup','admin'].includes(u.role))k.push(u.role);if(u.role==='head')k.push('dept:'+u.dept);if(u.role==='board'||u.role==='donor')k.push('stk','stk:'+(u.role==='donor'?'donors':'board'));return k}
+function myKeys(u){u=u||curU();const k=['u:'+u.id];if(['exec','sup','admin'].includes(u.role))k.push(u.role);if(u.role==='head')uDepts(u).forEach(d=>k.push('dept:'+d));if(u.role==='board'||u.role==='donor')k.push('stk','stk:'+(u.role==='donor'?'donors':'board'));return k}
 function myNotifs(){const k=myKeys();return S.notifs.filter(n=>k.includes(n.to))}
 const isRead=n=>n.read===true||(n.readBy||[]).includes(S.uid);
 function openNotifs(){
@@ -1992,6 +1994,7 @@ function openUserModal(id){
    <div class="field"><label for="ufTitle">المسمى الوظيفي</label><input id="ufTitle" value="${esc(u.title)}"></div>
    <div class="field"><label for="ufRole">الدور</label><select id="ufRole">${ROLES7.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${ROLE7_NAME[r]}</option>`).join('')}</select></div>
    <div class="field"><label for="ufDept">الإدارة</label><select id="ufDept"><option value="">—</option>${DEPTS.map(d=>`<option value="${d.id}" ${u.dept===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
+   <div class="field"><label for="ufDepts">إدارات إضافية يتولاها (لمسؤول الإدارة)</label><select id="ufDepts" multiple size="3">${DEPTS.map(d=>`<option value="${d.id}" ${(u.depts||[]).includes(d.id)?'selected':''}>${d.name}</option>`).join('')}</select></div>
    <div class="field"><label for="ufMgr">المدير المباشر</label><select id="ufMgr"><option value="">—</option>${S.users.filter(x=>x.id!==u.id&&['head','exec'].includes(x.role)).map(x=>`<option value="${x.id}" ${u.manager===x.id?'selected':''}>${esc(x.name)} · ${ROLE7_NAME[x.role]}</option>`).join('')}</select></div>
    <div class="field"><label for="ufEmail">البريد الرسمي (للإشعارات، يُدخله الموظف عند أول دخول)</label><input id="ufEmail" type="email" value="${esc(u.email||'')}" dir="ltr"></div></div>
    <p class="note" style="margin:0">مسؤول الإدارة وموظفوها يجب أن تكون لهم إدارة. كل إدارة لها مسؤول واحد.</p></div>
@@ -2004,16 +2007,16 @@ function importOrg(rows,opt={}){
   rows.forEach((r,i)=>{const name=String(r[0]??'').trim(),title=String(r[1]??'').trim(),dv=String(r[2]??'').trim();
     // مجلس الإدارة والإدارة التنفيذية ليستا إدارات في الخطة: تُحوَّلان إلى دوريهما
     const rl=/مجلس الإدارة/.test(dv)||/رئيس مجلس|عضو مجلس/.test(title)?'board':/الإدارة التنفيذية/.test(dv)||/الرئيس التنفيذي|المدير التنفيذي/.test(title)?'exec':/مسؤول|مدير/.test(String(r[3]))?'head':'member';
-    const d=rl==='board'||rl==='exec'?null:findDept(dv);
+    const dl=rl==='board'||rl==='exec'?[]:dv.split(/[،,\/]/).map(x=>findDept(x)); const d=dl[0]||null; if(dl.some(x=>!x)){errs.push(i+2+' ('+dv+')');return}
     if(!name||(!d&&(rl==='head'||rl==='member'))){errs.push(i+2+(dv?' ('+dv+')':''));return}
     const prev=old.find(x=>x.name===name);
-    nu.push({...(prev||{}),id:prev?prev.id:'u_'+(d?d.id:rl)+'_'+hsh(name).toString(36),name,title,role:rl,dept:d?d.id:'',mgrName:String(r[4]??'').trim(),email:String(r[5]??'').trim()||(prev&&prev.email)||'',active:true,demo:false})});
+    nu.push({...(prev||{}),id:prev?prev.id:'u_'+(d?d.id:rl)+'_'+hsh(name).toString(36),name,title,role:rl,dept:d?d.id:'',depts:rl==='head'?dl.slice(1).map(x=>x.id):[],mgrName:String(r[4]??'').trim(),email:String(r[5]??'').trim()||(prev&&prev.email)||'',active:true,demo:false})});
   if(!nu.length){toast('لم يُعثر على صفوف صالحة. استخدم قالب الهيكل.');return}
   const has=rl=>nu.some(u=>u.role===rl);
   // يُستبدل موظفو الإدارات كلهم، ويُستبدل أعضاء المجلس والإدارة التنفيذية التجريبيون إن وردوا في الملف
   const keep=old.filter(u=>!isStaff(u)&&!nu.some(n=>n.id===u.id)&&!(u.demo&&has(u.role)&&(u.role==='exec'||u.role==='board')));
   const all=keep.concat(nu); const ceo=nu.find(u=>u.role==='exec')||all.find(u=>u.role==='exec');
-  nu.forEach(u=>{const m=all.find(x=>x.name===u.mgrName&&x.id!==u.id);u.manager=m?m.id:(u.role==='member'?(nu.find(x=>x.role==='head'&&x.dept===u.dept)||{}).id||'':u.role==='head'&&ceo?ceo.id:'');delete u.mgrName});
+  nu.forEach(u=>{const m=all.find(x=>x.name===u.mgrName&&x.id!==u.id);u.manager=m?m.id:(u.role==='member'?(nu.find(x=>x.role==='head'&&uDepts(x).includes(u.dept))||{}).id||'':u.role==='head'&&ceo?ceo.id:'');delete u.mgrName});
   S.users=all; if(!uById(S.uid))S.uid=(all.find(u=>u.role==='admin')||all[0]).id;
   S.tasks.forEach(t=>{if(!uById(t.asg))t.asg=''}); S.recur.forEach(r=>{if(!uById(r.asg))r.asg=''});
   ensureAsg();
@@ -2276,8 +2279,9 @@ document.addEventListener('submit',ev=>{
     log('تقييم مانح',u.name,mLabel(svMonth)+' · '+avg(a).toFixed(1)); save(); render(true); toast('شكرًا لكم. وصل تقييمكم للإدارة التنفيذية.');}
   if(ev.target.id==='userForm'){if(!can('org.manage'))return; const id=ev.target.dataset.id; const u=id?uById(id):{id:'u_'+Date.now().toString(36),active:true};
     const nu={name:val('ufName'),title:val('ufTitle'),role:val('ufRole'),dept:val('ufDept'),manager:val('ufMgr'),email:val('ufEmail').toLowerCase()};
+    nu.depts=nu.role==='head'?[...((document.getElementById('ufDepts')||{}).selectedOptions||[])].map(o=>o.value).filter(d=>d!==nu.dept):[];
     if(!nu.name){toast('اكتب الاسم.');return} if((nu.role==='head'||nu.role==='member')&&!nu.dept){toast('حدد إدارة الموظف.');return}
-    if(nu.role==='head'){const h=headOf(nu.dept);if(h&&h.id!==u.id){toast(`لإدارة ${deptName(nu.dept)} مسؤول بالفعل (${h.name}). غيّر دوره أولًا.`);return}}
+    if(nu.role==='head'){for(const d of [nu.dept,...nu.depts]){const h=headOf(d);if(h&&h.id!==u.id){toast(`لإدارة ${deptName(d)} مسؤول بالفعل (${h.name}). غيّر دوره أولًا.`);return}}}
     if(nu.email&&S.users.some(x=>x.id!==u.id&&x.email===nu.email)){toast('البريد مستخدم لمستخدم آخر.');return}
     if(!['head','member'].includes(nu.role)) nu.dept=''; Object.assign(u,nu); u.demo=false; if(!id) S.users.push(u);
     log(id?'تعديل مستخدم':'إضافة مستخدم',u.name,ROLE7_NAME[u.role]+(u.dept?' · '+deptName(u.dept):'')); save(); closeModal(); render(true); toast('حُفظ المستخدم، وتُطبق صلاحياته فورًا.');}
@@ -2324,8 +2328,8 @@ NAV.exec.push(['revnotes','ملاحظات المراجعة','E-12']);
 TSRC.dist='توزيع سنوي';
 NOTIF_RULES.push(['ملاحظة من المراجع على مهمة','مسؤول الإدارة، والمكلّف، والإدارة التنفيذية'],['توزيع مهمة من مسؤول الإدارة','الموظف المكلّف'],['مهمة التوزيع السنوي','مسؤول كل إدارة في بداية السنة'],['مهام مستوردة بلا مكلّف','مسؤول الإدارة لتوزيعها']);
 function canDecide(q,u){u=u||curU();if(q.status!=='pending')return false;if(u.role==='admin')return true;return q.appr==='exec'?u.role==='exec':q.appr===u.id}
-function canWork(t,u){u=u||curU();if(t.status!=='open')return false;if(u.role==='admin')return true;return isStaff(u)&&(t.asg===u.id||(t.collab||[]).includes(u.id)||(u.role==='head'&&u.dept===t.dept))}
-function myKeys(u){u=u||curU();const k=['u:'+u.id];if(['exec','sup','admin'].includes(u.role))k.push(u.role);if(u.role==='auditor')k.push('aud');if(u.role==='head')k.push('dept:'+u.dept);if(u.role==='board'||u.role==='donor')k.push('stk','stk:'+(u.role==='donor'?'donors':'board'));return k}
+function canWork(t,u){u=u||curU();if(t.status!=='open')return false;if(u.role==='admin')return true;return isStaff(u)&&(t.asg===u.id||(t.collab||[]).includes(u.id)||(u.role==='head'&&uDepts(u).includes(t.dept)))}
+function myKeys(u){u=u||curU();const k=['u:'+u.id];if(['exec','sup','admin'].includes(u.role))k.push(u.role);if(u.role==='auditor')k.push('aud');if(u.role==='head')uDepts(u).forEach(d=>k.push('dept:'+d));if(u.role==='board'||u.role==='donor')k.push('stk','stk:'+(u.role==='donor'?'donors':'board'));return k}
 function navItems(){
   if(S.role==='stk'){const b=curU().role==='admin'?S.aud!=='donors':curU().role==='board';return [['board','التقرير الشهري','P-01']].concat(b?[['decisions','قرارات المجلس','P-03']]:[['survey','تقييم التنفيذ','P-04']]).concat([['boardarch','أرشيف التقارير','P-02']])}
   return NAV[S.role];
@@ -2340,6 +2344,9 @@ renderChrome=function(view){
   const isAdm=me.role==='admin'&&(!FB.on||(FB.member&&FB.member.role==='admin'));
   w.hidden=!isAdm;
   if(isAdm) w.innerHTML=`عرض بصفة <select id="viewAs" style="max-width:220px">${VIEW_AS().map(([v,t])=>`<option value="${v}" ${v===curViewAs()?'selected':''}>${t}</option>`).join('')}</select>`;
+  let md=document.getElementById('myDeptWrap'); const ds=me.role==='head'&&S.role==='dept'?uDepts(me):[];
+  if(!md){md=document.createElement('label');md.id='myDeptWrap';md.className='ctl';md.htmlFor='myDept';wh.parentNode.insertBefore(md,wh)}
+  md.hidden=ds.length<2; if(ds.length>1) md.innerHTML=`الإدارة <select id="myDept">${ds.map(d=>`<option value="${d}" ${d===S.dept?'selected':''}>${esc(deptName(d))}</option>`).join('')}</select>`;
   if(FB.on&&FB.user) wh.innerHTML=`${esc(me.name)} · ${ROLE7_NAME[me.role]} <button class="btn" data-act="pw-change">كلمة المرور</button> <button class="btn" data-act="fb-out">خروج</button>`;
 };
 function setViewAs(v){const [r,x]=v.split(':');S.role=r;if(r==='dept')S.dept=x;if(r==='stk')S.aud=x;FB.viewAs={role:r,dept:r==='dept'?x:null,aud:r==='stk'?x:null};location.hash='';render()}
@@ -2385,20 +2392,27 @@ const REAL_ORG=[ORG_HEAD,
  ['نواف ضيف الله القرني','مدير الموارد البشرية','الموارد البشرية والشؤون الإدارية','مسؤول إدارة','عثمان حسين حكمي','NawafAlQarni@alejabiah.org.sa'],
  ['مشاري حاتم الشطيري','مدير التميز المؤسسي','التميز المؤسسي','مسؤول إدارة','عثمان حسين حكمي','M-alshtari@alejabiah.org.sa'],
  ['فارس سبتي الغامدي','مدير إدارة التطوع','إدارة التطوع','مسؤول إدارة','عثمان حسين حكمي','fa-Algamdi@alejabiah.org.sa'],
- ['عبدالعزيز بن حمزة الغامدي','مدير الإدارة المالية','الإدارة المالية','مسؤول إدارة','عثمان حسين حكمي','az-alGhamdi@alejabiah.org.sa'],
+ ['عبدالعزيز بن حمزة الغامدي','مدير الإدارة المالية','الإدارة المالية، تنمية الموارد المالية','مسؤول إدارة','عثمان حسين حكمي','az-alGhamdi@alejabiah.org.sa'],
  ['محمد يحيى حكمي','أخصائي تقنية','إدارة المشاريع والبرامج','موظف','بندر محسن الحارثي','Muhammad-HK@alejabiah.org.sa'],
- ['أمجد عبدالله الشهابي','أخصائي إدارة المشاريع الاحترافية','إدارة المشاريع والبرامج','موظف','بندر محسن الحارثي','Amjad.sh@alejabiah.org.sa']];
+ ['أمجد عبدالله الشهابي','أخصائي إدارة المشاريع الاحترافية','الاتصال المؤسسي، مكتب إدارة المشاريع','مسؤول إدارة','بندر محسن الحارثي','Amjad.sh@alejabiah.org.sa']];
 function applyRealOrg(){
   if(S.settings.orgReal) return false;
   const r=importOrg(REAL_ORG,{silent:true}); if(!r) return false;
   const a=uById('u_admin'); if(a&&a.demo){a.name='مدير النظام';a.title='حساب إدارة المنصة';a.demo=false}
   S.settings.orgReal=new Date().toISOString(); return true;
 }
+// بداية نظيفة (طلب الجمعية، ديسمبر 2026): حذف المهام والشواهد التجريبية وما يتفرع عنها، مرة واحدة على قاعدة البيانات الحية
+function applyCleanStart(){
+  if(S.settings.cleanStart) return false;
+  S.tasks=[]; S.recur=[]; S.ev=[]; S.reqs=[]; S.notifs=[]; S.imports=[];
+  S.settings.cleanStart=new Date().toISOString(); log('بداية نظيفة','المهام والشواهد','حُذفت المهام والشواهد التجريبية'); return true;
+}
 function migrateV4(){
   let ch=false; const st=S.settings.storage||(S.settings.storage={root:'شواهد مَسار 2026',order:'dept',naming:'code'});
   if(st.provider!=='sharepoint'){st.provider='sharepoint';ch=true} if(st.clientId||st.driveId){delete st.clientId;delete st.driveId;ch=true}
   if(!S.users.some(u=>u.role==='auditor')){S.users.push({id:'u_aud1',name:'سلمان القحطاني',title:'المراجع الداخلي',role:'auditor',dept:'',manager:'',email:'',active:true,demo:true});ch=true}
   if(FB.on&&curU().role==='admin'&&applyRealOrg()) ch=true;
+  if(FB.on&&curU().role==='admin'&&applyCleanStart()) ch=true;
   if(!FB.on||['admin','exec'].includes(curU().role)) if(ensureYearDist()) ch=true;
   return ch;
 }
@@ -2432,7 +2446,7 @@ VIEWS.accounts=()=>{
    <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="#org">الهيكل التنظيمي</a>${none.length?`<button class="btn pri" data-act="acct-all">إنشاء حسابات لكل من ليس له حساب (${N(none.length)})</button>`:''}</div></div>
   ${FB.on?'':'<div class="warnbox"><b>وضع التجربة:</b> المنصة مفتوحة من ملف محلي، فالحسابات تُنشأ هنا شكليًا فقط. من الرابط المنشور تُنشأ حسابات فعلية في Firebase.</div>'}
   <div class="stats"><div class="stat"><span class="v">${N(S.users.filter(u=>u.acct).length)}</span><span class="l">لهم حساب</span></div><div class="stat"><span class="v" style="color:var(--over)">${N(none.length)}</span><span class="l">بلا حساب</span></div><div class="stat"><span class="v">${N(S.users.filter(u=>u.email).length)}</span><span class="l">أدخلوا بريدهم الرسمي</span></div></div>
-  <div class="card"><h2>المستخدمون</h2><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الدور</th><th>الإدارة</th><th>اسم المستخدم</th><th>البريد الرسمي</th><th>الحالة</th><th></th></tr></thead><tbody>${list.map(u=>`<tr><td><b>${esc(u.name)}</b><span class="sub">${esc(u.title||'')}</span></td><td>${ROLE7_NAME[u.role]}</td><td>${u.dept?deptName(u.dept):'—'}</td><td class="num" dir="ltr">${esc(u.login||'—')}</td><td class="num" dir="ltr">${esc(u.email||'—')}</td>
+  <div class="card"><h2>المستخدمون</h2><div class="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الدور</th><th>الإدارة</th><th>اسم المستخدم</th><th>البريد الرسمي</th><th>الحالة</th><th></th></tr></thead><tbody>${list.map(u=>`<tr><td><b>${esc(u.name)}</b><span class="sub">${esc(u.title||'')}</span></td><td>${ROLE7_NAME[u.role]}</td><td>${u.dept?uDepts(u).map(deptName).join('، '):'—'}</td><td class="num" dir="ltr">${esc(u.login||'—')}</td><td class="num" dir="ltr">${esc(u.email||'—')}</td>
    <td>${u.active===false?'<span class="pill e-returned">موقوف</span>':u.acct?(u.email?'<span class="pill e-accepted">مفعّل</span>':'<span class="pill e-submitted">بانتظار أول دخول</span>'):'<span class="pill e-due">بلا حساب</span>'}</td>
    <td>${u.active===false?'':u.acct?`<button class="btn" data-act="acct-reset" data-id="${u.id}">إعادة تعيين كلمة المرور</button>`:`<button class="btn pri" data-act="acct-one" data-id="${u.id}">إنشاء حساب</button>`}</td></tr>`).join('')}</tbody></table></div>
   <p class="note" style="margin:12px 0 0">لإضافة موظفين جدد دفعة واحدة: استورد قالب الهيكل التنظيمي من صفحة «الهيكل التنظيمي»، ثم اضغط «إنشاء حسابات لكل من ليس له حساب» ونزّل ملف بيانات الدخول. إيقاف المستخدم من الهيكل يمنعه من الدخول فورًا.</p></div>`;
@@ -2507,7 +2521,7 @@ document.addEventListener('submit',async ev=>{
   if(f.id==='pwForm'){const er=pwCheck(); if(er){showErr(er);return}
     try{if(FB.on&&FB.user) await FB.user.updatePassword(document.getElementById('pw1').value); closeModal(); toast('تغيّرت كلمة المرور.')}catch(e){showErr(authMsg(e))}}
 });
-document.addEventListener('change',ev=>{if(ev.target.id==='viewAs') setViewAs(ev.target.value)});
+document.addEventListener('change',ev=>{if(ev.target.id==='viewAs') setViewAs(ev.target.value); if(ev.target.id==='myDept'){S.dept=ev.target.value;location.hash='';render()}});
 
 function setUser(id){const u=uById(id);if(!u)return;S.uid=id;S.role=VIEW_OF[u.role];if(u.dept)S.dept=u.dept;S.aud=u.role==='donor'?'donors':'board';save();location.hash='';render()}
 document.getElementById('userSel').onchange=e=>setUser(e.target.value);
