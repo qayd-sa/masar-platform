@@ -1,6 +1,6 @@
 # منصة مَسار
 
-منصة متابعة الخطة التشغيلية والمهام لجمعية التنمية الإيجابية. واجهة عربية في ملف واحد (`index.html`) منشورة على GitHub Pages، وقاعدة بيانات Firebase (Firestore)، وخادم صغير (Firebase Functions) يرفع الشواهد إلى SharePoint ويرسل الإشعارات بالبريد عبر Microsoft 365.
+منصة متابعة الخطة التشغيلية والمهام لجمعية التنمية الإيجابية. واجهة عربية في ملف واحد (`index.html`) منشورة على GitHub Pages، وقاعدة بيانات Firebase (Firestore)، وخادم صغير مجاني (Cloudflare Worker) يرفع الشواهد إلى SharePoint ويرسل الإشعارات بالبريد عبر Microsoft 365.
 
 - الرابط: https://qayd-sa.github.io/masar-platform/
 - مشروع Firebase: `masar-platform-12046` (Firestore في الدمام me-central2)
@@ -27,25 +27,43 @@
 ## الشواهد على SharePoint
 - الموظف يرفع الشاهد من المنصة ولا يرى رابط SharePoint. الخادم يحفظه في `المجلد الجذر/الإدارة/الشهر/`.
 - مدير النظام فقط يفتح الملفات (زر «فتح في SharePoint» أو من SharePoint مباشرة).
-- حتى 7 ميغابايت يُرفع عبر الخادم، والأكبر (حتى 250) عبر جلسة رفع مؤقتة.
+- حتى 4 ميغابايت يُرفع عبر الخادم، والأكبر (حتى 250) عبر جلسة رفع مؤقتة.
 
-## تشغيل الخادم (مرة واحدة)
-1. **Firebase ← Upgrade ← Blaze** (يتطلب بطاقة دفع؛ الاستخدام المتوقع ضمن الحصة المجانية غالبًا).
-2. **Microsoft Entra ID** (entra.microsoft.com) بحساب مدير Microsoft 365:
+## تشغيل الخادم (مرة واحدة، مجانًا)
+الخادم ملف واحد `worker/worker.js` يعمل على الخطة المجانية لـ Cloudflare Workers (100 ألف طلب يوميًا، بلا بطاقة). Firebase يبقى على الخطة المجانية (Spark).
+
+1. **Microsoft Entra ID** (entra.microsoft.com) بحساب مدير Microsoft 365:
    - App registrations ← New registration ← الاسم `Masar Platform` ← حساب في هذا المستأجر فقط.
    - API permissions ← Microsoft Graph ← **Application permissions**: `Sites.ReadWrite.All` و`Mail.Send` ← **Grant admin consent**.
    - Certificates & secrets ← New client secret (انسخ القيمة فورًا).
    - انسخ Directory (tenant) ID وApplication (client) ID.
    - (موصى به) قيّد `Mail.Send` على صندوق الإرسال فقط عبر Application Access Policy في Exchange Online.
-3. في SharePoint: موقع للجمعية (مثل `/sites/masar`) ومكتبة مستندات للشواهد، وصندوق بريد للإرسال (مثل noreply@...).
-4. من [Google Cloud Shell](https://shell.cloud.google.com) (لا يحتاج تثبيت شيء):
-   ```bash
-   git clone https://github.com/qayd-sa/masar-platform && cd masar-platform
-   npx -y firebase-tools@13 login --no-localhost
-   ./deploy.sh
-   ```
-   يسألك السكربت عن القيم، ويُخزَّن الـ Client secret في Secret Manager ولا يُكتب في الكود.
-5. افتح المنصة ← التخزين والأرشفة ← «اختبار الاتصال».
+2. في SharePoint: موقع للجمعية (مثل `/sites/masar`) ومكتبة مستندات للشواهد، وصندوق بريد للإرسال (مثل noreply@...).
+3. **Cloudflare** (dash.cloudflare.com، حساب مجاني):
+   - Workers & Pages ← Create ← Worker ← الاسم `masar-api` ← Deploy ← Edit code ← الصق محتوى `worker/worker.js` ← Deploy.
+   - Settings ← Variables and Secrets، أضف:
+
+     | الاسم | النوع | القيمة |
+     |---|---|---|
+     | `FB_PROJECT` | Text | `masar-platform-12046` |
+     | `MS_TENANT_ID` | Text | Directory (tenant) ID |
+     | `MS_CLIENT_ID` | Text | Application (client) ID |
+     | `SP_SITE_URL` | Text | مثل `https://org.sharepoint.com/sites/masar` |
+     | `SP_LIBRARY` | Text | اسم مكتبة المستندات (اختياري) |
+     | `MAIL_SENDER` | Text | مثل `noreply@org.sa` |
+     | `APP_URL` | Text | `https://qayd-sa.github.io/masar-platform/` |
+     | `ALLOWED_ORIGIN` | Text | `https://qayd-sa.github.io` |
+     | `MS_CLIENT_SECRET` | **Secret** | قيمة Client secret |
+     | `GOOGLE_SA` | **Secret** (اختياري) | مفتاح حساب خدمة Firebase (JSON) لتفعيل إعادة تعيين كلمات المرور من المنصة |
+   - انسخ رابط الـ Worker (مثل `https://masar-api.xxxx.workers.dev`) وثبّته في `index.html` في الثابت `API_URL`.
+   - بديل بسطر الأوامر: `cd worker && npx wrangler deploy` ثم `npx wrangler secret put MS_CLIENT_SECRET`.
+4. افتح المنصة ← التخزين والأرشفة ← «اختبار الاتصال».
+
+### كيف يعمل
+- كل طلب يحمل رمز دخول Firebase للمستخدم؛ يتحقق الخادم من توقيعه، ثم يقرأ عضويته من Firestore **بصلاحية المستخدم نفسه** فتنطبق قواعد الأمان.
+- البريد: بعد حفظ أي تغيير يرسل المتصفح الإشعارات الجديدة للخادم، فيتأكد أنها محفوظة فعلًا وحديثة (30 دقيقة) قبل الإرسال، ولا يكرر الرسالة نفسها.
+- رابط الخادم مثبّت في الكود لا في البيانات المشتركة، حتى لا يمكن تحويل رموز الدخول إلى خادم آخر.
+- دون `GOOGLE_SA` تعمل المنصة كاملة عدا إعادة تعيين كلمة المرور؛ وبديلها حذف المستخدم من Firebase Authentication وإنشاء حساب جديد له.
 
 ## الأمان
 - قواعد Firestore (`firestore.rules`): القراءة والكتابة للأعضاء المفعّلين فقط، وقائمة الأعضاء يعدّلها مدير النظام، والمستخدم يعدّل فقط كلمة مروره المؤقتة وبريده الرسمي.
@@ -54,5 +72,5 @@
 
 ## الاختبارات
 ```bash
-npm i playwright && node tests/permissions.test.js && node tests/v4.test.js
+npm i playwright && node tests/permissions.test.js && node tests/v4.test.js && node tests/worker.test.mjs
 ```
