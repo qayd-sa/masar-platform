@@ -1,8 +1,12 @@
 /* خادم منصة مَسار على Cloudflare Workers (الخطة المجانية):
    رفع الشواهد إلى SharePoint، وإشعارات البريد عبر Microsoft 365، وإعادة تعيين كلمات المرور.
    ملف واحد بلا مكتبات، يمكن لصقه في محرر Cloudflare مباشرة.
-   المتغيرات (Settings ← Variables): FB_PROJECT, MS_TENANT_ID, MS_CLIENT_ID, SP_SITE_URL, SP_LIBRARY, MAIL_SENDER, APP_URL, ALLOWED_ORIGIN
-   الأسرار (Secret): MS_CLIENT_SECRET، واختياريًا GOOGLE_SA (مفتاح حساب خدمة Firebase بصيغة JSON لإعادة تعيين كلمات المرور). */
+   وضعان للدخول والبيانات:
+   - Microsoft (الأساسي): الدخول بحساب Microsoft 365 (Entra ID)، والبيانات في ملف على SharePoint، والصلاحيات يفرضها هذا الخادم.
+   - Firebase (السابق): يبقى مدعومًا حتى يكتمل الانتقال.
+   المتغيرات (Settings ← Variables): MS_TENANT_ID, MS_CLIENT_ID, MS_SPA_CLIENT_ID (اختياري), SP_SITE_URL, SP_LIBRARY, DATA_FOLDER (اختياري),
+     ADMIN_EMAILS, MAIL_SENDER, APP_URL, ALLOWED_ORIGIN, FB_PROJECT (لوضع Firebase فقط)
+   الأسرار (Secret): MS_CLIENT_SECRET، واختياريًا GOOGLE_SA (لوضع Firebase فقط). */
 
 const UPLOADERS = ['admin', 'exec', 'sup', 'head', 'member'];
 const MAX_DIRECT = 4 * 1048576;
@@ -54,6 +58,8 @@ async function fsGet(env, idTok, path, fields) {
 }
 async function caller(req, env) {
   const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const pre = jparse(new TextDecoder().decode(b64url(String(tok).split('.')[1] || ''))) || {};
+  if (!/^https:\/\/securetoken\.google\.com\//.test(String(pre.iss || ''))) return msCaller(tok, env);
   const claims = await verifyIdToken(tok, env.FB_PROJECT);
   const email = claims.email.toLowerCase();
   const m = await fsGet(env, tok, 'members/' + encodeURIComponent(email));
@@ -91,6 +97,201 @@ async function spDrive(env) {
 const clean = x => String(x || '').replace(/["*:<>?\/\\|#%]/g, '-').replace(/\s+/g, ' ').trim().replace(/^\.+|\.+$/g, '').slice(0, 120) || '_';
 const spPath = (parts, name) => [...(parts || []).map(clean), clean(name)].map(encodeURIComponent).join('/');
 const session = (env, s, path) => graph(env, `/drives/${s.drive}/root:/${path}:/createUploadSession`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ item: { '@microsoft.graph.conflictBehavior': 'rename' } }) });
+
+/* ---------- وضع Microsoft: التحقق من دخول Entra ID ---------- */
+let msKeys = { keys: null, exp: 0, tenant: '' };
+async function entraKeys(env) {
+  if (msKeys.keys && msKeys.tenant === env.MS_TENANT_ID && Date.now() < msKeys.exp) return msKeys.keys;
+  const r = await fetch(`https://login.microsoftonline.com/${env.MS_TENANT_ID}/discovery/v2.0/keys`);
+  if (!r.ok) fail('unavailable', 'تعذّر جلب مفاتيح Microsoft.', 503);
+  msKeys = { keys: (await r.json()).keys, exp: Date.now() + 3600 * 1000, tenant: env.MS_TENANT_ID };
+  return msKeys.keys;
+}
+async function verifyMsToken(tok, env) {
+  if (!env.MS_TENANT_ID) fail('failed-precondition', 'إعدادات Microsoft ناقصة في الخادم.', 500);
+  const p = String(tok || '').split('.'); if (p.length !== 3) fail('unauthenticated', 'سجّل الدخول أولًا.', 401);
+  const h = jparse(new TextDecoder().decode(b64url(p[0]))), c = jparse(new TextDecoder().decode(b64url(p[1])));
+  if (!h || !c || h.alg !== 'RS256') fail('unauthenticated', 'رمز دخول غير صالح.', 401);
+  const jwk = (await entraKeys(env)).find(k => k.kid === h.kid); if (!jwk) fail('unauthenticated', 'رمز دخول غير معروف.', 401);
+  const key = await crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64url(p[2]), enc.encode(p[0] + '.' + p[1]));
+  const now = Date.now() / 1000, aud = env.MS_SPA_CLIENT_ID || env.MS_CLIENT_ID;
+  const email = String(c.email || c.preferred_username || c.upn || '').toLowerCase();
+  if (!ok || c.aud !== aud || c.tid !== env.MS_TENANT_ID || c.iss !== `https://login.microsoftonline.com/${env.MS_TENANT_ID}/v2.0`
+      || !(c.exp > now) || !(c.nbf === undefined || c.nbf <= now + 300) || !email.includes('@'))
+    fail('unauthenticated', 'انتهت الجلسة. ادخل مرة أخرى.', 401);
+  return { ...c, email };
+}
+
+/* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId'];
+const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
+let stCache = { etag: null, data: null };
+async function loadState(env) {
+  const s = await spDrive(env);
+  const r = await fetch(`https://graph.microsoft.com/v1.0/drives/${s.drive}/root:/${dataPath(env)}`, { headers: { Authorization: 'Bearer ' + await graphToken(env) } });
+  if (r.status === 404) return { etag: null, data: null };
+  if (!r.ok) fail('unavailable', 'تعذّر قراءة البيانات من SharePoint (' + r.status + ').', 503);
+  const meta = await r.json();
+  if (stCache.etag !== meta.eTag) {
+    const c = await fetch(meta['@microsoft.graph.downloadUrl']);
+    if (!c.ok) fail('unavailable', 'تعذّر تنزيل البيانات من SharePoint.', 503);
+    stCache = { etag: meta.eTag, data: jparse(await c.text()) || {} };
+  }
+  return { etag: stCache.etag, data: stCache.data };
+}
+// يكتب الملف بشرط أنه لم يتغير منذ قراءته (If-Match)، فلا تضيع تعديلات مستخدم آخر
+async function storeState(env, data, etag) {
+  const s = await spDrive(env), body = JSON.stringify(data);
+  const r = await fetch(`https://graph.microsoft.com/v1.0/drives/${s.drive}/root:/${dataPath(env)}:/content`, { method: 'PUT',
+    headers: { Authorization: 'Bearer ' + await graphToken(env), 'Content-Type': 'application/json', ...(etag ? { 'If-Match': etag } : { 'If-None-Match': '*' }) }, body });
+  if (r.status === 412 || r.status === 409) return null;
+  if (!r.ok) fail('unavailable', 'تعذّر حفظ البيانات في SharePoint (' + r.status + ').', 503);
+  const j = await r.json(); stCache = { etag: j.eTag, data }; return j.eTag;
+}
+async function msCaller(tok, env) {
+  const claims = await verifyMsToken(tok, env), email = claims.email;
+  const st = await loadState(env), users = (st.data && st.data.users) || [];
+  let u = users.find(x => x && x.active !== false && String(x.email || '').toLowerCase() === email);
+  const admins = String(env.ADMIN_EMAILS || '').toLowerCase().split(',').map(x => x.trim()).filter(Boolean);
+  if (!u && admins.includes(email)) u = users.find(x => x && x.role === 'admin' && x.active !== false) || { id: 'u_admin', role: 'admin', name: email };
+  if (!u) fail('permission-denied', 'لا يوجد حساب في المنصة مرتبط بهذا البريد. تواصل مع مدير النظام.', 403);
+  return { ms: true, tok, email, role: u.role, uid: u.id, name: u.name, st };
+}
+
+/* ---------- الصلاحيات على الخادم ---------- */
+const STAFF = ['admin', 'exec', 'sup', 'head', 'member'];
+const WRITE = {
+  admin: KEYS,
+  exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
+  sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
+  head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports'].includes(k)),
+  member: ['tasks', 'reqs', 'ev', 'notifs', 'audit', 'nextId', 'tId', 'qId'],
+  board: ['decisions', 'tasks', 'notifs', 'audit', 'nextId', 'tId', 'dId'],
+  donor: ['surveys', 'notifs', 'audit', 'nextId'],
+  auditor: ['tasks', 'notifs', 'audit'],
+};
+// ما لا تراه الأدوار الخارجية (المجلس والمانحون)
+const HIDE = { board: ['audit', 'imports', 'reqs', 'changes'], donor: ['audit', 'imports', 'reqs', 'changes'] };
+function readView(me, data) {
+  const out = {}; const hide = HIDE[me.role] || [];
+  for (const k of KEYS) if (data && data[k] !== undefined && !hide.includes(k)) out[k] = data[k];
+  if (hide.length && Array.isArray(out.users))
+    out.users = out.users.map(u => u && u.id === me.uid ? u : { id: u.id, name: u.name, title: u.title, role: u.role, dept: u.dept, depts: u.depts, manager: u.manager, active: u.active });
+  return out;
+}
+const uDepts = u => u ? [u.dept, ...(u.depts || [])].filter(Boolean) : [];
+function subTree(users, id) { const out = []; const walk = m => users.filter(u => u.manager === m && u.active !== false).forEach(u => { if (!out.includes(u.id)) { out.push(u.id); walk(u.id); } }); walk(id); return out; }
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const without = (o, ks) => { const c = { ...o }; ks.forEach(k => delete c[k]); return c; };
+function headScope(me, users, t) { const u = users.find(x => x.id === me.uid); return !!t && (uDepts(u).includes(t.dept) || t.asg === me.uid || subTree(users, me.uid).includes(t.asg)); }
+const ownTask = (me, t) => !!t && (t.asg === me.uid || (t.collab || []).includes(me.uid) || (t.sup || []).includes(me.uid));
+function canItem(me, users, k, old, it) {
+  const r = me.role; if (r === 'admin') return true;
+  const create = !old, del = !it;
+  if (del) return ['exec'].includes(r) && !['decisions', 'surveys'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports'].includes(k));
+  switch (k) {
+    case 'tasks':
+      if (r === 'exec' || r === 'sup') return true;
+      if (r === 'head') return create ? headScope(me, users, it) : headScope(me, users, old) && headScope(me, users, it);
+      if (r === 'member') return !create && ownTask(me, old) && ['asg', 'dept', 'due', 'src', 'rec', 'rk'].every(f => same(old[f], it[f]));
+      if (r === 'board') return create && it.src === 'board';
+      if (r === 'auditor') return !create && same(without(old, ['notes', 'hist']), without(it, ['notes', 'hist']))
+        && same((it.notes || []).slice(0, (old.notes || []).length), old.notes || []) && (it.notes || []).slice((old.notes || []).length).every(n => n && n.by === me.uid);
+      return false;
+    case 'reqs':
+      if (r === 'exec') return true;
+      if (create) return STAFF.includes(r) && (r === 'sup' || it.by === me.uid);
+      if (r === 'head') return old.by === me.uid || old.appr === me.uid || old.appr === 'self' && headScope(me, users, { dept: '', asg: old.by });
+      if (r === 'member') return old.by === me.uid && old.status === it.status;
+      return false;
+    case 'decisions': return r === 'board' && it.by === me.uid && (create || old.by === me.uid);
+    case 'surveys': return r === 'donor' && it.by === me.uid && (create || old.by === me.uid);
+    case 'ev': return ['exec', 'sup'].includes(r) || (create && ['head', 'member'].includes(r));
+    case 'acts': case 'changes': case 'recur': {
+      if (['exec', 'sup'].includes(r)) return true;
+      const u = users.find(x => x.id === me.uid);
+      return r === 'head' && uDepts(u).includes((it || old).dept) && (create || uDepts(u).includes(old.dept)) && (k !== 'changes' || create || same(old.status, it.status));
+    }
+    case 'reports': case 'snapshots': return ['exec', 'sup'].includes(r);
+    default: return ['exec', 'sup'].includes(r);
+  }
+}
+// تكرار المهام الآلية (المتكررة وتوزيع السنة) من أكثر من جهاز
+function duplicate(k, arr, it) {
+  if (k !== 'tasks') return false;
+  if (it.rk) return arr.some(t => t && t.rk === it.rk);
+  if (it.src === 'dist') return arr.some(t => t && t.src === 'dist' && t.dept === it.dept && t.year === it.year);
+  return false;
+}
+const COUNTER = { T: 'tId', Q: 'qId', BD: 'dId', E: 'nextId' };
+function freshId(out, k, id) {
+  const m = /^([A-Z]+)(\d+)$/.exec(id); if (!m) return id + '_' + Date.now().toString(36);
+  const nums = (out[k] || []).map(x => (new RegExp('^' + m[1] + '(\\d+)$').exec(x && x.id || '') || [])[1]).filter(Boolean).map(Number);
+  const n = Math.max(+m[2], ...nums) + 1; if (COUNTER[m[1]]) out[COUNTER[m[1]]] = Math.max(+out[COUNTER[m[1]]] || 0, n + 1);
+  return m[1] + n;
+}
+const nKey = n => n && JSON.stringify([n.at, n.t, n.to]);
+// يطبّق تعديلات المستخدم على أحدث نسخة من البيانات، ويتجاهل ما ليس من صلاحيته
+function applyOps(me, data, ops) {
+  const out = JSON.parse(JSON.stringify(data || {})), ignored = [], idMap = {}, W = WRITE[me.role] || [];
+  const users = out.users || [];
+  const list = (Array.isArray(ops) ? ops : []).filter(o => o && KEYS.includes(o.k)).sort((a, b) => KEYS.indexOf(a.k) - KEYS.indexOf(b.k));
+  for (const op of list) {
+    const k = op.k;
+    if (!W.includes(k)) { ignored.push(k); continue; }
+    if ('set' in op) {
+      const cur = out[k];
+      if (typeof op.set === 'number' && (typeof cur === 'number' || cur === undefined)) out[k] = Math.max(+cur || 0, op.set);
+      else if (me.role === 'admin') out[k] = op.set;
+      else ignored.push(k);
+      continue;
+    }
+    const arr = Array.isArray(out[k]) ? out[k].slice() : [];
+    if (op.up || op.del) {
+      for (const id of op.del || []) {
+        const i = arr.findIndex(x => x && x.id === id); if (i < 0) continue;
+        if (canItem(me, users, k, arr[i], null)) arr.splice(i, 1); else ignored.push(k + ':' + id);
+      }
+      for (let it of op.up || []) {
+        if (!it || typeof it !== 'object' || typeof it.id !== 'string') continue;
+        let i = arr.findIndex(x => x && x.id === it.id);
+        const isNew = (op.new || []).includes(it.id);
+        if (isNew && duplicate(k, arr, it)) continue;
+        if (isNew && i >= 0) { const nid = freshId(out, k, it.id); idMap[it.id] = nid; it = { ...it, id: nid }; i = -1; }
+        const old = i >= 0 ? arr[i] : null;
+        if (canItem(me, users, k, old, it)) { if (old) arr[i] = it; else arr.push(it); } else ignored.push(k + ':' + it.id);
+      }
+      out[k] = arr; continue;
+    }
+    // مصفوفات بلا معرّف: الإشعارات وسجل التدقيق وسجل الاستيراد
+    const add = (op.add || []).filter(x => x && typeof x === 'object'), rm = (op.rm || []).filter(x => x && typeof x === 'object');
+    if (me.role === 'admin' && k !== 'notifs') {
+      for (const x of rm) { const i = arr.findIndex(y => same(y, x)); if (i >= 0) arr.splice(i, 1); }
+      arr.push(...add); out[k] = arr; continue;
+    }
+    if (k === 'notifs') {
+      const used = new Set();
+      for (const x of rm) {   // التعليم كمقروء: يضيف المستخدم نفسه إلى readBy فقط
+        const y = add.find((a, j) => !used.has(j) && nKey(a) === nKey(x) && (used.add(j), true));
+        if (!y) { if (me.role === 'admin') { const i = arr.findIndex(z => nKey(z) === nKey(x)); if (i >= 0) arr.splice(i, 1); } else ignored.push('notifs:rm'); continue; }
+        const s = arr.find(z => nKey(z) === nKey(x)); if (!s) continue;
+        if ((y.readBy || []).includes(me.uid) && !(s.readBy || []).includes(me.uid)) s.readBy = [...(s.readBy || []), me.uid];
+      }
+      add.forEach((x, j) => {
+        if (used.has(j)) return;
+        if (arr.some(z => nKey(z) === nKey(x))) return;
+        const link = x.link && x.link.task && idMap[x.link.task] ? { ...x.link, task: idMap[x.link.task] } : x.link || null;
+        arr.push({ to: String(x.to || ''), t: String(x.t || ''), at: String(x.at || ''), readBy: [], link, by: me.uid });
+      });
+      out[k] = arr.slice(-3000); continue;
+    }
+    if (rm.length && !['exec'].includes(me.role)) ignored.push(k + ':rm');
+    else for (const x of rm) { const i = arr.findIndex(y => same(y, x)); if (i >= 0) arr.splice(i, 1); }
+    arr.push(...add); out[k] = arr;
+  }
+  return { data: out, ignored, idMap };
+}
 
 /* ---------- حساب خدمة Google (اختياري) لإعادة تعيين كلمات المرور ---------- */
 let gsa = { v: null, exp: 0 };
@@ -150,6 +351,7 @@ const OPS = {
   },
   async resetPassword(req, env, me) {
     if (me.role !== 'admin') fail('permission-denied', 'من صلاحية مدير النظام.', 403);
+    if (me.ms) fail('failed-precondition', 'الدخول بحساب Microsoft: كلمة المرور تُدار من Microsoft 365.', 400);
     const { login, password } = await req.json();
     if (!login || !password || password.length < 8) fail('invalid-argument', 'بيانات ناقصة.');
     const email = login.includes('@') ? login.toLowerCase() : `${login.toLowerCase()}@${env.FB_PROJECT}.firebaseapp.com`;
@@ -162,9 +364,46 @@ const OPS = {
     await fetch(fsBase(env) + 'members/' + encodeURIComponent(email) + '?updateMask.fieldPaths=mustChange', { method: 'PATCH', headers: { Authorization: 'Bearer ' + me.tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { mustChange: { booleanValue: true } } }) });
     return { ok: true };
   },
-  async health(req, env) {
+  async health(req, env, me) {
     let s = null; try { s = (await spDrive(env)).name; } catch (e) { s = null; }
-    return { site: s, mail: env.MAIL_SENDER || null, reset: !!env.GOOGLE_SA };
+    return { site: s, mail: env.MAIL_SENDER || null, reset: !!env.GOOGLE_SA && !me.ms, mode: me.ms ? 'microsoft' : 'firebase' };
+  },
+  /* --- وضع Microsoft: الجلسة والبيانات --- */
+  async session(req, env, me) {
+    if (!me.ms) fail('failed-precondition', 'هذه العملية لوضع Microsoft.', 400);
+    return { email: me.email, role: me.role, uid: me.uid, name: me.name, empty: !me.st.data };
+  },
+  async state(req, env, me) {
+    if (!me.ms) fail('failed-precondition', 'هذه العملية لوضع Microsoft.', 400);
+    const { etag } = await req.json().catch(() => ({}));
+    if (etag && etag === me.st.etag) return { same: true, etag };
+    return { etag: me.st.etag, data: me.st.data ? readView(me, me.st.data) : null };
+  },
+  async save(req, env, me) {
+    if (!me.ms) fail('failed-precondition', 'هذه العملية لوضع Microsoft.', 400);
+    const { ops } = await req.json();
+    for (let n = 0; n < 4; n++) {
+      const st = n ? await loadState(env) : me.st;
+      if (!st.data) fail('failed-precondition', 'لم تُهيّأ البيانات بعد. يدخل مدير النظام أولًا.', 409);
+      const r = applyOps(me, st.data, ops);
+      if (same(r.data, st.data)) return { etag: st.etag, ignored: r.ignored, idMap: r.idMap, data: readView(me, st.data) };
+      const etag = await storeState(env, r.data, st.etag);
+      if (etag) return { etag, ignored: r.ignored, idMap: r.idMap, data: readView(me, r.data) };
+    }
+    fail('aborted', 'تعارض مع تعديلات متزامنة. أعد المحاولة.', 409);
+  },
+  // نقل البيانات أول مرة (مثلًا من نسخة Firebase المحفوظة في متصفح مدير النظام)
+  async importState(req, env, me) {
+    if (!me.ms || me.role !== 'admin') fail('permission-denied', 'من صلاحية مدير النظام.', 403);
+    const { data, force } = await req.json();
+    if (!data || typeof data !== 'object' || !Array.isArray(data.users)) fail('invalid-argument', 'بيانات غير صالحة.');
+    if (me.st.data && !force) fail('already-exists', 'البيانات موجودة على SharePoint.', 409);
+    const clean = {}; for (const k of KEYS) if (data[k] !== undefined) clean[k] = data[k];
+    if (!clean.users.some(u => u && u.role === 'admin' && String(u.email || '').toLowerCase() === me.email))
+      fail('invalid-argument', 'يجب أن يكون بريدك مسجّلًا لمستخدم بدور مدير النظام في البيانات قبل نقلها.');
+    const etag = await storeState(env, clean, me.st.data ? me.st.etag : null);
+    if (!etag) fail('aborted', 'تغيّرت البيانات أثناء النقل. أعد المحاولة.', 409);
+    return { etag, data: readView(me, clean) };
   },
   // يرسل المتصفح الإشعارات الجديدة بعد حفظها. يتحقق الخادم أن كل إشعار محفوظ فعلًا في قاعدة البيانات،
   // وأن كاتبه هو المستخدم نفسه صاحب الطلب، ويُذكر اسمه في الرسالة، فلا يمكن انتحال إشعار باسم غيره.
@@ -172,8 +411,11 @@ const OPS = {
     if (!env.MAIL_SENDER) return { sent: 0 };
     const list = ((await req.json()).items || []).slice(0, 50);
     if (!list.length) return { sent: 0 };
-    const st = await fsGet(env, me.tok, 'masar/state', ['notifs', 'users']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
-    const saved = jparse(st.notifs || '[]'), users = jparse(st.users || '[]') || [], cache = typeof caches !== 'undefined' ? caches.default : null;
+    let saved, users;
+    if (me.ms) { const d = (await loadState(env)).data || {}; saved = d.notifs; users = d.users || []; }
+    else { const st = await fsGet(env, me.tok, 'masar/state', ['notifs', 'users']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
+      saved = jparse(st.notifs || '[]'); users = jparse(st.users || '[]') || []; }
+    const cache = typeof caches !== 'undefined' ? caches.default : null;
     const notifs = Array.isArray(saved) ? saved : [];
     const sender = users.find(u => u.id === me.uid);
     const jobs = [];
@@ -204,6 +446,7 @@ function cors(env, req) {
 }
 
 export default {
+  _test: { applyOps, readView, canItem, WRITE },
   async fetch(req, env, ctx) {
     const h = cors(env, req); const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
