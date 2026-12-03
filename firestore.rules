@@ -3,20 +3,47 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // الدخول باسم مستخدم وكلمة مرور (Firebase Auth). العضوية والدور في members/{بريد الدخول}
     function signedIn() { return request.auth != null && request.auth.token.email != null; }
-    function me() { return /databases/$(database)/documents/members/$(request.auth.token.email.lower()); }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function me() { return /databases/$(database)/documents/members/$(myEmail()); }
     function member() { return signedIn() && exists(me()) && get(me()).data.active != false; }
     function role() { return get(me()).data.role; }
+
+    // أقسام البيانات المشتركة (حقول المستند masar/state)
+    function allKeys() {
+      return ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes',
+              'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId'];
+    }
+    // الأقسام التي يحق لكل دور تعديلها. الهيكل والمستخدمون والإعدادات لمدير النظام وحده،
+    // والأدوار الخارجية (المجلس، المانحون، المراجع) تكتب في أقسامها فقط.
+    function writableKeys() {
+      return role() == 'admin' ? allKeys()
+        : role() in ['exec', 'sup', 'head', 'member'] ?
+            ['acts', 'ev', 'tasks', 'recur', 'reqs', 'reports', 'changes', 'notifs', 'audit', 'snapshots',
+             'imports', 'nextId', 'tId', 'rId', 'qId', 'dId']
+        : role() == 'board' ? ['decisions', 'tasks', 'notifs', 'audit', 'nextId', 'tId', 'dId']
+        : role() == 'donor' ? ['surveys', 'notifs', 'audit', 'nextId']
+        : role() == 'auditor' ? ['tasks', 'notifs', 'audit']
+        : [];
+    }
+
     match /members/{email} {
-      allow read: if signedIn() && (request.auth.token.email.lower() == email || (member() && role() == 'admin'));
+      allow read: if signedIn() && (myEmail() == email || (member() && role() == 'admin'));
       allow create, delete: if member() && role() == 'admin';
       // المستخدم يحدّث فقط: تغيير كلمة المرور المؤقتة وبريده الرسمي
       allow update: if member() && (role() == 'admin' ||
-        (request.auth.token.email.lower() == email &&
+        (myEmail() == email &&
          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mustChange', 'officialEmail', 'changedAt']) &&
          request.resource.data.mustChange == false));
     }
     match /masar/state {
-      allow read, write: if member();
+      allow read: if member();
+      // التهيئة الأولى لمدير النظام فقط
+      allow create: if member() && role() == 'admin' && request.resource.data.by == myEmail();
+      // كل تعديل يحمل بريد صاحبه، ولا يمس إلا الأقسام المسموحة لدوره
+      allow update: if member() && request.resource.data.by == myEmail() &&
+        request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(writableKeys().concat(['updatedAt', 'by']));
+      allow delete: if false;
     }
     match /uploads/{id} {
       allow read: if member() && role() == 'admin';

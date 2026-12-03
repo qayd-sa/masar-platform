@@ -1504,7 +1504,7 @@ function approverOf(type,by,target){
 function canDecide(q,u){u=u||curU();if(q.status!=='pending')return false;return q.appr==='exec'?u.role==='exec':q.appr===u.id}
 
 /* --- الإشعارات حسب المستخدم والدور --- */
-function notify(to,t,link){const n={to,t,at:new Date().toISOString(),readBy:[],link:link||null};S.notifs.push(n);if(typeof FB!=='undefined'&&FB.on&&FB.ready&&!S.seeding)MAILQ.push({to,t,at:n.at})}
+function notify(to,t,link){const u=curU();const n={to,t,at:new Date().toISOString(),readBy:[],link:link||null,by:u?u.id:null};S.notifs.push(n);if(typeof FB!=='undefined'&&FB.on&&FB.ready&&!S.seeding)MAILQ.push({to,t,at:n.at})}
 function myKeys(u){u=u||curU();const k=['u:'+u.id];if(['exec','sup','admin'].includes(u.role))k.push(u.role);if(u.role==='head')uDepts(u).forEach(d=>k.push('dept:'+d));if(u.role==='board'||u.role==='donor')k.push('stk','stk:'+(u.role==='donor'?'donors':'board'));return k}
 function myNotifs(){const k=myKeys();return S.notifs.filter(n=>k.includes(n.to))}
 const isRead=n=>n.read===true||(n.readBy||[]).includes(S.uid);
@@ -1583,7 +1583,9 @@ async function openEvidence(path){
 }
 
 /* --- Firebase: قاعدة البيانات المشتركة، والدخول باسم مستخدم وكلمة مرور يصدرها مدير النظام --- */
-const FB={on:false,ready:false,user:null,db:null,unsub:null,pushing:false,member:null,denied:false,mustChange:false,viewAs:null};
+const FB={on:false,ready:false,user:null,db:null,unsub:null,pushing:false,member:null,denied:false,mustChange:false,viewAs:null,base:null};
+// مفاتيح لا يعدّلها إلا مدير النظام (تفرضها أيضًا قواعد Firestore)
+const FB_ADMIN_KEYS=['users','settings'];
 const FB_KEYS=['users','acts','ev','tasks','recur','reqs','decisions','surveys','reports','changes','notifs','audit','snapshots','settings','imports','nextId','tId','rId','qId','dId'];
 const FB_DEFAULT={apiKey:'AIzaSyDq9mKLO-rK8P-NW4M1pvkPM8KXzyw5dOU',authDomain:'masar-platform-12046.firebaseapp.com',projectId:'masar-platform-12046',storageBucket:'masar-platform-12046.firebasestorage.app',messagingSenderId:'13801665641',appId:'1:13801665641:web:1befc6a21e26d933eedef8'};
 function fbConfig(){try{const v=localStorage.getItem('masar-fb');if(v==='off')return null;return v?JSON.parse(v):(location.protocol==='https:'?FB_DEFAULT:null)}catch(e){return null}}
@@ -1609,12 +1611,13 @@ async function fbStart(){
         const a=uById(FB.member.uid)||S.users.find(u=>u.role==='admin'); if(!a){FB.denied=true;FB.ready=true;render();return}
         a.login=loginName(user.email); a.acct=a.acct||new Date().toISOString(); a.demo=false; if(FB.member.officialEmail)a.email=FB.member.officialEmail;
         S.uid=a.id; applyViewFor(a); FB.ready=true; save(); render(true); return}
-      const d=doc.data(); FB_KEYS.forEach(k=>{if(d[k]!==undefined)S[k]=JSON.parse(d[k])});
+      const d=doc.data(); FB.base={}; FB_KEYS.forEach(k=>{if(d[k]!==undefined){S[k]=JSON.parse(d[k]);FB.base[k]=d[k]}});
       const me=uById(FB.member.uid);
       if(!me||me.active===false){FB.denied=true;FB.ready=true;render();return}
       S.uid=me.id; applyViewFor(me); FB.ready=true;
       let changed=migrateV4(); if(!me.login||!me.acct){me.login=me.login||loginName(user.email);me.acct=me.acct||new Date().toISOString();changed=true}
       if(FB.member.officialEmail&&me.email!==FB.member.officialEmail){me.email=FB.member.officialEmail;changed=true} if(changed&&me.role!=='donor'&&me.role!=='board') save();
+      if(FB.member.role==='admin') syncOfficialEmails();
       try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} render(true);
     },e=>{FB.denied=true;FB.err=e.message;FB.ready=true;render()});
   });
@@ -1626,9 +1629,21 @@ function applyViewFor(me){
 }
 function fbPush(){
   if(!FB.on||!FB.user||FB.denied||!FB.ready) return;
-  const o={updatedAt:new Date().toISOString(),by:FB.user.email}; FB_KEYS.forEach(k=>o[k]=JSON.stringify(S[k]??null));
-  if(FB.member&&FB.member.role==='admin'){const b=FB.db.batch();S.users.filter(u=>u.login&&u.acct).forEach(u=>b.set(FB.db.collection('members').doc(loginEmail(u.login)),{role:u.role,name:u.name,uid:u.id,active:u.active!==false},{merge:true}));b.commit().catch(e=>toast('تعذّر تحديث قائمة الأعضاء: '+esc(e.message)))}
-  FB.pushing=true; FB.db.collection('masar').doc('state').set(o).then(()=>{FB.pushing=false;mailFlush()},e=>{FB.pushing=false;toast('لم يُحفظ التغيير على الخادم: '+esc(e.message))});
+  const isAdmin=FB.member&&FB.member.role==='admin';
+  const o={updatedAt:new Date().toISOString(),by:FB.user.email.toLowerCase()}, sent={};
+  // يُرسل فقط ما تغيّر منذ آخر نسخة من الخادم، فلا يمسح تعديلات الآخرين على أقسام أخرى
+  FB_KEYS.forEach(k=>{const v=JSON.stringify(S[k]??null); if(FB.base&&FB.base[k]===v) return; if(!isAdmin&&FB_ADMIN_KEYS.includes(k)) return; o[k]=v; sent[k]=v});
+  if(FB.base&&!Object.keys(sent).length) return;
+  if(isAdmin){const b=FB.db.batch();S.users.filter(u=>u.login&&u.acct).forEach(u=>b.set(FB.db.collection('members').doc(loginEmail(u.login)),{role:u.role,name:u.name,uid:u.id,active:u.active!==false},{merge:true}));b.commit().catch(e=>toast('تعذّر تحديث قائمة الأعضاء: '+esc(e.message)))}
+  const ref=FB.db.collection('masar').doc('state');
+  FB.pushing=true; (FB.base?ref.update(o):ref.set(o)).then(()=>{FB.pushing=false;FB.base=Object.assign(FB.base||{},sent);mailFlush()},e=>{FB.pushing=false;toast('لم يُحفظ التغيير على الخادم: '+esc(e.message))});
+}
+// مدير النظام ينقل البريد الرسمي الذي أدخله كل مستخدم (في members) إلى بيانات الإشعارات
+async function syncOfficialEmails(){
+  try{const qs=await FB.db.collection('members').get(); let ch=false;
+    qs.forEach(m=>{const d=m.data(),u=d.uid&&uById(d.uid); if(u&&d.officialEmail&&u.email!==d.officialEmail){u.email=d.officialEmail;ch=true}});
+    if(ch) save();
+  }catch(e){}
 }
 const AUTH_ERR={'auth/invalid-credential':'اسم المستخدم أو كلمة المرور غير صحيحة.','auth/wrong-password':'اسم المستخدم أو كلمة المرور غير صحيحة.','auth/user-not-found':'اسم المستخدم أو كلمة المرور غير صحيحة.','auth/invalid-email':'اسم المستخدم غير صحيح.','auth/too-many-requests':'محاولات كثيرة. انتظر قليلًا ثم أعد المحاولة.','auth/user-disabled':'الحساب موقوف. تواصل مع مدير النظام.','auth/network-request-failed':'تعذّر الاتصال بالخادم. تحقق من الإنترنت.','auth/weak-password':'كلمة المرور ضعيفة.','auth/requires-recent-login':'لأمان حسابك، اخرج وادخل مرة أخرى ثم غيّر كلمة المرور.'};
 const authMsg=e=>AUTH_ERR[e&&e.code]||('تعذّر الإجراء: '+esc((e&&e.message)||''));
@@ -2524,7 +2539,7 @@ document.addEventListener('submit',async ev=>{
     try{await FB.user.updatePassword(document.getElementById('pw1').value);
       await FB.db.collection('members').doc(FB.user.email.toLowerCase()).update({mustChange:false,officialEmail:em,changedAt:new Date().toISOString()});
       FB.member.mustChange=false; FB.member.officialEmail=em; FB.mustChange=false;
-      const me=uById(FB.member.uid); if(me){me.email=em; log('تفعيل الحساب وتغيير كلمة المرور',me.name,me.login||''); save()}
+      const me=uById(FB.member.uid); if(me){if(FB.member.role==='admin')me.email=em; log('تفعيل الحساب وتغيير كلمة المرور',me.name,me.login||''); save()}
       render(true); toast('فُعّل حسابك. ستصلك الإشعارات على '+em+'.')}catch(e){showErr(authMsg(e))}}
   if(f.id==='pwForm'){const er=pwCheck(); if(er){showErr(er);return}
     try{if(FB.on&&FB.user) await FB.user.updatePassword(document.getElementById('pw1').value); closeModal(); toast('تغيّرت كلمة المرور.')}catch(e){showErr(authMsg(e))}}
