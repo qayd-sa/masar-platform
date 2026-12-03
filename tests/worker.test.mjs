@@ -11,7 +11,8 @@ async function tok(email, over = {}) { const now = Math.floor(Date.now() / 1000)
   return h + '.' + c + '.' + Buffer.from(await C.subtle.sign('RSASSA-PKCS1-v1_5', kp.privateKey, Buffer.from(h + '.' + c))).toString('base64url'); }
 const members = { 'admin@x': { role: 'admin', uid: 'u_admin' }, 'emp@x': { role: 'member', uid: 'u1' }, 'brd@x': { role: 'board', uid: 'u_b' }, 'off@x': { role: 'member', uid: 'u2', active: false } };
 const now = new Date().toISOString();
-const notifs = [{ to: 'u:u1', t: 'أُسندت إليك مهمة <x>', at: now }, { to: 'dept:fin', t: 'old', at: '2020-01-01T00:00:00Z' }];
+const notifs = [{ to: 'u:u1', t: 'أُسندت إليك مهمة <x>', at: now, by: 'u1' }, { to: 'dept:fin', t: 'old', at: '2020-01-01T00:00:00Z', by: 'u1' },
+  { to: 'dept:fin', t: 'إشعار باسم شخص آخر', at: now, by: 'u_h' }, { to: 'dept:fin', t: 'إشعار قديم بلا كاتب', at: now }];
 const users = [{ id: 'u1', name: 'سارة', email: 'sara@org.sa' }, { id: 'u_h', name: 'h', role: 'head', dept: 'fin', email: 'h@org.sa' }];
 const calls = [];
 globalThis.fetch = async (u, o = {}) => { u = String(u); calls.push({ u, o });
@@ -56,10 +57,11 @@ r = await call('evidenceLink', A, { path: 'a/b.pdf' }); ok(r.j.webUrl === 'https
 r = await call('resetPassword', E, { login: 'x', password: 'abcdefg1' }); ok(r.s === 403, 'employee cannot reset');
 r = await call('resetPassword', A, { login: 'x', password: 'abcdefg1' }); ok(r.s === 501 && r.j.error.code === 'unavailable', 'reset needs SA');
 calls.length = 0;
-r = await call('notify', E, { items: [notifs[0], notifs[1], { to: 'u:u1', t: 'نص مزوّر', at: now }] });
+r = await call('notify', E, { items: [notifs[0], notifs[1], { to: 'u:u1', t: 'نص مزوّر', at: now }, notifs[2], notifs[3]] });
 const mails = calls.filter(c => c.u.includes('/sendMail'));
 ok(r.j.sent === 1 && mails.length === 1 && JSON.parse(mails[0].o.body).message.toRecipients[0].emailAddress.address === 'sara@org.sa', 'notify only saved+recent ' + JSON.stringify(r.j));
 ok(JSON.parse(mails[0].o.body).message.body.content.includes('&lt;x&gt;'), 'mail escaped');
+ok(JSON.parse(mails[0].o.body).message.body.content.includes('من: سارة'), 'mail names its sender');
 r = await W.fetch(new Request('https://w/health', { method: 'OPTIONS', headers: { origin: 'https://evil.com' } }), env); ok(r.status === 204 && r.headers.get('access-control-allow-origin') === 'https://qayd-sa.github.io', 'preflight');
 r = await call('nope', E); ok(r.s === 404, 'unknown op');
 const sk = await C.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign']);
