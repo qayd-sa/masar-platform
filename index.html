@@ -571,7 +571,7 @@ function renderChrome(view){
 }
 function render(keep){
   const el=document.getElementById('view');
-  if(FB.on){document.getElementById('userWrap').hidden=true;const sf=document.querySelector('.side-foot');if(sf)sf.hidden=true}
+  if(FB.on){document.getElementById('userWrap').hidden=true;const va=document.getElementById('viewAsWrap');if(va)va.hidden=true;const sf=document.querySelector('.side-foot');if(sf)sf.hidden=true}
   if(FB.on&&!FB.user&&!FB.ready){document.getElementById('nav').innerHTML='';el.innerHTML='<div class="card login"><p class="muted">جارٍ التحميل…</p></div>';return}
   if(FB.on&&!FB.user){document.getElementById('nav').innerHTML='';el.innerHTML=loginHTML();return}
   if(FB.on&&FB.denied){document.getElementById('nav').innerHTML='';el.innerHTML=`<div class="card login"><h2>لا يمكن الدخول</h2><p class="muted">الحساب ${esc(loginName(FB.user.email))} غير مفعّل في المنصة أو موقوف${FB.err?' ('+esc(FB.err)+')':''}. تواصل مع مدير النظام.</p><button class="btn" data-act="fb-out">خروج</button></div>`;return}
@@ -2312,8 +2312,9 @@ renderChrome=function(view){
   _renderChrome(view); const me=curU(), wh=document.getElementById('whoami');
   let w=document.getElementById('viewAsWrap');
   if(!w){w=document.createElement('label');w.id='viewAsWrap';w.className='ctl';w.htmlFor='viewAs';wh.parentNode.insertBefore(w,wh)}
-  w.hidden=me.role!=='admin';
-  if(me.role==='admin') w.innerHTML=`عرض بصفة <select id="viewAs" style="max-width:220px">${VIEW_AS().map(([v,t])=>`<option value="${v}" ${v===curViewAs()?'selected':''}>${t}</option>`).join('')}</select>`;
+  const isAdm=me.role==='admin'&&(!FB.on||(FB.member&&FB.member.role==='admin'));
+  w.hidden=!isAdm;
+  if(isAdm) w.innerHTML=`عرض بصفة <select id="viewAs" style="max-width:220px">${VIEW_AS().map(([v,t])=>`<option value="${v}" ${v===curViewAs()?'selected':''}>${t}</option>`).join('')}</select>`;
   if(FB.on&&FB.user) wh.innerHTML=`${esc(me.name)} · ${ROLE7_NAME[me.role]} <button class="btn" data-act="pw-change">كلمة المرور</button> <button class="btn" data-act="fb-out">خروج</button>`;
 };
 function setViewAs(v){const [r,x]=v.split(':');S.role=r;if(r==='dept')S.dept=x;if(r==='stk')S.aud=x;FB.viewAs={role:r,dept:r==='dept'?x:null,aud:r==='stk'?x:null};location.hash='';render()}
