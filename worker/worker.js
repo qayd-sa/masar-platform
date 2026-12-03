@@ -166,25 +166,29 @@ const OPS = {
     let s = null; try { s = (await spDrive(env)).name; } catch (e) { s = null; }
     return { site: s, mail: env.MAIL_SENDER || null, reset: !!env.GOOGLE_SA };
   },
-  // يرسل المتصفح الإشعارات الجديدة بعد حفظها، ويتحقق الخادم أنها محفوظة فعلًا في قاعدة البيانات قبل الإرسال
+  // يرسل المتصفح الإشعارات الجديدة بعد حفظها. يتحقق الخادم أن كل إشعار محفوظ فعلًا في قاعدة البيانات،
+  // وأن كاتبه هو المستخدم نفسه صاحب الطلب، ويُذكر اسمه في الرسالة، فلا يمكن انتحال إشعار باسم غيره.
   async notify(req, env, me, url, ctx) {
     if (!env.MAIL_SENDER) return { sent: 0 };
     const list = ((await req.json()).items || []).slice(0, 50);
     if (!list.length) return { sent: 0 };
     const st = await fsGet(env, me.tok, 'masar/state', ['notifs', 'users']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
-    const notifs = st.notifs || '', users = jparse(st.users || '[]') || [], cache = typeof caches !== 'undefined' ? caches.default : null;
+    const saved = jparse(st.notifs || '[]'), users = jparse(st.users || '[]') || [], cache = typeof caches !== 'undefined' ? caches.default : null;
+    const notifs = Array.isArray(saved) ? saved : [];
+    const sender = users.find(u => u.id === me.uid);
     const jobs = [];
     for (const n of list) {
       if (!n || typeof n.t !== 'string' || typeof n.to !== 'string' || typeof n.at !== 'string') continue;
       if (Math.abs(Date.now() - Date.parse(n.at)) > 30 * 60000) continue;               // حديث فقط
-      if (!notifs.includes(JSON.stringify(n.at)) || !notifs.includes(JSON.stringify(n.t))) continue; // محفوظ فعلًا
+      const rec = notifs.find(x => x && x.at === n.at && x.t === n.t && x.to === n.to);
+      if (!rec || !me.uid || rec.by !== me.uid) continue;                                 // محفوظ فعلًا وبقلم صاحب الطلب
       for (const u of recipients(n.to, users)) {
         if (!u.email) continue;
         const dk = cache && new Request('https://dedupe.masar/' + await sha(n.at + '|' + n.t + '|' + u.email));
         if (dk && await cache.match(dk)) continue;
         jobs.push(graph(env, `/users/${encodeURIComponent(env.MAIL_SENDER)}/sendMail`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ saveToSentItems: false, message: {
           subject: 'مَسار: ' + n.t.slice(0, 90),
-          body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(n.t)}<br><br><a href="${escH(env.APP_URL || '')}">افتح منصة مَسار</a><br><span style="color:#888;font-size:12px">رسالة آلية من منصة مَسار، لا ترد عليها.</span></div>` },
+          body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(n.t)}<br><span style="color:#666;font-size:12px">من: ${escH(sender ? sender.name : me.email)}</span><br><br><a href="${escH(env.APP_URL || '')}">افتح منصة مَسار</a><br><span style="color:#888;font-size:12px">رسالة آلية من منصة مَسار، لا ترد عليها.</span></div>` },
           toRecipients: [{ emailAddress: { address: u.email } }] } }) })
           .then(() => dk && cache.put(dk, new Response('1', { headers: { 'cache-control': 'max-age=86400' } })))
           .then(() => 1, e => { console.log('mail', u.email, e.message); return 0; }));
