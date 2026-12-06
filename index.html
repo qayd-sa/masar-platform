@@ -62,6 +62,7 @@ a{color:var(--brand)}
 .nav a:hover{background:rgba(255,255,255,.08)}
 .nav a.on{background:var(--side-active);color:var(--side-active-fg);font-weight:700}
 .nav .code{font-size:10.5px;opacity:.6;direction:ltr}
+.nav-g{font-size:11px;opacity:.6;padding:10px 12px 2px;font-weight:700}
 .nav-h{font-size:11px;letter-spacing:.04em;opacity:.6;padding:0 12px;margin-top:6px}
 .side-foot{margin-top:auto;font-size:11px;opacity:.7;padding:0 6px}
 
@@ -108,6 +109,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .e-submitted{color:var(--brand);background:color-mix(in srgb,var(--brand) 11%,transparent)}
 .e-accepted{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
 .e-partial{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.e-replaced{color:var(--muted);background:color-mix(in srgb,var(--muted) 12%,transparent)}
 .e-returned{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
 .e-due{color:var(--muted);background:var(--soft)}
 
@@ -233,7 +235,7 @@ td .sub{display:block;color:var(--muted);font-size:11.5px}
   .app{grid-template-columns:minmax(0,1fr)}
   .side{position:static;height:auto;flex-direction:column;gap:10px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .nav{flex-direction:row;overflow-x:auto;gap:4px}
-  .nav a{white-space:nowrap}.nav .code,.nav-h,.side-foot,.org,.assoc{display:none}
+  .nav a{white-space:nowrap}.nav .code,.nav-h,.nav-g,.side-foot,.org,.assoc{display:none}
   .assoc-mini{display:block;margin-inline-start:auto;width:44px;height:44px;border-radius:50%;background:#fff;padding:3px}
   .g2,.g3,.revgrid{grid-template-columns:minmax(0,1fr)}
   .g5,.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -428,14 +430,16 @@ const ACT_SEED=[
 
 const REASONS={R1:'لا يطابق المخرج',R2:'ناقص عن الكمية',R3:'خارج الفترة',R4:'غير معتمد',R5:'غير مقروء أو تالف',R6:'بيانات شخصية غير مسموحة',R7:'مكرر'};
 const STATUS={ontrack:'على المسار',slight:'تأخر طفيف',late:'متأخر',overdue:'متجاوز الموعد',complete:'مكتمل',notyet:'لم يحن',suspended:'معلّق / ملغى'};
-const ESTATUS={submitted:'بانتظار المراجعة',accepted:'مقبول',partial:'مقبول جزئيًا',returned:'مُرجع للتعديل'};
+const ESTATUS={submitted:'بانتظار المراجعة',accepted:'مقبول',partial:'مقبول جزئيًا',returned:'مُرجع للتعديل',replaced:'استُبدل بنسخة أحدث'};
 const STATUS_COLOR={complete:'var(--done)',ontrack:'var(--ok)',slight:'var(--warn)',late:'var(--bad)',overdue:'var(--over)',notyet:'var(--idle)',suspended:'var(--idle)'};
 const ROLE_NAME={dept:'مسؤول الإدارة',sup:'المشرف',exec:'الإدارة التنفيذية',admin:'مدير النظام',stk:'أصحاب المصلحة'};
 
 /* ============ التقويم: الأسبوع يبدأ الأحد بتوقيت الرياض ============ */
 const W1=new Date(Date.UTC(2025,11,28)); // الأحد 28 ديسمبر 2025 = بداية الأسبوع 1 لعام 2026
-const CUR_WEEK=41; // الأسبوع الحالي في العرض التجريبي: 4–8 أكتوبر 2026
-const TODAY=new Date(Date.UTC(2026,9,6,6));
+// التقويم الحي على الرابط المنشور (تاريخ الرياض الفعلي)، وتاريخ ثابت في العرض التجريبي المحلي والاختبارات (أضف ?demo للرابط لعرض البيانات التجريبية)
+const LIVE_CAL=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&!/[?&]demo(=|&|$)/.test(location.search);
+const TODAY=LIVE_CAL?(d=>new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),6)))(new Date(Date.now()+3*36e5)):new Date(Date.UTC(2026,9,6,6));
+const CUR_WEEK=LIVE_CAL?Math.max(1,Math.min(52,Math.floor((TODAY-W1)/(7*864e5))+1)):41; // العرض التجريبي: الأسبوع 41 (4–8 أكتوبر 2026)
 const DAY=864e5;
 const weekStart=w=>new Date(W1.getTime()+(w-1)*7*DAY);
 const qOfWeek=w=>Math.min(4,Math.ceil(w/13));
@@ -570,13 +574,13 @@ const NAV={
  stk:[['board','التقرير الشهري','P-01'],['boardarch','أرشيف التقارير','P-02']]};
 function route(){
   const h=(location.hash||'').slice(1); const items=navItems();
-  const ok=items.find(i=>i[0]===h);
-  return ok?h:items[0][0];
+  const ok=items.find(i=>i[0]&&i[0]===h);
+  return ok?h:items.find(i=>i[0])[0];
 }
 function renderChrome(view){
-  document.getElementById('nav').innerHTML=`<div class="nav-h">${ROLE7_NAME[curU().role]}</div>`+navItems().map(([k,t,c])=>`<a href="#${k}" class="${k===view?'on':''}"><span>${t}</span><span class="code">${c}</span></a>`).join('');
+  document.getElementById('nav').innerHTML=`<div class="nav-h">${ROLE7_NAME[curU().role]}</div>`+navItems().map(([k,t,c])=>k?`<a href="#${k}" class="${k===view?'on':''}"><span>${t}</span><span class="code">${c}</span></a>`:`<div class="nav-g">${t}</div>`).join('');
   const ws=weekStart(CUR_WEEK),we=new Date(ws.getTime()+4*DAY);
-  document.getElementById('weekInfo').innerHTML=`<b>الأسبوع ${N(CUR_WEEK)} · ${fmtG(ws,{day:'numeric'})}–${fmtG(we,{day:'numeric',month:'long',year:'numeric'})}</b><span>${fmtH(ws)} · الربع الرابع · آخر لقطة مقفلة: نهاية الربع الثالث</span>`;
+  document.getElementById('weekInfo').innerHTML=`<b>الأسبوع ${N(CUR_WEEK)} · ${fmtG(ws,{day:'numeric'})}–${fmtG(we,{day:'numeric',month:'long',year:'numeric'})}</b><span>${fmtH(ws)} · الربع ${['الأول','الثاني','الثالث','الرابع'][Math.min(3,Math.floor((CUR_WEEK-1)/13))]}${(S.snapshots||[]).length?' · آخر لقطة مقفلة: '+esc(S.snapshots[S.snapshots.length-1].label):''}</span>`;
   const us=document.getElementById('userSel'); const grp=[['الإدارة التنفيذية',S.users.filter(u=>u.role==='exec')],['المشرف ومدير النظام والمراجع',S.users.filter(u=>['sup','admin','auditor'].includes(u.role))]].concat(DEPTS.map(d=>[d.name,staffOf(d.id)])).concat([['مجلس الإدارة',S.users.filter(u=>u.role==='board')],['الجهات المانحة',S.users.filter(u=>u.role==='donor')]]);
   us.innerHTML=grp.map(([g,l])=>`<optgroup label="${g}">${l.filter(u=>u.active!==false).map(u=>`<option value="${u.id}">${esc(u.name)} · ${u.role==='head'?'مسؤول الإدارة':u.role==='member'?esc(u.title):ROLE7_NAME[u.role]}</option>`).join('')}</optgroup>`).join(''); us.value=S.uid;
   document.getElementById('userWrap').hidden=!!FB.on; const wh=document.getElementById('whoami'); wh.hidden=!(FB.on&&FB.user); if(FB.user) wh.innerHTML=`${esc(curU().name)} · ${ROLE7_NAME[curU().role]} <button class="btn" data-act="fb-out">خروج</button>`;
@@ -697,7 +701,7 @@ VIEWS.myev=()=>{
 
 // D-07 / E-06 طلبات التعديل
 VIEWS.changes=()=>{
-  const isExec=S.role==='exec';
+  const isExec=['exec','admin'].includes(S.role);
   const list=S.changes.filter(c=>isExec||c.dept===S.dept);
   const myActs=S.acts.filter(a=>a.dept===S.dept);
   return `<div class="ph"><div><h1>${isExec?'اعتماد طلبات التعديل':'طلبات التعديل'}<span class="scr">${isExec?'E-06':'D-07'}</span></h1><p>أي تغيير على خطة معتمدة يمر بطلب تعديل تعتمده الإدارة التنفيذية، ويبقى أثره في السجل</p></div></div>
@@ -875,7 +879,7 @@ const mEnd=k=>new Date(Date.UTC(+k.slice(0,4),+k.slice(5,7),1)-1);
 const prevKey=k=>{let y=+k.slice(0,4),m=+k.slice(5,7)-1;if(m<1){m=12;y--}return y+'-'+String(m).padStart(2,'0')};
 const weekOfDate=d=>Math.max(1,Math.min(52,Math.floor((d-W1)/(7*DAY))+1));
 const CUR_M=mKey(TODAY_S);
-const REP_MONTHS=['2026-07','2026-08','2026-09','2026-10'];
+const REP_MONTHS=LIVE_CAL?(()=>{const a=[];let k=prevKey(CUR_M);while(a.length<12&&k>='2026-07'){a.unshift(k);k=prevKey(k)}return a.length?a:[CUR_M]})():['2026-07','2026-08','2026-09','2026-10'];
 const TASK_MONTHS=['2026-07','2026-08','2026-09','2026-10','2026-11'];
 const hsh=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h};
 const FREQ={none:'لا يتكرر',weekly:'أسبوعي',monthly:'شهري',quarterly:'ربعي'};
@@ -1119,9 +1123,9 @@ function normDate(v){
   if(/^\d{5}$/.test(s)) return normDate(+s);
   let m=s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/),y,mo,d;
   if(m){y=+m[1];mo=+m[2];d=+m[3]}else if((m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))){d=+m[1];mo=+m[2];y=+m[3]}else return null;
-  const dt=new Date(Date.UTC(y,mo-1,d)); if(dt.getUTCMonth()!==mo-1||y<2025||y>2030) return null; return isoD(dt);
+  const dt=new Date(Date.UTC(y,mo-1,d)); if(dt.getUTCMonth()!==mo-1||y<2024||y>2035) return null; return isoD(dt);
 }
-function findDept(v){const s=toEn(v).replace(/\s+/g,' ');if(!s)return null;return DEPTS.find(d=>d.id===s.toLowerCase()||d.name===s)||DEPTS.find(d=>d.name.replace(/^الإدارة |^إدارة /,'')===s.replace(/^الإدارة |^إدارة /,''))||null}
+function findDept(v){const s=toEn(v).replace(/\s+/g,' ');if(!s)return null;const n=x=>normAr(x).replace(/^(ال)?اداره /,'');return DEPTS.find(d=>d.id===s.toLowerCase()||d.name===s)||DEPTS.find(d=>n(d.name)===n(s))||DEPTS.find(d=>n(d.name).includes(n(s))||n(s).includes(n(d.name)))||null}
 function findFreq(v){const s=toEn(v);if(!s||/لا|بدون|مرة/.test(s))return 'none';if(/سبوع|week/i.test(s))return 'weekly';if(/ربع|quarter/i.test(s))return 'quarterly';if(/شهر|month/i.test(s))return 'monthly';return null}
 const IMP_COLS=[['title',/المهمة/],['dept',/الإدارة|الادارة|القسم/],['owner',/المسؤول|المسئول|المكلف/],['due',/تاريخ|الاستحقاق|موعد/],['act',/رمز|النشاط/],['freq',/التكرار|يتكرر/],['note',/ملاحظ/]];
 function parseRows(rows,src){
@@ -1158,7 +1162,7 @@ async function readImportFile(f){
     if(/\.(xlsx|xls)$/i.test(f.name)){
       toast('جارٍ قراءة ملف Excel…');
       const X=await loadXLSX(); const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});
-      impPreview=parseRows(X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''}),f.name);
+      impPreview=parseRows(pickImportRows(X,wb),f.name);
     } else impPreview=parseRows(parseCSV(await f.text()),f.name);
     if(!impPreview){toast('الملف فارغ.');return}
     render(); setTimeout(()=>{const p=document.getElementById('impPrev');p&&p.scrollIntoView({behavior:'smooth',block:'start'})},50);
@@ -1240,7 +1244,7 @@ VIEWS.mytasks=()=>{
 };
 
 // S-09 المهام (المشرف)
-let tF={dept:'all',month:CUR_M,state:'all'};
+let tF={dept:'all',month:'all',state:'all'};
 VIEWS.tasks=()=>{
   const props=S.tasks.filter(t=>t.status==='proposed').sort((a,b)=>a.at.localeCompare(b.at));
   let list=S.tasks.filter(t=>t.status!=='proposed'&&t.status!=='rejected');
@@ -1263,7 +1267,7 @@ VIEWS.tasks=()=>{
   <div class="card"><h2>كل المهام <small>${N(list.length)} مهمة</small></h2>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end">
     <div class="field"><label for="tfDept">الإدارة</label><select id="tfDept"><option value="all">كل الإدارات</option>${DEPTS.map(d=>`<option value="${d.id}" ${tF.dept===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
-    <div class="field"><label for="tfMonth">الشهر</label><select id="tfMonth"><option value="all">كل الأشهر</option>${TASK_MONTHS.map(m=>`<option value="${m}" ${tF.month===m?'selected':''}>${mLabel(m)}</option>`).join('')}</select></div>
+    <div class="field"><label for="tfMonth">الشهر</label><select id="tfMonth"><option value="all">كل الأشهر</option>${taskMonths().map(m=>`<option value="${m}" ${tF.month===m?'selected':''}>${mLabel(m)}</option>`).join('')}</select></div>
     <div class="field"><label for="tfState">الحالة</label><select id="tfState"><option value="all">الكل</option>${['overdue','open','done'].map(k=>`<option value="${k}" ${tF.state===k?'selected':''}>${k==='done'?'منجزة':TSTATE[k][0]}</option>`).join('')}</select></div>
     <button class="btn" data-act="tasks-csv">تصدير CSV</button></div>
    <div class="tbl-wrap"><table><thead><tr><th>المهمة</th><th>الإدارة</th><th>المسؤول</th><th>الاستحقاق</th><th>المصدر</th><th>الحالة</th></tr></thead><tbody>
@@ -1376,7 +1380,7 @@ VIEWS.storage=()=>{
 // E-05 / S-07 التقارير الشهرية
 let repMonth=null, repMode='internal';
 VIEWS.reports=()=>{
-  const isExec=S.role==='exec';
+  const isExec=['exec','admin'].includes(S.role);
   if(!REP_MONTHS.includes(repMonth)) repMonth=isExec?(REP_MONTHS.find(k=>S.reports[k].status==='pending')||'2026-09'):(REP_MONTHS.find(k=>S.reports[k].status==='draft')||CUR_M);
   const k=repMonth, r=S.reports[k], rs=repState(r);
   let actions='';
@@ -1455,7 +1459,8 @@ const uDepts=u=>u?[u.dept,...(u.depts||[])].filter(Boolean):[];
 const headOf=d=>S.users.find(u=>u.role==='head'&&uDepts(u).includes(d)&&u.active!==false);
 const staffOf=d=>S.users.filter(u=>isStaff(u)&&uDepts(u).includes(d)).sort((a,b)=>(a.role==='head'?0:1)-(b.role==='head'?0:1));
 function subTree(id){const out=[];const walk=m=>S.users.filter(u=>u.manager===m&&u.active!==false).forEach(u=>{if(!out.includes(u.id)){out.push(u.id);walk(u.id)}});walk(id);return out}
-function resolveAsg(dept,owner){const st=staffOf(dept);const o=String(owner||'').trim();return (st.find(u=>u.name===o)||st.find(u=>u.title===o)||headOf(dept)||st[0]||{}).id||''}
+function findStaff(dept,owner){const st=staffOf(dept),o=normAr(owner);if(!o)return null;const all=S.users.filter(u=>u.active!==false&&isStaff(u));return st.find(u=>normAr(u.name)===o)||st.find(u=>normAr(u.title)===o)||all.find(u=>normAr(u.name)===o)||st.find(u=>normAr(u.name).includes(o)||o.includes(normAr(u.name)))||st.find(u=>normAr(u.title).includes(o))||null}
+function resolveAsg(dept,owner){const st=staffOf(dept);return ((findStaff(dept,owner))||headOf(dept)||st[0]||{}).id||''}
 function ensureAsg(){
   if(!S.users) return;
   (S.recur||[]).forEach(r=>{if(!r.asg)r.asg=resolveAsg(r.dept,r.owner)});
@@ -1558,7 +1563,7 @@ const hist=(t,txt)=>{t.hist=t.hist||[];t.hist.push({at:new Date().toISOString(),
 function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`))return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 const SP_MAX_DIRECT=4*1048576;
 // رابط الخادم مثبّت في الكود (لا في البيانات المشتركة) حتى لا يستطيع أحد تحويل رموز الدخول إلى خادم آخر
-const API_URL='https://masar-api.icy-feather-d6bf.workers.dev';
+const API_URL='';
 const apiUrl=()=>{let v='';try{v=localStorage.getItem('masar-api')||''}catch(e){}return String(v||API_URL).trim().replace(/\/+$/,'')};
 const apiOn=()=>FB.on&&!!FB.user&&/^https:\/\//.test(apiUrl());
 const spReady=()=>S.settings.storage.provider==='sharepoint'&&apiOn();
@@ -1633,6 +1638,7 @@ async function fbStart(){
       let changed=migrateV4(); if(!me.login||!me.acct){me.login=me.login||loginName(user.email);me.acct=me.acct||new Date().toISOString();changed=true}
       if(FB.member.officialEmail&&me.email!==FB.member.officialEmail){me.email=FB.member.officialEmail;changed=true} if(changed&&me.role!=='donor'&&me.role!=='board') save();
       if(FB.member.role==='admin') syncOfficialEmails();
+      setTimeout(runScans,0);
       try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} render(true);
     },e=>{FB.denied=true;FB.err=e.message;FB.ready=true;render()});
   });
@@ -1664,7 +1670,7 @@ async function syncOfficialEmails(){
 
 /* --- الدخول بحساب Microsoft 365 (Entra ID) والبيانات على SharePoint عبر خادم المنصة ---
    يُفعَّل بتعبئة المعرّفين أدناه (وتثبيت API_URL). حتى ذلك الحين تعمل المنصة على Firebase كما هي. */
-const MS_AUTH={tenantId:'1c3a55e2-38b5-49f5-8691-3ab3504fc26b',clientId:'1bb71441-24e9-4d3e-82e7-562684761d25'};
+const MS_AUTH={tenantId:'',clientId:''};
 const msOn=()=>!!(MS_AUTH.tenantId&&MS_AUTH.clientId&&location.protocol==='https:'&&/^https:\/\//.test(apiUrl()));
 const MS_SCOPES=['openid','profile','email'];
 let MSAL=null;
@@ -1713,6 +1719,7 @@ function msApply(etag,d,first){
   if(!me||me.active===false){FB.denied=true;FB.ready=true;render();return}
   S.uid=me.id; applyViewFor(me); FB.ready=true;
   if(first&&me.role==='admin'&&migrateV4()) save();
+  if(first) setTimeout(runScans,0);
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   render(true);
 }
@@ -1941,7 +1948,7 @@ function openTask(id,pane){
   let body=`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${tpill(t)}<span class="tag">${deptName(t.dept)}</span><span class="tag">${TSRC[t.src]||'مهمة'}</span>${t.act?`<span class="tag">${t.act} · ${esc(actById(t.act).title)}</span>`:''}</div>
    ${dec?`<div class="askbox"><b>قرار مجلس الإدارة (${fmtD(dec.at)}):</b> ${esc(dec.text)}</div>`:''}
    <div class="grid g3" style="font-size:13px"><div><span class="muted">المكلّف</span><br><b>${uLabel(t.asg)}</b></div><div><span class="muted">الاستحقاق</span><br><b>${fmtD(t.due)}</b>${t.origDue&&t.origDue!==t.due?`<span class="sub">مُدّد من ${fmtD(t.origDue)}</span>`:''}${t.doneAt?`<span class="sub">أُنجزت ${fmtD(t.doneAt)}</span>`:''}</div><div><span class="muted">المتعاونون والمتابعون</span><br>${[...t.collab.map(x=>uName(x)+' (متعاون)'),...t.sup.map(x=>uName(x)+' (متابع)')].join('، ')||'<span class="muted">—</span>'}</div></div>
-   <div><b style="font-size:13px">الشواهد (${N(t.files.length)})</b><div class="files">${t.files.map(f=>`<div class="f"><span><span class="num">${esc(f.name)}</span><span class="sub muted">${esc(f.by)} · ${fmtD(f.at)} · ${esc(f.path)}</span></span>${can('ev.link')&&f.sp?`<button class="btn" data-act="ev-open" data-path="${esc(f.sp)}">فتح في SharePoint</button>`:'<span class="tag">مؤرشف ✓</span>'}</div>`).join('')||'<span class="muted" style="font-size:12.5px">لا شواهد بعد.</span>'}</div>
+   <div><b style="font-size:13px">الشواهد (${N(t.files.filter(f=>!f.replaced).length)})</b>${taskFilesHTML(t,work)}
    ${work?`<label class="drop" for="tFiles" style="padding:14px">أضف شاهدًا أو أكثر (يمكن اختيار عدة ملفات)<input id="tFiles" data-task="${t.id}" type="file" multiple hidden></label>`:''}</div>
    ${pend.length?`<div class="note"><b>طلبات معلقة:</b> ${pend.map(q=>`${REQ_T[q.type]} بانتظار ${q.appr==='exec'?'الإدارة التنفيذية':uName(q.appr)}`).join(' · ')}</div>`:''}
    ${reqs.length?`<details><summary style="cursor:pointer;font-weight:700;font-size:13px">سجل الطلبات (${N(reqs.length)})</summary><div class="list" style="font-size:12.5px">${reqs.map(q=>`<div class="it"><span>${REQ_T[q.type]} · ${uName(q.by)}${q.to?' ← '+uName(q.to):''}${q.newDue?' ← '+q.newDue:''}<span class="sub muted">${esc(q.reason||'')}${q.answer?' · القرار: '+esc(q.answer):''}</span></span>${reqPill(q)}</div>`).join('')}</div></details>`:''}
@@ -2070,7 +2077,7 @@ VIEWS.tasks=()=>{
   <div class="card"><h2>كل المهام <small>${N(list.length)} مهمة</small></h2>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end">
     <div class="field"><label for="tfDept">الإدارة</label><select id="tfDept"><option value="all">كل الإدارات</option>${DEPTS.map(d=>`<option value="${d.id}" ${tF.dept===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
-    <div class="field"><label for="tfMonth">الشهر</label><select id="tfMonth"><option value="all">كل الأشهر</option>${TASK_MONTHS.map(m=>`<option value="${m}" ${tF.month===m?'selected':''}>${mLabel(m)}</option>`).join('')}</select></div>
+    <div class="field"><label for="tfMonth">الشهر</label><select id="tfMonth"><option value="all">كل الأشهر</option>${taskMonths().map(m=>`<option value="${m}" ${tF.month===m?'selected':''}>${mLabel(m)}</option>`).join('')}</select></div>
     <div class="field"><label for="tfState">الحالة</label><select id="tfState"><option value="all">الكل</option>${['overdue','open','done'].map(k=>`<option value="${k}" ${tF.state===k?'selected':''}>${k==='done'?'منجزة':TSTATE[k][0]}</option>`).join('')}</select></div>
     <button class="btn" data-act="tasks-csv">تصدير CSV</button></div>
    <div class="tbl-wrap"><table><thead><tr><th>المهمة</th><th>الإدارة</th><th>المكلّف</th><th>الاستحقاق</th><th>المصدر</th><th>الحالة</th></tr></thead><tbody>${list.map(t=>taskRow(t,['dept'])).join('')||'<tr><td colspan="6" class="muted">لا مهام بهذه المعايير.</td></tr>'}</tbody></table></div></div>`;
@@ -2248,7 +2255,7 @@ function setFile(f){if(!f)return;if(f.size>20*1048576){toast('حجم الملف 
 
 // مراجعة شاهد (S-02)
 function openReview(id){
-  const e=S.ev.find(x=>x.id===id); const a=actById(e.act); const ro=S.role!=='sup'||e.status!=='submitted';
+  const e=S.ev.find(x=>x.id===id); const a=actById(e.act); const ro=!canReviewEv(e)||e.status!=='submitted';
   const wd=workDaysBetween(new Date(e.at),TODAY);
   const history=S.ev.filter(x=>x.act===e.act&&x.q===e.q).sort((x,y)=>x.ver-y.ver);
   modal(`<header><h3>مراجعة شاهد: ${a.title}</h3><button class="btn" data-act="close">إغلاق</button></header>
@@ -2300,7 +2307,7 @@ document.addEventListener('click',ev=>{
    case 'up-next': if(up.step===2){const q=+document.getElementById('upQty').value;if(!(q>=1&&q<=up.max)){toast('أدخل كمية بين 1 و'+up.max+'.');return}up.qty=q;up.note=document.getElementById('upNote').value} up.step++; drawUpload(); break;
    case 'up-back': if(up.step===2){up.note=document.getElementById('upNote').value} up.step--; drawUpload(); break;
    case 'up-send': {const a=actById(up.actId); let ver=1;
-     if(up.prev){const p=S.ev.find(e=>e.id===up.prev);p.superseded=true;ver=p.ver+1}
+     if(up.prev){const p=S.ev.find(e=>e.id===up.prev);if(p.status==='submitted'){p.status='replaced';p.decidedAt=new Date().toISOString()}p.superseded=true;ver=p.ver+1}
      S.ev.push({id:'E'+(S.nextId++),act:up.actId,q:up.q,qty:up.qty,accQty:0,status:'submitted',ver,file:up.file.name,at:TODAY.toISOString(),by:curU().name,note:up.note});
      notify('sup',`شاهد جديد من ${deptName(a.dept)}: «${a.title}» (ر${up.q})`,{hash:'review'});
      {const ne=S.ev[S.ev.length-1],fo=up.fileObj; if(spReady()&&fo) storeFile(fo,evFolder(ne),evDriveName(ne)).then(r=>{if(r.real){ne.sp=r.path;save()}});}
@@ -2706,6 +2713,154 @@ document.getElementById('userSel').onchange=e=>setUser(e.target.value);
 document.getElementById('bell').onclick=openNotifs;
 window.addEventListener('hashchange',()=>render());
 
-load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); genRecurring(); ensureAsg(); lateScan(); save(); render(); (msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
+/* ============ المرحلة 1 (ديسمبر 2026): الشواهد والوصول إليها، مهلة 72 ساعة، القوائم، الاستيراد ============ */
+// مطابقة عربية مرنة: الهمزات والتاء المربوطة والألف المقصورة والتشكيل والمسافات
+const normAr=v=>String(v??'').replace(/[ً-ٰٟـ]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim().toLowerCase();
+function taskMonths(){const s=new Set((S.tasks||[]).map(t=>t.due&&mKey(t.due)).filter(Boolean));s.add(CUR_M);return [...s].sort()}
+function ensureReports(){S.reports=S.reports||{};REP_MONTHS.forEach(k=>{if(!S.reports[k])S.reports[k]={status:'draft',shared:{board:false,donors:false},comment:'',highlights:'',recs:'',asks:''}})}
+
+/* --- القوائم الجانبية حسب الدور، مجمّعة --- */
+NAV.admin=[['','المتابعة',''],['exec','اللوحة التنفيذية','E-01'],['tasks','المهام','A-05'],['review','طابور مراجعة الشواهد','S-01'],['inbox','الطلبات والاعتمادات','E-07'],['reports','التقارير الشهرية','E-05'],['decisions','قرارات المجلس','E-08'],['revnotes','ملاحظات المراجعة','E-12'],['archive','أرشيف الشواهد','S-08'],
+ ['','الإعداد والإدارة',''],['org','الهيكل التنظيمي','A-02'],['users','الأدوار والصلاحيات','A-01'],['accounts','حسابات الدخول','A-07'],['import','استيراد المهام','S-05'],['recurring','المهام المتكررة','S-10'],['storage','التخزين والربط','A-04'],['config','العتبات والمهل','A-03'],['audit','سجل التدقيق','A-06']];
+NAV.member.push(['myev','شواهدي','M-03']);
+if(!NAV.sup.some(x=>x[0]==='revnotes')) NAV.sup.push(['revnotes','ملاحظات المراجعة','S-12']);
+if(!NAV.exec.some(x=>x[0]==='review')) NAV.exec.splice(5,0,['review','الشواهد المتأخرة عن المراجعة','E-13']);
+if(!NAV.aud.some(x=>x[0]==='review')) NAV.aud.splice(2,0,['review','الشواهد المتأخرة عن المراجعة','R-08']);
+
+/* --- صلاحيات الشواهد --- */
+{const set=(k,v,note)=>{const p=PERMS.find(x=>x[0]===k);if(p){p[2]=v;if(note)p[3]=note}};
+ set('ev.review','YPY----P','الإدارة التنفيذية والمراجع: الشواهد التي تجاوزت 72 ساعة دون مراجعة');
+ set('ev.link','YYYPP--Y','مسؤول الإدارة: شواهد إداراته · الموظف: شواهد مهامه');
+ const p=PERMS.find(x=>x[0]==='ev.link'); if(p) p[1]='فتح ملفات الشواهد المرفوعة وتنزيلها';}
+const slaHours=()=>+(S.settings&&S.settings.slaHours)||72;
+const evHours=e=>(Date.now()-new Date(e.at).getTime())/36e5;
+const evOverdue=e=>e.status==='submitted'&&!e.superseded&&(!!e.esc||evHours(e)>=slaHours());
+function canReviewEv(e,u){u=u||curU(); if(!e||e.status!=='submitted'||e.superseded) return false;
+  if(e.by===u.name&&u.role!=='admin') return false;            // لا يراجع أحد شاهدًا رفعه بنفسه
+  if(u.role==='admin'||u.role==='sup') return true;
+  return (u.role==='exec'||u.role==='auditor')&&evOverdue(e);}
+function canResubmitEv(e,u){u=u||curU(); if(!e||e.superseded||!['submitted','returned'].includes(e.status)) return false;
+  return u.role==='admin'||(u.role==='head'&&uDepts(u).includes(actById(e.act).dept));}
+// من يفتح ملف شاهد: الأدوار الرقابية كل الملفات، مسؤول الإدارة ملفات إداراته، الموظف ملفات مهامه
+function canOpenFile(ctx,u){u=u||curU(); if(['admin','exec','sup','auditor'].includes(u.role)) return true;
+  if(u.role==='head') return uDepts(u).includes(ctx.dept)||(ctx.task&&canSeeTask(ctx.task,u));
+  if(u.role==='member') return !!ctx.task&&[ctx.task.asg,...(ctx.task.collab||[]),...(ctx.task.sup||[])].includes(u.id);
+  return false;}
+const fileBtn=(sp,ctx)=>sp&&canOpenFile(ctx)?`<button class="btn" data-act="ev-open" data-path="${esc(sp)}">${curU().role==='admin'?'فتح في SharePoint':'فتح الملف'}</button>`:(sp?'<span class="tag">مؤرشف ✓</span>':'<span class="tag" title="سُجّل الشاهد، والملف يُحفظ عند ربط خادم المنصة">مسجّل</span>');
+async function openEvidence(path){
+  if(!apiOn()){toast('فتح الملفات يعمل بعد ربط خادم المنصة (التخزين والأرشفة).');return}
+  const w=window.open('','_blank');
+  try{const r=curU().role==='admin'?await fnCall('evidenceLink',{path}):await fnCall('evidenceDownload',{path});
+    const url=r.webUrl||r.url; if(w) w.location=url; else location.href=url}
+  catch(e){if(w)w.close();toast('تعذّر فتح الملف: '+esc(e.message||''))}
+}
+
+/* --- شواهد المهمة: نسخ متعددة قبل الإنجاز، والسابقة محفوظة --- */
+function taskFilesHTML(t,work){
+  const cur=t.files.map((f,i)=>({f,i})).filter(x=>!x.f.replaced), old=t.files.map((f,i)=>({f,i})).filter(x=>x.f.replaced);
+  const row=({f,i},isOld)=>`<div class="f"><span><span class="num">${esc(f.name)}</span>${f.ver>1?` <span class="tag">النسخة ${N(f.ver)}</span>`:''}<span class="sub muted">${esc(f.by)} · ${fmtD(f.at)}${isOld&&f.replacedAt?' · استُبدلت '+fmtD(f.replacedAt):''}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap">${fileBtn(f.sp,{task:t,dept:t.dept})}${!isOld&&work?`<label class="btn" for="tv-${t.id}-${i}" style="cursor:pointer">رفع نسخة معدّلة<input id="tv-${t.id}-${i}" class="tver" data-task="${t.id}" data-i="${i}" type="file" hidden></label>`:''}</span></div>`;
+  return `<div class="files">${cur.map(x=>row(x,false)).join('')||'<span class="muted" style="font-size:12.5px">لا شواهد بعد.</span>'}</div>
+  ${old.length?`<details><summary style="cursor:pointer;font-size:12.5px">النسخ السابقة (${N(old.length)})</summary><div class="files">${old.map(x=>row(x,true)).join('')}</div></details>`:''}
+  ${work&&cur.length?'<p class="muted" style="font-size:11.5px;margin:4px 0 0">يمكنك رفع نسخة معدّلة من أي شاهد حتى تسجيل المهمة منجزة، وتبقى النسخة السابقة محفوظة في السجل.</p>':''}`;
+}
+document.addEventListener('change',async ev=>{
+  const inp=ev.target; if(!inp.classList||!inp.classList.contains('tver')||!inp.files[0]) return;
+  const t=taskById(inp.dataset.task), i=+inp.dataset.i, f=inp.files[0], old=t&&t.files[i];
+  if(!t||!old||!canWork(t)){toast('لا تملك صلاحية تعديل شواهد هذه المهمة.');return}
+  if(f.size>20*1048576){toast(`«${esc(f.name)}» أكبر من 20 ميغابايت.`);return}
+  const me=curU(), parts=[S.settings.storage.root,...(S.settings.storage.order==='month'?[CUR_M,deptName(t.dept)]:[deptName(t.dept),CUR_M])], ver=(old.ver||1)+1;
+  const r=await storeFile(f,parts,`${t.id}_v${ver}_${f.name}`);
+  old.replaced=true; old.replacedAt=new Date().toISOString();
+  t.files.push({name:f.name,size:f.size,at:new Date().toISOString(),by:me.name,path:parts.join('/')+'/',sp:r.real?r.path:'',ver,prev:old.name});
+  hist(t,`رُفعت نسخة معدّلة (${ver}) من الشاهد «${old.name}»`); notify('dept:'+t.dept,`${me.name} رفع نسخة معدّلة من شاهد في «${t.title}»`,{task:t.id});
+  log('نسخة معدّلة من شاهد مهمة',t.title,old.name+' ← '+f.name+' (النسخة '+ver+')');
+  save(); openTask(t.id); render(true); toast('رُفعت النسخة المعدّلة، والسابقة محفوظة في السجل.');
+});
+
+/* --- شاهد خطة: إعادة الرفع قبل المراجعة أو بعد الإرجاع --- */
+const _openReview=openReview;
+openReview=function(id){
+  _openReview(id); const e=S.ev.find(x=>x.id===id); if(!e) return;
+  const box=document.querySelector('#modal .body, .modal .body'); if(!box) return;
+  const extra=[];
+  if(e.sp&&canOpenFile({dept:actById(e.act).dept})) extra.push(fileBtn(e.sp,{dept:actById(e.act).dept}));
+  if(canResubmitEv(e)) extra.push(`<button class="btn pri" data-act="ev-newver" data-id="${e.id}">${e.status==='returned'?'رفع النسخة المصححة':'رفع نسخة معدّلة قبل المراجعة'}</button>`);
+  if(evOverdue(e)) extra.unshift(`<span class="pill s-overdue">تجاوز ${N(slaHours())} ساعة دون مراجعة${e.esc?' · نُبّهت الإدارة التنفيذية والمشرف والمراجع':''}</span>`);
+  if(extra.length) box.insertAdjacentHTML('afterbegin',`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${extra.join('')}</div>`);
+};
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="ev-newver"]'); if(!t) return;
+  const e=S.ev.find(x=>x.id===t.dataset.id); if(!canResubmitEv(e)){toast('لا تملك صلاحية رفع نسخة لهذا الشاهد.');return}
+  closeModal(); openUpload(e.act,e.q,e.id);});
+
+/* --- مهلة 72 ساعة: تنبيه الإدارة التنفيذية والمشرف والمراجع لاعتماد الشاهد أو تقييمه --- */
+function escalationScan(){
+  if(!S.ev) return 0; let n=0; const now=new Date().toISOString();
+  S.ev.forEach(e=>{ if(e.status!=='submitted'||e.superseded||e.esc||evHours(e)<slaHours()) return;
+    e.esc=now; n++; const a=actById(e.act), txt=`شاهد بلا مراجعة منذ أكثر من ${slaHours()} ساعة: «${a.title}» (${deptName(a.dept)}، الربع ${e.q}). يحق لك اعتماده أو تقييمه الآن.`;
+    ['exec','sup','aud'].forEach(k=>notify(k,txt,{hash:'review'}));
+    log('تصعيد شاهد متأخر عن المراجعة',a.title+' · ر'+e.q,'بعد '+slaHours()+' ساعة');});
+  return n;
+}
+function runScans(){ if(!S.users||S.seeding) return; const n=escalationScan(); try{lateScan()}catch(e){} if(n) save(); }
+setInterval(()=>{ if(!FB.on||(FB.ready&&FB.user)) runScans(); }, 15*60000);
+
+/* --- طابور المراجعة: يراه المشرف كاملًا، والتنفيذية والمراجع ما تجاوز المهلة --- */
+VIEWS.review=()=>{
+  const u=curU(), all=S.ev.filter(e=>e.status==='submitted'&&!e.superseded).sort((a,b)=>a.at.localeCompare(b.at));
+  const over=all.filter(evOverdue), limited=['exec','auditor'].includes(u.role);
+  let q=limited||qFilter==='over'?over:all;
+  return `<div class="ph"><div><h1>${limited?'الشواهد المتأخرة عن المراجعة':'طابور مراجعة الشواهد'}<span class="scr">${{exec:'E-13',auditor:'R-08',admin:'S-01',sup:'S-01'}[u.role]||'S-01'}</span></h1>
+   <p>${limited?`الشواهد التي مضى عليها ${N(slaHours())} ساعة دون مراجعة المشرف. يحق لك اعتمادها أو تقييمها`:`الأقدم أولًا. إذا مضت ${N(slaHours())} ساعة دون مراجعة يُنبَّه الإدارة التنفيذية والمشرف والمراجع، ويحق لهم المراجعة`}</p></div>
+   ${limited?'':`<div class="seg"><button class="${qFilter==='all'?'on':''}" data-act="qf" data-v="all">الكل ${N(all.length)}</button><button class="${qFilter==='over'?'on':''}" data-act="qf" data-v="over">تجاوز المهلة ${N(over.length)}</button></div>`}</div>
+  <div class="card"><div class="tbl-wrap"><table><thead><tr><th>الإدارة</th><th>النشاط والملف</th><th>الربع</th><th>الكمية</th><th>الانتظار</th><th></th></tr></thead><tbody>
+  ${q.map(e=>{const a=actById(e.act),h=evHours(e),od=evOverdue(e);
+    return `<tr class="click" data-act="review" data-id="${e.id}"><td>${deptName(a.dept)}</td><td><b>${esc(a.title)}</b><span class="sub">${esc(e.file)} · النسخة ${N(e.ver)} · ${esc(e.by||'')}</span></td><td>${'ر'+N(e.q)}</td><td>${N(e.qty)}</td><td>${h<48?N(Math.max(1,Math.round(h)))+' ساعة':N(Math.round(h/24))+' يوم'}${od?' <span class="pill s-overdue">تجاوز المهلة</span>':''}</td><td><button class="btn ${canReviewEv(e)?'pri':''}">${canReviewEv(e)?'مراجعة':'عرض'}</button></td></tr>`}).join('')||`<tr><td colspan="6" class="muted">${limited?'لا شواهد متأخرة عن المراجعة.':'لا شواهد بانتظار المراجعة.'}</td></tr>`}
+  </tbody></table></div>
+  <p class="note" style="margin:12px 0 0"><b>فصل المهام:</b> لا يراجع أحد شاهدًا رفعه بنفسه. كل قرار يعيد احتساب النشاط والمبادرة والإدارة فورًا، ويصل الإشعار للإدارة المعنية.</p></div>`;
+};
+
+/* --- شواهدي: الموظف يرى شواهد مهامه، ومسؤول الإدارة شواهد إدارته (الخطة والمهام) --- */
+function taskFileRows(tasks){const out=[];tasks.forEach(t=>(t.files||[]).forEach(f=>out.push({t,f})));return out.sort((a,b)=>String(b.f.at).localeCompare(String(a.f.at)))}
+const tfTable=(rows,showWho)=>`<div class="tbl-wrap"><table><thead><tr><th>الملف</th><th>المهمة</th>${showWho?'<th>رفعه</th>':''}<th>تاريخ الرفع</th><th>النسخة</th><th>حالة المهمة</th><th></th></tr></thead><tbody>
+  ${rows.map(({t,f})=>`<tr><td class="num">${esc(f.name)}</td><td class="click" data-act="task-open" data-id="${t.id}" style="cursor:pointer"><b>${esc(t.title)}</b><span class="sub">${deptName(t.dept)}${t.act?' · '+esc(t.act):''}</span></td>${showWho?`<td>${esc(f.by||'')}</td>`:''}<td>${fmtD(f.at)}</td><td>${N(f.ver||1)}${f.replaced?' <span class="tag">سابقة</span>':''}</td><td>${tpill(t)}</td><td>${fileBtn(f.sp,{task:t,dept:t.dept})}</td></tr>`).join('')||`<tr><td colspan="${showWho?7:6}" class="muted">لا شواهد بعد.</td></tr>`}</tbody></table></div>`;
+const _myevHead=VIEWS.myev;
+VIEWS.myev=()=>{
+  const u=curU();
+  if(u.role==='member'){
+    const mine=S.tasks.filter(t=>[t.asg,...(t.collab||[]),...(t.sup||[])].includes(u.id));
+    const rows=taskFileRows(mine), acts=[...new Set(mine.map(t=>t.act).filter(Boolean))];
+    const evs=S.ev.filter(e=>acts.includes(e.act)&&!e.superseded).sort((a,b)=>b.at.localeCompare(a.at));
+    return `<div class="ph"><div><h1>شواهدي<span class="scr">M-03</span></h1><p>كل الشواهد المرفوعة في مهامك. يمكنك رفع نسخة معدّلة من داخل المهمة حتى تسجيلها منجزة، وتبقى النسخ السابقة محفوظة</p></div></div>
+    <div class="stats"><div class="stat"><span class="v">${N(rows.filter(x=>!x.f.replaced).length)}</span><span class="l">شاهد حالي</span></div><div class="stat"><span class="v">${N(rows.filter(x=>x.f.replaced).length)}</span><span class="l">نسخة سابقة</span></div><div class="stat"><span class="v">${N(new Set(rows.map(x=>x.t.id)).size)}</span><span class="l">مهمة فيها شواهد</span></div></div>
+    <div class="card"><h2>شواهد مهامي</h2>${tfTable(rows,true)}</div>
+    ${evs.length?`<div class="card"><h2>شواهد أنشطة الخطة المرتبطة بمهامي <small>يرفعها مسؤول الإدارة ويراجعها المشرف</small></h2><div class="tbl-wrap"><table><thead><tr><th>النشاط</th><th>الربع</th><th>النسخة</th><th>تاريخ الرفع</th><th>الحالة</th></tr></thead><tbody>${evs.map(e=>`<tr class="click" data-act="view-ev" data-id="${e.id}"><td>${esc(actById(e.act).title)}</td><td>${'ر'+N(e.q)}</td><td>${N(e.ver)}</td><td>${fmtD(e.at)}</td><td>${epill(e.status)}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
+  }
+  const rows=taskFileRows(S.tasks.filter(t=>uDepts(u).includes(t.dept)||t.dept===S.dept));
+  return _myevHead()+`<div class="card"><h2>شواهد مهام الإدارة <small>${N(rows.filter(x=>!x.f.replaced).length)} شاهد حالي</small></h2>${tfTable(rows,true)}</div>`;
+};
+
+/* --- الاستيراد: اختيار ورقة المهام وصف العناوين، ومطابقة مرنة للإدارة والمكلّف --- */
+function pickImportRows(X,wb){
+  const sheets=wb.SheetNames.map(n=>({n,rows:X.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}));
+  const hasHead=rows=>rows.slice(0,15).some(r=>r.some(c=>/اسم المهمة|^المهمة/.test(String(c))));
+  const pick=sheets.find(s=>/^المهام$/.test(s.n.trim())&&hasHead(s.rows))||sheets.find(s=>/مهام/.test(s.n)&&hasHead(s.rows))||sheets.find(s=>hasHead(s.rows))||sheets[0];
+  return pick.rows;
+}
+const _parseRows=parseRows;
+parseRows=function(rows,src){
+  rows=(rows||[]).filter(r=>r&&r.some(c=>String(c??'').trim()));
+  const hi=rows.slice(0,15).findIndex(r=>r.some(c=>/اسم المهمة|^المهمة/.test(String(c)))&&r.some(c=>/تاريخ|الاستحقاق|موعد/.test(String(c))));
+  if(hi>0) rows=rows.slice(hi);
+  const p=_parseRows(rows,src); if(!p) return p;
+  p.rows.forEach(r=>{ if(r.errs.length||!r.dept) return;
+    if(r.owner&&r.owner!=='مسؤول الإدارة'){const u=findStaff(r.dept,r.owner);
+      if(u){r.asgName=u.name; if(u.dept!==r.dept&&!uDepts(u).includes(r.dept)) r.warns.push('المكلّف «'+esc(u.name)+'» من إدارة أخرى')}
+      else{const h=headOf(r.dept); r.warns.push('لم يُعثر على «'+esc(r.owner)+'» في الهيكل: تُسند إلى '+esc(h?h.name:'مسؤول الإدارة')+' ليوزّعها'); r.owner='مسؤول الإدارة'}}
+    if(r.freq==='none'&&r.due>addD(CUR_M+'-01',400)) r.warns.push('استحقاق بعيد: تظهر عند اختيار شهرها في قائمة المهام');
+    if(r.freq!=='none') r.warns.push('مهمة متكررة: تُولَّد مواعيدها شهرًا بشهر');});
+  return p;
+};
+
+load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); genRecurring(); ensureAsg(); lateScan(); save(); render(); (msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
 </body></html>
