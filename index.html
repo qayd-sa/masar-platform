@@ -91,6 +91,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .grid{display:grid;gap:14px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .g5{grid-template-columns:repeat(5,minmax(0,1fr))}
 .split{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
@@ -3267,6 +3269,100 @@ kpiRow=function(x,mk,M){
   const c=kpiCalc(k); if(c.st==='nodef'||c.actual==null) return {k:x,off:true};
   return {k:Object.assign({},x,{tool:k.src||x.tool}),d:{unit:k.unit||''},actual:Math.round(c.actual*100)/100,target:c.T??c.target,prog:c.yearAch??c.ach,C:c.ach,st:c.st==='ontrack'?'ontrack':c.st==='slight'?'slight':'late'};
 };
+
+/* ============ المرحلة 3 (ديسمبر 2026): لوحة المؤشرات الاستراتيجية حسب الدور ============
+   مؤشر الأداء الاستراتيجي = متوسط إنجاز مؤشرات كل منظور (بحد 100%) بأوزان المنظورات.
+   الالتزام التشغيلي = المنجز ÷ المخطط له من الأنشطة. يرى كل دور نطاقه: الجمعية، أو إداراته، أو مهامه ومؤشراته. */
+let dashF={p:'all',dept:'all'};
+const cap1=x=>x==null?null:Math.min(1,x);
+function donut(parts,size=150,label=''){ // parts: [{v,col,t}]
+  const tot=sum(parts.map(p=>p.v)); const R=size/2-12, C=2*Math.PI*R; let off=0;
+  const segs=tot?parts.filter(p=>p.v).map(p=>{const len=C*p.v/tot;const s=`<circle r="${R}" cx="${size/2}" cy="${size/2}" fill="none" stroke="${p.col}" stroke-width="18" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${size/2} ${size/2})"><title>${esc(p.t)}: ${p.v}</title></circle>`;off+=len;return s}).join(''):`<circle r="${R}" cx="${size/2}" cy="${size/2}" fill="none" stroke="var(--line)" stroke-width="18"/>`;
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(label)}">${segs}<text x="50%" y="48%" text-anchor="middle" font-size="26" font-weight="800" fill="var(--fg)">${tot}</text><text x="50%" y="64%" text-anchor="middle" font-size="11" fill="var(--muted)">${esc(label)}</text></svg>`;
+}
+const achBar=(x,col)=>x==null?'<span class="muted">—</span>':`<div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${Math.min(100,x*100)}%;background:${col||KST_COLOR[stOfK(x)]}"></i></div><b class="num" style="min-width:42px">${pct(x,0)}</b></div>`;
+const stOfK=x=>x==null?'notyet':x>=S.settings.on/100?'ontrack':x>=S.settings.slight/100?'slight':'late';
+function dashModel(scope){
+  const M=compute(), all=(S.kpis||[]).filter(k=>!k.archived).map(kpiCalc);
+  let kp=all, acts=M.acts, depts=DEPTS.map(d=>d.id);
+  if(scope.depts){depts=scope.depts;kp=kp.filter(c=>depts.includes(c.k.dept)||c.k.owner===curU().id);acts=acts.filter(a=>depts.includes(a.dept))}
+  if(scope.p&&scope.p!=='all'){kp=kp.filter(c=>(goalById(c.k.g)||{}).p===scope.p);acts=acts.filter(a=>a.p===scope.p)}
+  if(scope.dept&&scope.dept!=='all'){kp=kp.filter(c=>c.k.dept===scope.dept);acts=acts.filter(a=>a.dept===scope.dept);depts=[scope.dept]}
+  const W=Object.assign({},S.settings.weights,...((S.strategy&&S.strategy.pers)||[]).filter(p=>p.w!=null).map(p=>({[p.id]:+p.w})));
+  const pers=PERS.map(p=>{const ks=kp.filter(c=>(goalById(c.k.g)||{}).p===p.id), m=ks.filter(c=>c.ach!=null);
+    const aa=acts.filter(a=>a.p===p.id&&a.st!=='notyet'&&a.st!=='suspended');
+    return {p,ks,kAch:m.length?avg(m.map(c=>cap1(c.ach))):null,A:aa.length?avg(aa.map(a=>a.A)):null,P:aa.length?avg(aa.map(a=>a.P)):null,w:+W[p.id]||0}});
+  const wp=pers.filter(x=>x.kAch!=null&&x.w>0); const idx=wp.length?sum(wp.map(x=>x.kAch*x.w))/sum(wp.map(x=>x.w)):null;
+  const aa=acts.filter(a=>a.st!=='notyet'&&a.st!=='suspended'); const opA=aa.length?avg(aa.map(a=>a.A)):null, opP=aa.length?avg(aa.map(a=>a.P)):null;
+  const goals=GOALS.filter(g=>!scope.p||scope.p==='all'||g.p===scope.p).map(g=>{const ks=kp.filter(c=>c.k.g===g.id),m=ks.filter(c=>c.ach!=null);return {g,ks,ach:m.length?avg(m.map(c=>cap1(c.ach))):null}}).filter(x=>x.ks.length||!scope.depts);
+  const inits=INITS.filter(i=>depts.includes(i.d)).map(i=>{const m=M.inits.find(x=>x.id===i.id)||{};const ia=acts.filter(a=>a.init===i.id);return {i,A:m.A,P:m.P,C:m.C,n:ia.length,late:ia.filter(a=>a.st==='late'||a.st==='overdue').length}}).filter(x=>x.n);
+  const dRows=depts.map(d=>{const ks=kp.filter(c=>c.k.dept===d),m=ks.filter(c=>c.ach!=null),da=acts.filter(a=>a.dept===d&&a.st!=='notyet'&&a.st!=='suspended');
+    const tm=tStats(S.tasks.filter(t=>t.dept===d&&(t.status==='open'||t.status==='done')&&t.due<=TODAY_S));
+    return {d,kAch:m.length?avg(m.map(c=>cap1(c.ach))):null,nK:ks.length,C:da.length&&avg(da.map(a=>a.P))>0?avg(da.map(a=>a.A))/avg(da.map(a=>a.P)):null,
+      tasks:tm.total?tm.done/tm.total:null,overdue:S.tasks.filter(t=>t.dept===d&&tState(t)==='overdue').length,
+      pendEv:S.ev.filter(e=>e.status==='submitted'&&!e.superseded&&(actById(e.act)||{}).dept===d).length,missing:sum(ks.map(c=>c.missing))}});
+  const cnt={}; Object.keys(KST).forEach(s=>cnt[s]=kp.filter(c=>c.st===s).length);
+  const risks=[...kp.filter(c=>c.st==='late').map(c=>({t:'مؤشر دون المستهدف',n:c.k.t,d:c.k.dept,v:c.ach,act:'kpi-open',id:c.k.id})),
+    ...acts.filter(a=>a.st==='overdue'||a.st==='late').sort((a,b)=>(a.A-a.P)-(b.A-b.P)).slice(0,8).map(a=>({t:a.st==='overdue'?'نشاط تجاوز موعده':'نشاط متأخر',n:a.title,d:a.dept,v:a.C,act:'act',id:a.id}))];
+  const pendKV=(S.kpiVals||[]).filter(v=>v.status==='submitted'&&!v.superseded&&kp.some(c=>c.k.id===v.kpi));
+  const pendEv=S.ev.filter(e=>e.status==='submitted'&&!e.superseded&&depts.includes((actById(e.act)||{}).dept));
+  const trend=(S.snapshots||[]).map(s=>({l:s.label,C:s.model&&s.model.org&&s.model.org.C})).filter(x=>x.C!=null).slice(-8);
+  return {M,kp,acts,pers,idx,opA,opP,opC:opP?opA/opP:null,goals,inits,dRows,cnt,risks,pendKV,pendEv,trend};
+}
+function dashScope(){const u=curU();
+  if(u.role==='head') return {depts:uDepts(u).length?uDepts(u):[S.dept],dept:dashF.dept,p:dashF.p,label:'إداراتي: '+uDepts(u).map(deptName).join('، ')};
+  return {p:dashF.p,dept:dashF.dept,label:'الجمعية'};
+}
+VIEWS.dash=()=>{
+  const u=curU(); if(u.role==='member') return memberDash();
+  const ext=['board','donor'].includes(u.role), sc=dashScope(), D=dashModel(sc), st=S.strategy||{};
+  const code={admin:'A-00',exec:'E-00',sup:'S-00',head:'D-00',auditor:'R-00',board:'P-00',donor:'P-00'}[u.role]||'';
+  const kpiTot=D.kp.length;
+  const persCards=D.pers.map(x=>`<div class="pcard" style="--pc:${x.p.color}"><div class="t">${esc(x.p.name)}<span class="chip">${x.ks.length} مؤشر</span></div><div class="v" style="color:${x.kAch==null?'var(--muted)':KST_COLOR[stOfK(x.kAch)]}">${x.kAch==null?'—':N(pct(x.kAch,0))}</div><div class="m">إنجاز المؤشرات</div>${x.A!=null?dualBar(x.A,x.P,x.p.color)+`<div class="m">الأنشطة: ${N(pct(x.A,0))} من مخطط ${N(pct(x.P,0))}</div>`:''}</div>`).join('');
+  const filters=ext?'':`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <div class="field"><label for="dfP">المنظور</label><select id="dfP"><option value="all">كل المنظورات</option>${PERS.map(p=>`<option value="${p.id}" ${dashF.p===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="field"><label for="dfD">الإدارة</label><select id="dfD"><option value="all">${u.role==='head'?'كل إداراتي':'كل الإدارات'}</option>${(sc.depts||DEPTS.map(d=>d.id)).map(d=>`<option value="${d}" ${dashF.dept===d?'selected':''}>${deptName(d)}</option>`).join('')}</select></div>
+    <button class="btn no-print" data-act="dash-print">طباعة / PDF</button></div>`;
+  const head=`<div class="ph"><div><h1>لوحة المؤشرات الاستراتيجية<span class="scr">${code}</span></h1><p>${esc(st.name||'الخطة الاستراتيجية')} · ${esc(sc.label)} · قراءة حية حتى ${fmtG(TODAY,{day:'numeric',month:'long',year:'numeric'})}</p></div>${filters}</div>`;
+  const hero=`<div class="grid g4">
+    <div class="card"><h2>مؤشر الأداء الاستراتيجي</h2><div style="font-size:40px;font-weight:800;color:${D.idx==null?'var(--muted)':KST_COLOR[stOfK(D.idx)]}">${D.idx==null?'—':N(pct(D.idx,0))}</div><div class="muted" style="font-size:12px">متوسط إنجاز المؤشرات بأوزان المنظورات${D.idx==null?' · لا قيم معتمدة بعد':''}</div></div>
+    <div class="card"><h2>الالتزام التشغيلي</h2><div style="font-size:40px;font-weight:800;color:${D.opC==null?'var(--muted)':STATUS_COLOR[stOfC(D.opC)]}">${D.opC==null?'—':N(pct(D.opC,0))}</div><div class="muted" style="font-size:12px">المنجز ${N(pct(D.opA))} من المخطط له ${N(pct(D.opP))} في الأنشطة الجارية</div></div>
+    <div class="card"><h2>حالة المؤشرات</h2><div style="display:flex;gap:12px;align-items:center">${donut([{v:D.cnt.ontrack,col:KST_COLOR.ontrack,t:KST.ontrack},{v:D.cnt.slight,col:KST_COLOR.slight,t:KST.slight},{v:D.cnt.late,col:KST_COLOR.late,t:KST.late},{v:D.cnt.notyet+D.cnt.nodef,col:'var(--line)',t:'لم يُقس'}],120,'مؤشرًا')}
+      <div class="legend" style="flex-direction:column;align-items:flex-start;font-size:12px"><span><i style="background:${KST_COLOR.ontrack}"></i>محقق ${N(D.cnt.ontrack)}</span><span><i style="background:${KST_COLOR.slight}"></i>قريب ${N(D.cnt.slight)}</span><span><i style="background:${KST_COLOR.late}"></i>دون المستهدف ${N(D.cnt.late)}</span><span><i style="background:var(--line)"></i>لم يُقس ${N(D.cnt.notyet+D.cnt.nodef)}</span></div></div></div>
+    <div class="card"><h2>${ext?'ملخص التنفيذ':'بانتظار القرار'}</h2>${ext?`<div class="list" style="font-size:13px"><div class="it"><span>المبادرات</span><b>${N(D.inits.length)}</b></div><div class="it"><span>الأنشطة الجارية</span><b>${N(D.acts.filter(a=>a.st!=='notyet').length)}</b></div><div class="it"><span>مكتملة</span><b>${N(D.acts.filter(a=>a.st==='complete').length)}</b></div></div>`
+      :`<div class="list" style="font-size:13px"><a class="it" href="#kpis"><span>قيم مؤشرات بانتظار الاعتماد</span><b>${N(D.pendKV.length)}</b></a><a class="it" href="#review"><span>شواهد بانتظار المراجعة</span><b>${N(D.pendEv.length)}</b></a><div class="it"><span>فترات قياس بلا قيمة</span><b style="color:${sum(D.dRows.map(r=>r.missing))?'var(--bad)':'inherit'}">${N(sum(D.dRows.map(r=>r.missing)))}</b></div></div>`}</div></div>`;
+  const persSec=`<div class="card"><h2>المنظورات</h2><div class="grid g5">${persCards}</div></div>`;
+  const goalsSec=`<div class="card"><h2>الأهداف الاستراتيجية <small>إنجاز مؤشرات كل هدف</small></h2><div class="tbl-wrap"><table><thead><tr><th>الهدف</th><th>المنظور</th><th>المؤشرات</th><th style="min-width:180px">الإنجاز</th></tr></thead><tbody>
+    ${D.goals.map(x=>`<tr><td><b>${esc(x.g.id)}</b> ${esc(x.g.t)}</td><td>${esc((persById(x.g.p)||{}).name||'')}</td><td>${x.ks.map(c=>`<span class="click" data-act="kpi-open" data-id="${c.k.id}" style="cursor:pointer;display:inline-block;margin:2px">${kpill(c.st).replace('</span>',' '+esc(c.k.id)+'</span>')}</span>`).join('')||'<span class="muted">—</span>'}</td><td>${achBar(x.ach)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const kpiSec=`<div class="card"><h2>المؤشرات <small>${N(kpiTot)}</small>${ext?'':' <a class="btn" href="#kpis" style="margin-inline-start:auto">السجل الكامل</a>'}</h2><div class="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>الإدارة</th><th>المستهدف حتى الآن</th><th>الفعلي</th><th style="min-width:170px">الإنجاز</th><th>الحالة</th></tr></thead><tbody>
+    ${[...D.kp].sort((a,b)=>(a.ach??9)-(b.ach??9)).map(c=>`<tr class="click" data-act="kpi-open" data-id="${c.k.id}"><td><b>${esc(c.k.t)}</b><span class="sub">${esc(c.k.id)} · ${KFREQ[c.k.freq]||''}</span></td><td>${c.k.dept?deptName(c.k.dept):'—'}</td><td>${kfmtN(c.target,c.k)}</td><td><b>${kfmtN(c.actual,c.k)}</b></td><td>${achBar(c.ach)}</td><td>${kpill(c.st)}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">لا مؤشرات في هذا النطاق.</td></tr>'}</tbody></table></div></div>`;
+  const deptSec=ext?'':`<div class="card"><h2>الإدارات <small>المؤشرات والأنشطة والمهام والشواهد</small></h2><div class="tbl-wrap"><table><thead><tr><th>الإدارة</th><th style="min-width:150px">إنجاز المؤشرات</th><th style="min-width:150px">الالتزام التشغيلي</th><th style="min-width:130px">مهام مستحقة منجزة</th><th>مهام متأخرة</th><th>شواهد بانتظار المراجعة</th><th>فترات بلا قياس</th></tr></thead><tbody>
+    ${D.dRows.map(r=>`<tr ${['admin','exec','sup','auditor'].includes(u.role)?`class="click" data-act="dept-open" data-id="${r.d}"`:''}><td><b>${deptName(r.d)}</b><span class="sub">${N(r.nK)} مؤشر</span></td><td>${achBar(r.kAch)}</td><td>${r.C==null?'<span class="muted">—</span>':achBar(Math.min(1.5,r.C),STATUS_COLOR[stOfC(r.C)])}</td><td>${achBar(r.tasks,'var(--brand)')}</td><td>${r.overdue?`<b style="color:var(--over)">${N(r.overdue)}</b>`:N(0)}</td><td>${N(r.pendEv)}</td><td>${r.missing?`<b style="color:var(--bad)">${N(r.missing)}</b>`:N(0)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  const initSec=`<div class="card"><h2>المبادرات <small>إنجاز الأنشطة مقابل المخطط له</small></h2>${D.inits.map(x=>`<div class="hbar" style="grid-template-columns:minmax(0,1.4fr) minmax(0,2fr) auto"><span><b>${esc(x.i.t)}</b><br><span class="muted" style="font-size:11.5px">${deptName(x.i.d)} · ${N(x.n)} نشاط${x.late?` · <b style="color:var(--bad)">${N(x.late)} متأخر</b>`:''}</span></span>${dualBar(x.A||0,x.P||0)}<span class="num">${pct(x.A,0)}</span></div>`).join('')||'<p class="muted">لا مبادرات في هذا النطاق.</p>'}</div>`;
+  const riskSec=ext||!D.risks.length?'':`<div class="card" style="border-color:var(--bad)"><h2>يحتاج انتباهًا <small>${N(D.risks.length)}</small></h2><div class="list">${D.risks.slice(0,12).map(r=>`<div class="it click" data-act="${r.act}" data-id="${r.id}" style="cursor:pointer"><span><b>${esc(r.n)}</b><span class="sub muted">${r.t} · ${deptName(r.d)}</span></span><span class="num" style="color:var(--bad)">${r.v==null?'—':pct(r.v,0)}</span></div>`).join('')}</div></div>`;
+  const trendSec=D.trend.length>1?`<div class="card"><h2>اتجاه الالتزام التشغيلي <small>من اللقطات المقفلة</small></h2>${miniBars(D.trend)}</div>`:'';
+  return head+hero+persSec+(riskSec?`<div class="split">${goalsSec}${riskSec}</div>`:goalsSec)+kpiSec+deptSec+initSec+trendSec+
+   `<p class="note">مؤشر الأداء الاستراتيجي يُحسب من قيم المؤشرات المعتمدة فقط (إنجاز كل مؤشر بحد 100%، ثم متوسط المنظور، ثم أوزان المنظورات). الالتزام التشغيلي من الشواهد المقبولة للأنشطة. ${ext?'':'اضغط أي مؤشر أو نشاط لتفاصيله.'}</p>`;
+};
+function miniBars(list){const mx=Math.max(1.2,...list.map(x=>x.C)); return `<div style="display:flex;gap:10px;align-items:flex-end;height:140px;padding-top:10px">${list.map(x=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0"><span class="num" style="font-size:11px">${pct(x.C,0)}</span><div style="width:100%;max-width:46px;height:${Math.max(4,x.C/mx*100)}px;background:${STATUS_COLOR[stOfC(x.C)]};border-radius:6px 6px 0 0"></div><span class="muted" style="font-size:10.5px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">${esc(x.l)}</span></div>`).join('')}</div>`}
+function memberDash(){
+  const u=curU(), mine=S.tasks.filter(t=>t.status!=='proposed'&&t.status!=='rejected'&&[t.asg,...(t.collab||[]),...(t.sup||[])].includes(u.id));
+  const open=mine.filter(t=>t.status==='open'), od=open.filter(t=>tState(t)==='overdue'), week=open.filter(t=>t.due<=addD(TODAY_S,7)&&t.due>=TODAY_S);
+  const ys=tStats(mine.filter(t=>t.due<=TODAY_S&&t.due.slice(0,4)===TODAY_S.slice(0,4))), ks=(S.kpis||[]).filter(k=>k.owner===u.id&&!k.archived).map(kpiCalc);
+  const files=sum(mine.map(t=>(t.files||[]).filter(f=>!f.replaced).length));
+  return `<div class="ph"><div><h1>لوحتي<span class="scr">M-00</span></h1><p>${esc(u.name)} · ${esc(u.title||'')} · ${deptName(u.dept)}</p></div></div>
+  <div class="stats"><div class="stat"><span class="v">${N(open.length)}</span><span class="l">مهام مفتوحة</span></div><div class="stat"><span class="v" style="color:var(--over)">${N(od.length)}</span><span class="l">متأخرة</span></div><div class="stat"><span class="v">${N(week.length)}</span><span class="l">تستحق خلال 7 أيام</span></div><div class="stat"><span class="v">${ys.total?N(Math.round(ys.done/ys.total*100)+'%'):'—'}</span><span class="l">إنجاز المستحق هذه السنة</span></div><div class="stat"><span class="v">${N(files)}</span><span class="l">شواهد مرفوعة</span></div></div>
+  <div class="split"><div class="card"><h2>الأولويات <small>المتأخر ثم الأقرب استحقاقًا</small></h2><div class="tbl-wrap"><table><thead><tr><th>المهمة</th><th>المكلّف</th><th>الاستحقاق</th><th>المصدر</th><th>الحالة</th></tr></thead><tbody>${[...od,...open.filter(t=>!od.includes(t))].slice(0,10).map(t=>taskRow(t,[])).join('')||'<tr><td colspan="5" class="muted">لا مهام مفتوحة.</td></tr>'}</tbody></table></div><a class="btn" href="#mywork" style="margin-top:10px">كل مهامي</a></div>
+  <div class="card"><h2>إنجازي حسب الشهر</h2>${miniBars(taskMonths().filter(m=>m<=CUR_M).slice(-6).map(m=>{const s=tStats(mine.filter(t=>mKey(t.due)===m));return {l:mShort(m),C:s.total?s.done/s.total:0}}))}</div></div>
+  ${ks.length?`<div class="card"><h2>مؤشراتي</h2><div class="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>المستهدف</th><th>الفعلي</th><th style="min-width:160px">الإنجاز</th><th>الحالة</th></tr></thead><tbody>${ks.map(c=>`<tr class="click" data-act="kpi-open" data-id="${c.k.id}"><td><b>${esc(c.k.t)}</b></td><td>${kfmtN(c.target,c.k)}</td><td>${kfmtN(c.actual,c.k)}</td><td>${achBar(c.ach)}</td><td>${kpill(c.st)}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
+}
+document.addEventListener('change',ev=>{const id=ev.target.id; if(id==='dfP'){dashF.p=ev.target.value;render(true)} if(id==='dfD'){dashF.dept=ev.target.value;render(true)}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="dash-print"]'); if(t) window.print();});
+// لوحة المؤشرات أول صفحة لكل دور
+navAdd(NAV.admin,['dash','لوحة المؤشرات','A-00'],''); {const i=NAV.admin.findIndex(x=>x[0]==='dash');const it=NAV.admin.splice(i,1)[0];NAV.admin.splice(1,0,it)}
+[['exec','E-00'],['sup','S-00'],['dept','D-00'],['aud','R-00'],['member','M-00']].forEach(([k,c])=>{if(!NAV[k].some(x=>x[0]==='dash'))NAV[k].unshift(['dash',k==='member'?'لوحتي':'لوحة المؤشرات',c])});
+{const _ni2=navItems; navItems=function(){const l=_ni2(); if(S.role==='stk'&&!l.some(x=>x[0]==='dash')) return [['dash','لوحة المؤشرات','P-00']].concat(l); return l}}
+// openKpi للمجلس والمانحين: قراءة فقط
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); genRecurring(); ensureAsg(); lateScan(); save(); render(); (msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
