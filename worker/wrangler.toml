@@ -8,5 +8,10 @@ FB_PROJECT = "masar-platform-12046"
 APP_URL = "https://qayd-sa.github.io/masar-platform/"
 ALLOWED_ORIGIN = "https://qayd-sa.github.io"
 SP_LIBRARY = ""
-# تُضبط من لوحة Cloudflare: MS_TENANT_ID, MS_CLIENT_ID, SP_SITE_URL, MAIL_SENDER
+# Microsoft 365 (جمعية التنمية الإيجابية). قيم غير سرية: تطبيق Entra «Masar Platform» واحد للدخول والخادم.
+MS_TENANT_ID = "1c3a55e2-38b5-49f5-8691-3ab3504fc26b"
+MS_CLIENT_ID = "1bb71441-24e9-4d3e-82e7-562684761d25"
+SP_SITE_URL = "https://alejabiah.sharepoint.com/sites/masar"
+MAIL_SENDER = "noreply@alejabiah.org.sa"
+ADMIN_EMAILS = "info@alejabiah.org.sa"
 # أسرار: npx wrangler secret put MS_CLIENT_SECRET   (واختياريًا GOOGLE_SA)
