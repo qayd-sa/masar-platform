@@ -2801,7 +2801,8 @@ function escalationScan(){
     log('تصعيد شاهد متأخر عن المراجعة',a.title+' · ر'+e.q,'بعد '+slaHours()+' ساعة');});
   return n;
 }
-function runScans(){ if(!S.users||S.seeding) return; const n=escalationScan(); try{lateScan()}catch(e){} if(n) save(); }
+// يسجّل التصعيد من متصفح المشرف أو الإدارة التنفيذية أو مدير النظام، ومن الخادم كل 30 دقيقة، فلا يتكرر التنبيه
+function runScans(){ if(!S.users||S.seeding) return; const n=(!FB.on||['admin','exec','sup'].includes(curU().role))?escalationScan():0; try{lateScan()}catch(e){} if(n) save(); }
 setInterval(()=>{ if(!FB.on||(FB.ready&&FB.user)) runScans(); }, 15*60000);
 
 /* --- طابور المراجعة: يراه المشرف كاملًا، والتنفيذية والمراجع ما تجاوز المهلة --- */
