@@ -208,4 +208,11 @@ r = await call('state', 'board@org.sa'); ok(Array.isArray(r.j.data.kpis) && r.j.
 const nb = st().notifs.length; r = await W._test.escalate(env);
 ok(st().notifs.slice(nb).filter(n => n.link && n.link.hash === 'kpis').map(n => n.to).sort().join() === 'aud,exec,sup', 'cron escalates overdue KPI values');
 
+// مهلة التصعيد من الإعدادات
+{ const d4 = st(); d4.settings = { ...(d4.settings || {}), slaHours: 120 }; d4.kpiVals.forEach(v => v.esc = v.esc || 'x');
+  d4.ev.push({ id: 'E10', act: 'A1', q: 4, status: 'submitted', ver: 1, at: new Date(Date.now() - 100 * 36e5).toISOString(), by: 'x' }); await call('importState', 'boss@org.sa', { data: d4, force: true }); }
+r = await W._test.escalate(env); ok(r.sent === 0 && !st().ev.find(e => e.id === 'E10').esc, 'escalation waits for the configured 120 hours');
+{ const d5 = st(); d5.settings.slaHours = 96; await call('importState', 'boss@org.sa', { data: d5, force: true }); }
+r = await W._test.escalate(env); ok(r.sent === 3 && /96 ساعة/.test(st().notifs.at(-1).t), 'escalation uses the configured hours in the alert');
+
 console.log(`worker-ms: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

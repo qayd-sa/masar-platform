@@ -307,6 +307,12 @@ details.card>summary{list-style:none}
  .tbl-wrap{overflow:visible}
  @page{size:A4;margin:12mm}
 }
+@media (max-width:560px){.list .it{flex-wrap:wrap}}
+/* شريط النسخة التجريبية */
+.demo-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);color:var(--fg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px}
+.demo-bar b{background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
+.demo-bar span{flex:1;min-width:220px;color:var(--muted)}
+.demo-bar a{color:var(--brand-deep);font-weight:700}
 /* الصفحة العامة للزوار */
 body.landing .side,body.landing .top{display:none}
 body.landing .app{display:block}
@@ -907,9 +913,10 @@ VIEWS.config=()=>{
     <div class="field"><label for="cOn">على المسار من (%)</label><input id="cOn" type="number" min="50" max="100" value="${s.on}"></div>
     <div class="field"><label for="cSl">تأخر طفيف من (%)</label><input id="cSl" type="number" min="10" max="99" value="${s.slight}"></div></div>
     <p class="note" style="margin:10px 0 0">أقل من عتبة «تأخر طفيف» يُعد متأخرًا، وبعد أسبوع النهاية دون اكتمال يصبح متجاوزًا للموعد.</p></div>
-   <div class="card"><h2>المهل (أيام عمل)</h2><div class="grid g2">
-    <div class="field"><label for="cSla">مهلة المراجعة قبل التصعيد</label><input id="cSla" type="number" min="1" max="10" value="${s.sla}"></div>
-    <div class="field"><label for="cRes">مهلة إعادة الرفع بعد الإرجاع</label><input id="cRes" type="number" min="1" max="15" value="${s.resub}"></div></div></div>
+   <div class="card"><h2>المهل والتصعيد</h2><div class="grid g2">
+    <div class="field"><label for="cSlaH">مهلة المراجعة والاعتماد قبل التصعيد (ساعة)</label><input id="cSlaH" type="number" min="12" max="240" step="12" value="${slaHours()}"></div>
+    <div class="field"><label for="cRes">مهلة إعادة الرفع بعد الإرجاع (أيام عمل)</label><input id="cRes" type="number" min="1" max="15" value="${s.resub}"></div></div>
+    <p class="note" style="margin:10px 0 0">إذا مضت المهلة على شاهد أو قيمة مؤشر دون مراجعة أو اعتماد، يُنبَّه تلقائيًا كلٌّ من الإدارة التنفيذية والمشرف والمراجع داخل المنصة وبالبريد، ويحق لهم المراجعة.</p></div>
    <div class="card" style="grid-column:1/-1"><h2>أوزان الأبعاد في مؤشر الجمعية <small>متساوية افتراضيًا كما في ملف الخطة</small></h2><div class="grid g5">
     ${PERS.map(p=>`<div class="field"><label for="w_${p.id}">${p.name}</label><input id="w_${p.id}" type="number" min="0" max="5" step="0.5" value="${s.weights[p.id]}"></div>`).join('')}</div></div>
    <div><button class="btn pri" type="submit">حفظ وإعادة الاحتساب</button></div>
@@ -1088,7 +1095,7 @@ function repHTML(k,mode){
   const deptTbl=`<div class="tbl-wrap"><table><thead><tr><th>الإدارة</th><th>المنجز</th><th>المخطط له</th><th>الالتزام</th><th>التغير عن ${mShort(prevKey(k))}</th><th>مهام الشهر المنجزة</th>${internal?'<th>شواهد قُبلت</th><th>مهام متأخرة</th>':''}</tr></thead><tbody>${deptRows.map(d=>{const pd=PM.depts.find(x=>x.id===d.id);const t=tStats(monthTasks(k,d.id));const e=monthEv(k,d.id);
     return `<tr><td><b>${deptName(d.id)}</b></td><td>${N(pct(d.A))}</td><td>${N(pct(d.P))}</td><td><b style="color:${STATUS_COLOR[stOfC(d.C)]}">${N(pct(d.C,0))}</b></td><td>${delta(d.C,pd&&pd.C)||'—'}</td><td>${t.total?N(t.done+' / '+t.total):'<span class="muted">—</span>'}</td>${internal?`<td>${N(e.acc+e.part)}</td><td>${t.overdue?`<b style="color:var(--over)">${N(t.overdue)}</b>`:N(0)}</td>`:''}</tr>`}).join('')}</tbody></table></div>`;
   const lateActs=M.acts.filter(a=>a.st==='late'||a.st==='overdue').sort((a,b)=>(a.A-a.P)-(b.A-b.P));
-  const lateList=lim=>`<div class="list">${lateActs.slice(0,lim).map(a=>`<div class="it"><span>${a.title} <span class="muted">· ${deptName(a.dept)}</span></span><span style="display:flex;gap:8px;align-items:center">${N(pct(a.A,0)+' / '+pct(a.P,0))} ${pill(a.st)}${(n=>n?` <span class="tag">${N(n)} قرار</span>`:'')(S.decisions.filter(d=>d.act===a.id).length)}${mode==='board'&&can('board.decide')?`<button class="btn pri no-print" data-act="dec-new" data-a="${a.id}">إصدار قرار</button>`:''}</span></div>`).join('')||'<span class="muted">لا أنشطة متأخرة.</span>'}</div>${lateActs.length>lim?`<p class="muted" style="margin:6px 0 0;font-size:12px">و${N(lateActs.length-lim)} أنشطة أخرى في النسخة الداخلية.</p>`:''}`;
+  const lateList=lim=>`<div class="list">${lateActs.slice(0,lim).map(a=>`<div class="it"><span>${a.title} <span class="muted">· ${deptName(a.dept)}</span></span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${N(pct(a.A,0)+' / '+pct(a.P,0))} ${pill(a.st)}${(n=>n?` <span class="tag">${N(n)} قرار</span>`:'')(S.decisions.filter(d=>d.act===a.id).length)}${mode==='board'&&can('board.decide')?`<button class="btn pri no-print" data-act="dec-new" data-a="${a.id}">إصدار قرار</button>`:''}</span></div>`).join('')||'<span class="muted">لا أنشطة متأخرة.</span>'}</div>${lateActs.length>lim?`<p class="muted" style="margin:6px 0 0;font-size:12px">و${N(lateActs.length-lim)} أنشطة أخرى في النسخة الداخلية.</p>`:''}`;
   const taskLine=`<div class="legend" style="font-size:13px"><span><i style="background:var(--done)"></i>منجزة في موعدها ${N(ts.ontime)}</span><span><i style="background:var(--warn)"></i>منجزة متأخرة ${N(ts.late)}</span><span><i style="background:var(--over)"></i>متأخرة لم تُنجز ${N(ts.overdue)}</span><span><i style="background:var(--idle)"></i>مفتوحة لم يحن موعدها ${N(ts.open)}</span></div>`;
   const foot=`<div class="rep-sec rep-foot"><span>أعدّه: المشرف · منصة مَسار</span><span>${r.approvedAt?'الاعتماد: الإدارة التنفيذية '+fmtD(r.approvedAt):'لم يُعتمد بعد'}</span>${r.sharedAt?`<span>النشر لأصحاب المصلحة: ${fmtD(r.sharedAt)}</span>`:''}<span>كل رقم في التقرير مثبت بشاهد مقبول ومؤرشف حسب الإدارة والشهر</span></div>`;
   let body='';
@@ -2125,7 +2132,7 @@ VIEWS.tasks=()=>{
   if(tF.month!=='all') list=list.filter(t=>mKey(t.due)===tF.month);
   if(tF.state!=='all') list=list.filter(t=>tState(t)===tF.state||(tF.state==='done'&&tState(t)==='donelate'));
   list.sort((a,b)=>a.due.localeCompare(b.due));
-  const ms=tStats(monthTasks(CUR_M)); const code={sup:'S-09',exec:'E-10',admin:'A-05'}[S.role];
+  const ms=tStats(monthTasks(CUR_M)); const code={sup:'S-09',exec:'E-10',admin:'A-05',aud:'R-02'}[S.role]||'';
   return `<div class="ph"><div><h1>المهام التشغيلية<span class="scr">${code}</span></h1><p>${can('task.route')?'توجيه المهام لأي موظف في أي إدارة من صلاحيتك':'متابعة للقراءة: التوجيه من صلاحية الإدارة التنفيذية ومدير النظام ومسؤولي الإدارات'}</p></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">${can('task.import')&&S.role==='admin'?'<a class="btn" href="#import">استيراد من Excel</a><a class="btn" href="#recurring">المهام المتكررة</a>':''}${can('task.create')?'<button class="btn pri" data-act="task-add">+ مهمة</button>':''}</div></div>
   <div class="stats"><div class="stat"><span class="v">${N(ms.total)}</span><span class="l">مستحقة في ${mShort(CUR_M)}</span></div><div class="stat"><span class="v" style="color:var(--done)">${N(ms.done)}</span><span class="l">منجزة</span></div><div class="stat"><span class="v" style="color:var(--over)">${N(S.tasks.filter(t=>tState(t)==='overdue').length)}</span><span class="l">متأخرة في كل الإدارات</span></div><div class="stat"><span class="v" style="color:var(--brand)">${N(props.length)}</span><span class="l">مقترحة بانتظار الاعتماد</span></div><div class="stat"><span class="v">${N(S.reqs.filter(q=>q.status==='pending').length)}</span><span class="l">طلبات تمديد وتعاون معلقة</span></div></div>
@@ -2299,7 +2306,7 @@ function drawUpload(){
    <div class="field"><label>الفترة</label><input value="الربع ${up.q} · ${a.title}" disabled></div></div>
    <div class="field"><label for="upNote">ملاحظة للمشرف (اختياري)</label><textarea id="upNote" rows="2">${esc(up.note)}</textarea></div>`;
   if(st===3) body=`<div class="list"><div class="it"><span class="muted">النشاط</span><b>${a.title}</b></div><div class="it"><span class="muted">المخرج المطلوب</span><span>${a.output}</span></div><div class="it"><span class="muted">نوع الشاهد</span><span>${a.ev}</span></div><div class="it"><span class="muted">الملف</span><span class="num">${esc(up.file.name)}</span></div><div class="it"><span class="muted">الربع / الكمية</span><span>${('ر'+up.q+' / '+up.qty)}</span></div>${up.prev?'<div class="it"><span class="muted">النسخة</span><span>نسخة جديدة، والسابقة محفوظة</span></div>':''}<div class="it"><span class="muted">يُؤرشف في</span><span class="path" style="padding:4px 8px">${FOLDER}${pathHTML(evFolder({act:up.actId,at:TODAY.toISOString()}))}</span></div></div>
-   <p class="note" style="margin:0">بعد الإرسال تصبح الحالة «مُرسل» ويبدأ عدّاد مهلة المراجعة (${N(S.settings.sla)} أيام عمل). لا تُحتسب الكمية في المنجز إلا بعد قبول المشرف.</p>`;
+   <p class="note" style="margin:0">بعد الإرسال تصبح الحالة «مُرسل» ويبدأ عدّاد مهلة المراجعة (${N(slaHours())} ساعة، ثم يُصعَّد للإدارة التنفيذية والمشرف والمراجع). لا تُحتسب الكمية في المنجز إلا بعد قبول المشرف.</p>`;
   modal(`<header><h3>رفع شاهد · ${a.title} · الربع ${N(up.q)}</h3><button class="btn" data-act="close">إغلاق</button></header>
    <div class="body"><div class="steps">${steps}</div>${body}</div>
    <footer>${st<3?`<button class="btn pri" data-act="up-next" ${st===1&&!up.file?'disabled':''}>التالي</button>`:`<button class="btn pri" data-act="up-send">إرسال للمراجعة</button>`}${st>1?'<button class="btn" data-act="up-back">السابق</button>':''}</footer>`);
@@ -2528,9 +2535,9 @@ document.addEventListener('submit',ev=>{
   if(ev.target.id==='cfgForm'){
     const s=S.settings; const on=+document.getElementById('cOn').value, sl=+document.getElementById('cSl').value;
     if(sl>=on){toast('عتبة «تأخر طفيف» يجب أن تكون أقل من عتبة «على المسار».');return}
-    s.on=on;s.slight=sl;s.sla=+document.getElementById('cSla').value;s.resub=+document.getElementById('cRes').value;
+    s.on=on;s.slight=sl;{const h=Math.min(240,Math.max(12,+document.getElementById('cSlaH').value||72));s.slaHours=h;s.sla=Math.max(1,Math.ceil(h/24));}s.resub=+document.getElementById('cRes').value;
     PERS.forEach(p=>s.weights[p.id]=+document.getElementById('w_'+p.id).value);
-    log('تعديل إعداد','العتبات والمهل والأوزان',`على المسار ${on}% · طفيف ${sl}% · مهلة ${s.sla}`); save(); render(); toast('حُفظت الإعدادات وأُعيد احتساب جميع النسب والحالات.');
+    log('تعديل إعداد','العتبات والمهل والأوزان',`على المسار ${on}% · طفيف ${sl}% · مهلة التصعيد ${s.slaHours} ساعة`); save(); render(); toast('حُفظت الإعدادات وأُعيد احتساب جميع النسب والحالات.');
   }
 });
 document.addEventListener('change',ev=>{
@@ -2789,7 +2796,7 @@ if(!NAV.aud.some(x=>x[0]==='review')) NAV.aud.splice(2,0,['review','الشواه
  set('ev.review','YPY----P','الإدارة التنفيذية والمراجع: الشواهد التي تجاوزت 72 ساعة دون مراجعة');
  set('ev.link','YYYPP--Y','مسؤول الإدارة: شواهد إداراته · الموظف: شواهد مهامه');
  const p=PERMS.find(x=>x[0]==='ev.link'); if(p) p[1]='فتح ملفات الشواهد المرفوعة وتنزيلها';}
-const slaHours=()=>+(S.settings&&S.settings.slaHours)||72;
+const slaHours=()=>{const h=+(S.settings&&S.settings.slaHours);return h>=12&&h<=240?h:72};
 const evHours=e=>(Date.now()-new Date(e.at).getTime())/36e5;
 const evOverdue=e=>e.status==='submitted'&&!e.superseded&&(!!e.esc||evHours(e)>=slaHours());
 function canReviewEv(e,u){u=u||curU(); if(!e||e.status!=='submitted'||e.superseded) return false;
@@ -3470,6 +3477,39 @@ function landingHTML(){
 }
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="lp-signin"]'); if(!t) return; ev.preventDefault(); const s=document.getElementById('signin'); if(s){s.scrollIntoView({behavior:'smooth',block:'center'}); const b=s.querySelector('[data-act="ms-in"],input'); b&&b.focus()}});
 
-load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); genRecurring(); ensureAsg(); lateScan(); save(); render(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
+/* ============ المرحلة 5: بيانات توضيحية للمؤشرات في النسخة التجريبية ============ */
+const DEMO_KPI={ // المستهدف السنوي، ومستهدفات الأرباع، والقيم الفعلية للأرباع المنقضية
+ 'K1.1':{u:'',agg:'sum',t:2400,tq:[500,600,650,650],v:[540,610,560]},
+ 'K2.1':{u:'%',agg:'last',t:15,tq:[10,12,13,15],v:[9,12.5,13.4]},
+ 'K3.1':{u:'',agg:'last',t:16,tq:[13,14,15,16],v:[13,14,14]},
+ 'K3.2':{u:'',agg:'last',t:4.2,tq:[4,4,4.1,4.2],v:[3.9,4.1,4]},
+ 'K4.1':{u:'',agg:'sum',t:11000,tq:[2500,2750,2750,3000],v:[2300,2900],pend:2600},
+ 'K5.1':{u:'%',agg:'last',t:8,tq:[2,4,6,8],v:[1.5,3.2,5.1]},
+ 'K6.1':{u:'%',agg:'last',t:6,tq:[6,6,6,6],v:[5.2,5.8,6.1]},
+ 'K7.1':{u:'%',agg:'last',t:85,tq:[80,80,85,85],v:[72,78,81]},
+ 'K8.1':{u:'%',agg:'last',t:70,tq:[30,45,60,70],v:[28,47,55]},
+ 'K9.1':{u:'',agg:'last',t:4.2,tq:[3.8,3.9,4,4.2],v:[3.7,3.9,4.1]},
+ 'K10.1':{u:'',agg:'sum',t:24,tq:[6,6,6,6],v:[5,7,4]}};
+function seedDemoKpis(){
+  if(!DEMO_MODE||!Array.isArray(S.kpis)||(S.kpiVals||[]).length||S.kpis.some(k=>k.target!=null)) return false;
+  const y=planYear(), sup=S.users.find(u=>u.role==='sup')||S.users[0], ds=DEPTS.map(d=>d.id); let n=0;
+  const headOf=d=>S.users.find(u=>u.role==='head'&&uDepts(u).includes(d))||S.users.find(u=>u.role==='exec');
+  S.kpis.forEach((k,i)=>{const m=DEMO_KPI[k.id]; if(!m) return;
+    Object.assign(k,{unit:m.u,agg:m.agg,target:m.t,tq:m.tq.slice(),dept:k.dept||ds[i%ds.length],ev:k.ev||'تقرير القياس معتمدًا من مسؤول الإدارة',def:k.def||k.t});
+    const own=headOf(k.dept); k.owner=k.owner||(own&&own.id)||'';
+    m.v.forEach((val,q)=>{const end=isoD(mEnd(y+'-'+String((q+1)*3).padStart(2,'0')));const at=new Date(end+'T10:00:00');at.setDate(at.getDate()+5);const dec=new Date(at);dec.setDate(dec.getDate()+1);
+      S.kpiVals.push({id:'KVD'+(++n),kpi:k.id,period:y+'-Q'+(q+1),value:val,note:'',files:[{name:`${k.id}_Q${q+1}.pdf`,size:180000,at:at.toISOString(),by:own?own.name:'',sp:''}],by:own?own.id:sup.id,at:at.toISOString(),status:'approved',ver:1,decidedBy:sup.id,decidedAt:dec.toISOString()})});
+    if(m.pend!=null){const at=new Date(TODAY_S+'T09:00:00');at.setDate(at.getDate()-4);
+      S.kpiVals.push({id:'KVD'+(++n),kpi:k.id,period:y+'-Q'+(m.v.length+1),value:m.pend,note:'بانتظار الاعتماد منذ أكثر من 72 ساعة (مثال للتصعيد)',files:[{name:`${k.id}_Q${m.v.length+1}.pdf`,size:150000,at:at.toISOString(),by:own?own.name:'',sp:''}],by:own?own.id:sup.id,at:at.toISOString(),status:'submitted',ver:1})}
+  });
+  const ex=S.users.find(u=>u.role==='exec'); if(ex){S.uid=ex.id;S.role=VIEW_OF.exec} // يبدأ الزائر بعرض الإدارة التنفيذية الشامل
+  return true;
+}
+function demoBar(){ if(!DEMO_MODE||document.getElementById('demoBar')) return;
+  const d=document.createElement('div'); d.id='demoBar'; d.className='demo-bar'; d.setAttribute('role','note');
+  d.innerHTML=`<b>نسخة تجريبية</b><span>بيانات توضيحية لا تُحفظ إلا في متصفحك. بدّل المستخدم من قائمة «الدخول باسم» أعلى الصفحة لتجربة كل دور.</span><a href="./">العودة للصفحة الرئيسية</a>`;
+  const m=document.querySelector('.main'); if(m) m.prepend(d); }
+
+load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
 </body></html>
