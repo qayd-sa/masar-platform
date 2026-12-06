@@ -1664,7 +1664,7 @@ async function syncOfficialEmails(){
 
 /* --- الدخول بحساب Microsoft 365 (Entra ID) والبيانات على SharePoint عبر خادم المنصة ---
    يُفعَّل بتعبئة المعرّفين أدناه (وتثبيت API_URL). حتى ذلك الحين تعمل المنصة على Firebase كما هي. */
-const MS_AUTH={tenantId:'',clientId:''};
+const MS_AUTH={tenantId:'1c3a55e2-38b5-49f5-8691-3ab3504fc26b',clientId:'1bb71441-24e9-4d3e-82e7-562684761d25'};
 const msOn=()=>!!(MS_AUTH.tenantId&&MS_AUTH.clientId&&location.protocol==='https:'&&/^https:\/\//.test(apiUrl()));
 const MS_SCOPES=['openid','profile','email'];
 let MSAL=null;
