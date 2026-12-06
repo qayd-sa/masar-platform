@@ -124,7 +124,7 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals'];
 const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
 let stCache = { etag: null, data: null };
 async function loadState(env) {
@@ -165,11 +165,11 @@ const WRITE = {
   admin: KEYS,
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
-  head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'notifs', 'audit', 'nextId', 'tId', 'qId'],
+  head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'notifs', 'audit', 'nextId', 'tId', 'qId'],
   board: ['decisions', 'tasks', 'notifs', 'audit', 'nextId', 'tId', 'dId'],
   donor: ['surveys', 'notifs', 'audit', 'nextId'],
-  auditor: ['tasks', 'ev', 'notifs', 'audit'],
+  auditor: ['tasks', 'ev', 'kpiVals', 'notifs', 'audit'],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
 const HIDE = { board: ['audit', 'imports', 'reqs', 'changes'], donor: ['audit', 'imports', 'reqs', 'changes'] };
@@ -187,12 +187,13 @@ const without = (o, ks) => { const c = { ...o }; ks.forEach(k => delete c[k]); r
 function headScope(me, users, t) { const u = users.find(x => x.id === me.uid); return !!t && (uDepts(u).includes(t.dept) || t.asg === me.uid || subTree(users, me.uid).includes(t.asg)); }
 const ownTask = (me, t) => !!t && (t.asg === me.uid || (t.collab || []).includes(me.uid) || (t.sup || []).includes(me.uid));
 const EV_DECISION = ['status', 'accQty', 'reason', 'note', 'decidedAt', 'decidedBy', 'esc'];
+const KV_DECISION = ['status', 'reason', 'decidedAt', 'decidedBy', 'esc'];
 const evOverdue = e => !!e.esc || (Date.now() - Date.parse(e.at)) / 36e5 >= 72;
 const evDept = (e, data) => ((data && data.acts) || []).find(a => a && a.id === e.act)?.dept;
 function canItem(me, users, k, old, it, data) {
   const r = me.role; if (r === 'admin') return true;
   const create = !old, del = !it;
-  if (del) return ['exec'].includes(r) && !['decisions', 'surveys'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports'].includes(k));
+  if (del) return ['exec'].includes(r) && !['decisions', 'surveys'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
   switch (k) {
     case 'tasks':
       if (r === 'exec' || r === 'sup') return true;
@@ -227,7 +228,18 @@ function canItem(me, users, k, old, it, data) {
       const u = users.find(x => x.id === me.uid);
       return r === 'head' && uDepts(u).includes((it || old).dept) && (create || uDepts(u).includes(old.dept)) && (k !== 'changes' || create || same(old.status, it.status));
     }
-    case 'reports': case 'snapshots': return ['exec', 'sup'].includes(r);
+    case 'reports': case 'snapshots': case 'kpis': return ['exec', 'sup'].includes(r);
+    case 'kpiVals': {
+      const k = ((data && data.kpis) || []).find(x => x && x.id === (it || old).kpi), u = users.find(x => x.id === me.uid);
+      const owner = !!k && ((r === 'head' && (uDepts(u).includes(k.dept) || k.owner === me.uid)) || (r === 'member' && k.owner === me.uid));
+      if (['exec', 'sup'].includes(r)) return create ? it.by === me.uid : !(old.status === 'submitted' && it.status === 'approved' && old.by === me.uid);   // لا يعتمد قيمة أدخلها بنفسه
+      if (create) return owner && it.by === me.uid && it.status === 'submitted';
+      if (STAFF.includes(r) && same(without(old, ['esc']), without(it, ['esc']))) return true;
+      if (owner && it.superseded && ['replaced', 'returned', 'submitted'].includes(it.status) && same(without(old, ['superseded', 'status', 'decidedAt']), without(it, ['superseded', 'status', 'decidedAt']))) return true;
+      if (r === 'auditor') return old.status === 'submitted' && !old.superseded && old.by !== me.uid && ['approved', 'returned'].includes(it.status)
+        && same(without(old, KV_DECISION), without(it, KV_DECISION));
+      return false;
+    }
     default: return ['exec', 'sup'].includes(r);
   }
 }
@@ -258,7 +270,7 @@ function applyOps(me, data, ops) {
       const cur = out[k];
       if (typeof op.set === 'number' && (typeof cur === 'number' || cur === undefined)) out[k] = Math.max(+cur || 0, op.set);
       else if (me.role === 'admin') out[k] = op.set;
-      else if (k === 'reports' && op.set && typeof op.set === 'object' && !Array.isArray(op.set)) out[k] = op.set;   // التقارير الشهرية: المشرف والتنفيذية
+      else if (['reports', 'strategy'].includes(k) && op.set && typeof op.set === 'object' && !Array.isArray(op.set)) out[k] = op.set;   // التقارير الشهرية وبيانات الخطة: المشرف والتنفيذية
       else ignored.push(k);
       continue;
     }
@@ -492,6 +504,12 @@ async function escalate(env) {
       e.esc = now; const a = (d.acts || []).find(x => x && x.id === e.act) || { title: e.act };
       const t = `شاهد بلا مراجعة منذ أكثر من 72 ساعة: «${a.title}» (الربع ${e.q}). يحق لك اعتماده أو تقييمه الآن.`;
       for (const to of ['exec', 'sup', 'aud']) { const nn = { to, t, at: now, readBy: [], link: { hash: 'review' }, by: 'system' }; (d.notifs = d.notifs || []).push(nn); out.push(nn); }
+    }
+    for (const v of d.kpiVals || []) {
+      if (!v || v.status !== 'submitted' || v.superseded || v.esc || (Date.now() - Date.parse(v.at)) / 36e5 < 72) continue;
+      v.esc = now; const k = (d.kpis || []).find(x => x && x.id === v.kpi) || { t: v.kpi };
+      const t = `قيمة مؤشر بلا اعتماد منذ أكثر من 72 ساعة: «${k.t}» (${v.period}). يحق لك اعتمادها أو إرجاعها.`;
+      for (const to of ['exec', 'sup', 'aud']) { const nn = { to, t, at: now, readBy: [], link: { hash: 'kpis' }, by: 'system' }; (d.notifs = d.notifs || []).push(nn); out.push(nn); }
     }
     if (!out.length) return { sent: 0 };
     if (await storeState(env, d, st.etag)) {

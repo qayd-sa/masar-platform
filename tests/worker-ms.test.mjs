@@ -185,4 +185,27 @@ ok(r.sent === 3 && add === 'aud,exec,sup' && st().ev.find(e => e.id === 'E9').es
 ok(mails.length >= 2, 'escalation emails sent: ' + mails.length);
 r = await W._test.escalate(env); ok(r.sent === 0, 'escalation not repeated');
 
+// ---- المرحلة 2: الخطة والمؤشرات ----
+{ const d2 = st(); d2.kpis = [{ id: 'K1', dept: 'fin', t: 'مؤشر مالي' }, { id: 'K2', dept: 'vol', t: 'مؤشر تطوع' }, { id: 'K3', dept: 'fin', t: 'مؤشر يملكه موظف', owner: 'u_fin_1' }]; d2.kpiVals = []; d2.strategy = { name: 'قديمة' };
+  await call('importState', 'boss@org.sa', { data: d2, force: true }); }
+const kv = (id, kpi, by, extra = {}) => ({ id, kpi, period: '2026-Q4', value: 5, files: [], by, at: new Date().toISOString(), status: 'submitted', ver: 1, ...extra });
+await call('save', 'finh@org.sa', { ops: [up('kpiVals', [kv('V1', 'K1', 'u_fin_h'), kv('V2', 'K2', 'u_fin_h'), kv('V9', 'K1', 'u_other')], { new: ['V1', 'V2', 'V9'] })] });
+ok(st().kpiVals.map(v => v.id).join() === 'V1', 'head enters values only for own department KPIs, in own name');
+await call('save', 'sara@org.sa', { ops: [up('kpiVals', [kv('V3', 'K3', 'u_fin_1'), kv('V4', 'K1', 'u_fin_1')], { new: ['V3', 'V4'] })] });
+ok(st().kpiVals.map(v => v.id).join() === 'V1,V3', 'member enters values only for KPIs they own');
+await call('save', 'finh@org.sa', { ops: [up('kpiVals', [{ ...st().kpiVals[0], status: 'approved' }])] }); ok(st().kpiVals[0].status === 'submitted', 'owner cannot approve own value');
+await call('save', 'aud@org.sa', { ops: [up('kpiVals', [{ ...st().kpiVals[0], status: 'approved', decidedBy: 'u_aud1', decidedAt: 'x' }])] }); ok(st().kpiVals[0].status === 'approved', 'auditor approves KPI value');
+await call('save', 'aud@org.sa', { ops: [up('kpiVals', [{ ...st().kpiVals[1], value: 999, status: 'approved' }])] }); ok(st().kpiVals[1].value === 5, 'auditor cannot change the value');
+await call('save', 'exec@org.sa', { ops: [up('kpiVals', [{ ...st().kpiVals[1], status: 'returned', reason: 'ناقص' }])] }); ok(st().kpiVals[1].status === 'returned', 'exec returns value');
+await call('save', 'sara@org.sa', { ops: [up('kpiVals', [{ ...st().kpiVals[1], superseded: true }, kv('V5', 'K3', 'u_fin_1', { ver: 2 })], { new: ['V5'] })] });
+ok(st().kpiVals[1].superseded && st().kpiVals.some(v => v.id === 'V5'), 'owner resubmits a new version');
+await call('save', 'finh@org.sa', { ops: [up('kpis', [{ id: 'K1', dept: 'fin', t: 'معدّل' }]), { k: 'strategy', set: { name: 'عبث' } }] });
+ok(st().kpis[0].t === 'مؤشر مالي' && st().strategy.name === 'قديمة', 'head cannot edit KPI definitions or strategy');
+await call('save', 'sup@org.sa', { ops: [up('kpis', [{ id: 'K1', dept: 'fin', t: 'معدّل' }]), { k: 'strategy', set: { name: 'جديدة' } }] });
+ok(st().kpis[0].t === 'معدّل' && st().strategy.name === 'جديدة', 'supervisor imports plan and KPI definitions');
+r = await call('state', 'board@org.sa'); ok(Array.isArray(r.j.data.kpis) && r.j.data.strategy, 'board reads KPIs and strategy for the dashboard');
+{ const d3 = st(); d3.kpiVals.push(kv('V8', 'K1', 'u_fin_h', { at: new Date(Date.now() - 90 * 36e5).toISOString() })); d3.ev.forEach(e => e.esc = e.esc || 'x'); await call('importState', 'boss@org.sa', { data: d3, force: true }); }
+const nb = st().notifs.length; r = await W._test.escalate(env);
+ok(st().notifs.slice(nb).filter(n => n.link && n.link.hash === 'kpis').map(n => n.to).sort().join() === 'aud,exec,sup', 'cron escalates overdue KPI values');
+
 console.log(`worker-ms: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
