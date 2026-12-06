@@ -10,8 +10,8 @@ const {chromium}=require('playwright');
  ok(await E(()=>PERMS.every(x=>x[2].length===8)),'perms 8 roles');
  ok(await E(()=>PERMS.every(x=>can(x[0],uById('u_admin')))),'admin has every permission');
  const a=await E(()=>{const U=uById('u_aud1');return {view:can('task.viewAll',U),note:can('aud.note',U),create:can('task.create',U),route:can('task.route',U),org:can('org.manage',U),acct:can('acct.manage',U),link:can('ev.link',U),audit:can('audit',U)}});
- ok(a.view&&a.note&&a.audit&&!a.create&&!a.route&&!a.org&&!a.acct&&!a.link,'auditor permissions '+JSON.stringify(a));
- ok(await E(()=>!can('ev.link',uById('u_exec1'))&&!can('ev.link',uById('u_vol_h'))&&!can('acct.manage',uById('u_exec1'))),'only admin opens files / manages accounts');
+ ok(a.view&&a.note&&a.audit&&!a.create&&!a.route&&!a.org&&!a.acct&&a.link,'auditor permissions (opens evidence files, read-only otherwise) '+JSON.stringify(a));
+ ok(await E(()=>can('ev.link',uById('u_exec1'))&&can('ev.link',uById('u_vol_h'))&&!can('ev.link',uById('u_b1')||{role:'board'})&&!can('acct.manage',uById('u_exec1'))),'evidence files open by role scope; only admin manages accounts');
  // auditor note
  await as('u_aud1'); await E(()=>location.hash='tasks'); await p.waitForTimeout(80);
  ok(!(await p.$('[data-act=task-add]')),'auditor no create button');

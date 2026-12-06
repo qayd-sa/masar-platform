@@ -29,6 +29,7 @@ globalThis.fetch = async (u, o = {}) => {
   if (u.includes('state.json')) return file ? J({ eTag: 'e' + ver, '@microsoft.graph.downloadUrl': 'https://dl/state?v=' + ver }) : J({}, 404);
   if (u.startsWith('https://dl/state')) return new Response(file);
   if (u.includes('/sendMail')) { mails.push(JSON.parse(o.body)); return new Response(null, { status: 202 }); }
+  if (u.includes('/drives/D1/root:/') && !u.includes('state.json')) return J({ webUrl: 'https://sp/item', '@microsoft.graph.downloadUrl': 'https://dl/file' });
   return J({ error: { message: 'unexpected ' + u } }, 500);
 };
 const env = { MS_TENANT_ID: TEN, MS_CLIENT_ID: 'app-id', MS_SPA_CLIENT_ID: CID, MS_CLIENT_SECRET: 's', SP_SITE_URL: 'https://org.sharepoint.com/sites/masar', ADMIN_EMAILS: 'boss@org.sa', MAIL_SENDER: 'noreply@org.sa' };
@@ -141,5 +142,47 @@ await call('save', 'finh@org.sa', { ops: [{ k: 'notifs', add: [nn], rm: [] }] })
 r = await call('notify', 'finh@org.sa', { items: [nn] }); ok(r.j.sent === 1 && mails.length === 1 && mails[0].message.body.content.includes('من: رئيس المالية'), 'notify sends saved notification with sender');
 r = await call('notify', 'sara@org.sa', { items: [nn] }); ok(r.j.sent === 0, 'cannot email a notification written by someone else');
 r = await call('resetPassword', 'boss@org.sa', { login: 'x', password: 'abcdefg1' }); ok(r.s === 400, 'no password reset in Microsoft mode');
+
+
+// ---- المرحلة 1: فتح الشواهد حسب الصلاحية، والتصعيد، ونسخ الشواهد ----
+{
+  const d0 = st();
+  d0.acts = [{ id: 'A1', dept: 'fin', title: 'نشاط مالي' }, { id: 'A2', dept: 'vol', title: 'نشاط تطوع' }];
+  d0.tasks[0].files = [{ name: 'a.pdf', sp: 'شواهد/المالية/a.pdf' }];
+  d0.ev = [{ id: 'E1', act: 'A2', q: 4, status: 'submitted', ver: 1, at: new Date(Date.now() - 80 * 36e5).toISOString(), by: 'x', sp: 'شواهد/التطوع/e1.pdf' },
+           { id: 'E2', act: 'A1', q: 4, status: 'submitted', ver: 1, at: new Date().toISOString(), by: 'x' }];
+  d0.reports = { '2026-11': { status: 'draft' } };
+  await call('importState', 'boss@org.sa', { data: d0, force: true });
+}
+r = await call('evidenceDownload', 'sara@org.sa', { path: 'شواهد/المالية/a.pdf' }); ok(r.s === 200 && r.j.url === 'https://dl/file', 'member downloads evidence of own task');
+r = await call('evidenceDownload', 'sara@org.sa', { path: 'شواهد/التطوع/e1.pdf' }); ok(r.s === 403, 'member cannot open other department evidence');
+r = await call('evidenceDownload', 'finh@org.sa', { path: 'شواهد/المالية/a.pdf' }); ok(r.s === 200, 'head opens department evidence');
+r = await call('evidenceDownload', 'finh@org.sa', { path: 'شواهد/التطوع/e1.pdf' }); ok(r.s === 403, 'head cannot open another department evidence');
+r = await call('evidenceDownload', 'aud@org.sa', { path: 'شواهد/التطوع/e1.pdf' }); ok(r.s === 200, 'auditor opens any evidence');
+r = await call('evidenceDownload', 'board@org.sa', { path: 'شواهد/المالية/a.pdf' }); ok(r.s === 403, 'board cannot open evidence files');
+r = await call('evidenceDownload', 'aud@org.sa', { path: 'nothing.pdf' }); ok(r.s === 404, 'unknown file refused');
+// المراجع يقرر في شاهد تجاوز 72 ساعة فقط
+const e1 = st().ev[0], e2 = st().ev[1];
+await call('save', 'aud@org.sa', { ops: [up('ev', [{ ...e1, status: 'accepted', accQty: 1, decidedAt: new Date().toISOString() }, { ...e2, status: 'accepted' }])] });
+ok(st().ev[0].status === 'accepted' && st().ev[1].status === 'submitted', 'auditor decides overdue evidence only');
+await call('save', 'aud@org.sa', { ops: [up('ev', [{ ...st().ev[0], qty: 99 }])] }); ok(st().ev[0].qty === undefined, 'auditor cannot change other evidence fields');
+// تسجيل التصعيد من أي موظف، وإحلال نسخة جديدة من مسؤول الإدارة
+await call('save', 'sara@org.sa', { ops: [up('ev', [{ ...st().ev[1], esc: 'x' }, { ...st().ev[1], status: 'accepted' }].slice(0, 1))] }); ok(st().ev[1].esc === 'x', 'staff can record escalation flag');
+await call('save', 'sara@org.sa', { ops: [up('ev', [{ ...st().ev[1], status: 'accepted' }])] }); ok(st().ev[1].status === 'submitted', 'member cannot decide evidence');
+await call('save', 'finh@org.sa', { ops: [up('ev', [{ ...st().ev[1], status: 'replaced', superseded: true }, { id: 'E3', act: 'A1', q: 4, status: 'submitted', ver: 2, at: new Date().toISOString(), by: 'رئيس المالية' }], { new: ['E3'] })] });
+ok(st().ev[1].status === 'replaced' && st().ev[1].superseded && st().ev.some(e => e.id === 'E3'), 'head replaces department evidence with a new version');
+// التقارير الشهرية كائن: يحفظه المشرف والتنفيذية
+const supSeed = { ...st() }; supSeed.users = [...supSeed.users, { id: 'u_sup', name: 'مشرف', role: 'sup', email: 'sup@org.sa' }];
+await call('importState', 'boss@org.sa', { data: supSeed, force: true });
+await call('save', 'sup@org.sa', { ops: [{ k: 'reports', set: { '2026-11': { status: 'pending' } } }] }); ok(st().reports['2026-11'].status === 'pending', 'supervisor saves monthly report');
+await call('save', 'sara@org.sa', { ops: [{ k: 'reports', set: { '2026-11': { status: 'approved' } } }] }); ok(st().reports['2026-11'].status === 'pending', 'member cannot change reports');
+// التصعيد الدوري
+{ const d1 = st(); d1.ev.push({ id: 'E9', act: 'A1', q: 4, status: 'submitted', ver: 1, at: new Date(Date.now() - 100 * 36e5).toISOString(), by: 'x' }); await call('importState', 'boss@org.sa', { data: d1, force: true }); }
+mails.length = 0; const before = st().notifs.length;
+r = await W._test.escalate(env);
+const add = st().notifs.slice(before).map(n => n.to).sort().join(',');
+ok(r.sent === 3 && add === 'aud,exec,sup' && st().ev.find(e => e.id === 'E9').esc, 'cron escalation notifies exec, sup and auditor once: ' + add);
+ok(mails.length >= 2, 'escalation emails sent: ' + mails.length);
+r = await W._test.escalate(env); ok(r.sent === 0, 'escalation not repeated');
 
 console.log(`worker-ms: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
