@@ -188,7 +188,8 @@ function headScope(me, users, t) { const u = users.find(x => x.id === me.uid); r
 const ownTask = (me, t) => !!t && (t.asg === me.uid || (t.collab || []).includes(me.uid) || (t.sup || []).includes(me.uid));
 const EV_DECISION = ['status', 'accQty', 'reason', 'note', 'decidedAt', 'decidedBy', 'esc'];
 const KV_DECISION = ['status', 'reason', 'decidedAt', 'decidedBy', 'esc'];
-const evOverdue = e => !!e.esc || (Date.now() - Date.parse(e.at)) / 36e5 >= 72;
+const slaH = data => { const h = +(data && data.settings && data.settings.slaHours); return h >= 12 && h <= 240 ? h : 72; }; // مهلة التصعيد بالساعات من إعدادات المنصة
+const evOverdue = (e, data) => !!e.esc || (Date.now() - Date.parse(e.at)) / 36e5 >= slaH(data);
 const evDept = (e, data) => ((data && data.acts) || []).find(a => a && a.id === e.act)?.dept;
 function canItem(me, users, k, old, it, data) {
   const r = me.role; if (r === 'admin') return true;
@@ -219,7 +220,7 @@ function canItem(me, users, k, old, it, data) {
       const u = users.find(x => x.id === me.uid);
       if (r === 'head' && it.superseded && uDepts(u).includes(evDept(old, data)) &&         // إحلال نسخة جديدة
           same(without(old, ['superseded', 'status', 'decidedAt']), without(it, ['superseded', 'status', 'decidedAt'])) && ['submitted', 'returned', 'replaced'].includes(it.status)) return true;
-      if (r === 'auditor') return old.status === 'submitted' && !old.superseded && evOverdue(old)
+      if (r === 'auditor') return old.status === 'submitted' && !old.superseded && evOverdue(old, data)
         && same(without(old, EV_DECISION), without(it, EV_DECISION));
       return false;
     }
@@ -498,17 +499,17 @@ async function escalate(env) {
   if (!env.MS_TENANT_ID || !env.SP_SITE_URL) return { sent: 0 };
   for (let n = 0; n < 3; n++) {
     const st = await loadState(env); if (!st.data) return { sent: 0 };
-    const d = JSON.parse(JSON.stringify(st.data)), now = new Date().toISOString(), out = [];
+    const d = JSON.parse(JSON.stringify(st.data)), now = new Date().toISOString(), out = [], H = slaH(d);
     for (const e of d.ev || []) {
-      if (!e || e.status !== 'submitted' || e.superseded || e.esc || (Date.now() - Date.parse(e.at)) / 36e5 < 72) continue;
+      if (!e || e.status !== 'submitted' || e.superseded || e.esc || (Date.now() - Date.parse(e.at)) / 36e5 < H) continue;
       e.esc = now; const a = (d.acts || []).find(x => x && x.id === e.act) || { title: e.act };
-      const t = `شاهد بلا مراجعة منذ أكثر من 72 ساعة: «${a.title}» (الربع ${e.q}). يحق لك اعتماده أو تقييمه الآن.`;
+      const t = `شاهد بلا مراجعة منذ أكثر من ${H} ساعة: «${a.title}» (الربع ${e.q}). يحق لك اعتماده أو تقييمه الآن.`;
       for (const to of ['exec', 'sup', 'aud']) { const nn = { to, t, at: now, readBy: [], link: { hash: 'review' }, by: 'system' }; (d.notifs = d.notifs || []).push(nn); out.push(nn); }
     }
     for (const v of d.kpiVals || []) {
-      if (!v || v.status !== 'submitted' || v.superseded || v.esc || (Date.now() - Date.parse(v.at)) / 36e5 < 72) continue;
+      if (!v || v.status !== 'submitted' || v.superseded || v.esc || (Date.now() - Date.parse(v.at)) / 36e5 < H) continue;
       v.esc = now; const k = (d.kpis || []).find(x => x && x.id === v.kpi) || { t: v.kpi };
-      const t = `قيمة مؤشر بلا اعتماد منذ أكثر من 72 ساعة: «${k.t}» (${v.period}). يحق لك اعتمادها أو إرجاعها.`;
+      const t = `قيمة مؤشر بلا اعتماد منذ أكثر من ${H} ساعة: «${k.t}» (${v.period}). يحق لك اعتمادها أو إرجاعها.`;
       for (const to of ['exec', 'sup', 'aud']) { const nn = { to, t, at: now, readBy: [], link: { hash: 'kpis' }, by: 'system' }; (d.notifs = d.notifs || []).push(nn); out.push(nn); }
     }
     if (!out.length) return { sent: 0 };
