@@ -25,8 +25,8 @@ const fs = require('fs'), path = require('path'), { webcrypto: C } = require('cr
     return J({}, 500); };
   const env = { MS_TENANT_ID: TEN, MS_CLIENT_ID: 'app', MS_SPA_CLIENT_ID: CID, MS_CLIENT_SECRET: 's', SP_SITE_URL: 'https://org.sharepoint.com/sites/masar', ADMIN_EMAILS: 'boss@org.sa', ALLOWED_ORIGIN: 'https://masar.test' };
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8')
-    .replace("const MS_AUTH={tenantId:'',clientId:''};", `const MS_AUTH={tenantId:'${TEN}',clientId:'${CID}'};`)
-    .replace("const API_URL='';", "const API_URL='https://api.test';");
+    .replace(/const MS_AUTH=\{tenantId:'[^']*',clientId:'[^']*'\};/, `const MS_AUTH={tenantId:'${TEN}',clientId:'${CID}'};`)
+    .replace(/const API_URL='[^']*';/, "const API_URL='https://api.test';");
   const fakeMsal = `window.msal={PublicClientApplication:class{constructor(c){this.c=c}async initialize(){}async handleRedirectPromise(){return null}
     getActiveAccount(){const e=sessionStorage.getItem('acct');return e?{username:e}:null}getAllAccounts(){const a=this.getActiveAccount();return a?[a]:[]}setActiveAccount(){}
     async acquireTokenSilent(){return {idToken:await window.__sign(sessionStorage.getItem('acct')),idTokenClaims:{exp:Date.now()/1000+3600}}}
