@@ -2,7 +2,7 @@
 
 منصة متابعة الخطة التشغيلية والمهام لجمعية التنمية الإيجابية. واجهة عربية في ملف واحد (`index.html`) منشورة على GitHub Pages، وخادم صغير مجاني (Cloudflare Worker) يربطها بـ Microsoft 365: الدخول بحساب الجمعية (Entra ID)، والبيانات والشواهد على SharePoint، والإشعارات بالبريد.
 
-- الرابط: https://qayd-sa.github.io/masar-platform/
+- الرابط: https://qayd-sa.github.io/masar-platform/ (التاريخ الفعلي بتوقيت الرياض). العرض التجريبي ببيانات توضيحية: أضف `?demo` للرابط أو افتح الملف محليًا.
 - Firebase (`masar-platform-12046`) هو الوضع السابق، ويبقى يعمل إلى أن يُفعَّل وضع Microsoft أدناه.
 
 ## وضع Microsoft 365 (بديل Firebase)
@@ -59,6 +59,9 @@
 - قالب استيراد المهام فيه عمود «مسؤول الإدارة» وعمود «المكلف» الاختياري. المهام بلا مكلّف تذهب لمسؤول الإدارة في قائمة «بانتظار التوزيع» ليوزّعها على فريقه في الهيكل فقط.
 
 ## الشواهد على SharePoint
+- **الوصول:** المشرف والإدارة التنفيذية والمراجع ومدير النظام يفتحون كل الشواهد. مسؤول الإدارة يفتح شواهد إداراته، والموظف شواهد مهامه (صفحة «شواهدي»). الخادم يتحقق من الصلاحية قبل إعطاء رابط تنزيل مؤقت؛ مدير النظام وحده يفتحها في SharePoint.
+- **النسخ:** يرفع الموظف نسخة معدّلة من شاهد المهمة حتى تسجيلها منجزة، ويستبدل مسؤول الإدارة شاهد الخطة قبل مراجعته أو بعد إرجاعه. النسخ السابقة محفوظة في السجل.
+- **مهلة 72 ساعة:** شاهد بلا مراجعة 72 ساعة ← تنبيه الإدارة التنفيذية والمشرف والمراجع داخل المنصة وبالبريد، ويحق لهم اعتماده أو تقييمه. يعمل من متصفح أي مستخدم وكل 30 دقيقة من الخادم (Cron في `wrangler.toml`).
 - الموظف يرفع الشاهد من المنصة ولا يرى رابط SharePoint. الخادم يحفظه في `المجلد الجذر/الإدارة/الشهر/`.
 - مدير النظام فقط يفتح الملفات (زر «فتح في SharePoint» أو من SharePoint مباشرة).
 - حتى 4 ميغابايت يُرفع عبر الخادم، والأكبر (حتى 250) عبر جلسة رفع مؤقتة.
@@ -114,7 +117,7 @@
 
 ## الاختبارات
 ```bash
-npm i playwright && node tests/permissions.test.js && node tests/v4.test.js && node tests/org.test.js && node tests/sync.test.js && node tests/ms.test.js && node tests/worker.test.mjs && node tests/worker-ms.test.mjs
+npm i playwright && node tests/permissions.test.js && node tests/v4.test.js && node tests/org.test.js && node tests/sync.test.js && node tests/ms.test.js && node tests/stage1.test.js && node tests/worker.test.mjs && node tests/worker-ms.test.mjs
 ```
 اختبار قواعد Firestore على المحاكي (يحتاج Java):
 ```bash

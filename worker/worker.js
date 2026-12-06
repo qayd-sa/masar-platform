@@ -169,7 +169,7 @@ const WRITE = {
   member: ['tasks', 'reqs', 'ev', 'notifs', 'audit', 'nextId', 'tId', 'qId'],
   board: ['decisions', 'tasks', 'notifs', 'audit', 'nextId', 'tId', 'dId'],
   donor: ['surveys', 'notifs', 'audit', 'nextId'],
-  auditor: ['tasks', 'notifs', 'audit'],
+  auditor: ['tasks', 'ev', 'notifs', 'audit'],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
 const HIDE = { board: ['audit', 'imports', 'reqs', 'changes'], donor: ['audit', 'imports', 'reqs', 'changes'] };
@@ -186,7 +186,10 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const without = (o, ks) => { const c = { ...o }; ks.forEach(k => delete c[k]); return c; };
 function headScope(me, users, t) { const u = users.find(x => x.id === me.uid); return !!t && (uDepts(u).includes(t.dept) || t.asg === me.uid || subTree(users, me.uid).includes(t.asg)); }
 const ownTask = (me, t) => !!t && (t.asg === me.uid || (t.collab || []).includes(me.uid) || (t.sup || []).includes(me.uid));
-function canItem(me, users, k, old, it) {
+const EV_DECISION = ['status', 'accQty', 'reason', 'note', 'decidedAt', 'decidedBy', 'esc'];
+const evOverdue = e => !!e.esc || (Date.now() - Date.parse(e.at)) / 36e5 >= 72;
+const evDept = (e, data) => ((data && data.acts) || []).find(a => a && a.id === e.act)?.dept;
+function canItem(me, users, k, old, it, data) {
   const r = me.role; if (r === 'admin') return true;
   const create = !old, del = !it;
   if (del) return ['exec'].includes(r) && !['decisions', 'surveys'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports'].includes(k));
@@ -207,7 +210,18 @@ function canItem(me, users, k, old, it) {
       return false;
     case 'decisions': return r === 'board' && it.by === me.uid && (create || old.by === me.uid);
     case 'surveys': return r === 'donor' && it.by === me.uid && (create || old.by === me.uid);
-    case 'ev': return ['exec', 'sup'].includes(r) || (create && ['head', 'member'].includes(r));
+    case 'ev': {
+      if (['exec', 'sup'].includes(r)) return true;
+      if (create) return ['head', 'member'].includes(r);
+      const onlyEsc = same(without(old, ['esc']), without(it, ['esc']));
+      if (STAFF.includes(r) && onlyEsc) return true;                                   // تسجيل التصعيد بعد 72 ساعة
+      const u = users.find(x => x.id === me.uid);
+      if (r === 'head' && it.superseded && uDepts(u).includes(evDept(old, data)) &&         // إحلال نسخة جديدة
+          same(without(old, ['superseded', 'status', 'decidedAt']), without(it, ['superseded', 'status', 'decidedAt'])) && ['submitted', 'returned', 'replaced'].includes(it.status)) return true;
+      if (r === 'auditor') return old.status === 'submitted' && !old.superseded && evOverdue(old)
+        && same(without(old, EV_DECISION), without(it, EV_DECISION));
+      return false;
+    }
     case 'acts': case 'changes': case 'recur': {
       if (['exec', 'sup'].includes(r)) return true;
       const u = users.find(x => x.id === me.uid);
@@ -244,6 +258,7 @@ function applyOps(me, data, ops) {
       const cur = out[k];
       if (typeof op.set === 'number' && (typeof cur === 'number' || cur === undefined)) out[k] = Math.max(+cur || 0, op.set);
       else if (me.role === 'admin') out[k] = op.set;
+      else if (k === 'reports' && op.set && typeof op.set === 'object' && !Array.isArray(op.set)) out[k] = op.set;   // التقارير الشهرية: المشرف والتنفيذية
       else ignored.push(k);
       continue;
     }
@@ -251,7 +266,7 @@ function applyOps(me, data, ops) {
     if (op.up || op.del) {
       for (const id of op.del || []) {
         const i = arr.findIndex(x => x && x.id === id); if (i < 0) continue;
-        if (canItem(me, users, k, arr[i], null)) arr.splice(i, 1); else ignored.push(k + ':' + id);
+        if (canItem(me, users, k, arr[i], null, out)) arr.splice(i, 1); else ignored.push(k + ':' + id);
       }
       for (let it of op.up || []) {
         if (!it || typeof it !== 'object' || typeof it.id !== 'string') continue;
@@ -260,7 +275,7 @@ function applyOps(me, data, ops) {
         if (isNew && duplicate(k, arr, it)) continue;
         if (isNew && i >= 0) { const nid = freshId(out, k, it.id); idMap[it.id] = nid; it = { ...it, id: nid }; i = -1; }
         const old = i >= 0 ? arr[i] : null;
-        if (canItem(me, users, k, old, it)) { if (old) arr[i] = it; else arr.push(it); } else ignored.push(k + ':' + it.id);
+        if (canItem(me, users, k, old, it, out)) { if (old) arr[i] = it; else arr.push(it); } else ignored.push(k + ':' + it.id);
       }
       out[k] = arr; continue;
     }
@@ -313,7 +328,7 @@ async function googleToken(env) {
 function recipients(key, users) {
   const act = users.filter(u => u.active !== false);
   if (key.startsWith('u:')) return act.filter(u => u.id === key.slice(2));
-  if (key.startsWith('dept:')) return act.filter(u => u.role === 'head' && u.dept === key.slice(5));
+  if (key.startsWith('dept:')) return act.filter(u => u.role === 'head' && (u.dept === key.slice(5) || (u.depts || []).includes(key.slice(5))));
   if (key === 'stk') return act.filter(u => u.role === 'board' || u.role === 'donor');
   if (key === 'stk:board') return act.filter(u => u.role === 'board');
   if (key === 'stk:donors') return act.filter(u => u.role === 'donor');
@@ -348,6 +363,27 @@ const OPS = {
     const p = String((await req.json()).path || '').split('/').filter(Boolean); const name = p.pop();
     const s = await spDrive(env); const it = await graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`);
     return { webUrl: it.webUrl };
+  },
+  // تنزيل شاهد لمن يملك الوصول إليه: الأدوار الرقابية كلها، ومسؤول الإدارة شواهد إداراته، والموظف شواهد مهامه
+  async evidenceDownload(req, env, me) {
+    const path = String((await req.json()).path || '');
+    let d;
+    if (me.ms) d = (await loadState(env)).data || {};
+    else { const st = await fsGet(env, me.tok, 'masar/state', ['tasks', 'ev', 'acts', 'users']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
+      d = { tasks: jparse(st.tasks || '[]'), ev: jparse(st.ev || '[]'), acts: jparse(st.acts || '[]'), users: jparse(st.users || '[]') }; }
+    const users = d.users || [], u = users.find(x => x && x.id === me.uid) || { role: me.role };
+    let task = null, dept = null;
+    for (const t of d.tasks || []) if ((t.files || []).some(f => f && f.sp === path)) { task = t; dept = t.dept; break; }
+    if (!task) { const e = (d.ev || []).find(x => x && x.sp === path); if (e) dept = evDept(e, d); }
+    if (!task && !dept) fail('not-found', 'الملف غير مسجّل في المنصة.', 404);
+    const r = me.role;
+    const ok = ['admin', 'exec', 'sup', 'auditor'].includes(r)
+      || (r === 'head' && (uDepts(u).includes(dept) || (task && [task.asg, ...(task.collab || [])].some(id => id === me.uid || subTree(users, me.uid).includes(id)))))
+      || (r === 'member' && task && [task.asg, ...(task.collab || []), ...(task.sup || [])].includes(me.uid));
+    if (!ok) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
+    const p = path.split('/').filter(Boolean); const name = p.pop();
+    const s = await spDrive(env); const it = await graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`);
+    return { url: it['@microsoft.graph.downloadUrl'] || it.webUrl };
   },
   async resetPassword(req, env, me) {
     if (me.role !== 'admin') fail('permission-denied', 'من صلاحية مدير النظام.', 403);
@@ -445,8 +481,33 @@ function cors(env, req) {
   return { 'Access-Control-Allow-Origin': allow.includes(o) ? o : allow[0], 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
 }
 
+// تصعيد دوري (Cron) في وضع Microsoft: شاهد بلا مراجعة 72 ساعة ← تنبيه الإدارة التنفيذية والمشرف والمراجع، داخل المنصة وبالبريد
+async function escalate(env) {
+  if (!env.MS_TENANT_ID || !env.SP_SITE_URL) return { sent: 0 };
+  for (let n = 0; n < 3; n++) {
+    const st = await loadState(env); if (!st.data) return { sent: 0 };
+    const d = JSON.parse(JSON.stringify(st.data)), now = new Date().toISOString(), out = [];
+    for (const e of d.ev || []) {
+      if (!e || e.status !== 'submitted' || e.superseded || e.esc || (Date.now() - Date.parse(e.at)) / 36e5 < 72) continue;
+      e.esc = now; const a = (d.acts || []).find(x => x && x.id === e.act) || { title: e.act };
+      const t = `شاهد بلا مراجعة منذ أكثر من 72 ساعة: «${a.title}» (الربع ${e.q}). يحق لك اعتماده أو تقييمه الآن.`;
+      for (const to of ['exec', 'sup', 'aud']) { const nn = { to, t, at: now, readBy: [], link: { hash: 'review' }, by: 'system' }; (d.notifs = d.notifs || []).push(nn); out.push(nn); }
+    }
+    if (!out.length) return { sent: 0 };
+    if (await storeState(env, d, st.etag)) {
+      if (env.MAIL_SENDER) for (const nn of out) for (const u of recipients(nn.to, d.users || [])) if (u.email)
+        await graph(env, `/users/${encodeURIComponent(env.MAIL_SENDER)}/sendMail`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ saveToSentItems: false, message: {
+          subject: 'مَسار: شاهد بانتظار المراجعة', body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(nn.t)}<br><br><a href="${escH(env.APP_URL || '')}#review">افتح طابور المراجعة</a></div>` },
+          toRecipients: [{ emailAddress: { address: u.email } }] } }) }).catch(e => console.log('mail', e.message));
+      return { sent: out.length };
+    }
+  }
+  return { sent: 0 };
+}
+
 export default {
-  _test: { applyOps, readView, canItem, WRITE },
+  _test: { applyOps, readView, canItem, WRITE, escalate },
+  async scheduled(event, env, ctx) { ctx.waitUntil(escalate(env)); },
   async fetch(req, env, ctx) {
     const h = cors(env, req); const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
