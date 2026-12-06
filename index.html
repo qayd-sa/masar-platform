@@ -866,7 +866,7 @@ VIEWS.audit=()=>`<div class="ph"><div><h1>سجل التدقيق<span class="scr"
   </tbody></table></div></div>`;
 
 /* ============ المهام التشغيلية والتقارير الشهرية والأرشفة ============ */
-const TODAY_S='2026-10-06';
+const TODAY_S=TODAY.toISOString().slice(0,10); // العرض التجريبي: 2026-10-06
 const toEn=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).trim();
 const dOf=s=>new Date(s+'T00:00:00Z');
 const isoD=d=>d.toISOString().slice(0,10);
