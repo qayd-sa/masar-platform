@@ -307,6 +307,57 @@ details.card>summary{list-style:none}
  .tbl-wrap{overflow:visible}
  @page{size:A4;margin:12mm}
 }
+/* الصفحة العامة للزوار */
+body.landing .side,body.landing .top{display:none}
+body.landing .app{display:block}
+body.landing .main,body.landing .content{padding:0;margin:0;max-width:none;width:100%}
+.lp{--lpw:1180px;color:var(--fg)}
+.lp-wrap{max-width:var(--lpw);margin:0 auto;padding:0 max(4vw,16px)}
+.lp-hero{background:linear-gradient(160deg,var(--brand-deep),var(--brand) 70%);color:#fff;padding:clamp(28px,5vw,64px) 0}
+.lp-hero-in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.lp-copy .lockup{justify-content:flex-start;background:#fff;border-radius:16px;padding:10px 16px;display:inline-flex;color:var(--fg)}
+.lp-hero h1{font-size:clamp(28px,4vw,46px);line-height:1.15;margin:18px 0 12px;text-wrap:balance}
+.lp-hero p{font-size:17px;line-height:1.8;margin:0;max-width:60ch;opacity:.95}
+.lp-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.lp-hero .lp-cta .btn:not(.pri){background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+.lp-hero .lp-cta .btn.pri{background:#fff;color:var(--brand-deep);border-color:#fff}
+.lp-proof{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:13px;opacity:.9}
+.lp-proof b{font-size:20px;margin-inline-end:4px}
+.lp-pic{display:grid;gap:16px}
+.lp-mock{background:var(--surface);color:var(--fg);border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.25);overflow:hidden}
+.lp-mock-h{display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.lp-mock-h i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.lp-mock-h span{margin-inline-start:auto}
+.lp-mock-b{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:16px;align-items:center}
+.lp-ring{text-align:center}.lp-ring svg{width:120px;height:120px}.lp-ring small{display:block;font-size:11px;color:var(--muted)}
+.lp-bars>div{display:grid;grid-template-columns:96px minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:12px;margin:5px 0}
+.lp-signin .card.login{margin:0;max-width:none;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.lp-signin .lockup{display:none}
+.lp-sec{padding:clamp(36px,6vw,72px) 0}
+.lp-alt{background:var(--surface-2)}
+.lp h2{font-size:clamp(24px,3vw,34px);margin:0 0 8px}
+.lp-lead{color:var(--muted);font-size:16px;margin:0 0 24px;max-width:70ch}
+.lp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.lp-f{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.lp-f h3{font-size:16px;margin:10px 0 6px}.lp-f p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+.lp-i{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:12px;background:var(--soft);color:var(--brand-deep)}
+.lp-steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;counter-reset:s}
+.lp-steps li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;position:relative}
+.lp-steps li>span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800}
+.lp-steps h3{font-size:15px;margin:10px 0 6px}.lp-steps p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.7}
+.lp-roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lp-roles>div{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:4px}
+.lp-roles span{color:var(--muted);font-size:13px}
+.lp-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.lp-list{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.lp-list li{display:flex;gap:12px;align-items:flex-start;color:var(--fg)}.lp-list svg{flex:none;color:var(--brand)}
+.lp-faq details{border-bottom:1px solid var(--line);padding:12px 0}.lp-faq summary{cursor:pointer;font-weight:700}.lp-faq p{margin:8px 0 0;color:var(--muted);line-height:1.8}
+.lp-end{background:var(--brand-deep);color:#fff;padding:clamp(36px,6vw,64px) 0;text-align:center}
+.lp-end p{max-width:62ch;margin:8px auto 0;opacity:.92;line-height:1.8}.lp-end .lp-cta{justify-content:center}
+.lp-end .btn:not(.pri){background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}.lp-end .btn.pri{background:#fff;color:var(--brand-deep);border-color:#fff}
+.lp-foot{padding:18px 0;font-size:12.5px;color:var(--muted);text-align:center}
+@media (max-width:980px){.lp-hero-in,.lp-two{grid-template-columns:minmax(0,1fr)}.lp-grid,.lp-roles{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-steps{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:560px){.lp-grid,.lp-roles{grid-template-columns:minmax(0,1fr)}.lp-mock-b{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 <div class="app">
@@ -337,6 +388,7 @@ details.card>summary{list-style:none}
 <div id="layer"></div>
 
 <script>
+const DEMO_MODE=/[?&]demo(=|&|$)/.test(location.search); // النسخة التجريبية: بيانات توضيحية محلية بلا خادم
 /* ============ البيانات المرجعية (توضيحية مستمدة من وثيقة الهوية المعمارية) ============ */
 const PERS=[
  {id:'ben',name:'المستفيدون',color:'var(--cyan)'},
@@ -451,7 +503,7 @@ function workDaysBetween(a,b){let n=0,d=new Date(a);while(d<b){d=new Date(d.getT
 const dayOffset=n=>{let d=new Date(TODAY);let k=0;while(k<n){d=new Date(d.getTime()-DAY);if(d.getUTCDay()<=4)k++;}return d};
 
 /* ============ الحالة ============ */
-const KEY='masar-mvp-v3';
+const KEY=DEMO_MODE?'masar-demo-v3':'masar-mvp-v3';
 let S;
 function seed(){
   const acts=ACT_SEED.map(r=>({id:r[0],init:r[1],p:r[2],title:r[3],output:r[4],ev:r[5],s:r[6],e:r[7],t:r[8],unit:(r[10]&&r[10].unit)||'',suspended:false,dept:INITS.find(i=>i.id===r[1]).d}));
@@ -595,7 +647,8 @@ function render(keep){
   if(FB.on&&FB.ready&&FB.user&&!Array.isArray(S.kpis)&&typeof canEditPlan==='function'&&canEditPlan()&&!FB.needInit){ensureKpis();setTimeout(save,0)}
   if(FB.on){document.getElementById('userWrap').hidden=true;const va=document.getElementById('viewAsWrap');if(va)va.hidden=true;const sf=document.querySelector('.side-foot');if(sf)sf.hidden=true}
   if(FB.on&&!FB.user&&!FB.ready){document.getElementById('nav').innerHTML='';el.innerHTML='<div class="card login"><p class="muted">جارٍ التحميل…</p></div>';return}
-  if(FB.on&&!FB.user){document.getElementById('nav').innerHTML='';el.innerHTML=loginHTML();return}
+  document.body.classList.toggle('landing',!!(FB.on&&!FB.user&&FB.ready));
+  if(FB.on&&!FB.user){document.getElementById('nav').innerHTML='';el.innerHTML=typeof landingHTML==='function'?landingHTML():loginHTML();return}
   if(FB.on&&FB.denied){document.getElementById('nav').innerHTML='';el.innerHTML=`<div class="card login"><h2>لا يمكن الدخول</h2><p class="muted">الحساب ${esc(loginName(FB.user.email))} غير مفعّل في المنصة أو موقوف${FB.err?' ('+esc(FB.err)+')':''}. تواصل مع مدير النظام.</p><button class="btn" data-act="fb-out">خروج</button></div>`;return}
   if(FB.on&&FB.mustChange){document.getElementById('nav').innerHTML='';el.innerHTML=mustChangeHTML();return}
   if(FB.on&&FB.needInit){document.getElementById('nav').innerHTML='';el.innerHTML=msInitHTML();return}
@@ -3364,6 +3417,59 @@ navAdd(NAV.admin,['dash','لوحة المؤشرات','A-00'],''); {const i=NAV.a
 {const _ni2=navItems; navItems=function(){const l=_ni2(); if(S.role==='stk'&&!l.some(x=>x[0]==='dash')) return [['dash','لوحة المؤشرات','P-00']].concat(l); return l}}
 // openKpi للمجلس والمانحين: قراءة فقط
 
-load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); genRecurring(); ensureAsg(); lateScan(); save(); render(); (msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
+/* ============ المرحلة 4 (ديسمبر 2026): الصفحة العامة للزوار ============
+   تظهر لمن لم يسجّل الدخول: تعرّف بالمنصة وخدماتها وآليتها للجمعيات، وفيها بطاقة الدخول. */
+const LANDING={contact:'info@alejabiah.org.sa',org:'جمعية التنمية الإيجابية'};
+const LI={ // أيقونات خطية بسيطة
+ plan:'<path d="M4 20V10m6 10V4m6 16v-7m6 7V8" />',kpi:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',ev:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 14l2 2 4-4"/>',task:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>',
+ dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+ xls:'<path d="M4 4h16v16H4z"/><path d="M4 9h16M4 14h16M9 4v16"/>',ms:'<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',
+ rep:'<path d="M6 2h9l5 5v15H6z"/><path d="M9 13h6M9 17h6M9 9h2"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LI[k]}</svg>`;
+function landingHTML(){
+  const feats=[['plan','الخطة الاستراتيجية كاملة','المنظورات والأهداف والمؤشرات والمبادرات والأنشطة والمهام في سلسلة واحدة مترابطة، من الرؤية إلى المهمة اليومية.'],
+   ['kpi','مؤشرات تُقاس بالشاهد','بطاقة تعريف لكل مؤشر، يُدخل مالكه القيمة الفعلية مع الشاهد، ويعتمدها المشرف أو التنفيذية أو المراجع، ويُحسب الإنجاز تلقائيًا.'],
+   ['ev','شواهد موثقة ومراجعة','رفع الشاهد ونسخه المعدّلة، وقائمة تحقق للمراجعة، وأرشفة منظمة في SharePoint، ووصول كل دور لما يخصه فقط.'],
+   ['task','مهام وتوزيع ومتابعة','مهام فردية ومتكررة، وتوزيع من مسؤول الإدارة، وطلبات التمديد والتعاون، وتنبيه بالمتأخر.'],
+   ['dash','لوحة لكل دور','مؤشر أداء استراتيجي والتزام تشغيلي، والمنظورات والأهداف والإدارات والمبادرات، ولوحة شخصية للموظف.'],
+   ['bell','تنبيهات ومهل','إشعار داخل المنصة وبالبريد، وتصعيد آلي بعد 72 ساعة دون مراجعة، وتذكير بفترات القياس المستحقة.'],
+   ['rep','تقارير المجلس والمانحين','تقرير شهري يُعتمد ويُشارك، بنسخة داخلية وأخرى لمجلس الإدارة وثالثة للجهات المانحة.'],
+   ['xls','قالب Excel شامل','قالب واحد لخطتك بشرح مختصر ودليل كامل وقوائم منسدلة، يُستورد بعد فحص كل صف.']];
+  const steps=[['جهّز خطتك','عبّئ القالب الشامل: بيانات الخطة، والمنظورات، والأهداف، والمؤشرات، والمبادرات، والأنشطة.'],['استوردها','ترفع الملف فتفحص المنصة كل صف، ثم تعتمد الاستيراد بضغطة.'],['وزّع ونفّذ','تتحول الأنشطة إلى مهام موزعة على الإدارات والموظفين بمواعيدها.'],['أثبت بالشاهد','يُرفع الشاهد وتُدخل قيم المؤشرات، ويراجعها المختصون ضمن مهلة محددة.'],['تابع وقرر','لوحات حية لكل دور، وتقرير شهري معتمد لمجلس الإدارة والمانحين.']];
+  const roles=[['مدير النظام','الهيكل والحسابات والإعدادات والاستيراد'],['الإدارة التنفيذية','اللوحة التنفيذية والاعتمادات والتقارير'],['المشرف','مراجعة الشواهد وبناء الخطة واللقطات'],['مسؤول الإدارة','مهام الفريق ومؤشرات الإدارة والشواهد'],['الموظف','مهامه وشواهده ولوحته الشخصية'],['المراجع','قراءة شاملة وملاحظات واعتماد المتأخر'],['مجلس الإدارة','الملخص الاستراتيجي والقرارات'],['الجهات المانحة','تقرير الأثر وتقييم التنفيذ']];
+  const faq=[['هل تبقى بياناتنا لدينا؟','نعم. الدخول بحساب Microsoft 365 الخاص بجمعيتك، والبيانات والشواهد في SharePoint الخاص بها، والخادم وسيط لا يحتفظ بنسخة.'],
+   ['كم تكلفة التشغيل؟','الواجهة على GitHub Pages والخادم على Cloudflare Workers، وكلاهما مجاني للاستخدام المعتاد، مع اشتراك Microsoft 365 القائم لدى الجمعية.'],
+   ['هل تناسب خطتنا الحالية؟','القالب مرن: عدد المنظورات والأهداف والمؤشرات والإدارات بحسب خطتك، والمؤشرات بأي دورية واتجاه ونوع تجميع.'],
+   ['كيف تُضمن دقة الأرقام؟','لا تدخل قيمة أو كمية في الحساب قبل اعتمادها من دور مستقل، ولا يعتمد أحد ما أدخله، وكل خطوة في سجل التدقيق.'],
+   ['هل تدعم العربية بالكامل؟','نعم: واجهة عربية من اليمين لليسار، وتاريخ هجري وميلادي، وأسبوع عمل يبدأ الأحد بتوقيت الرياض.']];
+  return `<div class="lp">
+  <section class="lp-hero"><div class="lp-wrap lp-hero-in">
+   <div class="lp-copy">${LOCKUP()}
+    <h1>من الخطة الاستراتيجية إلى الشاهد، في منصة واحدة</h1>
+    <p>مَسار منصة عربية تتابع بها الجمعيات خطتها الاستراتيجية والتشغيلية: مؤشرات تُقاس بالشاهد، ومهام موزعة، ومراجعة واعتماد، ولوحات لكل دور، وتقارير جاهزة لمجلس الإدارة والمانحين.</p>
+    <div class="lp-cta"><a class="btn pri" href="#signin" data-act="lp-signin">الدخول للمنصة</a><a class="btn" href="?demo">جرّب النسخة التجريبية</a><a class="btn" href="assets/masar-plan-template.xlsx" download>تنزيل قالب الخطة</a></div>
+    <div class="lp-proof"><span><b>8</b> أدوار بصلاحيات مفصّلة</span><span><b>72</b> ساعة مهلة مراجعة ثم تصعيد</span><span><b>1</b> قالب Excel لكل الخطة</span></div></div>
+   <div class="lp-pic" aria-hidden="true">
+    <div class="lp-mock"><div class="lp-mock-h"><i></i><i></i><i></i><span>لوحة المؤشرات</span></div>
+     <div class="lp-mock-b"><div class="lp-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--soft)" stroke-width="14"/><circle cx="60" cy="60" r="48" fill="none" stroke="var(--ok)" stroke-width="14" stroke-dasharray="251 302" transform="rotate(-90 60 60)" stroke-linecap="round"/><text x="60" y="66" text-anchor="middle" font-size="24" font-weight="800" fill="var(--fg)">83%</text></svg><small>مؤشر الأداء الاستراتيجي</small></div>
+      <div class="lp-bars">${[['المستفيدون',83,'var(--cyan)'],['أصحاب المصلحة',92,'var(--pink)'],['المالي',70,'var(--orange)'],['العمليات الداخلية',80,'var(--brand)'],['التعلم والنمو',93,'var(--ok)']].map(([t,v,c])=>`<div><span>${t}</span><div class="bar"><i style="width:${v}%;background:${c}"></i></div><b>${v}%</b></div>`).join('')}</div></div></div>
+    <div class="lp-signin" id="signin">${loginHTML()}</div></div>
+  </div></section>
+  <section class="lp-sec"><div class="lp-wrap"><h2>ماذا تقدم مَسار</h2><p class="lp-lead">كل ما تحتاجه الجمعية لتحويل خطتها إلى عمل يومي قابل للقياس والمساءلة.</p>
+   <div class="lp-grid">${feats.map(([k,t,d])=>`<article class="lp-f"><span class="lp-i">${ico(k)}</span><h3>${t}</h3><p>${d}</p></article>`).join('')}</div></div></section>
+  <section class="lp-sec lp-alt"><div class="lp-wrap"><h2>كيف تعمل</h2><p class="lp-lead">خمس خطوات من الملف إلى القرار.</p>
+   <ol class="lp-steps">${steps.map(([t,d],i)=>`<li><span>${N(i+1)}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ol></div></section>
+  <section class="lp-sec"><div class="lp-wrap"><h2>لكل دور واجهته</h2><p class="lp-lead">يرى كل مستخدم ما يخصه فقط، والصلاحيات يفرضها الخادم لا الواجهة.</p>
+   <div class="lp-roles">${roles.map(([t,d])=>`<div><b>${t}</b><span>${d}</span></div>`).join('')}</div></div></section>
+  <section class="lp-sec lp-alt"><div class="lp-wrap lp-two"><div><h2>بياناتك في بيتك</h2><p class="lp-lead">تعمل مَسار فوق Microsoft 365 الخاص بجمعيتك: الدخول بحسابات الموظفين، والبيانات والشواهد في SharePoint، والإشعارات من بريد الجمعية.</p>
+    <ul class="lp-list"><li>${ico('ms')}<span>دخول موحّد بحساب Microsoft 365، والتحقق بخطوتين من Microsoft</span></li><li>${ico('lock')}<span>صلاحيات لكل دور ولكل عنصر يفرضها الخادم، وسجل تدقيق لكل إجراء</span></li><li>${ico('ev')}<span>أرشيف شواهد منظم حسب الإدارة والشهر، وتنزيل آمن بحسب الصلاحية</span></li></ul></div>
+   <div><h2>أسئلة شائعة</h2><div class="lp-faq">${faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></div></section>
+  <section class="lp-end"><div class="lp-wrap"><h2>هل تريد مَسار لجمعيتك؟</h2><p>جرّب النسخة التجريبية ببيانات توضيحية، ونزّل القالب لتجهيز خطتك، وتواصل معنا للتهيئة على Microsoft 365 الخاص بكم.</p>
+   <div class="lp-cta"><a class="btn pri" href="?demo">جرّب النسخة التجريبية</a><a class="btn" href="mailto:${LANDING.contact}?subject=${encodeURIComponent('طلب منصة مسار')}">تواصل معنا: <span dir="ltr">${LANDING.contact}</span></a></div></div></section>
+  <footer class="lp-foot"><div class="lp-wrap">منصة مَسار · طُوّرت لدى ${LANDING.org} · مصدر واحد للأداء</div></footer></div>`;
+}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="lp-signin"]'); if(!t) return; ev.preventDefault(); const s=document.getElementById('signin'); if(s){s.scrollIntoView({behavior:'smooth',block:'center'}); const b=s.querySelector('[data-act="ms-in"],input'); b&&b.focus()}});
+
+load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); genRecurring(); ensureAsg(); lateScan(); save(); render(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
 </body></html>
