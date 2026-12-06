@@ -78,7 +78,7 @@ const {chromium}=require('playwright');
  for(let i=0;i<6;i++) await p.click(`input[name=q${i}][value="${7+i%3}"]`,{force:true});
  await p.click('#svForm button[type=submit]'); ok(await E(()=>S.surveys.some(s=>s.by==='u_d1'&&s.month==='2026-08'&&s.a[0]===7)),'survey saved (update)');
  // route guard: donor cannot open tasks page
- await E(()=>location.hash='tasks'); await p.waitForTimeout(80); ok(await E(()=>route()==='board'),'route guard');
+ await E(()=>location.hash='tasks'); await p.waitForTimeout(80); ok(await E(()=>route()==='dash'),'route guard (donor lands on the dashboard, not tasks)');
  // member cannot open inbox decisions for others
  await as('u_vol_2'); ok(await E(()=>S.reqs.filter(q=>canDecide(q)).length===0),'member decides nothing');
  // notif counts
