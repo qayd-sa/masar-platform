@@ -478,8 +478,8 @@ const OPS = {
         const dk = cache && new Request('https://dedupe.masar/' + await sha(n.at + '|' + n.t + '|' + u.email));
         if (dk && await cache.match(dk)) continue;
         jobs.push(graph(env, `/users/${encodeURIComponent(env.MAIL_SENDER)}/sendMail`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ saveToSentItems: false, message: {
-          subject: 'مَسار: ' + n.t.slice(0, 90),
-          body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(n.t)}<br><span style="color:#666;font-size:12px">من: ${escH(sender ? sender.name : me.email)}</span><br><br><a href="${escH(env.APP_URL || '')}">افتح منصة مَسار</a><br><span style="color:#888;font-size:12px">رسالة آلية من منصة مَسار، لا ترد عليها.</span></div>` },
+          subject: 'سترجة: ' + n.t.slice(0, 90),
+          body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(n.t)}<br><span style="color:#666;font-size:12px">من: ${escH(sender ? sender.name : me.email)}</span><br><br><a href="${escH(env.APP_URL || '')}">افتح منصة سترجة</a><br><span style="color:#888;font-size:12px">رسالة آلية من منصة سترجة، لا ترد عليها.</span></div>` },
           toRecipients: [{ emailAddress: { address: u.email } }] } }) })
           .then(() => dk && cache.put(dk, new Response('1', { headers: { 'cache-control': 'max-age=86400' } })))
           .then(() => 1, e => { console.log('mail', u.email, e.message); return 0; }));
@@ -516,7 +516,7 @@ async function escalate(env) {
     if (await storeState(env, d, st.etag)) {
       if (env.MAIL_SENDER) for (const nn of out) for (const u of recipients(nn.to, d.users || [])) if (u.email)
         await graph(env, `/users/${encodeURIComponent(env.MAIL_SENDER)}/sendMail`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ saveToSentItems: false, message: {
-          subject: 'مَسار: شاهد بانتظار المراجعة', body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(nn.t)}<br><br><a href="${escH(env.APP_URL || '')}#review">افتح طابور المراجعة</a></div>` },
+          subject: 'سترجة: شاهد بانتظار المراجعة', body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(nn.t)}<br><br><a href="${escH(env.APP_URL || '')}#review">افتح طابور المراجعة</a></div>` },
           toRecipients: [{ emailAddress: { address: u.email } }] } }) }).catch(e => console.log('mail', e.message));
       return { sent: out.length };
     }

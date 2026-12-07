@@ -17,7 +17,7 @@ const fs = require('fs'), path = require('path');
   const p = await open('https://masar.test/');
   const t = await p.evaluate(() => document.getElementById('view').textContent);
   ok(await p.evaluate(() => document.body.classList.contains('landing')), 'visitors see the public landing page');
-  ok(['ماذا تقدم مَسار', 'كيف تعمل', 'لكل دور واجهته', 'بياناتك في بيتك', 'أسئلة شائعة', 'هل تريد مَسار لجمعيتك؟'].every(x => t.includes(x)), 'landing has all sections');
+  ok(['ماذا تقدم سترجة', 'كيف تعمل', 'لكل دور واجهته', 'بياناتك في بيتك', 'أسئلة شائعة', 'هل تريد سترجة لجمعيتك؟'].every(x => t.includes(x)), 'landing has all sections');
   ok(await p.$('#signin [data-act=ms-in]'), 'sign-in card is on the landing page');
   ok(await p.evaluate(() => getComputedStyle(document.querySelector('.side')).display === 'none'), 'app sidebar hidden for visitors');
   ok(await p.$('a[href="?demo"]') && await p.$('a[href="assets/masar-plan-template.xlsx"]'), 'demo and template links present');
