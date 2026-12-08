@@ -124,11 +124,13 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs'];
 // يكتبها الخادم وحده: الحضور عند الدخول، وسجل النشاط عند كل حفظ
 const SERVER_ONLY = ['attendance', 'activity'];
 // بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
 const PERSONAL = ['planner'];
+// معرّفات ثابتة يحددها المحتوى (دورة الربع وإدارتها): الإنشاء المتزامن يُدمج ولا يُكرّر
+const FIXED_ID = ['qreps', 'qsubs'];
 const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
 let stCache = { etag: null, data: null };
 async function loadState(env) {
@@ -170,7 +172,7 @@ const WRITE = {
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
   head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
   board: ['decisions', 'tasks', 'tickets', 'notifs', 'audit', 'nextId', 'tId', 'dId', ...PERSONAL],
   donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', ...PERSONAL],
   auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'notifs', 'audit', ...PERSONAL],
@@ -187,6 +189,11 @@ function readView(me, data) {
     const users = (data && data.users) || [], u = users.find(x => x && x.id === me.uid);
     const team = me.role === 'head' ? new Set([me.uid, ...users.filter(x => x && (uDepts(u).includes(x.dept) || subTree(users, me.uid).includes(x.id))).map(x => x.id)]) : new Set([me.uid]);
     for (const k of ['attendance', 'activity', 'leaves']) if (Array.isArray(out[k])) out[k] = out[k].filter(x => x && team.has(x.uid));
+  }
+  if (['board', 'donor'].includes(me.role)) {   // التقرير الربعي: المنشور لهم فقط
+    const sh = me.role === 'board' ? 'board' : 'donors';
+    out.qreps = (out.qreps || []).filter(x => x && x.status === 'published' && (x.shared || {})[sh]);
+    const ok = new Set(out.qreps.map(x => x.id)); out.qsubs = (out.qsubs || []).filter(x => x && ok.has(x.q) && ['submitted', 'accepted'].includes(x.status));
   }
   if (hide.length && Array.isArray(out.users))
     out.users = out.users.map(u => u && u.id === me.uid ? u : { id: u.id, name: u.name, title: u.title, role: u.role, dept: u.dept, depts: u.depts, manager: u.manager, active: u.active });
@@ -223,6 +230,7 @@ function canItem(me, users, k, old, it, data) {
     if (!(it.thread || []).slice((old.thread || []).length).every(m => m && m.by === me.uid)) return false;
     return it.status === old.status || (it.status === 'cancelled' && !['done', 'rejected'].includes(old.status)) || (it.status === 'review' && ['done', 'rejected'].includes(old.status));
   }
+  if (k === 'qreps' || k === 'qsubs') return qrCan(me, users, k, old, it, data);
   if (del && k === 'leaves') return r === 'exec';
   if (del) return ['exec'].includes(r) && !['decisions', 'surveys', 'budgets', 'fin'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
   switch (k) {
@@ -306,6 +314,30 @@ function canItem(me, users, k, old, it, data) {
   }
 }
 // تكرار المهام الآلية (المتكررة وتوزيع السنة) من أكثر من جهاز
+// التقرير الربعي: المشرف والتنفيذية يديرون الدورة، والتنفيذية وحدها تعتمد وتنشر.
+// مسؤول الإدارة يعبّئ مدخلات إداراته ويرفعها، والموظف يكتب مسودة إدارته فقط، ما دامت الدورة مفتوحة
+const QR_REVIEW = ['decBy', 'decAt', 'rnote'];
+function qrCan(me, users, k, old, it, data) {
+  const r = me.role; if (r === 'admin') return true;
+  if (k === 'qreps') {
+    if (!['exec', 'sup'].includes(r)) return false;
+    if (!it) return true;
+    const st = it.status, was = old ? old.status : null;
+    if (r === 'sup' && (['approved', 'published'].includes(st) && st !== was || ['approved', 'published'].includes(was) && !same(old, it))) return false;
+    return true;
+  }
+  if (!it) return ['exec', 'sup'].includes(r);
+  if (['exec', 'sup'].includes(r)) return true;
+  if (!['head', 'member'].includes(r)) return false;
+  const u = users.find(x => x && x.id === me.uid); if (!u || u.active === false) return false;
+  const rep = (data.qreps || []).find(x => x && x.id === it.q);
+  if (!rep || rep.status !== 'open' || it.id !== it.q + '|' + it.dept || !(rep.depts || []).includes(it.dept)) return false;
+  if (!(r === 'head' ? uDepts(u) : [u.dept]).includes(it.dept)) return false;
+  if (old && (old.dept !== it.dept || old.q !== it.q || ['accepted', 'submitted'].includes(old.status))) return false;
+  if (!(r === 'head' ? ['draft', 'submitted', 'returned'] : ['draft', 'returned']).includes(it.status)) return false;
+  if (it.status === 'returned' && (!old || old.status !== 'returned')) return false;
+  return QR_REVIEW.every(f => same((old || {})[f], it[f]));
+}
 function duplicate(k, arr, it) {
   if (k !== 'tasks') return false;
   if (it.rk) return arr.some(t => t && t.rk === it.rk);
@@ -347,7 +379,7 @@ function applyOps(me, data, ops) {
         let i = arr.findIndex(x => x && x.id === it.id);
         const isNew = (op.new || []).includes(it.id);
         if (isNew && duplicate(k, arr, it)) continue;
-        if (isNew && i >= 0 && !PERSONAL.includes(k)) { const nid = freshId(out, k, it.id); idMap[it.id] = nid; it = { ...it, id: nid }; i = -1; }
+        if (isNew && i >= 0 && !PERSONAL.includes(k) && !FIXED_ID.includes(k)) { const nid = freshId(out, k, it.id); idMap[it.id] = nid; it = { ...it, id: nid }; i = -1; }
         const old = i >= 0 ? arr[i] : null;
         if (canItem(me, users, k, old, it, out)) { if (old) arr[i] = it; else arr.push(it); } else ignored.push(k + ':' + it.id);
       }
@@ -481,6 +513,49 @@ async function attendanceScan(env) {
   return { sent: 0 };
 }
 
+// التقرير الربعي: فتح الدورة قبل نهاية الربع بالمدة المحددة، وتذكير أسبوعي للإدارات المتبقية، وتنبيه التنفيذية عند التأخر
+const QR_DEF = [['*', 'list', 'أبرز الإنجازات خلال الربع'], ['*', 'text', 'التحديات والحلول المتخذة'], ['*', 'images', 'صور الأنشطة والفعاليات', { min: 2, max: 6 }], ['*', 'list', 'خطة الربع القادم'], ['*', 'file', 'مرفقات داعمة', { req: false, max: 5 }]]
+  .map(([dept, kind, title, o], i) => ({ id: 'r' + (i + 1), dept, kind, title, req: true, ...(o || {}) }));
+const qEnd = q => { const [y, n] = q.split('-Q').map(Number); return new Date(Date.UTC(y, n * 3, 0)).toISOString().slice(0, 10); };
+const qLabel = q => { const [y, n] = q.split('-Q'); return 'الربع ' + ['الأول', 'الثاني', 'الثالث', 'الرابع'][n - 1] + ' ' + y; };
+const dAdd = (s, k) => new Date(Date.parse(s + 'T00:00:00Z') + k * 864e5).toISOString().slice(0, 10);
+const dGap = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+async function qrepScan(env, nowMs) {
+  if (!env.MS_TENANT_ID || !env.SP_SITE_URL) return { sent: 0 };
+  for (let n = 0; n < 3; n++) {
+    const st = await loadState(env); if (!st.data) return { sent: 0 };
+    const d = JSON.parse(JSON.stringify(st.data)), ms = nowMs || Date.now(), today = rDate(ms), now = new Date(ms).toISOString(), out = [];
+    const reps = d.qreps || (d.qreps = []), subs = d.qsubs || [];
+    const tp = reps.find(x => x && x.id === 'QR-TPL') || {}, lead = +tp.lead || 30, grace = tp.grace == null ? 10 : +tp.grace, every = +tp.every || 7;
+    const deptsAll = (tp.depts && tp.depts.length) ? tp.depts : [...new Set((d.users || []).filter(u => u && u.active !== false && ['head', 'member'].includes(u.role)).flatMap(u => uDepts(u)))];
+    const say = (to, t) => { const nn = { to, t, at: now, readBy: [], link: { hash: 'qrep' }, by: 'system' }; (d.notifs = d.notifs || []).push(nn); out.push(nn); };
+    const q = today.slice(0, 4) + '-Q' + Math.ceil(+today.slice(5, 7) / 3), id = 'QR-' + q, end = qEnd(q);
+    if (tp.auto !== false && today >= dAdd(end, -lead) && !reps.some(x => x && x.id === id)) {
+      const reqs = JSON.parse(JSON.stringify(tp.reqs && tp.reqs.length ? tp.reqs : QR_DEF));
+      const depts = reqs.some(x => x.dept === '*') ? deptsAll.slice() : deptsAll.filter(x => reqs.some(y => y.dept === x));
+      reps.push({ id, q, status: 'open', opens: dAdd(end, -lead), due: dAdd(end, grace), openedAt: now, by: 'system', reqs, depts, rem: {}, summary: '', recs: '', shared: { board: false, donors: false } });
+      for (const x of depts) say('dept:' + x, `فُتح التقرير الربعي لـ${qLabel(q)}: المطلوب من إدارتك ${reqs.filter(y => y.dept === '*' || y.dept === x).length} متطلبات، والموعد ${dAdd(end, grace)}`);
+      say('sup', `فُتحت دورة التقرير الربعي لـ${qLabel(q)} لـ${depts.length} إدارات`);
+    }
+    for (const r of reps) {
+      if (!r || r.id === 'QR-TPL' || r.status !== 'open') continue;
+      r.rem = r.rem || {};
+      const pend = (r.depts || []).filter(x => { const s = subs.find(y => y && y.id === r.id + '|' + x); return !s || !['submitted', 'accepted'].includes(s.status); });
+      let k = 0;
+      for (const x of pend) { const last = r.rem[x] || String(r.openedAt || today).slice(0, 10); if (dGap(last, today) >= every) { r.rem[x] = today; k++; say('dept:' + x, `تذكير أسبوعي: مدخلات إدارتك في التقرير الربعي لـ${qLabel(r.q)} لم تُرفع بعد. الموعد ${r.due}`); } }
+      if (k) say('sup', `تذكير التقرير الربعي لـ${qLabel(r.q)}: ${pend.length} إدارات لم ترفع بعد`);
+      if (today > r.due && pend.length && (!r.remExec || dGap(r.remExec, today) >= every)) { r.remExec = today; say('exec', `تأخر التقرير الربعي لـ${qLabel(r.q)}: ${pend.length} إدارات لم ترفع حتى الآن`); }
+    }
+    if (!out.length) return { sent: 0 };
+    if (await storeState(env, d, st.etag)) {
+      if (env.MAIL_SENDER) for (const nn of out) for (const u of recipients(nn.to, d.users || [])) if (u.email)
+        await graph(env, `/users/${encodeURIComponent(env.MAIL_SENDER)}/sendMail`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ saveToSentItems: false, message: { subject: 'مَسار: التقرير الربعي', body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(nn.t)}<br><br><a href="${escH(env.APP_URL || '')}#qrep">افتح التقرير الربعي</a></div>` }, toRecipients: [{ emailAddress: { address: u.email } }] } }) }).catch(e => console.log('mail', e.message));
+      return { sent: out.length };
+    }
+  }
+  return { sent: 0 };
+}
+
 // تسجيل الحضور عند فتح الجلسة وعند المزامنة (يكتب فقط إذا تغيّر شيء)
 async function presence(env, me) {
   if (!me.st || !me.st.data) return false;
@@ -525,20 +600,24 @@ const OPS = {
     const path = String((await req.json()).path || '');
     let d;
     if (me.ms) d = (await loadState(env)).data || {};
-    else { const st = await fsGet(env, me.tok, 'masar/state', ['tasks', 'ev', 'acts', 'users']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
-      d = { tasks: jparse(st.tasks || '[]'), ev: jparse(st.ev || '[]'), acts: jparse(st.acts || '[]'), users: jparse(st.users || '[]') }; }
+    else { const st = await fsGet(env, me.tok, 'masar/state', ['tasks', 'ev', 'acts', 'users', 'qreps', 'qsubs']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
+      d = { tasks: jparse(st.tasks || '[]'), ev: jparse(st.ev || '[]'), acts: jparse(st.acts || '[]'), users: jparse(st.users || '[]'), qreps: jparse(st.qreps || '[]'), qsubs: jparse(st.qsubs || '[]') }; }
     const users = d.users || [], u = users.find(x => x && x.id === me.uid) || { role: me.role };
     let task = null, dept = null;
     for (const t of d.tasks || []) if ((t.files || []).some(f => f && f.sp === path)) { task = t; dept = t.dept; break; }
     if (!task) { const e = (d.ev || []).find(x => x && x.sp === path); if (e) dept = evDept(e, d); }
     let fx = null, bg = null;   // فواتير المصروفات
     if (!task && !dept) { fx = (d.fin || []).find(x => x && (x.files || []).some(f => f && f.sp === path)); bg = fx && (d.budgets || []).find(b => b && b.id === fx.bg); if (bg) dept = bg.dept; }
+    let qs = null, qpub = false;   // صور التقرير الربعي ومرفقاته
+    if (!task && !dept) { qs = (d.qsubs || []).find(x => x && Object.values(x.ans || {}).some(v => Array.isArray(v) && v.some(f => f && f.sp === path)));
+      if (qs) { dept = qs.dept; const rp = (d.qreps || []).find(x => x && x.id === qs.q); qpub = !!rp && rp.status === 'published' && !!(rp.shared || {})[me.role === 'board' ? 'board' : 'donors'] && ['submitted', 'accepted'].includes(qs.status); } }
     if (!task && !dept) fail('not-found', 'الملف غير مسجّل في المنصة.', 404);
     const r = me.role;
     const ok = ['admin', 'exec', 'sup', 'auditor'].includes(r)
       || (fx && (finTeam(me, users) || fx.by === me.uid || (bg && bg.owner === me.uid)))
       || (r === 'head' && (uDepts(u).includes(dept) || (task && [task.asg, ...(task.collab || [])].some(id => id === me.uid || subTree(users, me.uid).includes(id)))))
-      || (r === 'member' && task && [task.asg, ...(task.collab || []), ...(task.sup || [])].includes(me.uid));
+      || (r === 'member' && task && [task.asg, ...(task.collab || []), ...(task.sup || [])].includes(me.uid))
+      || (qs && ((['head', 'member'].includes(r) && uDepts(u).includes(qs.dept)) || (['board', 'donor'].includes(r) && qpub)));
     if (!ok) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
     const p = path.split('/').filter(Boolean); const name = p.pop();
     const s = await spDrive(env); const it = await graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`);
@@ -686,8 +765,8 @@ async function escalate(env) {
 }
 
 export default {
-  _test: { applyOps, readView, canItem, WRITE, escalate, KEYS, attendanceScan, workHoursSince, touch },
-  async scheduled(event, env, ctx) { ctx.waitUntil(escalate(env).then(() => attendanceScan(env))); },
+  _test: { applyOps, readView, canItem, WRITE, escalate, KEYS, attendanceScan, workHoursSince, touch, qrepScan, qrCan },
+  async scheduled(event, env, ctx) { ctx.waitUntil(escalate(env).then(() => attendanceScan(env)).then(() => qrepScan(env))); },
   async fetch(req, env, ctx) {
     const h = cors(env, req); const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
