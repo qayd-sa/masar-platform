@@ -124,7 +124,7 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets'];
 // بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
 const PERSONAL = ['planner'];
 const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
@@ -168,10 +168,10 @@ const WRITE = {
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
   head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
-  board: ['decisions', 'tasks', 'notifs', 'audit', 'nextId', 'tId', 'dId'],
-  donor: ['surveys', 'notifs', 'audit', 'nextId'],
-  auditor: ['tasks', 'ev', 'kpiVals', 'notifs', 'audit', ...PERSONAL],
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'tickets', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
+  board: ['decisions', 'tasks', 'tickets', 'notifs', 'audit', 'nextId', 'tId', 'dId', ...PERSONAL],
+  donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', ...PERSONAL],
+  auditor: ['tasks', 'ev', 'kpiVals', 'tickets', 'notifs', 'audit', ...PERSONAL],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
 const HIDE = { board: ['audit', 'imports', 'reqs', 'changes'], donor: ['audit', 'imports', 'reqs', 'changes'] };
@@ -179,10 +179,13 @@ function readView(me, data) {
   const out = {}; const hide = HIDE[me.role] || [];
   for (const k of KEYS) if (data && data[k] !== undefined && !hide.includes(k)) out[k] = data[k];
   for (const k of PERSONAL) if (Array.isArray(out[k])) out[k] = out[k].filter(x => x && x.id === me.uid);
+  if (Array.isArray(out.tickets) && !isSupport(me, data)) out.tickets = out.tickets.filter(t => t && t.by === me.uid);   // طلب الدعم لصاحبه وفريق الدعم فقط
   if (hide.length && Array.isArray(out.users))
     out.users = out.users.map(u => u && u.id === me.uid ? u : { id: u.id, name: u.name, title: u.title, role: u.role, dept: u.dept, depts: u.depts, manager: u.manager, active: u.active });
   return out;
 }
+// فريق الدعم الفني: مدير النظام ومن يكلّفه في الإعدادات
+const isSupport = (me, data) => me.role === 'admin' || (((data && data.settings) || {}).support || []).includes(me.uid);
 const uDepts = u => u ? [u.dept, ...(u.depts || [])].filter(Boolean) : [];
 function subTree(users, id) { const out = []; const walk = m => users.filter(u => u.manager === m && u.active !== false).forEach(u => { if (!out.includes(u.id)) { out.push(u.id); walk(u.id); } }); walk(id); return out; }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -198,6 +201,15 @@ function canItem(me, users, k, old, it, data) {
   if (PERSONAL.includes(k)) return (!old || old.id === me.uid) && (!it || it.id === me.uid);
   const r = me.role; if (r === 'admin') return true;
   const create = !old, del = !it;
+  if (k === 'tickets') {
+    if (isSupport(me, data)) return !!it || r === 'admin';
+    if (!old) return !!it && it.by === me.uid && it.status === 'new' && (it.thread || []).every(m => m && m.by === me.uid);
+    if (!it || old.by !== me.uid) return false;
+    const T = ['thread', 'status', 'rating', 'up'];
+    if (!same(without(old, T), without(it, T)) || !same((it.thread || []).slice(0, (old.thread || []).length), old.thread || [])) return false;
+    if (!(it.thread || []).slice((old.thread || []).length).every(m => m && m.by === me.uid)) return false;
+    return it.status === old.status || (it.status === 'cancelled' && !['done', 'rejected'].includes(old.status)) || (it.status === 'review' && ['done', 'rejected'].includes(old.status));
+  }
   if (del) return ['exec'].includes(r) && !['decisions', 'surveys'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
   switch (k) {
     case 'tasks':
@@ -214,7 +226,12 @@ function canItem(me, users, k, old, it, data) {
       if (r === 'head') return old.by === me.uid || old.appr === me.uid || old.appr === 'self' && headScope(me, users, { dept: '', asg: old.by });
       if (r === 'member') return old.by === me.uid && old.status === it.status;
       return false;
-    case 'decisions': return r === 'board' && it.by === me.uid && (create || old.by === me.uid);
+    case 'decisions': {   // المجلس يصدر القرار، والتنفيذية تُسنده وتُزمّنه دون تغيير نصه
+      const D = ['text', 'by', 'at', 'act'], pick = o => D.map(f => o && o[f]);
+      if (r === 'board') return it.by === me.uid && it.status === 'pending_exec' && !(it.emps || []).length && (create || (old.by === me.uid && old.status === 'pending_exec'));
+      if (r === 'exec') return !create && same(pick(old), pick(it));
+      return false;
+    }
     case 'surveys': return r === 'donor' && it.by === me.uid && (create || old.by === me.uid);
     case 'ev': {
       if (['exec', 'sup'].includes(r)) return true;
