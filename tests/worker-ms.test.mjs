@@ -283,4 +283,9 @@ r = await W._test.attendanceScan(env); ok(r.sent === 0, 'absence alert not repea
 r = await call('save', 'exec@org.sa', { ops: [up('leaves', [{ id: 'LV1', uid: 'u_fin_1', from: '2026-12-01', to: '2026-12-03', type: 'سنوية' }], { new: ['LV1'] })] }); ok(st().leaves.length === 1, 'exec records a leave');
 r = await call('save', 'finh@org.sa', { ops: [up('leaves', [{ id: 'LV2', uid: 'u_fin_1', from: '2026-12-05', to: '2026-12-06' }], { new: ['LV2'] })] }); ok(st().leaves.length === 1, 'head cannot record leaves');
 
+// التكريم: الإدارة التنفيذية وحدها تعلن
+r = await call('save', 'finh@org.sa', { ops: [up('awards', [{ id: 'AW1', type: 'emp', period: '2026-11', uid: 'u_fin_h' }], { new: ['AW1'] })] }); ok(!(st().awards || []).length, 'head cannot announce awards');
+r = await call('save', 'exec@org.sa', { ops: [up('awards', [{ id: 'AW1', type: 'emp', period: '2026-11', uid: 'u_fin_1' }], { new: ['AW1'] })] }); ok(st().awards.length === 1, 'exec announces awards');
+r = await call('state', 'board@org.sa', {}); ok(r.j.data.awards.length === 1, 'everyone reads announced awards');
+
 console.log(`worker-ms: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
