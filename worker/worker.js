@@ -124,7 +124,7 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards'];
 // يكتبها الخادم وحده: الحضور عند الدخول، وسجل النشاط عند كل حفظ
 const SERVER_ONLY = ['attendance', 'activity'];
 // بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
@@ -290,7 +290,7 @@ function canItem(me, users, k, old, it, data) {
       if (same(without(old, ['files']), without(it, ['files']))) return true;                    // إرفاق فاتورة لطلبه
       return old.status === 'pending' && ['pending', 'cancelled'].includes(it.status) && it.by === me.uid && it.kind === 'out' && it.bg === old.bg && mine;
     }
-    case 'leaves': return r === 'exec';
+    case 'leaves': case 'awards': return r === 'exec';
     case 'kpiVals': {
       const k = ((data && data.kpis) || []).find(x => x && x.id === (it || old).kpi), u = users.find(x => x.id === me.uid);
       const owner = !!k && ((r === 'head' && (uDepts(u).includes(k.dept) || k.owner === me.uid)) || (r === 'member' && k.owner === me.uid));
