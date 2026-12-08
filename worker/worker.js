@@ -124,7 +124,7 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin'];
 // بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
 const PERSONAL = ['planner'];
 const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
@@ -168,13 +168,13 @@ const WRITE = {
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
   head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'tickets', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
   board: ['decisions', 'tasks', 'tickets', 'notifs', 'audit', 'nextId', 'tId', 'dId', ...PERSONAL],
   donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', ...PERSONAL],
-  auditor: ['tasks', 'ev', 'kpiVals', 'tickets', 'notifs', 'audit', ...PERSONAL],
+  auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'notifs', 'audit', ...PERSONAL],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
-const HIDE = { board: ['audit', 'imports', 'reqs', 'changes'], donor: ['audit', 'imports', 'reqs', 'changes'] };
+const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin'] };
 function readView(me, data) {
   const out = {}; const hide = HIDE[me.role] || [];
   for (const k of KEYS) if (data && data[k] !== undefined && !hide.includes(k)) out[k] = data[k];
@@ -194,6 +194,11 @@ function headScope(me, users, t) { const u = users.find(x => x.id === me.uid); r
 const ownTask = (me, t) => !!t && (t.asg === me.uid || (t.collab || []).includes(me.uid) || (t.sup || []).includes(me.uid));
 const EV_DECISION = ['status', 'accQty', 'reason', 'note', 'decidedAt', 'decidedBy', 'esc'];
 const KV_DECISION = ['status', 'reason', 'decidedAt', 'decidedBy', 'esc'];
+// متابعة المصروفات: الإدارة المالية ترفع الموازنة وتسجّل وتصرف، ومسؤولها يعتمد طلبات الصرف.
+// الإدارة التنفيذية تعتمد طلبات مسؤول المالية نفسه والصرف الاستثنائي بعد موافقة المالية. لا يعتمد أحد طلبه
+const FIN_DEPT = 'fin';
+const finTeam = (me, users, headOnly) => { if (!['head', 'member'].includes(me.role) || (headOnly && me.role !== 'head')) return false;
+  const u = users.find(x => x && x.id === me.uid); return !!u && u.active !== false && uDepts(u).includes(FIN_DEPT); };
 const slaH = data => { const h = +(data && data.settings && data.settings.slaHours); return h >= 12 && h <= 240 ? h : 72; }; // مهلة التصعيد بالساعات من إعدادات المنصة
 const evOverdue = (e, data) => !!e.esc || (Date.now() - Date.parse(e.at)) / 36e5 >= slaH(data);
 const evDept = (e, data) => ((data && data.acts) || []).find(a => a && a.id === e.act)?.dept;
@@ -210,7 +215,7 @@ function canItem(me, users, k, old, it, data) {
     if (!(it.thread || []).slice((old.thread || []).length).every(m => m && m.by === me.uid)) return false;
     return it.status === old.status || (it.status === 'cancelled' && !['done', 'rejected'].includes(old.status)) || (it.status === 'review' && ['done', 'rejected'].includes(old.status));
   }
-  if (del) return ['exec'].includes(r) && !['decisions', 'surveys'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
+  if (del) return ['exec'].includes(r) && !['decisions', 'surveys', 'budgets', 'fin'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
   switch (k) {
     case 'tasks':
       if (r === 'exec' || r === 'sup') return true;
@@ -251,6 +256,31 @@ function canItem(me, users, k, old, it, data) {
       return r === 'head' && uDepts(u).includes((it || old).dept) && (create || uDepts(u).includes(old.dept)) && (k !== 'changes' || create || same(old.status, it.status));
     }
     case 'reports': case 'snapshots': case 'kpis': return ['exec', 'sup'].includes(r);
+    case 'budgets': return finTeam(me, users, true);
+    case 'fin': {
+      const byFinHead = o => { const u = users.find(x => x && x.id === (o && o.by)); return !!u && u.role === 'head' && uDepts(u).includes(FIN_DEPT); };
+      const isFH = finTeam(me, users, true), isFT = finTeam(me, users);
+      if (create) {
+        if (isFT) return it.by === me.uid && (it.kind === 'in' ? it.status === 'rec' : ['pending', 'paid'].includes(it.status));
+      } else if (old.status !== it.status && ['pending', 'escal'].includes(old.status)) {
+        if (it.status === 'cancelled') return old.by === me.uid || isFT;
+        if (old.by === me.uid || !['approved', 'rejected', 'escal'].includes(it.status)) return false;            // لا يعتمد أحد طلبه
+        if (old.status === 'escal') return r === 'exec' && it.status !== 'escal';                              // الصرف الاستثنائي: الاعتماد النهائي للتنفيذية
+        if (byFinHead(old)) return r === 'exec' && it.status !== 'escal';                                      // طلب مسؤول المالية نفسه
+        if (!isFH) return false;
+        return old.basis === 'extra' ? it.status !== 'approved' : it.status !== 'escal';                       // الاستثنائي يُحال للتنفيذية بعد موافقة المالية
+      } else if (old.status !== it.status) {
+        return isFT && old.status === 'approved' && it.status === 'paid';
+      } else if (isFT) return true;
+      if (r === 'exec') return false;
+      if (!['head', 'member'].includes(r)) return false;
+      const u = users.find(x => x && x.id === me.uid), b = ((data && data.budgets) || []).find(x => x && x.id === (it || old).bg);
+      const mine = !!b && !b.closed && (b.owner === me.uid || (r === 'head' && uDepts(u).includes(b.dept)));
+      if (create) return mine && it.by === me.uid && it.kind === 'out' && it.status === 'pending';
+      if (old.by !== me.uid) return false;
+      if (same(without(old, ['files']), without(it, ['files']))) return true;                    // إرفاق فاتورة لطلبه
+      return old.status === 'pending' && ['pending', 'cancelled'].includes(it.status) && it.by === me.uid && it.kind === 'out' && it.bg === old.bg && mine;
+    }
     case 'kpiVals': {
       const k = ((data && data.kpis) || []).find(x => x && x.id === (it || old).kpi), u = users.find(x => x.id === me.uid);
       const owner = !!k && ((r === 'head' && (uDepts(u).includes(k.dept) || k.owner === me.uid)) || (r === 'member' && k.owner === me.uid));
@@ -409,9 +439,12 @@ const OPS = {
     let task = null, dept = null;
     for (const t of d.tasks || []) if ((t.files || []).some(f => f && f.sp === path)) { task = t; dept = t.dept; break; }
     if (!task) { const e = (d.ev || []).find(x => x && x.sp === path); if (e) dept = evDept(e, d); }
+    let fx = null, bg = null;   // فواتير المصروفات
+    if (!task && !dept) { fx = (d.fin || []).find(x => x && (x.files || []).some(f => f && f.sp === path)); bg = fx && (d.budgets || []).find(b => b && b.id === fx.bg); if (bg) dept = bg.dept; }
     if (!task && !dept) fail('not-found', 'الملف غير مسجّل في المنصة.', 404);
     const r = me.role;
     const ok = ['admin', 'exec', 'sup', 'auditor'].includes(r)
+      || (fx && (finTeam(me, users) || fx.by === me.uid || (bg && bg.owner === me.uid)))
       || (r === 'head' && (uDepts(u).includes(dept) || (task && [task.asg, ...(task.collab || [])].some(id => id === me.uid || subTree(users, me.uid).includes(id)))))
       || (r === 'member' && task && [task.asg, ...(task.collab || []), ...(task.sup || [])].includes(me.uid));
     if (!ok) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
@@ -533,11 +566,23 @@ async function escalate(env) {
       const t = `قيمة مؤشر بلا اعتماد منذ أكثر من ${H} ساعة: «${k.t}» (${v.period}). يحق لك اعتمادها أو إرجاعها.`;
       for (const to of ['exec', 'sup', 'aud']) { const nn = { to, t, at: now, readBy: [], link: { hash: 'kpis' }, by: 'system' }; (d.notifs = d.notifs || []).push(nn); out.push(nn); }
     }
+    // الموازنات: تنبيه مرة واحدة عند بلوغ حد التنبيه أو التجاوز، وقبل انتهاء مدة البند بأسبوعين وفيه متبقٍ
+    const W = (() => { const w = +(d.settings && d.settings.finWarn); return w >= 50 && w <= 100 ? w : 90; })(), today = now.slice(0, 10);
+    for (const b of d.budgets || []) {
+      if (!b || b.closed) continue; const xs = (d.fin || []).filter(x => x && x.bg === b.id && x.kind === 'out');
+      const paid = xs.filter(x => x.status === 'paid').reduce((s, x) => s + (+x.amount || 0), 0), com = xs.filter(x => x.status === 'approved').reduce((s, x) => s + (+x.amount || 0), 0), bud = +b.amount || 0;
+      const al = b.alerts = b.alerts || {}, fmt = v => Math.round(v).toLocaleString('en-US'); const msgs = [];
+      if (bud > 0 && paid > bud && !al.over) { al.over = now; msgs.push(`تجاوزت ميزانية «${b.name}» المبلغ المعتمد: المصروف ${fmt(paid)} من ${fmt(bud)} ر.س`); }
+      else if (bud > 0 && (paid + com) / bud * 100 >= W && !al.near && !al.over) { al.near = now; msgs.push(`قاربت ميزانية «${b.name}» على النفاد: ${Math.round((paid + com) / bud * 100)}% من ${fmt(bud)} ر.س مصروف أو معتمد`); }
+      if (b.end && b.end >= today && (Date.parse(b.end) - Date.parse(today)) / 864e5 <= 14 && bud - paid - com > bud * 0.1 && !al.end) { al.end = now; msgs.push(`تنتهي مدة بند «${b.name}» في ${b.end} وما زال فيه ${fmt(bud - paid - com)} ر.س غير مصروف`); }
+      for (const t of msgs) for (const to of ['dept:fin', 'dept:' + b.dept, ...(b.owner ? ['u:' + b.owner] : []), ...(/تجاوز/.test(t) ? ['exec'] : [])].filter((v, i, a) => a.indexOf(v) === i)) {
+        const nn = { to, t, at: now, readBy: [], link: { hash: 'expenses' }, by: 'system', subj: 'مَسار: تنبيه الموازنة' }; (d.notifs = d.notifs || []).push(nn); out.push(nn); }
+    }
     if (!out.length) return { sent: 0 };
     if (await storeState(env, d, st.etag)) {
       if (env.MAIL_SENDER) for (const nn of out) for (const u of recipients(nn.to, d.users || [])) if (u.email)
         await graph(env, `/users/${encodeURIComponent(env.MAIL_SENDER)}/sendMail`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ saveToSentItems: false, message: {
-          subject: 'مَسار: شاهد بانتظار المراجعة', body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(nn.t)}<br><br><a href="${escH(env.APP_URL || '')}#review">افتح طابور المراجعة</a></div>` },
+          subject: nn.subj || 'مَسار: شاهد بانتظار المراجعة', body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(nn.t)}<br><br><a href="${escH(env.APP_URL || '')}#review">افتح طابور المراجعة</a></div>` },
           toRecipients: [{ emailAddress: { address: u.email } }] } }) }).catch(e => console.log('mail', e.message));
       return { sent: out.length };
     }
