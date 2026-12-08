@@ -288,4 +288,40 @@ r = await call('save', 'finh@org.sa', { ops: [up('awards', [{ id: 'AW1', type: '
 r = await call('save', 'exec@org.sa', { ops: [up('awards', [{ id: 'AW1', type: 'emp', period: '2026-11', uid: 'u_fin_1' }], { new: ['AW1'] })] }); ok(st().awards.length === 1, 'exec announces awards');
 r = await call('state', 'board@org.sa', {}); ok(r.j.data.awards.length === 1, 'everyone reads announced awards');
 
+// التقرير الربعي
+const QR = (o = {}) => ({ id: 'QR-2026-Q4', q: '2026-Q4', status: 'open', opens: '2026-12-01', due: '2027-01-10', reqs: [{ id: 'r1', dept: '*', kind: 'text', title: 'إنجازات', req: true }], depts: ['fin', 'hr'], rem: {}, shared: { board: false, donors: false }, ...o });
+const QS = (o = {}) => ({ id: 'QR-2026-Q4|fin', q: 'QR-2026-Q4', dept: 'fin', status: 'draft', ans: { r1: 'نص الإنجازات للربع' }, ...o });
+const qsOf = () => (st().qsubs || []).find(x => x.id === 'QR-2026-Q4|fin');
+r = await call('save', 'finh@org.sa', { ops: [up('qreps', [QR()], { new: ['QR-2026-Q4'] })] }); ok(!(st().qreps || []).length, 'head cannot open a quarterly cycle');
+r = await call('save', 'exec@org.sa', { ops: [up('qreps', [QR()], { new: ['QR-2026-Q4'] })] }); ok(st().qreps.length === 1, 'exec opens the quarterly cycle');
+r = await call('save', 'exec@org.sa', { ops: [up('qreps', [QR({ summary: 'ملخص' })], { new: ['QR-2026-Q4'] })] }); ok(st().qreps.length === 1 && st().qreps[0].summary === 'ملخص', 'fixed ids merge instead of duplicating');
+r = await call('save', 'sara@org.sa', { ops: [up('qsubs', [QS()], { new: ['QR-2026-Q4|fin'] })] }); ok(qsOf() && qsOf().status === 'draft', 'member writes a draft for own department');
+r = await call('save', 'sara@org.sa', { ops: [up('qsubs', [QS({ status: 'submitted' })])] }); ok(qsOf().status === 'draft', 'member cannot submit');
+r = await call('save', 'finh@org.sa', { ops: [up('qsubs', [QS({ id: 'QR-2026-Q4|hr', dept: 'hr' })], { new: ['QR-2026-Q4|hr'] })] }); ok(!st().qsubs.some(x => x.dept === 'hr'), 'head cannot fill another department');
+r = await call('save', 'finh@org.sa', { ops: [up('qsubs', [QS({ status: 'accepted' })])] }); ok(qsOf().status === 'draft', 'head cannot accept own inputs');
+r = await call('save', 'finh@org.sa', { ops: [up('qsubs', [QS({ status: 'submitted', rnote: 'x' })])] }); ok(qsOf().status === 'draft', 'head cannot write reviewer fields');
+r = await call('save', 'finh@org.sa', { ops: [up('qsubs', [QS({ status: 'submitted' })])] }); ok(qsOf().status === 'submitted', 'head submits department inputs');
+r = await call('save', 'sara@org.sa', { ops: [up('qsubs', [QS({ ans: { r1: 'تعديل بعد الرفع من الموظف' } })])] }); ok(qsOf().ans.r1 === 'نص الإنجازات للربع', 'member cannot edit after submission');
+r = await call('save', 'aud@org.sa', { ops: [up('qsubs', [QS({ status: 'accepted' })])] }); ok(qsOf().status === 'submitted', 'auditor is read-only');
+r = await call('save', 'exec@org.sa', { ops: [up('qsubs', [QS({ status: 'accepted', decBy: 'u_exec1' })])] }); ok(qsOf().status === 'accepted', 'exec accepts inputs');
+r = await call('save', 'finh@org.sa', { ops: [up('qsubs', [QS({ status: 'submitted', decBy: 'u_exec1', ans: { r1: 'تغيير بعد القبول' } })])] }); ok(qsOf().ans.r1 === 'نص الإنجازات للربع', 'accepted inputs are locked');
+r = await call('state', 'board@org.sa', {}); ok(!(r.j.data.qreps || []).length && !(r.j.data.qsubs || []).length, 'board does not see an unpublished report');
+r = await call('save', 'exec@org.sa', { ops: [up('qreps', [QR({ status: 'published', shared: { board: true, donors: false } })])] }); ok(st().qreps[0].status === 'published', 'exec approves and publishes');
+r = await call('save', 'finh@org.sa', { ops: [up('qsubs', [QS({ id: 'QR-2026-Q4|hr', dept: 'hr' })], { new: ['QR-2026-Q4|hr'] })] }); ok(!st().qsubs.some(x => x.dept === 'hr'), 'no inputs after the cycle closes');
+r = await call('state', 'board@org.sa', {}); ok(r.j.data.qreps.length === 1 && r.j.data.qsubs.length === 1, 'board reads the published report');
+r = await call('state', 'donor@org.sa', {}); ok(!(r.j.data.qreps || []).length, 'donors see it only when shared with them');
+{ const d8 = st(); d8.qsubs[0].ans.r2 = [{ name: 'صورة.jpg', sp: 'شواهد/التقارير الربعية/fin/a.jpg' }]; await call('importState', 'boss@org.sa', { data: d8, force: true }); }
+r = await call('evidenceDownload', 'board@org.sa', { path: 'شواهد/التقارير الربعية/fin/a.jpg' }); ok(r.s === 200 && r.j.url, 'board opens images of a published report');
+r = await call('evidenceDownload', 'donor@org.sa', { path: 'شواهد/التقارير الربعية/fin/a.jpg' }); ok(r.s === 403, 'donor cannot open images of an unshared report');
+r = await call('evidenceDownload', 'sara@org.sa', { path: 'شواهد/التقارير الربعية/fin/a.jpg' }); ok(r.s === 200, 'department staff open their report images');
+// الفحص المجدول: فتح الدورة قبل نهاية الربع وتذكير أسبوعي
+{ const d9 = st(); d9.qreps = []; d9.qsubs = []; await call('importState', 'boss@org.sa', { data: d9, force: true }); }
+r = await W._test.qrepScan(env, Date.parse('2026-11-20T08:00:00Z')); ok(r.sent === 0 && !(st().qreps || []).length, 'cycle does not open before the window');
+mails.length = 0; r = await W._test.qrepScan(env, Date.parse('2026-12-01T08:00:00Z'));
+{ const q = st().qreps.find(x => x.id === 'QR-2026-Q4'); ok(q && q.status === 'open' && q.due === '2027-01-10' && q.depts.includes('fin') && q.reqs.length === 5, 'cycle opens 30 days before quarter end: ' + JSON.stringify(q && [q.due, q.depts]));
+  ok(st().notifs.some(n => n.to === 'dept:fin' && n.t.includes('الربع الرابع 2026')) && mails.length >= 1, 'departments notified and emailed on opening'); }
+r = await W._test.qrepScan(env, Date.parse('2026-12-04T08:00:00Z')); ok(r.sent === 0, 'no reminder within the week');
+r = await W._test.qrepScan(env, Date.parse('2026-12-08T08:00:00Z')); ok(r.sent >= 2 && st().notifs.slice(-2).some(n => n.to === 'dept:fin' && n.t.includes('تذكير')), 'weekly reminder to departments that have not submitted');
+r = await W._test.qrepScan(env, Date.parse('2027-01-12T08:00:00Z')); ok(st().notifs.some(n => n.to === 'exec' && n.t.includes('تأخر')), 'exec alerted when the report is overdue');
+
 console.log(`worker-ms: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

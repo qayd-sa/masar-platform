@@ -406,6 +406,102 @@ details.card>summary{list-style:none}
 .aw-mine{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.aw-mine>div{display:flex;flex-direction:column;gap:4px}
 .aw-banner{display:flex;gap:16px;align-items:center;flex-wrap:wrap;text-decoration:none;color:var(--fg);background:linear-gradient(90deg,color-mix(in srgb,#db9127 18%,var(--surface)),color-mix(in srgb,#ee5d9b 14%,var(--surface)));border:1px solid color-mix(in srgb,#db9127 35%,transparent);border-radius:12px;padding:8px 14px;font-size:13px}
 .aw-banner>span:first-child{font-size:20px}
+/* المرحلة 10: التقرير الربعي */
+.qr-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.qr-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.qr-strip{display:grid;gap:12px}
+.qr-steps{display:flex;gap:0;flex-wrap:wrap}
+.qr-steps span{flex:1;min-width:110px;text-align:center;font-size:12.5px;font-weight:700;padding:7px 8px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);margin-inline-start:-1px}
+.qr-steps span:first-child{border-start-start-radius:10px;border-end-start-radius:10px}
+.qr-steps span:last-child{border-start-end-radius:10px;border-end-end-radius:10px}
+.qr-steps span.done{color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
+.qr-steps span.cur{color:#fff;background:var(--brand);border-color:var(--brand)}
+.qr-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qr-kpis>div{display:flex;flex-direction:column;gap:2px}
+.qr-kpis b{font-size:18px}.qr-kpis b.warn{color:var(--warn)}.qr-kpis b.bad{color:var(--bad)}
+.qr-kpis span{font-size:12px;color:var(--muted)}
+.qr-strip .bar i{background:var(--brand)}
+.qr-rem{border-inline-start:4px solid var(--warn)}.qr-rem.ok{border-inline-start-color:var(--ok)}
+.qr-rem h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qr-chips{display:flex;flex-wrap:wrap;gap:6px}
+.qr-chip{font-size:12.5px;padding:4px 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent);color:var(--fg)}
+.qr-head .qr-acts{margin-top:10px}
+.qr-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.qr-ret{margin-top:10px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--bad) 10%,transparent);color:var(--bad);font-size:13px}
+.qr-autoc>summary{cursor:pointer}
+.qr-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0}
+.qr-stat{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.qr-stat b{font-size:19px;color:var(--brand-deep)}.qr-stat span{font-size:12px;color:var(--muted)}
+.qr-kt td,.qr-kt th{font-size:12.5px}
+.qr-f{border-inline-start:4px solid var(--line);transition:border-color .2s}
+.qr-f.ok{border-inline-start-color:var(--ok)}
+.qr-fh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.qr-fh h3{margin:0;font-size:15px;flex:1;min-width:180px}
+.qr-kind{font-size:11px;color:var(--muted);background:var(--soft);border-radius:6px;padding:2px 8px}
+.qr-ok{display:none;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:13px;align-items:center;justify-content:center}
+.qr-f.ok .qr-ok{display:inline-flex}
+.qr-hint{margin:0 0 8px;font-size:12.5px}
+.qr-f textarea,.qr-ta{width:100%;min-height:90px}
+.qr-list{display:grid;gap:6px}
+.qr-li{display:flex;gap:6px;align-items:center}.qr-li input{flex:1;min-width:0}
+.qr-n{width:24px;height:24px;flex:none;border-radius:50%;background:var(--soft);color:var(--brand-deep);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.qr-list>.btn{justify-self:start}
+.qr-num{display:flex;gap:8px;align-items:center}.qr-num input{max-width:200px}
+.qr-big{font-size:22px;color:var(--brand-deep)}
+.qr-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:start}
+.qr-gal figure{margin:0;position:relative;display:flex;flex-direction:column;gap:6px}
+.qr-gal img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;background:var(--surface-2)}
+.qr-gal figcaption{font-size:12px;color:var(--muted)}
+.qr-gal .qr-x{position:absolute;top:6px;inset-inline-end:6px;padding:0 8px;min-height:26px}
+.qr-cap{width:100%;font-size:12.5px}
+.qr-add{display:flex;align-items:center;justify-content:center;min-height:90px;border:2px dashed var(--line);border-radius:10px;color:var(--brand);font-weight:700;cursor:pointer;padding:10px;text-align:center;position:relative}
+.qr-add:hover,.qr-add:focus-within{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 6%,transparent)}
+.qr-add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.qr-files{display:grid;gap:6px}
+.qr-file{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 10px;border:1px solid var(--line);border-radius:8px}
+.qr-file b{flex:1;min-width:120px;font-weight:600;font-size:13px;word-break:break-all}
+.qr-files .qr-add{min-height:48px}
+.qr-txt{white-space:pre-wrap;line-height:1.9;margin:0 0 8px}
+.qr-ul{margin:0 0 8px;padding-inline-start:20px;line-height:1.9}
+.qr-po{display:none}
+.qr-chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.qr-doc{width:100%;box-sizing:border-box;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:28px clamp(16px,4vw,44px);max-width:980px;margin:0 auto 18px}
+.qr-cover{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:30px 10px 34px;border-bottom:3px solid var(--brand);margin-bottom:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 8%,transparent),transparent);border-radius:10px 10px 0 0}
+.qr-cover h2{margin:0;font-size:30px;color:var(--brand-deep)}
+.qr-cover b{font-size:19px}.qr-cover span{color:var(--muted);font-size:13px}
+.qr-org{font-weight:700;color:var(--brand)!important;font-size:14px!important;letter-spacing:.3px}
+.qr-stamp{margin-top:8px;padding:3px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.qr-sec{margin:0 0 22px}
+.qr-sec>h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:18px;color:var(--brand-deep);border-bottom:1px solid var(--line);padding-bottom:6px;margin:0 0 10px}
+.qr-sec h4{margin:12px 0 6px;font-size:14px}
+.qr-part{font-size:20px;margin:26px 0 12px;color:var(--fg)}
+.qr-secn{width:28px;height:28px;border-radius:8px;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.qr-sub-auto{background:var(--surface-2);border-radius:10px;padding:4px 12px 8px;margin-top:10px}
+.qr-annex{line-height:2;margin:0;padding-inline-start:22px}
+.qr-annex-ref{font-size:13px;color:var(--muted);margin:6px 0}
+.qr-total td{border-top:2px solid var(--line)}
+.qr-sign{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px;padding-top:16px;border-top:1px dashed var(--line)}
+.qr-sign div{display:flex;flex-direction:column;gap:3px;align-items:center;text-align:center}
+.qr-sign span{font-size:12px;color:var(--muted)}
+.qr-gal.doc img{cursor:default}
+.qr-banner{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--fg);background:color-mix(in srgb,var(--brand) 9%,var(--surface));border:1px solid color-mix(in srgb,var(--brand) 30%,transparent);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+.qr-banner.warn{background:color-mix(in srgb,var(--warn) 12%,var(--surface));border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.qr-banner>span:first-child{font-size:20px}
+.qr-rows{display:grid;gap:8px;margin:12px 0}
+.qr-row{display:grid;grid-template-columns:150px 120px minmax(150px,1.3fr) minmax(150px,1.3fr) 90px 120px auto auto;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.qr-row .field{margin:0}.qr-row input,.qr-row select{width:100%;min-width:0}
+@media (max-width:900px){.qr-row{grid-template-columns:1fr 1fr}.qr-row .qr-w{grid-column:1/-1}}
+@media (max-width:640px){.qr-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.qr-steps span{min-width:0;font-size:11.5px;padding:6px 4px}.qr-doc{padding:16px 12px}.qr-cover h2{font-size:24px}.qr-gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+ .qr-doc{border:0;padding:0;max-width:none;margin:0}
+ .qr-cover{break-after:page;min-height:60vh;justify-content:center;background:none}
+ .qr-sec{break-inside:auto}.qr-sec>h3,.qr-sec h4{break-after:avoid}
+ .qr-gal figure{break-inside:avoid}
+ .qr-gal.doc{grid-template-columns:repeat(3,1fr)}
+ .qr-ta{display:none!important}.qr-po{display:block}
+ .qr-stat{border-color:#dfe8eb}
+ body:has(#qrDoc) .ph,body:has(#qrDoc) .qr-banner,body:has(#qrDoc) .aw-banner{display:none!important}
+}
 /* شريط النسخة التجريبية */
 .demo-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);color:var(--fg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px}
 .demo-bar b{background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
@@ -5284,6 +5380,386 @@ function awBanner(){const l=(S.awards||[]).slice().sort((a,b)=>b.at.localeCompar
 {const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
  add('award.view','عرض نتائج التكريم ومعادلته','YYYPP--Y','مسؤول الإدارة: إداراته · الموظف: نتيجته · المجلس والمانحون: المعلن فقط');
  add('award.approve','اعتماد الموظف المثالي والإدارة المثالية وإعلانهما','YY------');}
+
+/* ============ المرحلة 10: التقرير الربعي الآلي ============ */
+['qreps','qsubs'].forEach(k=>{if(!FB_KEYS.includes(k))FB_KEYS.push(k)});
+const QR_KIND={text:'نص سردي',list:'قائمة بنود',number:'رقم',images:'صور',file:'مرفقات'};
+const QR_ST={open:'مفتوح لاستقبال المدخلات',review:'بانتظار اعتماد الإدارة التنفيذية',approved:'معتمد',published:'منشور لأصحاب المصلحة'};
+const QS_ST={none:'لم تبدأ',draft:'مسودة',submitted:'مرفوعة للمراجعة',returned:'معادة للتعديل',accepted:'مقبولة'};
+const QS_COL={none:'var(--idle)',draft:'var(--orange)',submitted:'var(--brand)',returned:'var(--bad)',accepted:'var(--ok)'};
+const QR_DEFAULT=[
+ {id:'r1',dept:'*',kind:'list',title:'أبرز الإنجازات خلال الربع',hint:'بند لكل إنجاز، مع الرقم أو الأثر إن وجد',req:true},
+ {id:'r2',dept:'*',kind:'text',title:'التحديات والحلول المتخذة',hint:'ما الذي أعاق التنفيذ؟ وكيف عولج؟',req:true},
+ {id:'r3',dept:'*',kind:'images',title:'صور الأنشطة والفعاليات',hint:'صور واضحة مع وصف قصير لكل صورة',req:true,min:2,max:6},
+ {id:'r4',dept:'*',kind:'list',title:'خطة الربع القادم',hint:'أهم ما ستنفذه الإدارة في الربع التالي',req:true},
+ {id:'r5',dept:'*',kind:'file',title:'مرفقات داعمة',hint:'تقارير أو كشوف تدعم ما ورد',req:false,max:5},
+ {id:'r6',dept:'prj',kind:'number',title:'عدد المستفيدين المباشرين',unit:'مستفيد',req:true},
+ {id:'r7',dept:'prj',kind:'number',title:'عدد البرامج والأنشطة المنفذة',unit:'برنامج',req:true},
+ {id:'r8',dept:'vol',kind:'number',title:'عدد المتطوعين',unit:'متطوع',req:true},
+ {id:'r9',dept:'vol',kind:'number',title:'ساعات التطوع',unit:'ساعة',req:true},
+ {id:'r10',dept:'frd',kind:'number',title:'الإيرادات والتبرعات المحصّلة',unit:'ريال',req:true},
+ {id:'r11',dept:'com',kind:'number',title:'التغطيات والمنشورات الإعلامية',unit:'منشور',req:true},
+ {id:'r12',dept:'hr',kind:'number',title:'ساعات التدريب للفريق',unit:'ساعة',req:true},
+ {id:'r13',dept:'fin',kind:'file',title:'القوائم المالية الربعية',hint:'معتمدة من مسؤول الإدارة المالية',req:true,max:3}];
+const QR_TPL_ID='QR-TPL';
+function qrTpl(){const t=(S.qreps||[]).find(x=>x&&x.id===QR_TPL_ID);return Object.assign({id:QR_TPL_ID,tpl:true,lead:30,grace:10,every:7,auto:true,reqs:QR_DEFAULT,depts:DEPTS.map(d=>d.id)},t||{})}
+const qrList=()=>(S.qreps||[]).filter(x=>x&&!x.tpl&&x.id!==QR_TPL_ID).sort((a,b)=>b.q.localeCompare(a.q));
+const qrQ=d=>d.slice(0,4)+'-Q'+Math.ceil(+d.slice(5,7)/3);
+const qrEnd=q=>awRange(q).to;
+const qrDays=(a,b)=>Math.round((dOf(b)-dOf(a))/864e5);
+const qrTargets=(reqs,depts)=>{const all=depts||DEPTS.map(d=>d.id);return reqs.some(x=>x.dept==='*')?all.slice():all.filter(d=>reqs.some(x=>x.dept===d))};
+const qrReqs=(r,d)=>(r.reqs||[]).filter(x=>x.dept==='*'||x.dept===d);
+const qrSub=(r,d)=>(S.qsubs||[]).find(s=>s&&s.id===r.id+'|'+d);
+const qrSt=(r,d)=>{const s=qrSub(r,d);return s?s.status:'none'};
+const qrIn=(r,d)=>['submitted','accepted'].includes(qrSt(r,d));
+function qrFilled(x,v){if(v==null)return false;switch(x.kind){case 'text':return String(v).trim().length>=10;case 'list':return Array.isArray(v)&&v.some(i=>String(i||'').trim());case 'number':return v!==''&&numOr(v)!=null;case 'images':return Array.isArray(v)&&v.length>=(x.min||1);case 'file':return Array.isArray(v)&&v.length>=1}return false}
+function qrProg(r,d){const rs=qrReqs(r,d).filter(x=>x.req),a=((qrSub(r,d)||{}).ans)||{};return rs.length?rs.filter(x=>qrFilled(x,a[x.id])).length/rs.length:1}
+const qrLeft=r=>qrDays(TODAY_S,r.due);
+const qrMgr=u=>['admin','sup','exec'].includes((u||curU()).role);
+const qrApprover=u=>['admin','exec'].includes((u||curU()).role);
+const qrExt=u=>['board','donor'].includes((u||curU()).role);
+const qrMyDepts=u=>{u=u||curU();return u.role==='head'?uDepts(u):u.role==='member'&&u.dept?[u.dept]:[]};
+function qrCanFill(r,d,u){u=u||curU();if(!r||r.status!=='open')return false;const st=qrSt(r,d);if(st==='accepted')return false;if(qrMgr(u))return true;
+  return qrMyDepts(u).includes(d)&&st!=='submitted'}
+const qrVisible=r=>!qrExt()||(r.status==='published'&&!!(r.shared||{})[curU().role==='board'?'board':'donors']);
+const qrDateL=s=>s?fmtG(dOf(s.slice(0,10)),{day:'numeric',month:'long',year:'numeric'}):'—';
+const qsPill=st=>`<span class="pill" style="color:${QS_COL[st]};background:color-mix(in srgb,${QS_COL[st]} 14%,transparent)">${QS_ST[st]}</span>`;
+const qrNum=v=>{const n=numOr(v);return n==null?'—':n.toLocaleString('en-US')};
+
+// فتح دورة ربع: نسخة من المتطلبات، والإدارات المستهدفة، والمواعيد
+function qrOpen(q,by,silent){const t=qrTpl(),id='QR-'+q;if((S.qreps||[]).some(x=>x&&x.id===id))return null;
+  const end=qrEnd(q),reqs=JSON.parse(JSON.stringify(t.reqs)),depts=qrTargets(reqs,t.depts);
+  const r={id,q,status:'open',opens:addD(end,-t.lead),due:addD(end,+t.grace||0),openedAt:new Date().toISOString(),by:by||'system',reqs,depts,rem:{},summary:'',recs:'',shared:{board:false,donors:false}};
+  if(!Array.isArray(S.qreps))S.qreps=[]; S.qreps.push(r);
+  if(!silent){depts.forEach(d=>notify('dept:'+d,`فُتح التقرير الربعي لـ${awLabel(q)}: المطلوب من إدارتك ${qrReqs(r,d).length} متطلبات، والموعد ${fmtD(r.due)}`,{hash:'qrep'}));
+    notify('sup',`فُتحت دورة التقرير الربعي لـ${awLabel(q)} (${depts.length} إدارات)`,{hash:'qrep'});}
+  return r}
+// الفتح التلقائي قبل نهاية الربع والتذكير الأسبوعي (محليًا وفي النسخة التجريبية؛ وفي وضع الخادم يتولاها الخادم)
+function qrScanLocal(){if(FB.on||LIVE_CAL||!S.users)return 0;const t=qrTpl(),today=TODAY_S;let n=0;
+  const q=qrQ(today);if(t.auto&&today>=addD(qrEnd(q),-t.lead)&&qrOpen(q))n++;
+  qrList().filter(r=>r.status==='open').forEach(r=>{r.rem=r.rem||{};const pend=r.depts.filter(d=>!qrIn(r,d));let k=0;
+    pend.forEach(d=>{const last=r.rem[d]||r.openedAt.slice(0,10);if(qrDays(last,today)>=t.every){r.rem[d]=today;k++;
+      notify('dept:'+d,`تذكير أسبوعي: مدخلات إدارتك في التقرير الربعي لـ${awLabel(r.q)} لم تُرفع بعد. الموعد ${fmtD(r.due)}`,{hash:'qrep'})}});
+    if(k){notify('sup',`تذكير التقرير الربعي لـ${awLabel(r.q)}: ${pend.length} إدارات لم ترفع بعد`,{hash:'qrep'});n+=k}
+    if(today>r.due&&pend.length&&(!r.remExec||qrDays(r.remExec,today)>=t.every)){r.remExec=today;n++;
+      notify('exec',`تأخر التقرير الربعي لـ${awLabel(r.q)}: ${pend.length} إدارات لم ترفع حتى الآن`,{hash:'qrep'})}});
+  return n}
+{const _rs=typeof runScans==='function'?runScans:null; if(_rs) runScans=function(){const r=_rs.apply(this,arguments); try{if(qrScanLocal())save()}catch(e){} return r}}
+
+// ما تجمعه المنصة تلقائيًا لكل إدارة في الربع
+function qrAuto(d,q){const {from,to}=awRange(q),end=to<TODAY_S?to:TODAY_S;
+  const ts=S.tasks.filter(t=>t.dept===d&&!['proposed','rejected'].includes(t.status)&&t.due>=from&&t.due<=end),dn=ts.filter(t=>t.status==='done');
+  const acts=new Set(S.acts.filter(a=>a.dept===d).map(a=>a.id));
+  const ev=S.ev.filter(e=>!e.superseded&&acts.has(e.act)&&e.status==='accepted'&&(e.at||'').slice(0,10)>=from&&(e.at||'').slice(0,10)<=to).length;
+  const qi=+q.slice(-1),ks=(S.kpis||[]).filter(k=>k.dept===d&&!k.archived).map(k=>{const v=(S.kpiVals||[]).filter(x=>x.kpi===k.id&&x.period===q&&x.status==='approved').pop();
+    return {t:k.t,unit:k.unit||'',v:v?numOr(v.value):null,tg:numOr((k.tq||[])[qi-1])}});
+  const aws=(S.awards||[]).filter(a=>a.dept===d&&(a.period===q||(/^\d{4}-\d{2}$/.test(a.period)&&a.period>=from.slice(0,7)&&a.period<=to.slice(0,7))));
+  return {n:ts.length,done:dn.length,ontime:ts.length?dn.filter(t=>(t.doneAt||'9')<=t.due).length/ts.length:null,ev,ks,aws}}
+function qrAutoHtml(d,q,compact){const a=qrAuto(d,q);
+  if(!a.n&&!a.ev&&!a.ks.length&&!a.aws.length) return '<p class="muted" style="margin:8px 0">لا بيانات تشغيلية مسجّلة لهذه الإدارة في الربع.</p>';
+  return `<div class="qr-auto">${a.n?`<div class="qr-stat"><b>${N(a.done+' / '+a.n)}</b><span>مهام منجزة</span></div><div class="qr-stat"><b>${N(pct(a.ontime,0))}</b><span>في الموعد</span></div>`:''}<div class="qr-stat"><b>${N(a.ev)}</b><span>شواهد مقبولة</span></div>${a.aws.length?`<div class="qr-stat"><b>🏆 ${N(a.aws.length)}</b><span>تكريم</span></div>`:''}</div>
+   ${a.ks.length?`<div class="tbl-wrap"><table class="qr-kt"><thead><tr><th>المؤشر</th><th>قيمة الربع</th><th>مستهدف الربع</th><th>التحقق</th></tr></thead><tbody>${a.ks.slice(0,compact?4:8).map(k=>{const ach=k.v!=null&&k.tg?k.v/k.tg:null;return `<tr><td>${esc(k.t)}</td><td>${k.v==null?'<span class="muted">لم يُعتمد</span>':N(qrNum(k.v))+' '+esc(k.unit)}</td><td>${k.tg==null?'—':N(qrNum(k.tg))}</td><td>${ach==null?'—':achBar(Math.min(1.5,ach))}</td></tr>`}).join('')}</tbody></table></div>`:''}`}
+
+let qrSel={id:null,tab:null,dept:null};
+const qrCur=()=>(S.qreps||[]).find(x=>x&&x.id===qrSel.id);
+function qrTabs(r){const u=curU(),T=[],my=qrMyDepts(u).filter(d=>r.depts.includes(d));
+  if(qrExt(u)) return [['report','التقرير']];
+  if(qrMgr(u)||['auditor','head'].includes(u.role)) T.push(['track','متابعة الإدارات']);
+  if(my.length) T.push(['mine',my.length>1?'مدخلات إداراتي':'مدخلات إدارتي']);
+  if((qrMgr(u)||u.role==='auditor')&&qrSel.dept&&!my.includes(qrSel.dept)&&r.depts.includes(qrSel.dept)) T.push(['dept','مدخلات '+deptName(qrSel.dept)]);
+  T.push(['report','التقرير المجمّع']); return T}
+
+VIEWS.qrep=()=>{
+  const u=curU(),ext=qrExt(u),mgr=qrMgr(u),t=qrTpl(),cq=qrQ(TODAY_S),cOpen=addD(qrEnd(cq),-t.lead),hasCur=(S.qreps||[]).some(x=>x&&x.id==='QR-'+cq);
+  if(mgr&&FB.on&&!(S.qreps||[]).some(x=>x&&x.id===QR_TPL_ID)){if(!Array.isArray(S.qreps))S.qreps=[];S.qreps.push(qrTpl());setTimeout(save,0)}   // قالب افتراضي يقرؤه الخادم للفتح التلقائي
+  const list=qrList().filter(qrVisible);
+  if(!list.some(r=>r.id===qrSel.id)){qrSel.id=(list.find(r=>r.status==='open')||list[0]||{}).id||null;qrSel.tab=null}
+  const r=qrCur();
+  const head=`<div class="ph"><div><h1>التقرير الربعي<span class="scr">QR-01</span></h1><p>${ext?'التقارير الربعية المعتمدة والمنشورة لكم':'يُفتح تلقائيًا قبل نهاية كل ربع بـ'+N(t.lead)+' يومًا، وتعبّئ كل إدارة متطلباتها، فتتجمع في تقرير واحد مع المرفقات والصور، مع متابعة آلية وتذكير أسبوعي للإدارات المتبقية'}</p></div>
+    <div class="qr-tools no-print">${list.length?`<div class="field"><label for="qrQsel">الربع</label><select id="qrQsel">${list.map(x=>`<option value="${x.id}" ${x.id===qrSel.id?'selected':''}>${awLabel(x.q)}</option>`).join('')}</select></div>`:''}
+     ${mgr?`<button class="btn" data-act="qr-tpl">المتطلبات والمواعيد</button>`:''}${mgr&&!hasCur&&(TODAY_S>=cOpen||!qrList().some(x=>x.status==='open'))?`<button class="btn ${TODAY_S>=cOpen?'pri':''}" data-act="qr-open">فتح دورة ${awLabel(cq)} الآن</button>`:''}</div></div>`;
+  if(!r) return head+`<div class="card empty">${ext?'لا تقارير ربعية منشورة لكم بعد.':`<p style="margin:0 0 6px"><b>لا توجد دورة مفتوحة.</b></p><p class="muted" style="margin:0">تُفتح دورة ${awLabel(cq)} تلقائيًا في ${qrDateL(cOpen)}، وتصل كل إدارة متطلباتها، ثم تذكير أسبوعي حتى الرفع. الموعد النهائي بعد نهاية الربع بـ${N(t.grace)} أيام.</p>`}</div>`;
+  const tabs=qrTabs(r),def=!mgr&&u.role!=='auditor'&&r.status==='open'&&tabs.some(y=>y[0]==='mine')?'mine':mgr||['auditor','head'].includes(u.role)?'track':'report';
+  if(!tabs.some(x=>x[0]===qrSel.tab)) qrSel.tab=tabs.some(x=>x[0]===def)?def:tabs[0][0];
+  const tabBar=tabs.length>1?`<div class="qr-tabs no-print" role="tablist">${tabs.map(([k,l])=>`<button class="btn ${qrSel.tab===k?'pri':''}" role="tab" aria-selected="${qrSel.tab===k}" data-act="qr-tab" data-t="${k}">${l}</button>`).join('')}</div>`:'';
+  let body='';
+  if(qrSel.tab==='track') body=qrTrack(r);
+  else if(qrSel.tab==='mine'){const my=qrMyDepts(u).filter(d=>r.depts.includes(d)); if(!my.includes(qrSel.dept)) qrSel.dept=my[0];
+    body=(my.length>1?`<div class="qr-tabs no-print">${my.map(d=>`<button class="btn ${qrSel.dept===d?'pri':''}" data-act="qr-pickd" data-d="${d}">${deptName(d)} · ${QS_ST[qrSt(r,d)]}</button>`).join('')}</div>`:'')+qrForm(r,qrSel.dept);}
+  else if(qrSel.tab==='dept') body=qrForm(r,qrSel.dept);
+  else {body=qrReport(r); setTimeout(qrHydrate,0);}
+  return head+(ext?'':qrStrip(r))+tabBar+body;
+};
+function qrStrip(r){const n=r.depts.length,s=r.depts.filter(d=>qrIn(r,d)).length,a=r.depts.filter(d=>qrSt(r,d)==='accepted').length,dl=qrLeft(r),ord=['open','review','approved','published'],ci=ord.indexOf(r.status);
+  return `<div class="card qr-strip no-print"><div class="qr-steps">${[['open','استقبال المدخلات'],['review','الاعتماد'],['approved','معتمد'],['published','منشور']].map(([k,l],i)=>`<span class="${i<ci?'done':i===ci?'cur':''}">${l}</span>`).join('')}</div>
+   <div class="qr-kpis"><div><b>${N(s+' / '+n)}</b><span>إدارات رفعت</span></div><div><b>${N(a)}</b><span>مقبولة</span></div>
+    <div><b class="${r.status==='open'&&dl<0?'bad':r.status==='open'&&dl<=7?'warn':''}">${r.status==='open'?(dl>=0?N(dl)+' يوم':'متأخر '+N(-dl)+' يوم'):QR_ST[r.status]}</b><span>${r.status==='open'?'حتى الموعد '+qrDateL(r.due):'الحالة'}</span></div>
+    <div><b>${qrDateL(r.opens)}</b><span>فُتحت الدورة</span></div></div>
+   <div class="bar" aria-label="نسبة الإدارات التي رفعت"><i style="width:${n?s/n*100:0}%"></i></div></div>`}
+function qrTrack(r){const u=curU(),mgr=qrMgr(u),my=qrMyDepts(u);
+  const rows=r.depts.map(d=>({d,st:qrSt(r,d),p:qrProg(r,d),s:qrSub(r,d)})),rem=rows.filter(x=>!['submitted','accepted'].includes(x.st));
+  return `${rem.length?`<div class="card qr-rem"><h2>الإدارات المتبقية <small>${N(rem.length)} من ${N(rows.length)} لم ترفع بعد${r.status==='open'?' · تذكير أسبوعي تلقائي':''}</small>${mgr&&r.status==='open'?'<button class="btn" data-act="qr-remind" style="margin-inline-start:auto">تذكير الآن</button>':''}</h2>
+     <div class="qr-chips">${rem.map(x=>`<span class="qr-chip" style="--c:${QS_COL[x.st]}">${deptName(x.d)} · ${QS_ST[x.st]} · ${pct(x.p,0)}</span>`).join('')}</div></div>`
+    :`<div class="card qr-rem ok"><h2>رفعت جميع الإدارات مدخلاتها ✓ <small>${mgr&&r.status==='open'?'راجع المدخلات ثم أرسل التقرير المجمّع للاعتماد':''}</small></h2></div>`}
+   <div class="card"><h2>متابعة الإدارات <small>${awLabel(r.q)}</small></h2><div class="tbl-wrap"><table><thead><tr><th>الإدارة</th><th>الحالة</th><th>اكتمال الإلزامي</th><th>آخر تحديث</th><th>آخر تذكير</th><th></th></tr></thead><tbody>
+   ${rows.map(x=>`<tr><td><b>${deptName(x.d)}</b><span class="sub">${N(qrReqs(r,x.d).length)} متطلبات</span></td><td>${qsPill(x.st)}${x.st==='returned'&&x.s&&x.s.rnote?`<span class="sub">${esc(x.s.rnote)}</span>`:''}</td><td style="min-width:130px">${achBar(x.p)}</td>
+    <td>${x.s&&x.s.at?fmtD(x.s.at):'—'}</td><td>${r.rem&&r.rem[x.d]?fmtD(r.rem[x.d]):'—'}</td>
+    <td>${mgr||u.role==='auditor'||my.includes(x.d)?`<button class="btn ${x.st==='submitted'&&mgr?'pri':''}" data-act="qr-dept" data-d="${x.d}">${x.st==='submitted'&&mgr?'مراجعة':'عرض'}</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+function qrForm(r,d){if(!d) return '<div class="card empty">لا مدخلات مطلوبة من إدارتك في هذا الربع.</div>';
+  const u=curU(),s=qrSub(r,d)||{},a=s.ans||{},st=qrSt(r,d),edit=qrCanFill(r,d,u),mgr=qrMgr(u),p=qrProg(r,d),reqs=qrReqs(r,d);
+  const left=r.depts.filter(x=>!qrIn(r,x)).length;
+  let acts='';
+  if(edit&&(u.role==='head'||(mgr&&st!=='submitted'))) acts+=`<button class="btn pri" data-act="qr-submit" data-d="${d}">${st==='returned'?'إعادة الرفع للمراجعة':'رفع للمراجعة'}</button>`;
+  if(mgr&&st==='submitted') acts+=`<button class="btn pri" data-act="qr-accept" data-d="${d}">قبول المدخلات</button><button class="btn" data-act="qr-return" data-d="${d}">إعادة للتعديل</button>`;
+  if(mgr&&st==='accepted'&&r.status==='open') acts+=`<button class="btn" data-act="qr-return" data-d="${d}">إعادة فتح للتعديل</button>`;
+  const note=u.role==='member'&&edit?'<p class="note" style="margin:0">ما تكتبه يُحفظ مسودة لإدارتك، ويرفعه مسؤول الإدارة للمراجعة بعد اكتماله.</p>':st==='submitted'&&!mgr?'<p class="note" style="margin:0">رُفعت المدخلات وهي لدى المشرف للمراجعة.</p>':r.status!=='open'?'<p class="note" style="margin:0">أُغلقت دورة المدخلات لهذا الربع.</p>':'';
+  return `<div class="card qr-head"><div><h2 style="margin:0">${deptName(d)} <small>${awLabel(r.q)} · ${N(reqs.length)} متطلبات · الموعد ${qrDateL(r.due)}</small></h2>
+     <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">${qsPill(st)}<div style="flex:1;min-width:160px" id="qrProg">${achBar(p)}</div><span class="muted" style="font-size:12px">رفعت ${N(r.depts.length-left)} من ${N(r.depts.length)} إدارات</span></div></div>
+     ${st==='returned'&&s.rnote?`<div class="qr-ret">ملاحظة المشرف: ${esc(s.rnote)}</div>`:''}${note}${acts?`<div class="qr-acts no-print">${acts}</div>`:''}</div>
+   <details class="card qr-autoc" open><summary><h2 style="margin:0">ما جمعته المنصة تلقائيًا <small>من المهام والشواهد والمؤشرات، يدخل التقرير دون إعادة كتابة</small></h2></summary>${qrAutoHtml(d,r.q)}</details>
+   ${reqs.map(x=>qrField(r,d,x,a[x.id],edit)).join('')}
+   ${acts?`<div class="qr-acts no-print" style="margin-bottom:16px">${acts}</div>`:''}`}
+function qrField(r,d,x,v,edit){const ok=qrFilled(x,v),dk=`data-qr="${x.id}" data-d="${d}"`;let inner='';
+  switch(x.kind){
+   case 'text': inner=edit?`<textarea rows="4" ${dk} data-k="text" placeholder="${esc(x.hint||'')}" aria-label="${esc(x.title)}">${esc(v||'')}</textarea>`:`<p class="qr-txt">${v?esc(v):'<span class="muted">—</span>'}</p>`;break;
+   case 'list': {const l=Array.isArray(v)&&v.length?v:(edit?['']:[]);
+     inner=edit?`<div class="qr-list">${l.map((it,i)=>`<div class="qr-li"><span class="qr-n">${i+1}</span><input ${dk} data-k="list" data-i="${i}" value="${esc(it||'')}" placeholder="${i?'بند آخر':esc(x.hint||'بند')}" aria-label="${esc(x.title)} ${i+1}"><button class="btn" data-act="qr-li-del" ${dk} data-i="${i}" aria-label="حذف البند">×</button></div>`).join('')}<button class="btn" data-act="qr-li-add" ${dk}>＋ بند</button></div>`
+       :(l.filter(i=>String(i||'').trim()).length?`<ul class="qr-ul">${l.filter(i=>String(i||'').trim()).map(it=>`<li>${esc(it)}</li>`).join('')}</ul>`:'<span class="muted">—</span>');break}
+   case 'number': inner=edit?`<div class="qr-num"><input type="number" inputmode="decimal" ${dk} data-k="number" value="${esc(v??'')}" aria-label="${esc(x.title)}"><span>${esc(x.unit||'')}</span></div>`:`<b class="qr-big">${N(qrNum(v))}</b> ${esc(x.unit||'')}`;break;
+   case 'images': {const l=Array.isArray(v)?v:[];
+     inner=`<div class="qr-gal">${l.map((f,i)=>`<figure><img src="${esc(f.th||'')}" alt="${esc(f.cap||f.name||'صورة')}" data-act="qr-img" ${dk} data-i="${i}" ${f.sp?`data-sp="${esc(f.sp)}"`:''}>${edit?`<input class="qr-cap" ${dk} data-k="cap" data-i="${i}" value="${esc(f.cap||'')}" placeholder="وصف الصورة" aria-label="وصف الصورة ${i+1}"><button class="btn qr-x" data-act="qr-file-del" ${dk} data-i="${i}" aria-label="حذف الصورة">×</button>`:`<figcaption>${esc(f.cap||'')}</figcaption>`}</figure>`).join('')}
+      ${edit&&l.length<(x.max||6)?`<label class="qr-add">＋ أضف صورًا<input type="file" accept="image/*" multiple ${dk} data-k="img"></label>`:''}${!edit&&!l.length?'<span class="muted">لا صور</span>':''}</div>`;break}
+   case 'file': {const l=Array.isArray(v)?v:[];
+     inner=`<div class="qr-files">${l.map((f,i)=>`<div class="qr-file"><span>📎</span><b>${esc(f.name)}</b><span class="muted">${f.size?Math.max(1,Math.round(f.size/1024)).toLocaleString('en-US')+' ك.ب':''}</span>${f.sp&&apiOn()?`<button class="btn" data-act="qr-fopen" data-path="${esc(f.sp)}">فتح</button>`:''}${edit?`<button class="btn" data-act="qr-file-del" ${dk} data-i="${i}" aria-label="حذف المرفق">×</button>`:''}</div>`).join('')}
+      ${edit&&l.length<(x.max||5)?`<label class="qr-add">＋ أرفق ملفات<input type="file" multiple ${dk} data-k="file"></label>`:''}${!edit&&!l.length?'<span class="muted">لا مرفقات</span>':''}</div>`;break}
+  }
+  const lim=x.kind==='images'?` · ${x.min?'الحد الأدنى '+x.min+' · ':''}الأقصى ${x.max||6}`:x.kind==='file'?` · الأقصى ${x.max||5}`:'';
+  return `<div class="card qr-f ${ok?'ok':''}" data-qrf="${x.id}"><div class="qr-fh"><span class="qr-kind">${QR_KIND[x.kind]}${lim}</span><h3>${esc(x.title)}${x.req?' <span class="req" title="إلزامي">*</span>':' <small class="muted">(اختياري)</small>'}</h3><span class="qr-ok" aria-hidden="true">✓</span></div>
+   ${x.hint&&(!edit||!['text','list'].includes(x.kind))?`<p class="muted qr-hint">${esc(x.hint)}</p>`:''}${inner}</div>`}
+
+// التقرير المجمّع: غلاف وملخص وأرقام وأقسام الإدارات والصور والملاحق والاعتماد
+function qrReport(r){const u=curU(),mgr=qrMgr(u),ext=qrExt(u),edit=mgr&&['open','review'].includes(r.status)&&u.role!=='auditor',{from,to}=awRange(r.q);
+  const show=d=>qrIn(r,d)||(!ext&&!mgr&&u.role!=='auditor'&&qrMyDepts(u).includes(d)&&qrSub(r,d));
+  const tot={n:0,done:0,ev:0,on:0}; r.depts.forEach(d=>{const a=qrAuto(d,r.q);tot.n+=a.n;tot.done+=a.done;tot.ev+=a.ev;tot.on+=a.ontime==null?0:a.ontime*a.n});
+  let M=null; try{M=monthModel(r.q.slice(0,4)+'-'+String(+r.q.slice(-1)*3).padStart(2,'0')).org}catch(e){}
+  // أرقام الربع: تجميع الحقول الرقمية بالعنوان والوحدة
+  const nums={}; r.depts.filter(show).forEach(d=>{const a=(qrSub(r,d)||{}).ans||{};qrReqs(r,d).filter(x=>x.kind==='number'&&numOr(a[x.id])!=null).forEach(x=>{const k=x.title+'|'+(x.unit||'');(nums[k]=nums[k]||{t:x.title,unit:x.unit||'',rows:[]}).rows.push({d,v:numOr(a[x.id])})})});
+  const files=[]; let fig=0;
+  const sec=r.depts.map((d,i)=>{const st=qrSt(r,d),s=qrSub(r,d)||{},a=s.ans||{};
+    const parts=show(d)?qrReqs(r,d).map(x=>{const v=a[x.id];
+      if(x.kind==='file'){(v||[]).forEach(f=>files.push({d,t:x.title,f}));return (v||[]).length?`<p class="qr-annex-ref">📎 ${esc(x.title)}: ${N((v||[]).length)} مرفق في الملاحق</p>`:''}
+      if(x.kind==='images') return (v||[]).length?`<h4>${esc(x.title)}</h4><div class="qr-gal doc">${v.map(f=>`<figure><img src="${esc(f.th||'')}" alt="${esc(f.cap||f.name||'صورة')}" ${f.sp?`data-sp="${esc(f.sp)}"`:''}><figcaption>شكل ${++fig}: ${esc(f.cap||deptName(d))}</figcaption></figure>`).join('')}</div>`:'';
+      if(x.kind==='number') return '';
+      return qrFilled(x,v)||v?`<h4>${esc(x.title)}</h4>${x.kind==='list'?`<ul class="qr-ul">${(v||[]).filter(t=>String(t||'').trim()).map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:`<p class="qr-txt">${esc(v)}</p>`}`:''}).join(''):'';
+    const nn=qrReqs(r,d).filter(x=>x.kind==='number'&&numOr(a[x.id])!=null);
+    return `<section class="qr-sec"><h3><span class="qr-secn">${N(i+1)}</span>${deptName(d)} ${st==='accepted'?'':`<span class="no-print">${qsPill(st)}</span>`}</h3>
+      ${show(d)?`${nn.length?`<div class="qr-auto">${nn.map(x=>`<div class="qr-stat"><b>${N(qrNum(a[x.id]))}</b><span>${esc(x.title)}${x.unit?' ('+esc(x.unit)+')':''}</span></div>`).join('')}</div>`:''}${parts}
+       <div class="qr-sub-auto"><h4>مؤشرات الأداء من المنصة</h4>${qrAutoHtml(d,r.q,true)}</div>`:`<p class="muted">${st==='none'?'لم ترفع الإدارة مدخلاتها بعد.':'مدخلات الإدارة '+QS_ST[st]+'، وتظهر هنا بعد رفعها.'}</p>`}</section>`}).join('');
+  const toolbar=`<div class="qr-acts no-print"><button class="btn" data-act="qr-print">طباعة / حفظ PDF</button>
+    ${edit&&r.status==='open'?`<button class="btn pri" data-act="qr-send">إرسال للاعتماد</button>`:''}
+    ${qrApprover(u)&&r.status==='review'?`<button class="btn pri" data-act="qr-approve">اعتماد التقرير</button><button class="btn" data-act="qr-back">إعادة للمشرف</button>`:''}
+    ${qrApprover(u)&&['approved','published'].includes(r.status)?`<label class="qr-chk"><input type="checkbox" id="qrShB" ${r.shared&&r.shared.board?'checked':''}> مجلس الإدارة</label><label class="qr-chk"><input type="checkbox" id="qrShD" ${r.shared&&r.shared.donors?'checked':''}> الجهات المانحة</label><button class="btn ${r.status==='approved'?'pri':''}" data-act="qr-publish">${r.status==='published'?'تحديث النشر':'نشر لأصحاب المصلحة'}</button>`:''}</div>`;
+  const ta=(f,ph)=>edit?`<textarea class="qr-ta no-print" rows="4" data-qrr="${f}" placeholder="${ph}" aria-label="${ph}">${esc(r[f]||'')}</textarea><p class="qr-txt qr-po">${esc(r[f]||'')}</p>`:(r[f]?`<p class="qr-txt">${esc(r[f])}</p>`:`<p class="muted">${ext?'—':'يكتبه المشرف قبل الإرسال للاعتماد.'}</p>`);
+  return `${toolbar}<article class="qr-doc report" id="qrDoc">
+   <header class="qr-cover"><span class="qr-org">جمعية التنمية الإيجابية</span><h2>التقرير الربعي</h2><b>${awLabel(r.q)}</b><span>الفترة من ${qrDateL(from)} إلى ${qrDateL(to)}</span>
+    <span class="qr-stamp">${QR_ST[r.status]}${r.approvedAt?' · اعتُمد في '+qrDateL(r.approvedAt):''}</span></header>
+   <section class="qr-sec"><h3>الملخص التنفيذي</h3>
+    <div class="qr-auto">${tot.n?`<div class="qr-stat"><b>${N(tot.done+' / '+tot.n)}</b><span>مهام منجزة في الربع</span></div><div class="qr-stat"><b>${N(pct(tot.on/tot.n,0))}</b><span>إنجاز في الموعد</span></div>`:''}<div class="qr-stat"><b>${N(tot.ev)}</b><span>شواهد مقبولة</span></div>
+     ${M?`<div class="qr-stat"><b>${N(pct(M.A,0))}</b><span>المنجز الفعلي للخطة</span></div><div class="qr-stat"><b>${N(pct(M.C,0))}</b><span>الالتزام الزمني</span></div>`:''}<div class="qr-stat"><b>${N(r.depts.filter(d=>qrIn(r,d)).length+' / '+r.depts.length)}</b><span>إدارات مشاركة</span></div></div>
+    ${ta('summary','الملخص التنفيذي: أبرز ما تحقق في الربع ورسالة للمجلس')}</section>
+   ${Object.keys(nums).length?`<section class="qr-sec"><h3>أرقام الربع</h3><div class="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>الإدارة</th><th>القيمة</th></tr></thead><tbody>${Object.values(nums).map(g=>g.rows.map((x,i)=>`<tr><td>${i?'':`<b>${esc(g.t)}</b>`}</td><td>${deptName(x.d)}</td><td>${N(qrNum(x.v))} ${esc(g.unit)}</td></tr>`).join('')+(g.rows.length>1?`<tr class="qr-total"><td></td><td>الإجمالي</td><td><b>${N(qrNum(g.rows.reduce((s,x)=>s+x.v,0)))}</b> ${esc(g.unit)}</td></tr>`:'')).join('')}</tbody></table></div></section>`:''}
+   <h3 class="qr-part">إنجازات الإدارات</h3>${sec}
+   <section class="qr-sec"><h3>التوصيات والخطوات القادمة</h3>${ta('recs','التوصيات والقرارات المطلوبة من المجلس')}</section>
+   <section class="qr-sec"><h3>الملاحق</h3>${files.length?`<ol class="qr-annex">${files.map(x=>`<li><b>${esc(x.f.name)}</b> · ${esc(x.t)} · ${deptName(x.d)}${x.f.sp&&apiOn()?` <button class="btn no-print" data-act="qr-fopen" data-path="${esc(x.f.sp)}">فتح</button>`:''}</li>`).join('')}</ol>`:'<p class="muted">لا مرفقات.</p>'}</section>
+   <footer class="qr-sign"><div><span>إعداد</span><b>${esc(uName(r.sentBy)||'المشرف')}</b><small>${r.sentAt?qrDateL(r.sentAt):''}</small></div><div><span>اعتماد</span><b>${r.approvedBy?esc(uName(r.approvedBy)):'—'}</b><small>${r.approvedAt?qrDateL(r.approvedAt):''}</small></div></footer>
+  </article>`}
+// الصور بدقتها الكاملة من الأرشيف عند ربط الخادم (المصغّرات محفوظة مع البيانات)
+const QR_URL={};
+function qrHydrate(){if(!apiOn())return;document.querySelectorAll('#qrDoc img[data-sp]').forEach(img=>{const p=img.dataset.sp;if(QR_URL[p]){img.src=QR_URL[p];return}
+  if(QR_URL[p]===null)return;QR_URL[p]=null;fnCall('evidenceDownload',{path:p}).then(x=>{const u=x.url||x.webUrl;if(u){QR_URL[p]=u;document.querySelectorAll(`#qrDoc img[data-sp="${CSS.escape(p)}"]`).forEach(i=>i.src=u)}}).catch(()=>{})})}
+
+// إدخال البيانات
+function qrEnsureSub(r,d){if(!Array.isArray(S.qsubs))S.qsubs=[];let s=qrSub(r,d);if(!s){s={id:r.id+'|'+d,q:r.id,dept:d,status:'draft',ans:{},by:S.uid,at:new Date().toISOString(),hist:[]};S.qsubs.push(s)}s.ans=s.ans||{};return s}
+function qrTouch(r,d){const s=qrEnsureSub(r,d);s.by=S.uid;s.at=new Date().toISOString();clearTimeout(window._qrs);window._qrs=setTimeout(save,500);
+  const p=document.getElementById('qrProg');if(p)p.innerHTML=achBar(qrProg(r,d));return s}
+function qrMark(r,d,id){const x=(r.reqs||[]).find(y=>y.id===id),el=document.querySelector(`[data-qrf="${id}"]`);if(x&&el)el.classList.toggle('ok',qrFilled(x,(qrSub(r,d)||{ans:{}}).ans[id]))}
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.dataset&&t.dataset.qrr){const r=qrCur();if(!r||!qrMgr())return;r[t.dataset.qrr]=t.value;clearTimeout(window._qrs);window._qrs=setTimeout(save,500);return}
+  if(!t.dataset||!t.dataset.qr||!['text','list','number','cap'].includes(t.dataset.k))return;const r=qrCur(),d=t.dataset.d,id=t.dataset.qr;if(!r||!qrCanFill(r,d))return;
+  const s=qrEnsureSub(r,d),k=t.dataset.k;
+  if(k==='text'||k==='number') s.ans[id]=t.value;
+  else if(k==='list'){const l=Array.isArray(s.ans[id])?s.ans[id]:[];l[+t.dataset.i]=t.value;s.ans[id]=l}
+  else if(k==='cap'){const l=s.ans[id]||[];if(l[+t.dataset.i])l[+t.dataset.i].cap=t.value}
+  qrTouch(r,d);qrMark(r,d,id)});
+function qrThumb(file,max){return new Promise(res=>{const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,(max||240)/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.62))};
+  im.onerror=()=>{URL.revokeObjectURL(url);res('')};im.src=url})}
+document.addEventListener('change',async ev=>{const t=ev.target;
+  if(t.id==='qrQsel'){qrSel={id:t.value,tab:null,dept:null};render(true);return}
+  if(!t.dataset||!t.dataset.qr||!['img','file'].includes(t.dataset.k))return;const r=qrCur(),d=t.dataset.d,id=t.dataset.qr,x=(r&&r.reqs||[]).find(y=>y.id===id);
+  if(!r||!x||!qrCanFill(r,d))return;const fs=[...t.files];t.value='';const s=qrEnsureSub(r,d),l=Array.isArray(s.ans[id])?s.ans[id]:(s.ans[id]=[]),max=x.max||(x.kind==='images'?6:5);
+  const parts=[(S.settings.storage||{}).root||'شواهد مَسار','التقارير الربعية',awLabel(r.q),deptName(d)];let added=0,skipped=0;
+  toast('جارٍ إضافة الملفات…');
+  for(const f of fs){if(l.length>=max){skipped++;continue}
+    if(t.dataset.k==='img'&&!/^image\//.test(f.type)){skipped++;continue}
+    if(f.size>50*1024*1024){skipped++;continue}
+    const name=Date.now().toString(36)+'_'+f.name.replace(/[\\/:*?"<>|#%]+/g,'_');
+    const th=t.dataset.k==='img'?await qrThumb(f):'';const st=await storeFile(f,parts,name);
+    l.push({name:f.name,size:f.size,type:f.type,at:new Date().toISOString(),by:S.uid,sp:st.real?st.path:'',th,cap:''});added++}
+  qrTouch(r,d);save();render(true);toast(`أُضيف ${added} ${t.dataset.k==='img'?'صورة':'ملف'}${skipped?` · تُجووز ${skipped} (العدد الأقصى ${max} أو نوع/حجم غير مقبول)`:''}`)});
+
+// محرر المتطلبات: القالب الدائم أو متطلبات الربع المفتوح
+let qrDraft=null;
+function qrReqModal(target){const t=qrTpl(),r=target==='tpl'?null:(S.qreps||[]).find(x=>x.id===target);
+  if(!qrDraft) qrDraft={target,reqs:JSON.parse(JSON.stringify(r?r.reqs:t.reqs))};
+  const dopt=v=>`<option value="*" ${v==='*'?'selected':''}>كل الإدارات</option>${DEPTS.map(d=>`<option value="${d.id}" ${v===d.id?'selected':''}>${d.name}</option>`).join('')}`;
+  const kopt=v=>Object.entries(QR_KIND).map(([k,l])=>`<option value="${k}" ${v===k?'selected':''}>${l}</option>`).join('');
+  modal(`<header><h3>${r?'متطلبات '+awLabel(r.q):'المتطلبات والمواعيد (القالب الدائم)'}</h3><button class="btn" data-act="qr-tpl-close">إغلاق</button></header>
+  <div class="body">${r?'<p class="note" style="margin:0 0 10px">التعديل هنا لهذا الربع فقط، ويصل إشعار للإدارات المعنية. لتعديل كل الأرباع القادمة عدّل القالب الدائم.</p>':`
+   <div class="grid g4"><div class="field"><label for="qrLead">يُفتح قبل نهاية الربع (يوم)</label><input id="qrLead" type="number" min="7" max="60" value="${t.lead}"></div>
+    <div class="field"><label for="qrGrace">الموعد بعد نهاية الربع (يوم)</label><input id="qrGrace" type="number" min="0" max="30" value="${t.grace}"></div>
+    <div class="field"><label for="qrEvery">التذكير كل (يوم)</label><input id="qrEvery" type="number" min="1" max="14" value="${t.every}"></div>
+    <div class="field"><label class="qr-chk" style="margin-top:22px"><input type="checkbox" id="qrAuto" ${t.auto?'checked':''}> فتح تلقائي</label></div></div>`}
+   <div class="qr-rows">${qrDraft.reqs.map((x,i)=>`<div class="qr-row" data-row="${i}">
+     <div class="field"><label>الإدارة</label><select data-f="dept">${dopt(x.dept)}</select></div>
+     <div class="field"><label>النوع</label><select data-f="kind">${kopt(x.kind)}</select></div>
+     <div class="field qr-w"><label>المتطلب</label><input data-f="title" value="${esc(x.title)}"></div>
+     <div class="field qr-w"><label>إرشاد للإدارة</label><input data-f="hint" value="${esc(x.hint||'')}"></div>
+     <div class="field"><label>الوحدة</label><input data-f="unit" value="${esc(x.unit||'')}" ${x.kind==='number'?'':'disabled'}></div>
+     <div class="field"><label>الأدنى/الأقصى</label><span style="display:flex;gap:4px"><input data-f="min" type="number" min="0" value="${x.min??''}" ${x.kind==='images'?'':'disabled'} aria-label="الحد الأدنى"><input data-f="max" type="number" min="1" value="${x.max??''}" ${['images','file'].includes(x.kind)?'':'disabled'} aria-label="الحد الأقصى"></span></div>
+     <label class="qr-chk"><input type="checkbox" data-f="req" ${x.req?'checked':''}> إلزامي</label>
+     <button class="btn" data-act="qr-row-del" data-i="${i}" aria-label="حذف المتطلب">×</button></div>`).join('')}</div>
+   <button class="btn" data-act="qr-row-add">＋ متطلب</button></div>
+  <footer><button class="btn pri" data-act="qr-tpl-save">حفظ</button><button class="btn" data-act="qr-tpl-close">إلغاء</button></footer>`,true)}
+function qrReadRows(){if(!qrDraft)return;document.querySelectorAll('.qr-row').forEach(row=>{const x=qrDraft.reqs[+row.dataset.row];if(!x)return;
+  row.querySelectorAll('[data-f]').forEach(i=>{const f=i.dataset.f;if(f==='req')x.req=i.checked;else if(f==='min'||f==='max'){if(i.value==='')delete x[f];else x[f]=+i.value}else x[f]=i.value.trim()})})}
+
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;if(!/^qr-/.test(a))return;ev.preventDefault();
+  const u=curU(),r=qrCur(),d=t.dataset.d;
+  switch(a){
+   case 'qr-tab': qrSel.tab=t.dataset.t; render(true); break;
+   case 'qr-pickd': qrSel.dept=d; render(true); break;
+   case 'qr-dept': {const my=qrMyDepts(u);qrSel.dept=d;qrSel.tab=my.includes(d)?'mine':'dept';render(true);break}
+   case 'qr-open': {if(!qrMgr())return;const q=qrQ(TODAY_S),nr=qrOpen(q,S.uid);if(!nr){toast('الدورة مفتوحة مسبقًا.');return}qrSel={id:nr.id,tab:'track',dept:null};
+     log('فتح دورة التقرير الربعي',awLabel(q),nr.depts.length+' إدارات');save();render(true);toast(`فُتحت دورة ${awLabel(q)} ووصل إشعار لـ${nr.depts.length} إدارات.`);break}
+   case 'qr-remind': {if(!qrMgr()||!r)return;const pend=r.depts.filter(x=>!qrIn(r,x));r.rem=r.rem||{};
+     pend.forEach(x=>{r.rem[x]=TODAY_S;notify('dept:'+x,`تذكير من ${u.name}: مدخلات إدارتك في التقرير الربعي لـ${awLabel(r.q)} لم تُرفع بعد. الموعد ${fmtD(r.due)}`,{hash:'qrep'})});
+     save();render(true);toast(`أُرسل تذكير لـ${pend.length} إدارات.`);break}
+   case 'qr-li-add': {if(!r||!qrCanFill(r,d))return;const s=qrEnsureSub(r,d),id=t.dataset.qr,l=Array.isArray(s.ans[id])?s.ans[id]:[];if(!l.length)l.push('');l.push('');s.ans[id]=l;qrTouch(r,d);render(true);
+     setTimeout(()=>{const ins=document.querySelectorAll(`input[data-qr="${id}"][data-k="list"]`);ins.length&&ins[ins.length-1].focus()},0);break}
+   case 'qr-li-del': {if(!r||!qrCanFill(r,d))return;const s=qrEnsureSub(r,d),id=t.dataset.qr;(s.ans[id]||[]).splice(+t.dataset.i,1);qrTouch(r,d);render(true);break}
+   case 'qr-file-del': {if(!r||!qrCanFill(r,d))return;const s=qrEnsureSub(r,d),id=t.dataset.qr;(s.ans[id]||[]).splice(+t.dataset.i,1);qrTouch(r,d);save();render(true);break}
+   case 'qr-img': {const s=qrSub(r,d),f=s&&(s.ans[t.dataset.qr]||[])[+t.dataset.i];if(!f)return;
+     modal(`<header><h3>${esc(f.cap||f.name||'صورة')}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body" style="text-align:center"><img src="${esc(QR_URL[f.sp]||f.th)}" alt="${esc(f.cap||'')}" style="max-width:100%;border-radius:10px">
+       <p class="muted" style="font-size:12px">${esc(f.name||'')}</p></div>${f.sp&&apiOn()?`<footer><button class="btn pri" data-act="qr-fopen" data-path="${esc(f.sp)}">فتح الأصل</button></footer>`:''}`);break}
+   case 'qr-fopen': openEvidence(t.dataset.path); break;
+   case 'qr-submit': {if(!r||!qrCanFill(r,d)||(u.role!=='head'&&!qrMgr()))return;const s0=qrSub(r,d)||{ans:{}};
+     const miss=qrReqs(r,d).filter(x=>x.req&&!qrFilled(x,s0.ans[x.id]));if(miss.length){toast('أكمل المتطلبات الإلزامية أولًا: '+miss.map(x=>esc(x.title)).join('، '));return}
+     const s=qrEnsureSub(r,d),now=new Date().toISOString();s.status='submitted';s.subBy=S.uid;s.subAt=now;s.at=now;s.hist=(s.hist||[]).concat([{st:'submitted',by:S.uid,at:now}]);
+     notify('sup',`رفعت ${deptName(d)} مدخلات التقرير الربعي لـ${awLabel(r.q)}`,{hash:'qrep'});
+     if(!r.depts.some(x=>!qrIn(r,x))){notify('sup',`اكتملت مدخلات جميع الإدارات في التقرير الربعي لـ${awLabel(r.q)}. التقرير المجمّع جاهز للمراجعة والإرسال`,{hash:'qrep'});notify('exec',`اكتملت مدخلات التقرير الربعي لـ${awLabel(r.q)}`,{hash:'qrep'})}
+     log('رفع مدخلات التقرير الربعي',awLabel(r.q),deptName(d));save();render(true);chime('done');toast('رُفعت مدخلات الإدارة للمراجعة.');break}
+   case 'qr-accept': {if(!qrMgr()||!r||qrSt(r,d)!=='submitted')return;const s=qrSub(r,d),now=new Date().toISOString();s.status='accepted';s.decBy=S.uid;s.decAt=now;s.rnote='';s.hist=(s.hist||[]).concat([{st:'accepted',by:S.uid,at:now}]);
+     notify('dept:'+d,`قُبلت مدخلات إدارتك في التقرير الربعي لـ${awLabel(r.q)}. شكرًا لكم`,{hash:'qrep'});log('قبول مدخلات التقرير الربعي',awLabel(r.q),deptName(d));save();render(true);toast('قُبلت المدخلات.');break}
+   case 'qr-return': {if(!qrMgr()||!r)return;modal(`<header><h3>إعادة مدخلات ${deptName(d)} للتعديل</h3><button class="btn" data-act="close">إغلاق</button></header>
+     <div class="body"><div class="field"><label for="qrRnote">ما المطلوب تعديله؟</label><textarea id="qrRnote" rows="3"></textarea></div></div>
+     <footer><button class="btn pri" data-act="qr-return-save" data-d="${d}">إعادة</button><button class="btn" data-act="close">إلغاء</button></footer>`);break}
+   case 'qr-return-save': {if(!qrMgr()||!r)return;const note=document.getElementById('qrRnote').value.trim();if(!note){toast('اكتب الملاحظة.');return}
+     const s=qrEnsureSub(r,d),now=new Date().toISOString();s.status='returned';s.rnote=note;s.decBy=S.uid;s.decAt=now;s.hist=(s.hist||[]).concat([{st:'returned',by:S.uid,at:now,note}]);
+     notify('dept:'+d,`أُعيدت مدخلات إدارتك في التقرير الربعي لـ${awLabel(r.q)} للتعديل: ${note}`,{hash:'qrep'});log('إعادة مدخلات التقرير الربعي',awLabel(r.q),deptName(d)+': '+note);save();closeModal();render(true);break}
+   case 'qr-print': window.print(); break;
+   case 'qr-send': {if(!qrMgr()||!r||r.status!=='open')return;const miss=r.depts.filter(x=>!qrIn(r,x)),pend=r.depts.filter(x=>qrSt(r,x)==='submitted');
+     modal(`<header><h3>إرسال التقرير المجمّع للاعتماد</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+      ${miss.length?`<p class="note" style="margin:0 0 8px">لم ترفع ${N(miss.length)} إدارات بعد: ${miss.map(deptName).join('، ')}. سيُرسل التقرير دون مدخلاتها وتُغلق الدورة.</p>`:''}
+      ${pend.length?`<p class="note" style="margin:0 0 8px">${N(pend.length)} مدخلات مرفوعة لم تُراجع بعد، وستُقبل بالإرسال: ${pend.map(deptName).join('، ')}.</p>`:''}
+      ${!(r.summary||'').trim()?'<p class="note" style="margin:0 0 8px">الملخص التنفيذي فارغ.</p>':''}<p style="margin:0">يصل التقرير للإدارة التنفيذية لاعتماده، وتتوقف التذكيرات.</p></div>
+      <footer><button class="btn pri" data-act="qr-send-ok">إرسال</button><button class="btn" data-act="close">إلغاء</button></footer>`);break}
+   case 'qr-send-ok': {if(!qrMgr()||!r||r.status!=='open')return;const now=new Date().toISOString();
+     r.depts.filter(x=>qrSt(r,x)==='submitted').forEach(x=>{const s=qrSub(r,x);s.status='accepted';s.decBy=S.uid;s.decAt=now});
+     r.status='review';r.sentBy=S.uid;r.sentAt=now;notify('exec',`التقرير الربعي لـ${awLabel(r.q)} جاهز للاعتماد`,{hash:'qrep'});
+     log('إرسال التقرير الربعي للاعتماد',awLabel(r.q),'');save();closeModal();qrSel.tab='report';render(true);toast('أُرسل التقرير للإدارة التنفيذية.');break}
+   case 'qr-approve': {if(!qrApprover()||!r||r.status!=='review')return;r.status='approved';r.approvedBy=S.uid;r.approvedAt=new Date().toISOString();
+     notify('sup',`اعتُمد التقرير الربعي لـ${awLabel(r.q)}`,{hash:'qrep'});r.depts.forEach(x=>notify('dept:'+x,`اعتُمد التقرير الربعي لـ${awLabel(r.q)}`,{hash:'qrep'}));
+     log('اعتماد التقرير الربعي',awLabel(r.q),'');save();render(true);chime('done');toast('اعتُمد التقرير. الخطوة التالية: نشره لأصحاب المصلحة.');break}
+   case 'qr-back': {if(!qrApprover()||!r||r.status!=='review')return;r.status='open';notify('sup',`أعادت الإدارة التنفيذية التقرير الربعي لـ${awLabel(r.q)} للمراجعة`,{hash:'qrep'});log('إعادة التقرير الربعي للمشرف',awLabel(r.q),'');save();render(true);break}
+   case 'qr-publish': {if(!qrApprover()||!r||!['approved','published'].includes(r.status))return;const b=document.getElementById('qrShB').checked,dn=document.getElementById('qrShD').checked;
+     if(!b&&!dn){toast('اختر جهة واحدة على الأقل.');return}const was=r.shared||{};r.shared={board:b,donors:dn};r.status='published';r.publishedAt=r.publishedAt||new Date().toISOString();
+     if(b&&!was.board)notify('stk:board',`نُشر التقرير الربعي لـ${awLabel(r.q)}`,{hash:'qrep'});if(dn&&!was.donors)notify('stk:donors',`نُشر التقرير الربعي لـ${awLabel(r.q)}`,{hash:'qrep'});
+     log('نشر التقرير الربعي',awLabel(r.q),[b?'مجلس الإدارة':'',dn?'الجهات المانحة':''].filter(Boolean).join(' + '));save();render(true);toast('نُشر التقرير.');break}
+   case 'qr-tpl': {if(!qrMgr())return;qrDraft=null;const op=qrList().find(x=>x.status==='open');
+     if(op&&!t.dataset.target){modal(`<header><h3>المتطلبات والمواعيد</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body"><p style="margin:0">أي متطلبات تريد تعديلها؟</p></div>
+       <footer><button class="btn pri" data-act="qr-tpl" data-target="${op.id}">متطلبات ${awLabel(op.q)} (المفتوح)</button><button class="btn" data-act="qr-tpl" data-target="tpl">القالب الدائم والمواعيد</button></footer>`);break}
+     qrReqModal(t.dataset.target&&t.dataset.target!=='tpl'?t.dataset.target:'tpl');break}
+   case 'qr-row-add': qrReadRows();qrDraft.reqs.push({id:'r'+Date.now().toString(36),dept:'*',kind:'text',title:'',hint:'',req:true});qrReqModal(qrDraft.target);break;
+   case 'qr-row-del': qrReadRows();qrDraft.reqs.splice(+t.dataset.i,1);qrReqModal(qrDraft.target);break;
+   case 'qr-tpl-close': qrDraft=null;closeModal();break;
+   case 'qr-tpl-save': {if(!qrMgr()||!qrDraft)return;qrReadRows();const reqs=qrDraft.reqs.filter(x=>x.title);if(!reqs.length){toast('أضف متطلبًا واحدًا على الأقل.');return}
+     reqs.forEach(x=>{if(x.kind!=='number')delete x.unit;if(x.kind!=='images')delete x.min;if(!['images','file'].includes(x.kind))delete x.max});
+     if(!Array.isArray(S.qreps))S.qreps=[];
+     if(qrDraft.target==='tpl'){const cur=qrTpl(),nt={...cur,id:QR_TPL_ID,tpl:true,reqs,depts:DEPTS.map(x=>x.id),lead:Math.max(7,Math.min(60,+document.getElementById('qrLead').value||30)),grace:Math.max(0,Math.min(30,+document.getElementById('qrGrace').value||0)),every:Math.max(1,Math.min(14,+document.getElementById('qrEvery').value||7)),auto:document.getElementById('qrAuto').checked,by:S.uid,at:new Date().toISOString()};
+       const i=S.qreps.findIndex(x=>x.id===QR_TPL_ID);if(i>=0)S.qreps[i]=nt;else S.qreps.push(nt);log('تعديل قالب التقرير الربعي','القالب الدائم',reqs.length+' متطلبات');toast('حُفظ القالب، ويُطبّق من الدورة القادمة.')}
+     else{const rr=S.qreps.find(x=>x.id===qrDraft.target);if(!rr||rr.status!=='open'){toast('الدورة مغلقة.');return}const before=rr.depts.slice();rr.reqs=reqs;rr.depts=[...new Set([...qrTargets(reqs,qrTpl().depts)])];
+       rr.depts.forEach(x=>notify('dept:'+x,before.includes(x)?`تحدّثت متطلبات التقرير الربعي لـ${awLabel(rr.q)}`:`أُضيفت إدارتك إلى التقرير الربعي لـ${awLabel(rr.q)}: ${qrReqs(rr,x).length} متطلبات، والموعد ${fmtD(rr.due)}`,{hash:'qrep'}));
+       log('تعديل متطلبات التقرير الربعي',awLabel(rr.q),reqs.length+' متطلبات');toast('حُدّثت متطلبات الربع.')}
+     qrDraft=null;save();closeModal();render(true);break}
+  }
+});
+document.addEventListener('change',ev=>{const t=ev.target;if(t.closest&&t.closest('.qr-row')&&t.dataset.f==='kind'){qrReadRows();qrReqModal(qrDraft.target)}});
+
+// شريط التقرير الربعي في «يومي» ولوحة المتابعة
+function qrBanner(){const u=curU();if(!u||qrExt(u))return '';const r=qrList().find(x=>x.status==='open');if(!r)return '';
+  if(qrMgr(u)||u.role==='auditor'){const n=r.depts.length,s=r.depts.filter(d=>qrIn(r,d)).length;
+    return `<a class="qr-banner" href="#qrep"><span>📑</span><span>التقرير الربعي لـ${awLabel(r.q)}: رفعت <b>${N(s)}</b> من ${N(n)} إدارات · الموعد ${qrDateL(r.due)}</span></a>`}
+  const my=qrMyDepts(u).filter(d=>r.depts.includes(d)&&!qrIn(r,d));if(!my.length)return '';const dl=qrLeft(r);
+  return `<a class="qr-banner ${dl<=7?'warn':''}" href="#qrep"><span>📑</span><span>مطلوب من ${my.map(deptName).join('، ')} مدخلات التقرير الربعي لـ${awLabel(r.q)} · مكتمل ${N(pct(qrProg(r,my[0]),0))} · ${dl>=0?'متبقٍ '+N(dl)+' يوم':'متأخر '+N(-dl)+' يوم'}</span></a>`}
+{const inj=h=>{const b=qrBanner();if(!b)return h;const i=h.indexOf('<div class="grid');return i<0?h+b:h.slice(0,i)+b+h.slice(i)};
+ const _md=VIEWS.myday; VIEWS.myday=()=>qrBanner()+_md();
+ const _db=VIEWS.dash; VIEWS.dash=()=>inj(_db());
+ if(VIEWS.exec){const _ex=VIEWS.exec; VIEWS.exec=()=>inj(_ex())}}
+
+// بيانات توضيحية: الربع الثاني منشور، والثالث مفتوح بمدخلات متفاوتة
+const QR_DEMO={exc:['تحديث دليل السياسات والإجراءات واعتماده','إكمال التقييم الذاتي لمعايير الحوكمة بنسبة 92%','تنفيذ مراجعة داخلية لثلاث عمليات'],hr:['استقطاب 4 موظفين للوظائف الشاغرة','تنفيذ 3 برامج تدريبية للفريق','اعتماد نظام تقييم الأداء الجديد'],
+ fin:['إقفال الحسابات الربعية في موعدها','تحديث الموازنة التقديرية وإعادة توزيعها','أتمتة طلبات الصرف عبر المنصة'],frd:['توقيع منحتين جديدتين','إطلاق حملة تبرع رمضانية','زيادة المتبرعين الدوريين 18%'],
+ vol:['استقطاب متطوعين لمبادرة الصيف','تنفيذ لقاء تعريفي للمتطوعين الجدد','تكريم المتطوعين المتميزين'],pmo:['إطلاق لوحة متابعة المشاريع','مراجعة خطط 6 مشاريع قائمة','توحيد نماذج تقارير المشاريع'],
+ prj:['تنفيذ برنامج «قادة المستقبل» لـ120 شابًا','إطلاق مبادرة الأسرة الإيجابية في حيّين','قياس الأثر القبلي والبعدي لبرنامجين'],com:['إطلاق الهوية البصرية المحدثة','تغطية 9 فعاليات إعلاميًا','نمو متابعي الحسابات 22%']};
+const qrDemoImg=i=>{const c=[['#027c9f','#01b7cb'],['#dd983e','#ee5e9c'],['#02876d','#01b7cb'],['#045d7c','#8fa3a9']][i%4],ic=['👥','🎓','🤝','📣','🌱','🏆'][i%6];
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='320' height='200'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='${c[0]}'/><stop offset='1' stop-color='${c[1]}'/></linearGradient></defs><rect width='320' height='200' fill='url(#g)'/><text x='160' y='122' font-size='72' text-anchor='middle'>${ic}</text></svg>`)};
+function qrDemoAns(r,d,frac){const a={},ach=QR_DEMO[d]||['تنفيذ أنشطة الربع'],caps=['ورشة عمل','لقاء مع الشركاء','فعالية مجتمعية','اجتماع الفريق'];let n=0;const reqs=qrReqs(r,d),cut=Math.ceil(reqs.length*frac);
+  reqs.forEach((x,i)=>{if(i>=cut)return;n++;
+    if(x.kind==='list')a[x.id]=x.id==='r4'?['استكمال المبادرات المتأخرة','إطلاق مبادرة الربع القادم','رفع نسبة الإنجاز في الموعد']:ach.slice();
+    else if(x.kind==='text')a[x.id]='تأخر وصول بعض المدخلات من الشركاء، وعولج بجدولة اجتماعات متابعة أسبوعية وتحديد مسؤول لكل مدخل.';
+    else if(x.kind==='number')a[x.id]=String({r6:640,r7:14,r8:85,r9:1240,r10:385000,r11:46,r12:96}[x.id]||10);
+    else if(x.kind==='images')a[x.id]=[0,1,2].slice(0,Math.max(x.min||1,2)+((d.length+i)%2)).map(k=>({name:`صورة-${k+1}.jpg`,size:240000,type:'image/jpeg',at:new Date().toISOString(),sp:'',th:qrDemoImg(k+d.length),cap:caps[(k+d.length)%4]+' · '+deptName(d)}));
+    else if(x.kind==='file')a[x.id]=[{name:x.id==='r13'?'القوائم-المالية.pdf':'تقرير-داعم.pdf',size:420000,type:'application/pdf',at:new Date().toISOString(),sp:''}]});
+  return a}
+function qrSeedDemo(){if(!DEMO_MODE||(S.qreps||[]).length)return;S.qreps=[];S.qsubs=[];
+  const sup=(S.users.find(u=>u.role==='sup')||{}).id,ex=(S.users.find(u=>u.role==='exec')||{}).id,y=TODAY_S.slice(0,4);
+  const q2=qrOpen(y+'-Q2',sup,true),q3=qrOpen(y+'-Q3',sup,true);if(!q2||!q3)return;
+  q2.openedAt=q2.opens+'T06:00:00Z';q2.status='published';q2.sentBy=sup;q2.sentAt=addD(q2.due,1)+'T09:00:00Z';q2.approvedBy=ex;q2.approvedAt=addD(q2.due,3)+'T09:00:00Z';q2.publishedAt=addD(q2.due,4)+'T09:00:00Z';q2.shared={board:true,donors:true};
+  q2.summary='حققت الجمعية في الربع الثاني تقدمًا ملموسًا في برامج الشباب والأسرة، مع ارتفاع الالتزام الزمني وتنويع مصادر الدخل بمنحتين جديدتين.';q2.recs='اعتماد التوسع في برنامج «قادة المستقبل» لمحافظتين إضافيتين، ودعم خطة استدامة المتطوعين.';
+  q2.depts.forEach(d=>S.qsubs.push({id:q2.id+'|'+d,q:q2.id,dept:d,status:'accepted',ans:qrDemoAns(q2,d,1),by:sup,at:addD(q2.due,-2)+'T10:00:00Z',subAt:addD(q2.due,-2)+'T10:00:00Z',decBy:sup,decAt:addD(q2.due,-1)+'T10:00:00Z',hist:[]}));
+  q3.openedAt=q3.opens+'T06:00:00Z';const plan={exc:['accepted',1],hr:['submitted',1],fin:['submitted',1],frd:['draft',.6],vol:['returned',.8],prj:['submitted',1],com:['draft',.4]};
+  q3.depts.forEach(d=>{const p=plan[d];if(p)S.qsubs.push({id:q3.id+'|'+d,q:q3.id,dept:d,status:p[0],ans:qrDemoAns(q3,d,p[1]),by:sup,at:addD(TODAY_S,-2)+'T10:00:00Z',rnote:p[0]==='returned'?'أضف صورتين على الأقل مع وصف لكل صورة.':'',hist:[]});
+    if(!['accepted','submitted'].includes((p||[])[0]))q3.rem[d]=addD(TODAY_S,-2)})}
+{const _sd=seedDemoKpis; seedDemoKpis=function(){const r=_sd(); try{qrSeedDemo();qrScanLocal()}catch(e){} return r}}
+{const _su=setUser; setUser=function(){qrSel={id:null,tab:null,dept:null}; return _su.apply(this,arguments)}}
+
+// القوائم والصلاحيات والدليل
+{const add=(arr,item,after)=>{if(!arr||arr.some(x=>x[0]==='qrep'))return;const i=after?arr.findIndex(x=>x[0]===after):-1;arr.splice(i>=0?i+1:arr.length,0,item)};
+ const it=['qrep','التقرير الربعي','QR-01'];
+ add(NAV.exec,it,'reports');add(NAV.admin,it,'reports');add(NAV.sup,it,'reports');
+ const bef=(arr,b)=>{if(!arr||arr.some(x=>x[0]==='qrep'))return;const i=arr.findIndex(x=>x[0]===b);arr.splice(i>=0?i:arr.length,0,it)};
+ bef(NAV.aud,'awards');bef(NAV.dept,'awards');bef(NAV.member,'awards');
+ const _ni=navItems; navItems=function(){const l=_ni(); if(S.role==='stk'&&!l.some(x=>x[0]==='qrep')){const i=l.findIndex(x=>x[0]==='awards');l.splice(i>=0?i:l.length,0,it)} return l}}
+{const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
+ add('qrep.view','عرض التقرير الربعي ومتابعة الإدارات المتبقية','YYYPPPPY','مسؤول الإدارة والموظف: حالة الإدارات ومدخلات إدارتهم · المجلس والمانحون: المنشور فقط');
+ add('qrep.fill','تعبئة مدخلات الإدارة ورفعها','YYYPP---','الموظف: مسودة فقط، والرفع لمسؤول الإدارة');
+ add('qrep.manage','تحديد المتطلبات وفتح الدورة ومراجعة المدخلات وتجميع التقرير','YYY-----');
+ add('qrep.approve','اعتماد التقرير الربعي ونشره لأصحاب المصلحة','YY------');}
+if(typeof GUIDE==='object') GUIDE.qrep={p:'التقرير الربعي: متطلبات لكل إدارة، تُجمع تلقائيًا في تقرير واحد مع الصور والمرفقات.',s:['تُفتح الدورة تلقائيًا قبل نهاية الربع بـ30 يومًا، ويصل إشعار لكل إدارة بمتطلباتها.','عبّئ مدخلات إدارتك (نصوص وأرقام وصور ومرفقات)، ويُحفظ كل شيء تلقائيًا.','يرفع مسؤول الإدارة المدخلات، فيراجعها المشرف ويقبلها أو يعيدها بملاحظة.','تصل تذكيرات أسبوعية للإدارات المتبقية حتى الرفع.','يرسل المشرف التقرير المجمّع، فتعتمده الإدارة التنفيذية وتنشره للمجلس والمانحين.'],tip:'ما تجمعه المنصة من المهام والشواهد والمؤشرات يدخل التقرير دون إعادة كتابة.'};
+if(typeof ATT_KEYS_AR==='object'){ATT_KEYS_AR.qsubs='التقرير الربعي';ATT_KEYS_AR.qreps='التقرير الربعي'}
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
