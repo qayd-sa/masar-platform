@@ -215,4 +215,14 @@ r = await W._test.escalate(env); ok(r.sent === 0 && !st().ev.find(e => e.id === 
 { const d5 = st(); d5.settings.slaHours = 96; await call('importState', 'boss@org.sa', { data: d5, force: true }); }
 r = await W._test.escalate(env); ok(r.sent === 3 && /96 ساعة/.test(st().notifs.at(-1).t), 'escalation uses the configured hours in the alert');
 
+// البيانات الشخصية («يومي»): كل مستخدم يقرأ ويكتب سجله فقط
+r = await call('save', 'sara@org.sa', { ops: [{ k: 'planner', up: [{ id: 'u_fin_1', items: [{ id: 'p1', x: 'خاص' }] }, { id: 'u_fin_h', items: [] }], del: [], new: ['u_fin_1', 'u_fin_h'] }] });
+ok((st().planner || []).length === 1 && st().planner[0].id === 'u_fin_1' && r.j.ignored.includes('planner:u_fin_h'), 'member writes only own planner record');
+r = await call('save', 'finh@org.sa', { ops: [{ k: 'planner', up: [{ id: 'u_fin_h', items: [] }], del: ['u_fin_1'], new: ['u_fin_h'] }] });
+ok(st().planner.some(x => x.id === 'u_fin_1') && st().planner.some(x => x.id === 'u_fin_h'), 'cannot delete another user planner');
+r = await call('state', 'finh@org.sa', {}); ok(r.j.data.planner.length === 1 && r.j.data.planner[0].id === 'u_fin_h', 'reading returns only own planner');
+r = await call('state', 'boss@org.sa', {}); ok(!r.j.data.planner.some(x => x.id === 'u_fin_1'), 'admin does not read personal planners');
+r = await call('save', 'sara@org.sa', { ops: [{ k: 'planner', up: [{ id: 'u_fin_1', items: [{ id: 'p2', x: 'جهاز آخر' }] }], del: [], new: ['u_fin_1'] }] });
+ok(st().planner.filter(x => x.id === 'u_fin_1').length === 1 && st().planner.find(x => x.id === 'u_fin_1').items[0].id === 'p2', 'second device updates the same record (no duplicate id)');
+
 console.log(`worker-ms: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
