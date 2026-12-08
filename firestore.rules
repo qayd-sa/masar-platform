@@ -11,7 +11,7 @@ service cloud.firestore {
     // أقسام البيانات المشتركة (حقول المستند masar/state)
     function allKeys() {
       return ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes',
-              'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs'];
+              'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov'];
     }
     // الأقسام التي يحق لكل دور تعديلها. الهيكل والمستخدمون والإعدادات لمدير النظام وحده،
     // والأدوار الخارجية (المجلس، المانحون، المراجع) تكتب في أقسامها فقط.
@@ -19,7 +19,7 @@ service cloud.firestore {
       return role() == 'admin' ? allKeys()
         : role() in ['exec', 'sup', 'head', 'member'] ?
             ['acts', 'ev', 'tasks', 'recur', 'reqs', 'reports', 'changes', 'notifs', 'audit', 'snapshots',
-             'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs']
+             'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov']
         : role() == 'board' ? ['decisions', 'tasks', 'notifs', 'audit', 'nextId', 'tId', 'dId']
         : role() == 'donor' ? ['surveys', 'notifs', 'audit', 'nextId']
         : role() == 'auditor' ? ['tasks', 'ev', 'kpiVals', 'notifs', 'audit']
