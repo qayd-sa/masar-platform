@@ -395,6 +395,17 @@ details.card>summary{list-style:none}
 .att-d.out{background:color-mix(in srgb,var(--orange) 18%,var(--surface));border-color:color-mix(in srgb,var(--orange) 45%,transparent)}
 .att-d.leave{background:color-mix(in srgb,var(--cyan) 18%,var(--surface))}
 .att-d.off{opacity:.55}.att-d.fut{opacity:.35}
+/* التكريم */
+.aw-win{display:flex;gap:14px;align-items:center;border-radius:16px;padding:16px 18px;color:#fff;background:linear-gradient(125deg,#db9127,#ee5d9b);box-shadow:0 10px 24px -16px rgba(0,0,0,.4)}
+.aw-win.empty{background:var(--surface);color:var(--fg);border:1px dashed var(--line);box-shadow:none}
+.aw-medal{font-size:38px;line-height:1}
+.aw-win div{display:flex;flex-direction:column;gap:2px}.aw-k{font-size:12px;opacity:.85}.aw-win b{font-size:20px}.aw-s{font-size:12.5px;opacity:.9}
+.aw-wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.aw-chip{display:flex;gap:10px;align-items:center;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.aw-chip>span{font-size:22px}.aw-chip div{display:flex;flex-direction:column}.aw-chip small{color:var(--muted);font-size:11.5px}
+.aw-mine{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.aw-mine>div{display:flex;flex-direction:column;gap:4px}
+.aw-banner{display:flex;gap:16px;align-items:center;flex-wrap:wrap;text-decoration:none;color:var(--fg);background:linear-gradient(90deg,color-mix(in srgb,#db9127 18%,var(--surface)),color-mix(in srgb,#ee5d9b 14%,var(--surface)));border:1px solid color-mix(in srgb,#db9127 35%,transparent);border-radius:12px;padding:8px 14px;font-size:13px}
+.aw-banner>span:first-child{font-size:20px}
 /* شريط النسخة التجريبية */
 .demo-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);color:var(--fg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px}
 .demo-bar b{background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
@@ -5147,6 +5158,132 @@ function attScanLocal(){
 {const put=(arr,item,before)=>{if(!arr||arr.some(x=>x[0]==='attendance'))return;const i=before?arr.findIndex(x=>x[0]===before):-1;arr.splice(i>=0?i:arr.length,0,item)};
  put(NAV.exec,['attendance','الحضور وسجل النشاط','E-13'],'decisions'); put(NAV.admin,['attendance','الحضور وسجل النشاط','E-13'],'decisions');
  put(NAV.aud,['attendance','الحضور وسجل النشاط','R-08'],'audit'); put(NAV.dept,['attendance','حضور الفريق','D-12'],'decisions'); put(NAV.member,['attendance','حضوري','M-07'],'training');}
+
+/* ============ المرحلة 9: الموظف المثالي والإدارة المثالية (شهر، ربع، سنة) ============ */
+if(!FB_KEYS.includes('awards')) FB_KEYS.push('awards');
+const AW_EMP_W={ontime:35,done:15,quality:20,kpi:15,att:15}, AW_DEPT_W={ontime:30,quality:20,kpi:25,att:10,ops:15};
+const AW_LBL={ontime:'الإنجاز في الموعد',done:'نسبة الإنجاز',quality:'جودة الشواهد',kpi:'إنجاز المؤشرات',att:'الانضباط والحضور',ops:'الالتزام التشغيلي'};
+const AW_MIN={m:3,q:6,y:12};
+const awW=t=>Object.assign({},t==='dept'?AW_DEPT_W:AW_EMP_W,(((S.settings||{}).award||{})[t]||{}));
+const awType=p=>/^\d{4}-Q\d$/.test(p)?'q':/^\d{4}$/.test(p)?'y':'m';
+function awRange(p){const t=awType(p);
+  if(t==='y') return {from:p+'-01-01',to:p+'-12-31'};
+  if(t==='q'){const [y,q]=p.split('-Q').map(Number),m1=(q-1)*3+1,m3=q*3;return {from:`${y}-${String(m1).padStart(2,'0')}-01`,to:isoD(new Date(Date.UTC(y,m3,0)))}}
+  const [y,m]=p.split('-').map(Number);return {from:p+'-01',to:isoD(new Date(Date.UTC(y,m,0)))}}
+function awLabel(p){const t=awType(p);if(t==='y')return 'سنة '+p;if(t==='q'){const [y,q]=p.split('-Q');return 'الربع '+['الأول','الثاني','الثالث','الرابع'][q-1]+' '+y}return 'شهر '+fmtG(dOf(p+'-01'),{month:'long',year:'numeric'})}
+function awPeriods(){const y=TODAY_S.slice(0,4),cm=+TODAY_S.slice(5,7),cq=Math.ceil(cm/3);
+  return {m:[...Array(cm)].map((_,i)=>y+'-'+String(cm-i).padStart(2,'0')),q:[...Array(cq)].map((_,i)=>y+'-Q'+(cq-i)),y:[y,String(+y-1)]}}
+const awClamp=x=>x==null||isNaN(x)?null:Math.max(0,Math.min(1,x));
+function awTotal(c,w){let s=0,ws=0;for(const k in w){if(c[k]==null)continue;s+=c[k]*w[k];ws+=w[k]}return ws?s/ws:null}
+function awAttRate(uid,from,to){const c=attCfg(),u=uById(uid);if(!u||!c.roles.includes(u.role)||!(S.attendance||[]).some(a=>a.uid===uid))return null;
+  const today=rDateC(attNow()),pres=new Set(attRecs(uid).map(a=>a.d));let n=0,p=0;
+  for(let d=from;d<=to&&d<=today;d=addD(d,1)){if(isOffDay(d)||onLeaveC(uid,d))continue;n++;if(pres.has(d))p++}
+  return n?p/n:null}
+function awEvQuality(evs){const dec=evs.filter(e=>['accepted','partial','returned'].includes(e.status));if(!dec.length)return null;return dec.filter(e=>e.status==='accepted'&&(+e.ver||1)===1).length/dec.length}
+function awEmp(u,p){const {from,to}=awRange(p),end=to<TODAY_S?to:TODAY_S;
+  const ts=S.tasks.filter(t=>t.asg===u.id&&!['proposed','rejected'].includes(t.status)&&t.due>=from&&t.due<=end), n=ts.length, dn=ts.filter(t=>t.status==='done');
+  const ontime=n?dn.filter(t=>(t.doneAt||'9')<=t.due).length/n:null, done=n?dn.length/n:null;
+  const withFiles=dn.length?dn.filter(t=>(t.files||[]).some(f=>!f.replaced)).length/dn.length:null;
+  const evq=awEvQuality(S.ev.filter(e=>!e.superseded&&(e.by===u.id||e.by===u.name)&&(e.at||'').slice(0,10)>=from&&(e.at||'').slice(0,10)<=to));
+  const quality=withFiles==null?evq:evq==null?withFiles:(withFiles+evq)/2;
+  const ks=(S.kpis||[]).filter(k=>k.owner===u.id&&!k.archived).map(kpiCalc).filter(c=>c.ach!=null), kpi=ks.length?avg(ks.map(c=>Math.min(1,c.ach))):null;
+  const c={ontime:awClamp(ontime),done:awClamp(done),quality:awClamp(quality),kpi:awClamp(kpi),att:awClamp(awAttRate(u.id,from,end))};
+  return {u,c,n,total:awTotal(c,awW('emp')),ok:n>=AW_MIN[awType(p)]}}
+function awDept(d,p){const {from,to}=awRange(p),end=to<TODAY_S?to:TODAY_S;
+  const ts=S.tasks.filter(t=>t.dept===d&&!['proposed','rejected'].includes(t.status)&&t.due>=from&&t.due<=end), n=ts.length;
+  const ontime=n?ts.filter(t=>t.status==='done'&&(t.doneAt||'9')<=t.due).length/n:null;
+  const acts=new Set(S.acts.filter(a=>a.dept===d).map(a=>a.id)), quality=awEvQuality(S.ev.filter(e=>!e.superseded&&acts.has(e.act)&&(e.at||'').slice(0,10)>=from&&(e.at||'').slice(0,10)<=to));
+  const ks=(S.kpis||[]).filter(k=>k.dept===d&&!k.archived).map(kpiCalc).filter(c=>c.ach!=null), kpi=ks.length?avg(ks.map(c=>Math.min(1,c.ach))):null;
+  const staff=S.users.filter(u=>u.active!==false&&u.dept===d&&['member','head'].includes(u.role)).map(u=>awAttRate(u.id,from,end)).filter(x=>x!=null), att=staff.length?avg(staff):null;
+  let ops=null; try{const m=compute().depts.find(x=>x.id===d);ops=m&&m.C!=null?Math.min(1,m.C):null}catch(e){}
+  const c={ontime:awClamp(ontime),quality:awClamp(quality),kpi:awClamp(kpi),att:awClamp(att),ops:awClamp(ops)};
+  return {d,c,n,total:awTotal(c,awW('dept')),ok:n>=AW_MIN[awType(p)]}}
+const awRankEmp=p=>S.users.filter(u=>u.active!==false&&['member','head'].includes(u.role)).map(u=>awEmp(u,p)).sort((a,b)=>(b.ok-a.ok)||((b.total??-1)-(a.total??-1)));
+const awRankDept=p=>DEPTS.map(d=>awDept(d.id,p)).sort((a,b)=>(b.ok-a.ok)||((b.total??-1)-(a.total??-1)));
+const awFind=(type,p)=>(S.awards||[]).find(a=>a.type===type&&a.period===p);
+const awCanSeeAll=u=>['admin','exec','sup','auditor'].includes((u||curU()).role);
+const awCanApprove=u=>['admin','exec'].includes((u||curU()).role);
+const awPct=x=>x==null?'<span class="muted">—</span>':N(Math.round(x*100)+'%');
+
+let awSel={t:'m',p:null};
+VIEWS.awards=()=>{
+  const u=curU(),P=awPeriods(); if(!awSel.p||awType(awSel.p)!==awSel.t) awSel.p=P[awSel.t][awSel.t==='m'&&P.m.length>1?1:0];
+  const p=awSel.p, ext=['board','donor'].includes(u.role), all=awCanSeeAll(u), head=u.role==='head';
+  const ae=awFind('emp',p), ad=awFind('dept',p);
+  const winCard=(a,kind)=>a?`<div class="aw-win"><div class="aw-medal">🏆</div><div><span class="aw-k">${kind==='emp'?'الموظف المثالي':'الإدارة المثالية'} · ${awLabel(p)}</span><b>${kind==='emp'?esc(uName(a.uid)):deptName(a.dept)}</b><span class="aw-s">${kind==='emp'&&a.dept?deptName(a.dept)+' · ':''}${a.score!=null?'النتيجة '+Math.round(a.score*100)+'%':''}${a.note?' · '+esc(a.note):''}</span></div></div>`
+    :`<div class="aw-win empty"><div class="aw-medal">🏅</div><div><span class="aw-k">${kind==='emp'?'الموظف المثالي':'الإدارة المثالية'} · ${awLabel(p)}</span><b class="muted">لم يُعلن بعد</b></div></div>`;
+  const tabs=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end">${[['m','الشهر'],['q','الربع'],['y','السنة']].map(([k,l])=>`<button class="btn ${awSel.t===k?'pri':''}" data-act="aw-t" data-t="${k}">${l}</button>`).join('')}
+    <div class="field"><label for="awP">الفترة</label><select id="awP">${P[awSel.t].map(x=>`<option value="${x}" ${x===p?'selected':''}>${awLabel(x)}</option>`).join('')}</select></div></div>`;
+  const wall=(S.awards||[]).slice().sort((a,b)=>b.at.localeCompare(a.at)).slice(0,8);
+  const wallSec=`<div class="card"><h2>لوحة الشرف <small>آخر التكريمات المعلنة</small></h2><div class="aw-wall">${wall.map(a=>`<div class="aw-chip"><span>${a.type==='emp'?'👤':'🏢'}</span><div><b>${a.type==='emp'?esc(uName(a.uid)):deptName(a.dept)}</b><small>${a.type==='emp'?'الموظف المثالي':'الإدارة المثالية'} · ${awLabel(a.period)}</small></div></div>`).join('')||'<span class="muted">لا تكريمات معلنة بعد.</span>'}</div></div>`;
+  let body='';
+  if(ext){body=''}
+  else if(all||head){
+    const ws=awW('emp'),wd=awW('dept'), emps=awRankEmp(p).filter(r=>all||uDepts(u).includes(r.u.dept)), depts=awRankDept(p);
+    const rankD=depts.findIndex(x=>uDepts(u).includes(x.d))+1;
+    const ecols=Object.keys(ws), dcols=Object.keys(wd);
+    body=`<div class="card"><h2>المرشحون للموظف المثالي <small>${awLabel(p)} · ${all?'كل الإدارات':'إداراتي'} · الحد الأدنى ${N(AW_MIN[awType(p)])} مهام مستحقة</small>${awCanApprove(u)?`<span style="margin-inline-start:auto;display:flex;gap:6px">${u.role==='admin'?'<button class="btn" data-act="aw-weights">الأوزان</button>':''}</span>`:''}</h2>
+     <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الموظف</th>${ecols.map(k=>`<th>${AW_LBL[k]}<span class="sub">${N(ws[k])}%</span></th>`).join('')}<th>النتيجة</th><th></th></tr></thead><tbody>
+     ${emps.slice(0,all?15:30).map((r,i)=>`<tr ${ae&&ae.uid===r.u.id?'style="background:color-mix(in srgb,var(--orange) 12%,transparent)"':''}><td>${r.ok?N(i+1):'—'}</td><td><b>${esc(r.u.name)}</b><span class="sub">${deptName(r.u.dept)} · ${N(r.n)} مهمة</span></td>${ecols.map(k=>`<td>${awPct(r.c[k])}</td>`).join('')}<td><b>${r.total==null?'—':N(Math.round(r.total*100)+'%')}</b>${r.ok?'':'<span class="sub">غير مؤهل</span>'}</td>
+      <td>${awCanApprove(u)&&r.ok&&r.total!=null?(ae&&ae.uid===r.u.id?'<span class="tag">المعلن</span>':`<button class="btn ${i===0?'pri':''}" data-act="aw-pick" data-type="emp" data-id="${r.u.id}">اعتماد وإعلان</button>`):''}</td></tr>`).join('')||`<tr><td colspan="${ecols.length+4}" class="muted">لا بيانات للفترة.</td></tr>`}</tbody></table></div></div>
+    <div class="card"><h2>المرشحات للإدارة المثالية <small>${awLabel(p)}${head?' · ترتيب إدارتك: '+(rankD?N(rankD)+' من '+N(depts.length):'—'):''}</small></h2>
+     <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الإدارة</th>${dcols.map(k=>`<th>${AW_LBL[k]}<span class="sub">${N(wd[k])}%</span></th>`).join('')}<th>النتيجة</th><th></th></tr></thead><tbody>
+     ${depts.filter(r=>all||uDepts(u).includes(r.d)).map(r=>{const i=depts.indexOf(r);return `<tr ${ad&&ad.dept===r.d?'style="background:color-mix(in srgb,var(--orange) 12%,transparent)"':''}><td>${r.ok?N(i+1):'—'}</td><td><b>${deptName(r.d)}</b><span class="sub">${N(r.n)} مهمة</span></td>${dcols.map(k=>`<td>${awPct(r.c[k])}</td>`).join('')}<td><b>${r.total==null?'—':N(Math.round(r.total*100)+'%')}</b>${r.ok?'':'<span class="sub">غير مؤهلة</span>'}</td>
+      <td>${awCanApprove(u)&&r.ok&&r.total!=null?(ad&&ad.dept===r.d?'<span class="tag">المعلنة</span>':`<button class="btn ${i===0?'pri':''}" data-act="aw-pick" data-type="dept" data-id="${r.d}">اعتماد وإعلان</button>`):''}</td></tr>`}).join('')}</tbody></table></div></div>`;
+  } else {
+    const r=awEmp(u,p),ws=awW('emp');
+    body=`<div class="card"><h2>نتيجتي <small>${awLabel(p)} · خاصة بك</small></h2><div class="aw-mine">${Object.keys(ws).map(k=>`<div><span>${AW_LBL[k]} <small class="muted">(${ws[k]}%)</small></span>${r.c[k]==null?'<b class="muted">—</b>':achBar(r.c[k])}</div>`).join('')}</div>
+     <p style="margin:10px 0 0"><b>النتيجة: ${r.total==null?'—':N(Math.round(r.total*100)+'%')}</b> ${r.ok?'':`<span class="muted">· تحتاج ${N(AW_MIN[awType(p)])} مهام مستحقة على الأقل في الفترة لتدخل المنافسة</span>`}</p></div>`;
+  }
+  return `<div class="ph"><div><h1>التكريم<span class="scr">AW-01</span></h1><p>الموظف المثالي والإدارة المثالية للشهر والربع والسنة، بمعادلة شفافة من الأداء والالتزام التشغيلي، تعتمدها الإدارة التنفيذية</p></div>${tabs}</div>
+   <div class="grid g2">${winCard(ae,'emp')}${winCard(ad,'dept')}</div>${body}${wallSec}
+   ${ext?'':`<p class="note">المعادلة: ${Object.entries(awW('emp')).map(([k,v])=>AW_LBL[k]+' '+v+'%').join('، ')} للموظف؛ و${Object.entries(awW('dept')).map(([k,v])=>AW_LBL[k]+' '+v+'%').join('، ')} للإدارة. المكوّن الذي لا تتوفر بياناته لا يُحتسب وتُوزّع أوزانه على البقية. الإنجاز في الموعد من المهام المستحقة في الفترة، وجودة الشواهد من قبولها من أول مرة وإرفاقها، والحضور من سجل الدخول بعد استبعاد العطل والإجازات.</p>`}`;
+};
+function awPickModal(type,id){const p=awSel.p,r=type==='emp'?awEmp(uById(id),p):awDept(id,p),prev=awFind(type,p);
+  modal(`<header><h3>اعتماد ${type==='emp'?'الموظف المثالي':'الإدارة المثالية'} · ${awLabel(p)}</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body"><p style="margin:0 0 8px"><b>${type==='emp'?esc(uName(id)):deptName(id)}</b> · النتيجة ${r.total==null?'—':Math.round(r.total*100)+'%'}</p>
+   ${prev?`<p class="note" style="margin:0 0 8px">سيحل محل الإعلان السابق: ${type==='emp'?esc(uName(prev.uid)):deptName(prev.dept)}.</p>`:''}
+   <div class="field"><label for="awNote">كلمة التكريم (تظهر للجميع)</label><textarea id="awNote" rows="2" placeholder="مثال: لالتزامه بإنجاز مهامه في موعدها وجودة شواهده"></textarea></div></div>
+  <footer><button class="btn pri" data-act="aw-save" data-type="${type}" data-id="${id}">اعتماد وإعلان</button><button class="btn" data-act="close">إلغاء</button></footer>`)}
+function awWeightsModal(){const we=awW('emp'),wd=awW('dept');
+  modal(`<header><h3>أوزان معادلة التكريم</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body"><h4 style="margin:0 0 6px">الموظف</h4><div class="grid g3">${Object.keys(AW_EMP_W).map(k=>`<div class="field"><label>${AW_LBL[k]}</label><input type="number" min="0" max="100" data-aw="emp" data-k="${k}" value="${we[k]}"></div>`).join('')}</div>
+   <h4 style="margin:12px 0 6px">الإدارة</h4><div class="grid g3">${Object.keys(AW_DEPT_W).map(k=>`<div class="field"><label>${AW_LBL[k]}</label><input type="number" min="0" max="100" data-aw="dept" data-k="${k}" value="${wd[k]}"></div>`).join('')}</div>
+   <p class="muted" style="font-size:12px">لا يلزم أن يكون المجموع 100: تُطبَّع الأوزان تلقائيًا.</p></div>
+  <footer><button class="btn pri" data-act="aw-weights-save">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`)}
+document.addEventListener('change',ev=>{if(ev.target.id==='awP'){awSel.p=ev.target.value;render(true)}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act; if(!/^aw-/.test(a)) return; ev.preventDefault();
+  switch(a){
+   case 'aw-t': awSel={t:t.dataset.t,p:null}; render(true); break;
+   case 'aw-pick': if(awCanApprove()) awPickModal(t.dataset.type,t.dataset.id); break;
+   case 'aw-save': {if(!awCanApprove()) return; const type=t.dataset.type,id=t.dataset.id,p=awSel.p,r=type==='emp'?awEmp(uById(id),p):awDept(id,p),note=document.getElementById('awNote').value.trim();
+     if(!Array.isArray(S.awards)) S.awards=[]; S.awards=S.awards.filter(x=>!(x.type===type&&x.period===p));
+     const nid='AW'+(Math.max(0,...S.awards.map(x=>+(/^AW(\d+)$/.exec(x.id)||[])[1]||0),(S.awSeq||0))+1);
+     const rec={id:nid,type,period:p,score:r.total,c:r.c,note,by:S.uid,at:new Date().toISOString()}; if(type==='emp'){rec.uid=id;rec.dept=(uById(id)||{}).dept}else rec.dept=id;
+     S.awards.push(rec); const who=type==='emp'?uName(id):deptName(id), what=(type==='emp'?'الموظف المثالي':'الإدارة المثالية')+' · '+awLabel(p);
+     if(type==='emp'){notify('u:'+id,`مبارك! اختِرت ${what}. ${note}`,{hash:'awards'}); if(rec.dept) notify('dept:'+rec.dept,`${who}: ${what}`,{hash:'awards'})} else notify('dept:'+id,`مبارك! إدارتك ${what}. ${note}`,{hash:'awards'});
+     notify('exec',`أُعلن ${what}: ${who}`,{hash:'awards'}); notify('sup',`أُعلن ${what}: ${who}`,{hash:'awards'});
+     log('إعلان تكريم',what,who); save(); closeModal(); render(true); chime('done'); toast(`أُعلن ${what}: ${esc(who)}`); break;}
+   case 'aw-weights': if(curU().role==='admin') awWeightsModal(); break;
+   case 'aw-weights-save': {if(curU().role!=='admin') return; const w={emp:{},dept:{}}; document.querySelectorAll('[data-aw]').forEach(i=>{w[i.dataset.aw][i.dataset.k]=Math.max(0,Math.min(100,+i.value||0))}); S.settings.award=w; save(); closeModal(); render(true); toast('حُفظت الأوزان.'); break;}
+  }
+});
+// شريط التكريم في «يومي» ولوحة المؤشرات للجميع: آخر موظف وإدارة مثاليين معلنين
+function awBanner(){const l=(S.awards||[]).slice().sort((a,b)=>b.at.localeCompare(a.at)); const e=l.find(a=>a.type==='emp'),d=l.find(a=>a.type==='dept'); if(!e&&!d) return '';
+  return `<a class="aw-banner" href="#awards"><span>🏆</span>${e?`<span><b>${esc(uName(e.uid))}</b> الموظف المثالي · ${awLabel(e.period)}</span>`:''}${d?`<span><b>${deptName(d.dept)}</b> الإدارة المثالية · ${awLabel(d.period)}</span>`:''}</a>`}
+{const _md=VIEWS.myday; VIEWS.myday=()=>awBanner()+_md();}
+{const _db=VIEWS.dash; VIEWS.dash=()=>{const h=_db(),b=awBanner(); if(!b) return h; const i=h.indexOf('<div class="grid g4">'); return i<0?b+h:h.slice(0,i)+b+h.slice(i)}}
+// بيانات توضيحية: إعلان الشهر الماضي في النسخة التجريبية
+{const _sd=seedDemoKpis; seedDemoKpis=function(){const r=_sd(); try{if(DEMO_MODE&&!(S.awards||[]).length){const p=awPeriods().m[1]||awPeriods().m[0],e=awRankEmp(p).find(x=>x.ok&&x.total!=null),d=awRankDept(p).find(x=>x.ok&&x.total!=null),ex=(S.users.find(u=>u.role==='exec')||{}).id;S.awards=[];
+  if(e)S.awards.push({id:'AW1',type:'emp',period:p,uid:e.u.id,dept:e.u.dept,score:e.total,c:e.c,note:'لالتزامه بإنجاز مهامه في موعدها وجودة شواهده',by:ex,at:new Date().toISOString()});
+  if(d)S.awards.push({id:'AW2',type:'dept',period:p,dept:d.d,score:d.total,c:d.c,note:'لأعلى التزام تشغيلي بين الإدارات',by:ex,at:new Date().toISOString()})}}catch(e){} return r}}
+// القوائم
+{const add=(arr,before)=>{if(!arr||arr.some(x=>x[0]==='awards'))return;const i=before?arr.findIndex(x=>x[0]===before):-1;arr.splice(i>=0?i:arr.length,0,['awards','التكريم','AW-01'])};
+ ['exec','admin','sup','aud','dept','member'].forEach(k=>add(NAV[k],'training'));
+ const _ni4=navItems; navItems=function(){const l=_ni4(); if(S.role==='stk'&&!l.some(x=>x[0]==='awards')){const i=l.findIndex(x=>x[0]==='training');l.splice(i>=0?i:l.length,0,['awards','التكريم','AW-01'])} return l}}
+{const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
+ add('award.view','عرض نتائج التكريم ومعادلته','YYYPP--Y','مسؤول الإدارة: إداراته · الموظف: نتيجته · المجلس والمانحون: المعلن فقط');
+ add('award.approve','اعتماد الموظف المثالي والإدارة المثالية وإعلانهما','YY------');}
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
