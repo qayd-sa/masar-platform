@@ -118,7 +118,7 @@ await call('save', 'finh@org.sa', { ops: [up('tasks', [{ id: 'T51', rk: 'R1@2026
 ok(st().tasks.filter(t => t.rk === 'R1@2026-12-01').length === 1, 'recurring task generated twice is stored once');
 
 // الأدوار الخارجية
-r = await call('save', 'board@org.sa', { ops: [up('decisions', [{ id: 'BD1', by: 'u_b1', text: 'قرار' }], { new: ['BD1'] }), up('tasks', [{ id: 'T60', src: 'board', dept: 'fin', asg: 'u_fin_1', status: 'open' }, { ...st().tasks[0], status: 'open' }], { new: ['T60'] })] });
+r = await call('save', 'board@org.sa', { ops: [up('decisions', [{ id: 'BD1', by: 'u_b1', text: 'قرار', status: 'pending_exec', emps: [] }], { new: ['BD1'] }), up('tasks', [{ id: 'T60', src: 'board', dept: 'fin', asg: 'u_fin_1', status: 'open' }, { ...st().tasks[0], status: 'open' }], { new: ['T60'] })] });
 ok(st().decisions.length === 1 && st().tasks.some(t => t.id === 'T60') && st().tasks[0].status === 'done', 'board issues decisions and their tasks only');
 r = await call('save', 'donor@org.sa', { ops: [up('surveys', [{ id: 'SV1', by: 'u_d1', a: [5] }, { id: 'SV2', by: 'u_d2', a: [1] }], { new: ['SV1', 'SV2'] }), up('tasks', [{ ...st().tasks[0], status: 'open' }])] });
 ok(st().surveys.length === 1 && st().surveys[0].id === 'SV1' && st().tasks[0].status === 'done', 'donor writes own surveys only');
@@ -224,5 +224,37 @@ r = await call('state', 'finh@org.sa', {}); ok(r.j.data.planner.length === 1 && 
 r = await call('state', 'boss@org.sa', {}); ok(!r.j.data.planner.some(x => x.id === 'u_fin_1'), 'admin does not read personal planners');
 r = await call('save', 'sara@org.sa', { ops: [{ k: 'planner', up: [{ id: 'u_fin_1', items: [{ id: 'p2', x: 'جهاز آخر' }] }], del: [], new: ['u_fin_1'] }] });
 ok(st().planner.filter(x => x.id === 'u_fin_1').length === 1 && st().planner.find(x => x.id === 'u_fin_1').items[0].id === 'p2', 'second device updates the same record (no duplicate id)');
+
+// قرارات المجلس: المجلس يصدر بلا إسناد، والتنفيذية تُسند دون تغيير النص
+r = await call('save', 'board@org.sa', { ops: [up('decisions', [{ id: 'BD7', by: 'u_b1', text: 'قرار مباشر', status: 'assigned', emps: ['u_fin_1'] }], { new: ['BD7'] })] });
+ok(!st().decisions.some(d => d.text === 'قرار مباشر'), 'board cannot assign employees directly');
+r = await call('save', 'board@org.sa', { ops: [up('decisions', [{ id: 'BD7', by: 'u_b1', text: 'قرار للتنفيذية', status: 'pending_exec', emps: [], at: '2026-12-01', act: 'A1' }], { new: ['BD7'] })] });
+const bd = st().decisions.find(d => d.text === 'قرار للتنفيذية'); ok(bd && bd.status === 'pending_exec', 'board issues a pending decision');
+r = await call('save', 'exec@org.sa', { ops: [up('decisions', [{ ...bd, text: 'نص معدل', status: 'assigned', emps: ['u_fin_1'] }])] });
+ok(st().decisions.find(d => d.id === bd.id).text === 'قرار للتنفيذية', 'exec cannot change the board text');
+r = await call('save', 'exec@org.sa', { ops: [up('decisions', [{ ...bd, status: 'assigned', emps: ['u_fin_1'], due: '2026-12-30', assignedBy: 'u_exec1' }])] });
+ok(st().decisions.find(d => d.id === bd.id).status === 'assigned', 'exec assigns and schedules the decision');
+r = await call('save', 'board@org.sa', { ops: [up('decisions', [{ ...st().decisions.find(d => d.id === bd.id), status: 'pending_exec', emps: [] }])] });
+ok(st().decisions.find(d => d.id === bd.id).status === 'assigned', 'board cannot undo an assigned decision');
+// الدعم الفني: الطلب لصاحبه وفريق الدعم
+const tk = (id, by, extra = {}) => ({ id, by, at: now, up: now, type: 'change', prio: 'normal', title: 'طلب ' + id, desc: 'تفاصيل', status: 'new', thread: [], ...extra });
+r = await call('save', 'sara@org.sa', { ops: [up('tickets', [tk('TK1', 'u_fin_1'), tk('TK2', 'u_fin_h')], { new: ['TK1', 'TK2'] })] });
+ok(st().tickets.length === 1 && st().tickets[0].by === 'u_fin_1', 'member files only own tickets');
+r = await call('save', 'finh@org.sa', { ops: [up('tickets', [tk('TK2', 'u_fin_h')], { new: ['TK2'] })] });
+r = await call('state', 'sara@org.sa', {}); ok(r.j.data.tickets.length === 1 && r.j.data.tickets[0].by === 'u_fin_1', 'member reads only own tickets');
+r = await call('state', 'boss@org.sa', {}); ok(r.j.data.tickets.length === 2, 'admin (support) reads all tickets');
+r = await call('save', 'sara@org.sa', { ops: [up('tickets', [{ ...st().tickets[0], status: 'done' }])] });
+ok(st().tickets[0].status === 'new', 'owner cannot close the ticket');
+r = await call('save', 'sara@org.sa', { ops: [up('tickets', [{ ...st().tickets[0], thread: [{ by: 'u_fin_1', at: now, t: 'إضافة' }] }])] });
+ok(st().tickets[0].thread.length === 1, 'owner adds a message');
+r = await call('save', 'sara@org.sa', { ops: [up('tickets', [{ ...st().tickets[0], thread: [...st().tickets[0].thread, { by: 'u_admin', at: now, t: 'منتحل' }] }])] });
+ok(st().tickets[0].thread.length === 1, 'owner cannot write a message as support');
+r = await call('save', 'exec@org.sa', { ops: [up('tickets', [{ ...st().tickets[0], status: 'done' }])] });
+ok(st().tickets[0].status === 'new', 'non-support cannot handle tickets');
+{ const d6 = st(); d6.settings = { ...d6.settings, support: ['u_exec1'] }; await call('importState', 'boss@org.sa', { data: d6, force: true }); }
+r = await call('save', 'exec@org.sa', { ops: [up('tickets', [{ ...st().tickets[0], status: 'done', thread: [...st().tickets[0].thread, { by: 'u_exec1', at: now, t: 'تم', st: 'done' }] }])] });
+ok(st().tickets[0].status === 'done', 'support team member handles tickets');
+r = await call('save', 'sara@org.sa', { ops: [up('tickets', [{ ...st().tickets[0], status: 'review' }])] });
+ok(st().tickets[0].status === 'review', 'owner can reopen a closed ticket');
 
 console.log(`worker-ms: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
