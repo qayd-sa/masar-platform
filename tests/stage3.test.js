@@ -11,8 +11,8 @@ const { chromium } = require('playwright');
     S.kpis.forEach((k, i) => { k.target = t[i]; k.agg = a[i]; k.tq = [null, null, null, null]; if (t[i] != null) S.kpiVals.push({ id: 'KVd' + i, kpi: k.id, period: '2026-Q3', value: v[i], files: [], by: 'x', at: new Date().toISOString(), status: 'approved', ver: 1 }); }); save(); });
   for (const r of ['admin', 'exec', 'sup', 'head', 'member', 'auditor', 'board', 'donor']) {
     await as(await roleUser(r)); await E(() => { location.hash = ''; }); await p.waitForTimeout(100);
-    ok(await E(() => route() === 'dash'), r + ' lands on the dashboard');
-    const h = await E(() => document.querySelector('#view h1').textContent); ok(/لوحة المؤشرات|لوحتي/.test(h), r + ' dashboard renders: ' + h);
+    ok(await E(r => route() === (['head', 'member'].includes(r) ? 'myday' : 'dash'), r), r + ' lands on the dashboard (My Day for staff)');
+    const h = await E(() => document.querySelector('#view h1').textContent); ok(/لوحة المؤشرات|لوحتي|الخير|بالإنجاز/.test(h), r + ' dashboard renders: ' + h);
   }
   // الحساب
   const m = await E(() => { const D = dashModel({ p: 'all', dept: 'all' }); return { idx: D.idx, n: D.kp.length, ok: D.cnt.ontrack, late: D.cnt.late, nodef: D.cnt.nodef }; });
