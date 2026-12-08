@@ -124,7 +124,9 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'budgets', 'fin'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'budgets', 'fin'];
+// بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
+const PERSONAL = ['planner'];
 const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
 let stCache = { etag: null, data: null };
 async function loadState(env) {
@@ -166,16 +168,17 @@ const WRITE = {
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
   head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'notifs', 'audit', 'nextId', 'tId', 'qId'],
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
   board: ['decisions', 'tasks', 'notifs', 'audit', 'nextId', 'tId', 'dId'],
   donor: ['surveys', 'notifs', 'audit', 'nextId'],
-  auditor: ['tasks', 'ev', 'kpiVals', 'notifs', 'audit'],
+  auditor: ['tasks', 'ev', 'kpiVals', 'notifs', 'audit', ...PERSONAL],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
 const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin'] };
 function readView(me, data) {
   const out = {}; const hide = HIDE[me.role] || [];
   for (const k of KEYS) if (data && data[k] !== undefined && !hide.includes(k)) out[k] = data[k];
+  for (const k of PERSONAL) if (Array.isArray(out[k])) out[k] = out[k].filter(x => x && x.id === me.uid);
   if (hide.length && Array.isArray(out.users))
     out.users = out.users.map(u => u && u.id === me.uid ? u : { id: u.id, name: u.name, title: u.title, role: u.role, dept: u.dept, depts: u.depts, manager: u.manager, active: u.active });
   return out;
@@ -197,6 +200,7 @@ const slaH = data => { const h = +(data && data.settings && data.settings.slaHou
 const evOverdue = (e, data) => !!e.esc || (Date.now() - Date.parse(e.at)) / 36e5 >= slaH(data);
 const evDept = (e, data) => ((data && data.acts) || []).find(a => a && a.id === e.act)?.dept;
 function canItem(me, users, k, old, it, data) {
+  if (PERSONAL.includes(k)) return (!old || old.id === me.uid) && (!it || it.id === me.uid);
   const r = me.role; if (r === 'admin') return true;
   const create = !old, del = !it;
   if (del) return ['exec'].includes(r) && !['decisions', 'surveys', 'budgets', 'fin'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
@@ -316,7 +320,7 @@ function applyOps(me, data, ops) {
         let i = arr.findIndex(x => x && x.id === it.id);
         const isNew = (op.new || []).includes(it.id);
         if (isNew && duplicate(k, arr, it)) continue;
-        if (isNew && i >= 0) { const nid = freshId(out, k, it.id); idMap[it.id] = nid; it = { ...it, id: nid }; i = -1; }
+        if (isNew && i >= 0 && !PERSONAL.includes(k)) { const nid = freshId(out, k, it.id); idMap[it.id] = nid; it = { ...it, id: nid }; i = -1; }
         const old = i >= 0 ? arr[i] : null;
         if (canItem(me, users, k, old, it, out)) { if (old) arr[i] = it; else arr.push(it); } else ignored.push(k + ':' + it.id);
       }
@@ -570,7 +574,7 @@ async function escalate(env) {
 }
 
 export default {
-  _test: { applyOps, readView, canItem, WRITE, escalate },
+  _test: { applyOps, readView, canItem, WRITE, escalate, KEYS },
   async scheduled(event, env, ctx) { ctx.waitUntil(escalate(env)); },
   async fetch(req, env, ctx) {
     const h = cors(env, req); const url = new URL(req.url);

@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path');
   for (const r of roles) {
     await p.evaluate(r => setUser(S.users.find(u => u.role === r).id), r);
     const keys = await p.evaluate(() => navItems().filter(x => x[0]).map(x => x[0]));
-    ok(keys[0] === 'dash' || ['board', 'donor'].includes(r), r + ' starts at the dashboard');
+    ok(keys[0] === (['head', 'member'].includes(r) ? 'myday' : 'dash') || ['board', 'donor'].includes(r), r + ' starts at the dashboard (My Day for staff)');
     for (const k of keys) {
       await p.evaluate(k => { location.hash = k }, k); await p.waitForTimeout(120); pages++;
       const t = await p.evaluate(() => ({ route: location.hash.slice(1), txt: document.getElementById('view').innerText }));
