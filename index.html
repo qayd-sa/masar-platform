@@ -308,6 +308,74 @@ details.card>summary{list-style:none}
  @page{size:A4;margin:12mm}
 }
 @media (max-width:560px){.list .it{flex-wrap:wrap}}
+/* يومي ومخطط الأسبوع */
+.md-hero{position:relative;overflow:hidden;border-radius:18px;color:#fff;padding:22px 26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px 26px;align-items:stretch;
+  background:radial-gradient(700px 400px at 90% -20%,rgba(1,183,203,.38),transparent 60%),radial-gradient(500px 380px at 0% 120%,rgba(148,55,147,.25),transparent 60%),linear-gradient(140deg,#025d7b 0%,#014a62 48%,#013546 100%);box-shadow:0 14px 30px -18px rgba(1,53,70,.6)}
+.md-hero::after{content:"";position:absolute;inset:0;opacity:.06;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.4'%3E%3Crect x='35' y='35' width='50' height='50'/%3E%3Crect x='35' y='35' width='50' height='50' transform='rotate(45 60 60)'/%3E%3Ccircle cx='60' cy='60' r='12'/%3E%3C/g%3E%3C/svg%3E")}
+.md-h1{display:flex;flex-direction:column;justify-content:space-between;gap:14px;position:relative;z-index:1}
+.md-g1{font-size:clamp(20px,2.6vw,30px);font-weight:800;line-height:1.25;margin:0}
+.md-g2{font-size:14px;opacity:.75;margin-top:4px}
+.md-clock{display:flex;align-items:center;gap:18px}
+.md-time-big{font-size:clamp(40px,5vw,62px);font-weight:700;line-height:.9;letter-spacing:.5px}
+.md-time-big small{font-size:18px;font-weight:400;opacity:.7;margin-inline-start:4px}
+.md-dates{display:flex;flex-direction:column;gap:2px;padding-inline-end:16px;border-inline-end:2px solid rgba(255,255,255,.16)}
+.md-dates b{color:#5fe3f0;font-size:17px}.md-dates span{font-size:14px;font-weight:700}.md-dates small{font-size:12px;opacity:.7}
+.md-quote{position:relative;z-index:1;background:linear-gradient(125deg,#01b7cb 0%,#0198b8 45%,#027c9f 100%);border-radius:14px;padding:16px 20px;display:flex;flex-direction:column;gap:8px}
+.md-quote p{margin:0;font-size:clamp(17px,2vw,24px);font-weight:800;line-height:1.45;text-wrap:balance}
+.md-chip{align-self:flex-start;background:rgba(255,255,255,.95);color:#027c9f;font-weight:800;font-size:12px;padding:3px 12px;border-radius:30px}
+.md-qf{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;opacity:.9}
+.md-qb{width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;cursor:pointer;font-size:18px;line-height:1}
+.md-set{position:absolute;top:10px;left:10px;z-index:2;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.md-card{display:flex;flex-direction:column}
+.md-card h2{justify-content:flex-start}.md-card h2 small{margin-inline-end:auto}
+.md-ic{width:28px;height:28px;border-radius:9px;display:inline-grid;place-items:center;color:#fff;font-size:14px;flex:none}
+.md-list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.md-it{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:40px}
+.md-it .tx{flex:1;line-height:1.45;min-width:0}
+.md-it.done .tx{text-decoration:line-through;opacity:.55}
+.md-it.past{opacity:.5}.md-it.now{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 14%,var(--surface))}.md-it.next{border-style:dashed;border-color:var(--orange)}
+.md-chk{width:24px;height:24px;border-radius:7px;border:2px solid var(--idle);background:transparent;cursor:pointer;flex:none;color:#fff;font-weight:800;line-height:1}
+.md-it.done .md-chk{background:var(--pink);border-color:var(--pink)}
+.md-x{border:none;background:none;cursor:pointer;color:var(--muted);font-size:15px;opacity:.55;padding:0 2px}.md-x:hover,.md-x:focus-visible{opacity:1}
+.md-dot{width:9px;height:9px;border-radius:50%;flex:none}
+.md-time{font-size:12.5px;font-weight:700;color:var(--orange);min-width:62px;white-space:nowrap}
+.md-badge{font-size:11px;font-weight:700;background:var(--orange);color:#fff;border-radius:20px;padding:1px 9px;white-space:nowrap}.md-badge.soft{background:color-mix(in srgb,var(--orange) 30%,transparent);color:var(--fg)}
+.md-empty{color:var(--muted);text-align:center;padding:18px 0;font-size:13px}
+.md-prog{height:8px;border-radius:8px;background:var(--soft);overflow:hidden;margin:-4px 0 10px}.md-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),#f58bb8);border-radius:8px}
+.md-next{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(120deg,rgba(148,55,147,.85),rgba(148,55,147,.55));color:#fff;border-radius:12px;padding:8px 14px;margin-bottom:10px}
+.md-next div{display:flex;flex-direction:column}.md-next .muted{color:rgba(255,255,255,.8)!important}.md-next b{font-size:20px}.md-cd{font-size:24px;font-weight:700}
+.md-pl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.md-pl div{background:var(--surface-2);border-radius:10px;padding:5px;text-align:center;display:flex;flex-direction:column}
+.md-pl span{font-size:11.5px;color:var(--muted)}.md-pl b{font-size:15px}.md-pl .on{background:#943793;color:#fff}.md-pl .on span{color:#fff}.md-pl .past{opacity:.45}
+.md-notes{width:100%;flex:1;min-height:130px;resize:vertical;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px;line-height:1.7}
+.md-tm{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.md-ring{position:relative;width:128px;height:128px;flex:none}.md-ring svg{width:100%;height:100%}
+.md-ring>div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.md-ring b{font-size:26px}.md-ring span{font-size:11px;color:var(--muted)}
+.md-tmc{flex:1;display:flex;flex-direction:column;gap:8px;min-width:160px}.md-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:4px}.md-modes .btn{padding:6px 2px;font-size:11.5px}
+.md-links{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.md-links a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 4px;font-size:12px;font-weight:700;text-align:center}
+.md-links a span{width:34px;height:34px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:15px}
+.md-links a:hover{border-color:var(--brand)}
+.md-led{display:grid;grid-template-columns:140px minmax(0,1fr);gap:6px}
+.md-led input{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.md-wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:10px}
+.md-wk div{background:var(--surface-2);border-radius:10px;padding:8px;text-align:center;display:flex;flex-direction:column}.md-wk b{font-size:22px}.md-wk span{font-size:11.5px;color:var(--muted)}
+.md-week{grid-column:span 2}
+@media(max-width:700px){.md-hero{grid-template-columns:minmax(0,1fr);padding:18px}.md-week{grid-column:auto}}
+.pl-week{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px}
+.pl-col{background:var(--surface);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:300px;transition:border-color .15s}
+.pl-col.today{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent)}
+.pl-col.wkend{background:var(--surface-2)}.pl-col.over,.pl-tray.over{border-color:var(--cyan);background:color-mix(in srgb,var(--cyan) 8%,var(--surface))}
+.pl-dh{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line)}.pl-dh b{font-size:13px}.pl-dh span{font-size:11.5px;color:var(--muted);margin-inline-end:auto}
+.pl-col.today .pl-dh{background:var(--brand);color:#fff;border-radius:11px 11px 0 0}.pl-col.today .pl-dh span{color:#fff;opacity:.85}
+.pl-add{border:1px solid var(--line);background:var(--surface);border-radius:7px;width:24px;height:24px;cursor:pointer;line-height:1;font-weight:800;color:var(--fg)}
+.pl-body{padding:8px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pl-empty{font-size:11.5px;color:var(--muted);text-align:center;margin:auto 0;padding:20px 0;border:1.5px dashed var(--line);border-radius:10px}
+.pl-c{border:1px solid var(--line);border-inline-start:4px solid var(--pc);background:var(--surface);border-radius:9px;padding:6px 8px;display:flex;flex-direction:column;gap:2px;cursor:grab;font-size:12.5px}
+.pl-c.drag{opacity:.45}.pl-c.done .pl-x{text-decoration:line-through;opacity:.55}.pl-c.due{border-style:dashed;border-inline-start-style:solid}.pl-c.late{background:color-mix(in srgb,var(--over) 7%,var(--surface))}
+.pl-t{font-size:11px;font-weight:700;color:var(--pc)}.pl-x{font-weight:700;line-height:1.4}.pl-k{font-size:10.5px;color:var(--muted)}
+.pl-tray{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;border:1.5px dashed transparent;border-radius:10px;padding:2px}.pl-tray .pl-c{width:230px}
 /* شريط النسخة التجريبية */
 .demo-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);color:var(--fg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px}
 .demo-bar b{background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
@@ -3509,6 +3577,315 @@ function demoBar(){ if(!DEMO_MODE||document.getElementById('demoBar')) return;
   const d=document.createElement('div'); d.id='demoBar'; d.className='demo-bar'; d.setAttribute('role','note');
   d.innerHTML=`<b>نسخة تجريبية</b><span>بيانات توضيحية لا تُحفظ إلا في متصفحك. بدّل المستخدم من قائمة «الدخول باسم» أعلى الصفحة لتجربة كل دور.</span><a href="./">العودة للصفحة الرئيسية</a>`;
   const m=document.querySelector('.main'); if(m) m.prepend(d); }
+
+/* ============ المرحلة 6: «يومي» ومخطط الأسبوع والمهام المجدولة والتنبيه الصوتي ============ */
+// بيانات شخصية لكل مستخدم في S.planner: سجل واحد معرّفه هو معرّف المستخدم، ولا يرى أحد إلا سجله (الخادم يصفّي القراءة والكتابة)
+if(!FB_KEYS.includes('planner')) FB_KEYS.push('planner');
+const PL_LINKS=[{n:'البريد',u:'https://outlook.office.com/mail/'},{n:'Teams',u:'https://teams.microsoft.com/'},{n:'ملفات SharePoint',u:'https://alejabiah.sharepoint.com/sites/masar'},{n:'التقويم',u:'https://outlook.office.com/calendar/'},{n:'المركز الوطني',u:'https://ncnp.gov.sa'}];
+const PL_DAYS=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const PL_TYPES={task:'مهمة',meet:'اجتماع',rem:'تذكير'};
+const PL_TCOL={task:'var(--pink)',meet:'var(--orange)',rem:'var(--cyan)',plat:'var(--brand)'};
+const plUid=()=>(curU()||{}).id;
+function plRec(uid){uid=uid||plUid();const l=Array.isArray(S.planner)?S.planner:[];return l.find(p=>p&&p.id===uid)||null}
+function plGet(uid){const r=plRec(uid);return Object.assign({items:[],notes:{},links:PL_LINKS.map(x=>({...x})),sched:{},prefs:{sound:true,fmt:'12',city:'الرياض'},focus:{}},r||{},{id:uid||plUid()})}
+const plPrefs=()=>Object.assign({sound:true,fmt:'12',city:'الرياض'},(plRec()||{}).prefs||{});
+// كل تعديل يمر من هنا: ينشئ السجل عند أول استخدام، ويقلّم القديم، ثم يحفظ
+function plEdit(fn,noRender){
+  if(!Array.isArray(S.planner)) S.planner=[];
+  let r=S.planner.find(p=>p&&p.id===plUid());
+  if(!r){r=plGet();S.planner.push(r)}
+  fn(r); const cut=addD(TODAY_S,-60);
+  r.items=(r.items||[]).filter(i=>!i.done||!i.d||i.d>=cut).slice(-400);
+  Object.keys(r.notes||{}).forEach(k=>{if(k<cut||!String(r.notes[k]).trim())delete r.notes[k]});
+  Object.keys(r.focus||{}).forEach(k=>{if(k<cut)delete r.focus[k]});
+  Object.keys(r.sched||{}).forEach(k=>{const t=S.tasks.find(x=>x.id===k);if(!t||t.status!=='open')delete r.sched[k]});
+  r.up=new Date().toISOString(); save(); if(!noRender) render(true);
+}
+const PL_ICO={mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',video:'<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'};
+const plIco=u=>{u=String(u||'');const k=/calendar/i.test(u)?'cal':/outlook|mail/i.test(u)?'mail':/teams|zoom|meet/i.test(u)?'video':/sharepoint|drive|onedrive|dropbox/i.test(u)?'folder':'globe';return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PL_ICO[k]}</svg>`};
+const plId=()=>'pi'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const plHM=(t,withP=true)=>{if(!t)return '';const [h,m]=t.split(':').map(Number);if(plPrefs().fmt==='24')return t;return (h%12||12)+':'+String(m).padStart(2,'0')+(withP?(h<12?' ص':' م'):'')};
+const plMin=t=>{if(!t)return null;const [h,m]=t.split(':').map(Number);return h*60+m};
+const plNowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const plWeekStart=off=>addD(isoD(weekStart(CUR_WEEK)),7*(off||0));
+const myOpenTasks=()=>{const u=plUid();return S.tasks.filter(t=>t.status==='open'&&[t.asg,...(t.collab||[])].includes(u))};
+
+/* --- الصوت: نغمة خافتة بصدى قصير، تُفعّل بعد أول نقرة (قيود المتصفح) --- */
+const SND={ctx:null,lastN:null,lastUid:null};
+function sndCtx(){try{if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C()}if(SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{});return SND.ctx}catch(e){return null}}
+document.addEventListener('pointerdown',()=>{if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume().catch(()=>{})},{passive:true});
+function chime(kind,force){
+  if(!force&&plPrefs().sound===false) return; const a=sndCtx(); if(!a) return;
+  try{const t0=a.currentTime+.02,out=a.createGain(),lp=a.createBiquadFilter(),dl=a.createDelay(),fb=a.createGain();
+    out.gain.value=.085; lp.type='lowpass'; lp.frequency.value=2200; dl.delayTime.value=.23; fb.gain.value=.36;
+    dl.connect(fb); fb.connect(dl); lp.connect(out); lp.connect(dl); dl.connect(out); out.connect(a.destination);
+    const notes=kind==='rem'?[659.25,987.77]:kind==='done'?[523.25,659.25,783.99]:[783.99,1174.66];
+    notes.forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=t0+i*.17;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.025);g.gain.exponentialRampToValueAtTime(.0008,t+1.1);o.connect(g);g.connect(lp);o.start(t);o.stop(t+1.2)});
+    setTimeout(()=>{try{out.disconnect()}catch(e){}},4000);
+  }catch(e){}
+}
+// صوت عند وصول إشعار جديد للمستخدم الحالي
+{const _rc=renderChrome; renderChrome=function(view){_rc(view); try{const n=myNotifs().filter(x=>!isRead(x)).length,u=plUid();
+  if(SND.lastUid===u&&SND.lastN!=null&&n>SND.lastN) chime('notif'); SND.lastN=n; SND.lastUid=u}catch(e){}}}
+
+/* --- مواقيت الصلاة (طريقة أم القرى) --- */
+const PL_CITIES={'الرياض':[24.7136,46.6753],'مكة المكرمة':[21.3891,39.8579],'المدينة المنورة':[24.5247,39.5692],'جدة':[21.4858,39.1925],'الدمام':[26.4207,50.0888],'الخبر':[26.2172,50.1971],'الأحساء':[25.383,49.586],'بريدة':[26.326,43.975],'عنيزة':[26.0843,43.9935],'الطائف':[21.2703,40.4158],'أبها':[18.2164,42.5053],'خميس مشيط':[18.3,42.7333],'تبوك':[28.3838,36.555],'حائل':[27.5114,41.7208],'جازان':[16.8892,42.5511],'نجران':[17.4924,44.1277],'الباحة':[20.0129,41.4677],'سكاكا':[29.9697,40.2064],'عرعر':[30.9753,41.0381],'ينبع':[24.0895,38.0618],'الجبيل':[27.0046,49.646],'حفر الباطن':[28.4328,45.9708]};
+function plPrayer(date,lat,lng){
+  const R=Math.PI/180,sin=d=>Math.sin(d*R),cos=d=>Math.cos(d*R),tan=d=>Math.tan(d*R),asin=x=>Math.asin(x)/R,acos=x=>Math.acos(Math.max(-1,Math.min(1,x)))/R,atan2=(y,x)=>Math.atan2(y,x)/R,acot=x=>Math.atan(1/x)/R,fix=(a,b)=>{a=a-b*Math.floor(a/b);return a<0?a+b:a};
+  let y=date.getFullYear(),mo=date.getMonth()+1;const dd=date.getDate(); if(mo<=2){y--;mo+=12} const A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+  const jd=Math.floor(365.25*(y+4716))+Math.floor(30.6001*(mo+1))+dd+B-1524.5-lng/(15*24);
+  const sun=j=>{const D=j-2451545,g=fix(357.529+.98560028*D,360),q=fix(280.459+.98564736*D,360),L=fix(q+1.915*sin(g)+.02*sin(2*g),360),e=23.439-.00000036*D,RA=fix(atan2(cos(e)*sin(L),cos(L))/15,24);return{decl:asin(sin(e)*sin(L)),eqt:q/15-RA}};
+  const mid=t=>fix(12-sun(jd+t).eqt,24), at=(ang,t,ccw)=>{const dc=sun(jd+t).decl,T=acos((-sin(ang)-sin(dc)*sin(lat))/(cos(dc)*cos(lat)))/15,n=mid(t);return ccw?n-T:n+T};
+  const asr=t=>{const dc=sun(jd+t).decl;return at(-acot(1+tan(Math.abs(lat-dc))),t)};
+  let t={fajr:5,sunrise:6,dhuhr:12,asr:13,maghrib:18};
+  for(let k=0;k<2;k++){const f=h=>h/24;t={fajr:at(18.5,f(t.fajr),true),sunrise:at(.833,f(t.sunrise),true),dhuhr:mid(f(t.dhuhr)),asr:asr(f(t.asr)),maghrib:at(.833,f(t.maghrib))}}
+  const adj=3-lng/15; for(const k in t)t[k]+=adj; t.dhuhr+=1/60;
+  let hm9=false; try{hm9=+new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).formatToParts(date).find(x=>x.type==='month').value===9}catch(e){}
+  t.isha=t.maghrib+(hm9?2:1.5); return t;
+}
+const PL_PN=[['fajr','الفجر'],['sunrise','الشروق'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
+function plPrayerList(){const c=PL_CITIES[plPrefs().city]||PL_CITIES['الرياض'],now=new Date(),t=plPrayer(now,c[0],c[1]);
+  const toD=h=>{const d=new Date(now);d.setHours(0,0,0,0);return new Date(d.getTime()+Math.round(h*60)*60000)};
+  const l=PL_PN.map(([k,n])=>({k,n,d:toD(t[k])})); const next=l.find(p=>p.k!=='sunrise'&&p.d>now);
+  let nd=next&&next.d,nn=next&&next.n; if(!next){const tm=new Date(now.getTime()+864e5),t2=plPrayer(tm,c[0],c[1]),d=new Date(tm);d.setHours(0,0,0,0);nd=new Date(d.getTime()+Math.round(t2.fajr*60)*60000);nn='الفجر'}
+  return {l,next,nd,nn,now}}
+
+/* --- عبارة اليوم --- */
+const PL_Q=[['تفاؤل','تفاءلوا بالخير تجدوه','مأثور'],['قرآن كريم','فَإِنَّ مَعَ الْعُسْرِ يُسْرًا','سورة الشرح'],['إتقان','إن الله يحب إذا عمل أحدكم عملًا أن يتقنه','حديث شريف'],['إيجابية','الإيجابية ليست شعورًا عابرًا… بل سلوكٌ نمارسه كل يوم',''],['عمل الفريق','فريقٌ متعاون = أثرٌ مضاعف',''],['عطاء','أحبُّ الناس إلى الله أنفعهم للناس','حديث شريف'],['إنجاز','كل إنجاز كبير بدأ بخطوة صغيرة… فلنبدأ اليوم',''],['قرآن كريم','وَقُلِ اعْمَلُوا فَسَيَرَى اللَّهُ عَمَلَكُمْ','سورة التوبة'],['ابتسامة','تبسُّمك في وجه أخيك صدقة','حديث شريف'],['أثر','اليوم فرصة جديدة لنترك أثرًا جميلًا',''],['حلول','التحديات تصنع الفرق… والإيجابية تصنع الحلول',''],['مبادرة','لا تنتظر الفرصة… اصنعها',''],['تطوع','التطوع وقتٌ تمنحه… وأثرٌ يبقى',''],['همّة','من جدّ وجد، ومن زرع حصد','مثل عربي'],['تركيز','ركّز على ما تستطيع تغييره… وابدأ به الآن',''],['تعاون','نصنع الأثر حين نعمل معًا بقلبٍ واحد',''],['غدٌ أجمل','إنجاز اليوم هو أساس نجاح الغد','']];
+let plQi=null;
+
+/* --- تجميع يوم المستخدم --- */
+function plDay(day){
+  const r=plGet(),u=plUid(),items=(r.items||[]).filter(i=>i.d===day);
+  const tasks=myOpenTasks(),sch=r.sched||{};
+  const platSched=tasks.filter(t=>sch[t.id]&&sch[t.id].d===day).map(t=>({plat:true,id:t.id,x:t.title,t:sch[t.id].t||'',dur:sch[t.id].dur||60,type:'plat',due:t.due,task:t}));
+  const platDue=tasks.filter(t=>!(sch[t.id]&&sch[t.id].d)&&t.due===day).map(t=>({plat:true,id:t.id,x:t.title,t:'',type:'plat',due:t.due,task:t,dueOnly:true}));
+  return {items,platSched,platDue,all:[...items,...platSched,...platDue]};
+}
+const plSort=(a,b)=>(a.t||'99').localeCompare(b.t||'99')||(a.x||'').localeCompare(b.x||'');
+
+/* --- الواجهة: يومي --- */
+let plTm={total:25*60,left:25*60,run:false,end:0,mode:'25',lbl:'جلسة تركيز'};
+VIEWS.myday=()=>{
+  const u=curU(),r=plGet(),day=TODAY_S,h=new Date().getHours(),D=plDay(day),nm=plNowMin();
+  const greet=h<12?'صباح الخير والإيجابية':h<17?'يومك مليء بالإنجاز':'مساء الخير والإيجابية';
+  const greet2=h<12?'يومٌ جديد… وأثرٌ جميل ننتظره منك':h<17?'استمر… فكل خطوة تقرّبنا من الأثر':'شكرًا لعطائك اليوم';
+  if(plQi==null){const d=new Date();plQi=(d.getDate()*7+d.getMonth()*3)%PL_Q.length}
+  const q=PL_Q[plQi%PL_Q.length];
+  // مهام اليوم: الشخصية والمجدولة اليوم والمستحقة اليوم، والمتأخرة غير المجدولة
+  const overdue=myOpenTasks().filter(t=>t.due<day&&!((r.sched||{})[t.id]&&(r.sched||{})[t.id].d>=day));
+  const pTasks=D.items.filter(i=>i.type==='task'), done=pTasks.filter(i=>i.done).length, tot=pTasks.length+D.platSched.length+D.platDue.length;
+  const pct0=tot?Math.round(done/tot*100):0;
+  const taskRow=i=>`<div class="md-it ${i.done?'done':''}"><button class="md-chk" data-act="md-toggle" data-id="${i.id}" aria-label="${i.done?'إلغاء الإنجاز':'تم'}">${i.done?'✓':''}</button><span class="tx">${esc(i.x)}${i.t?` <span class="tag">${plHM(i.t)}</span>`:''}</span><button class="md-x" data-act="md-edit" data-id="${i.id}" title="تعديل">✎</button><button class="md-x" data-act="md-del" data-id="${i.id}" title="حذف">×</button></div>`;
+  const platRow=(x,lbl)=>`<div class="md-it plat"><span class="md-dot" style="background:${PL_TCOL.plat}"></span><span class="tx click" data-act="md-task" data-id="${x.id}">${esc(x.x)} <span class="tag">${lbl}</span></span><button class="md-x" data-act="pl-sched" data-id="${x.id}" title="جدولة">⏱</button></div>`;
+  const tasksCard=`<div class="card md-card"><h2><span class="md-ic" style="background:var(--pink)">✓</span>مهام اليوم<small>${N(done)} من ${N(tot)}</small><button class="btn" data-act="md-add" data-type="task" data-d="${day}">+ مهمة</button></h2>
+    <div class="md-prog"><i style="width:${pct0}%"></i></div>
+    <div class="md-list">${pTasks.sort(plSort).map(taskRow).join('')}${D.platSched.map(x=>platRow(x,'مجدولة '+plHM(x.t))).join('')}${D.platDue.map(x=>platRow(x,'تستحق اليوم')).join('')}
+    ${overdue.map(t=>platRow({id:t.id,x:t.title},'متأخرة منذ '+fmtD(t.due))).join('')}
+    ${tot+overdue.length?'':'<div class="md-empty">لا مهام لليوم… أضف أول مهمة</div>'}</div></div>`;
+  // جدول اليوم: كل ما له وقت
+  const timed=D.all.filter(i=>i.t).sort(plSort); let nextI=timed.findIndex(i=>plMin(i.t)>nm);
+  const agRow=(i,k)=>{const m=plMin(i.t),end=m+(+i.dur||(i.type==='rem'?0:30)),now=m<=nm&&nm<end,past=end<=nm&&!now;
+    const badge=now?'<span class="md-badge">جارٍ الآن</span>':k===nextI?`<span class="md-badge soft">بعد ${m-nm<60?N(m-nm)+' د':N(Math.floor((m-nm)/60))+' س'}</span>`:'';
+    return `<div class="md-it ag ${now?'now':''} ${past?'past':''} ${k===nextI?'next':''}"><span class="md-time">${plHM(i.t)}</span><span class="md-dot" style="background:${PL_TCOL[i.type]||PL_TCOL.plat}"></span><span class="tx ${i.plat?'click':''}" ${i.plat?`data-act="md-task" data-id="${i.id}"`:''}>${esc(i.x)}${i.type&&!i.plat?` <span class="tag">${PL_TYPES[i.type]}</span>`:''}</span>${badge}${i.plat?'':`<button class="md-x" data-act="md-edit" data-id="${i.id}" title="تعديل">✎</button>`}</div>`};
+  const agCard=`<div class="card md-card"><h2><span class="md-ic" style="background:var(--orange)">◷</span>جدول اليوم<small>${timed.length?'متبقٍ '+N(timed.filter(i=>plMin(i.t)>nm).length)+' من '+N(timed.length):''}</small><button class="btn" data-act="md-add" data-type="meet" data-d="${day}">+ موعد</button></h2>
+    <div class="md-list">${timed.map(agRow).join('')||'<div class="md-empty">لا مواعيد مسجّلة اليوم</div>'}</div></div>`;
+  // التذكيرات القادمة
+  const rems=(r.items||[]).filter(i=>!i.done&&i.t&&(i.rem!=null&&i.rem!==''||i.type==='rem')&&(i.d>day||(i.d===day&&plMin(i.t)>=nm))).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).slice(0,6);
+  const remCard=`<div class="card md-card"><h2><span class="md-ic" style="background:var(--cyan)">🔔</span>التذكيرات<button class="btn" data-act="md-add" data-type="rem" data-d="${day}">+ تذكير</button></h2>
+    <div class="md-list">${rems.map(i=>`<div class="md-it"><span class="md-time">${i.d===day?'اليوم':fmtD(i.d)} ${plHM(i.t)}</span><span class="tx">${esc(i.x)}</span><button class="md-x" data-act="md-edit" data-id="${i.id}">✎</button></div>`).join('')||'<div class="md-empty">لا تذكيرات قادمة</div>'}</div>
+    <p class="muted" style="font-size:11.5px;margin:8px 0 0">يصلك التذكير في المنصة بصوت خافت${('Notification' in window)&&Notification.permission!=='granted'?' · <a href="#" data-act="md-notif-perm">فعّل تنبيهات المتصفح</a>':''}.</p></div>`;
+  // الصلاة
+  const P=plPrayerList(), s=Math.max(0,Math.floor((P.nd-P.now)/1000));
+  const prCard=`<div class="card md-card"><h2><span class="md-ic" style="background:#943793">☾</span>مواقيت الصلاة<small>${esc(plPrefs().city)}</small></h2>
+    <div class="md-next"><div><span class="muted" style="font-size:12px">الصلاة القادمة</span><b>${P.nn}</b></div><span class="num md-cd" id="mdCd">${[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')}</span></div>
+    <div class="md-pl">${P.l.map(p=>`<div class="${P.next===p?'on':p.d<=P.now?'past':''}"><span>${p.n}</span><b class="num">${plHM(String(p.d.getHours()).padStart(2,'0')+':'+String(p.d.getMinutes()).padStart(2,'0'),false)}</b></div>`).join('')}</div></div>`;
+  // ملاحظات اليوم
+  const noteCard=`<div class="card md-card"><h2><span class="md-ic" style="background:var(--green)">✎</span>ملاحظات اليوم<small id="mdNoteSt"></small></h2>
+    <textarea id="mdNotes" class="md-notes" rows="6" placeholder="اكتب ملاحظاتك… تُحفظ تلقائيًا">${esc((r.notes||{})[day]||'')}</textarea></div>`;
+  // مؤقت التركيز
+  const C=2*Math.PI*52, sess=(r.focus||{})[day]||0;
+  const tmCard=`<div class="card md-card"><h2><span class="md-ic" style="background:var(--green)">⏲</span>مؤقت التركيز<small>جلسات اليوم: ${N(sess)}</small></h2>
+    <div class="md-tm"><div class="md-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--soft)" stroke-width="9"/><circle id="mdArc" cx="60" cy="60" r="52" fill="none" stroke="var(--green)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C*(1-plTm.left/plTm.total)).toFixed(2)}" transform="rotate(-90 60 60)"/></svg><div><b class="num" id="mdTmVal">${String(Math.floor(Math.ceil(plTm.left)/60)).padStart(2,'0')}:${String(Math.ceil(plTm.left)%60).padStart(2,'0')}</b><span>${plTm.lbl}</span></div></div>
+    <div class="md-tmc"><div class="md-modes">${[['25','تركيز','جلسة تركيز'],['45','عميق','عمل عميق'],['5','استراحة','استراحة قصيرة']].map(([m,t,l])=>`<button class="btn ${plTm.mode===m?'pri':''}" data-act="md-tm-mode" data-m="${m}" data-l="${l}">${t} ${N(m)} د</button>`).join('')}</div>
+    <div style="display:flex;gap:6px"><button class="btn pri" data-act="md-tm-go" id="mdTmGo" style="flex:1">${plTm.run?'إيقاف مؤقت':plTm.left<plTm.total?'متابعة':'ابدأ'}</button><button class="btn" data-act="md-tm-reset">إعادة</button></div></div></div></div>`;
+  // المواقع المثبتة
+  const lnCard=`<div class="card md-card"><h2><span class="md-ic" style="background:var(--brand)">⌂</span>مواقعي المثبتة<button class="btn" data-act="md-settings">تعديل</button></h2>
+    <div class="md-links">${(r.links||[]).filter(l=>l.u).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener"><span>${plIco(l.u)}</span>${esc(l.n)}</a>`).join('')||'<div class="md-empty">أضف روابطك من «تعديل»</div>'}</div></div>`;
+  // ملخص الأسبوع
+  const ws=plWeekStart(0),we=addD(ws,6), wk=myOpenTasks().filter(t=>t.due>=ws&&t.due<=we), wkS=wk.filter(t=>(r.sched||{})[t.id]);
+  const wkCard=`<div class="card md-card md-week"><h2><span class="md-ic" style="background:var(--brand-deep)">▦</span>مهام الأسبوع الحالي<small>${fmtD(ws)} – ${fmtD(we)}</small><a class="btn pri" href="#planner">افتح أسبوعي</a></h2>
+    <div class="md-wk"><div><b>${N(wk.length)}</b><span>تستحق هذا الأسبوع</span></div><div><b>${N(wkS.length)}</b><span>مجدولة في وقت محدد</span></div><div><b style="color:var(--over)">${N(overdue.length)}</b><span>متأخرة</span></div></div>
+    <div class="md-list">${wk.sort((a,b)=>a.due.localeCompare(b.due)).slice(0,6).map(t=>`<div class="md-it plat"><span class="md-time">${PL_DAYS[dOf(t.due).getUTCDay()]}</span><span class="tx click" data-act="md-task" data-id="${t.id}">${esc(t.title)}</span>${(r.sched||{})[t.id]?`<span class="tag">${fmtD(r.sched[t.id].d)} ${plHM(r.sched[t.id].t)}</span>`:`<button class="btn" data-act="pl-sched" data-id="${t.id}">جدولة</button>`}</div>`).join('')||'<div class="md-empty">لا مهام مستحقة هذا الأسبوع</div>'}</div></div>`;
+  return `<div class="md-hero"><div class="md-h1"><div><h1 class="md-g1">${greet}، ${esc((u.name||'').split(' ')[0])}</h1><div class="md-g2">${greet2}</div></div>
+     <div class="md-clock"><div class="md-dates"><b>${PL_DAYS[dOf(day).getUTCDay()]}</b><span>${fmtH(TODAY)}</span><small>${fmtG(TODAY,{day:'numeric',month:'long',year:'numeric'})} م</small></div><div class="md-time-big num" id="mdClock">${plHM(String(h).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'),false)}<small>${plPrefs().fmt==='24'?'':h<12?'ص':'م'}</small></div></div></div>
+    <div class="md-quote"><span class="md-chip">${esc(q[0])}</span><p>${esc(q[1])}</p><div class="md-qf"><span>${q[2]?'— '+esc(q[2]):''}</span><button class="md-qb" data-act="md-q" aria-label="العبارة التالية">‹</button></div></div>
+    <button class="md-set" data-act="md-settings" title="إعدادات يومي">⚙</button></div>
+   <div class="md-grid">${tasksCard}${agCard}${prCard}${wkCard}${remCard}${noteCard}${tmCard}${lnCard}</div>`;
+};
+
+/* --- الواجهة: أسبوعي --- */
+let plWeekOff=0;
+VIEWS.planner=()=>{
+  const r=plGet(),ws=plWeekStart(plWeekOff),days=[...Array(7)].map((_,i)=>addD(ws,i)),we=days[6],sch=r.sched||{};
+  const open=myOpenTasks();
+  const tray=open.filter(t=>t.due<=we&&!(sch[t.id]&&sch[t.id].d>=ws&&sch[t.id].d<=we)&&!(sch[t.id]&&sch[t.id].d>we)).sort((a,b)=>a.due.localeCompare(b.due));
+  const card=(i,day)=>{const col=PL_TCOL[i.type]||PL_TCOL.plat, drag=i.plat?`data-task="${i.id}"`:`data-item="${i.id}"`;
+    return `<div class="pl-c ${i.done?'done':''} ${i.dueOnly?'due':''}" draggable="true" ${drag} style="--pc:${col}">
+      ${i.t?`<span class="pl-t">${plHM(i.t)}${i.dur&&i.type!=='rem'?' · '+i.dur+' د':''}</span>`:''}
+      <span class="pl-x ${i.plat?'click':''}" ${i.plat?`data-act="md-task" data-id="${i.id}"`:''}>${esc(i.x)}</span>
+      <span class="pl-k">${i.plat?(i.dueOnly?'تستحق اليوم':'مهمة المنصة'):PL_TYPES[i.type]}${i.plat?` · <a href="#" data-act="pl-sched" data-id="${i.id}">${i.dueOnly?'جدولة':'تعديل الوقت'}</a>`:` · <a href="#" data-act="md-edit" data-id="${i.id}">تعديل</a>`}</span></div>`};
+  const cols=days.map((d,i)=>{const D=plDay(d),list=D.all.sort(plSort),we2=i>=5;
+    return `<div class="pl-col ${d===TODAY_S?'today':''} ${we2?'wkend':''}" data-day="${d}"><div class="pl-dh"><b>${PL_DAYS[i]}</b><span class="num">${fmtD(d)}</span><button class="pl-add" data-act="md-add" data-type="task" data-d="${d}" title="إضافة">+</button></div>
+      <div class="pl-body">${list.map(x=>card(x,d)).join('')||'<div class="pl-empty">اسحب مهمة إلى هنا</div>'}</div></div>`}).join('');
+  const lbl=plWeekOff===0?'هذا الأسبوع':plWeekOff===1?'الأسبوع القادم':plWeekOff===-1?'الأسبوع الماضي':'';
+  return `<div class="ph"><div><h1>أسبوعي<span class="scr">PL-01</span></h1><p>نظّم مهامك بصريًا: اسحب مهام المنصة إلى اليوم المناسب أو حدد لها وقتًا، وأضف اجتماعاتك ومهامك الشخصية وتذكيراتك</p></div>
+    <div style="display:flex;gap:6px;align-items:center"><button class="btn" data-act="pl-week" data-o="-1">‹ السابق</button><b style="min-width:150px;text-align:center">${lbl||fmtD(ws)+' – '+fmtD(we)}<br><span class="muted num" style="font-size:12px;font-weight:400">${fmtD(ws)} – ${fmtD(we)}</span></b><button class="btn" data-act="pl-week" data-o="1">التالي ›</button>${plWeekOff?'<button class="btn" data-act="pl-week" data-o="0">اليوم</button>':''}</div></div>
+   <div class="card"><h2>بانتظار الجدولة <small>مهام المنصة المستحقة حتى نهاية الأسبوع وغير المجدولة · ${N(tray.length)}</small></h2>
+    <div class="pl-tray" data-day="">${tray.map(t=>`<div class="pl-c ${t.due<TODAY_S?'late':''}" draggable="true" data-task="${t.id}" style="--pc:${t.due<TODAY_S?'var(--over)':PL_TCOL.plat}"><span class="pl-x click" data-act="md-task" data-id="${t.id}">${esc(t.title)}</span><span class="pl-k">${t.due<TODAY_S?'متأخرة · ':''}تستحق ${fmtD(t.due)} · <a href="#" data-act="pl-sched" data-id="${t.id}">جدولة</a></span></div>`).join('')||'<span class="muted">كل مهامك مجدولة. أحسنت.</span>'}</div></div>
+   <div class="pl-week">${cols}</div>
+   <p class="note">الجدولة خاصة بك ولا تغيّر موعد استحقاق المهمة. يصلك تذكير قبل كل موعد حسب ما تختاره.</p>`;
+};
+
+/* --- النوافذ --- */
+function plItemModal(o){
+  const it=o.id?(plGet().items||[]).find(i=>i.id===o.id):null, type=it?it.type:o.type||'task', d=it?it.d:o.d||TODAY_S;
+  modal(`<header><h3>${it?'تعديل':'إضافة'} ${PL_TYPES[type]}</h3><button class="btn" data-act="close">إغلاق</button></header>
+   <div class="body"><div class="field"><label for="plX">العنوان</label><input id="plX" value="${esc(it?it.x:'')}" placeholder="${type==='meet'?'اجتماع الفريق الأسبوعي':type==='rem'?'متابعة الرد على…':'إعداد مسودة…'}"></div>
+    <div class="grid g3"><div class="field"><label for="plType">النوع</label><select id="plType">${Object.entries(PL_TYPES).map(([k,v])=>`<option value="${k}" ${k===type?'selected':''}>${v}</option>`).join('')}</select></div>
+     <div class="field"><label for="plD">التاريخ</label><input id="plD" type="date" value="${d}"></div>
+     <div class="field"><label for="plT">الوقت ${type==='task'?'(اختياري)':''}</label><input id="plT" type="time" value="${it?it.t||'':type==='task'?'':'09:00'}"></div></div>
+    <div class="grid g2"><div class="field"><label for="plDur">المدة (دقيقة)</label><input id="plDur" type="number" min="0" step="5" value="${it?it.dur||'':type==='meet'?60:type==='task'?30:''}"></div>
+     <div class="field"><label for="plRem">التذكير</label><select id="plRem">${[['','بلا تذكير'],['0','في الموعد'],['5','قبل 5 دقائق'],['10','قبل 10 دقائق'],['15','قبل 15 دقيقة'],['30','قبل 30 دقيقة'],['60','قبل ساعة']].map(([v,l])=>`<option value="${v}" ${(it?String(it.rem??''):type==='task'?'':type==='rem'?'0':'10')===v?'selected':''}>${l}</option>`).join('')}</select></div></div></div>
+   <footer><button class="btn pri" data-act="pl-save" data-id="${it?it.id:''}">حفظ</button>${it?`<button class="btn" data-act="md-del" data-id="${it.id}" style="color:var(--bad)">حذف</button>`:''}<button class="btn" data-act="close">إلغاء</button></footer>`);
+  setTimeout(()=>{const x=document.getElementById('plX');if(x)x.focus()},40);
+}
+function plSchedModal(id){
+  const t=S.tasks.find(x=>x.id===id); if(!t) return; const s=(plGet().sched||{})[id]||{};
+  modal(`<header><h3>جدولة: ${esc(t.title)}</h3><button class="btn" data-act="close">إغلاق</button></header>
+   <div class="body"><p class="muted" style="margin:0 0 10px">تستحق المهمة ${fmtD(t.due)}. اختر متى ستعمل عليها، ويصلك تذكير قبل الموعد.</p>
+    <div class="grid g2"><div class="field"><label for="psD">اليوم</label><input id="psD" type="date" value="${s.d||(t.due>=TODAY_S?TODAY_S:TODAY_S)}"></div><div class="field"><label for="psT">الوقت</label><input id="psT" type="time" value="${s.t||'09:00'}"></div></div>
+    <div class="grid g2"><div class="field"><label for="psDur">المدة (دقيقة)</label><input id="psDur" type="number" min="5" step="5" value="${s.dur||60}"></div><div class="field"><label for="psRem">التذكير</label><select id="psRem">${[['','بلا تذكير'],['0','في الموعد'],['10','قبل 10 دقائق'],['15','قبل 15 دقيقة'],['30','قبل 30 دقيقة']].map(([v,l])=>`<option value="${v}" ${String(s.rem??'10')===v?'selected':''}>${l}</option>`).join('')}</select></div></div></div>
+   <footer><button class="btn pri" data-act="pl-sched-save" data-id="${id}">حفظ الجدولة</button>${s.d?`<button class="btn" data-act="pl-unsched" data-id="${id}">إلغاء الجدولة</button>`:''}<button class="btn" data-act="md-task" data-id="${id}">فتح المهمة</button></footer>`);
+}
+function plSettingsModal(){
+  const p=plPrefs(),r=plGet(),L=(r.links||[]).slice(); while(L.length<6)L.push({n:'',u:''});
+  modal(`<header><h3>إعدادات يومي</h3><button class="btn" data-act="close">إغلاق</button></header>
+   <div class="body"><div class="grid g3"><div class="field"><label for="psSound">صوت التنبيهات</label><select id="psSound"><option value="1" ${p.sound!==false?'selected':''}>مفعّل (خافت)</option><option value="0" ${p.sound===false?'selected':''}>صامت</option></select></div>
+    <div class="field"><label for="psFmt">صيغة الوقت</label><select id="psFmt"><option value="12" ${p.fmt!=='24'?'selected':''}>12 ساعة</option><option value="24" ${p.fmt==='24'?'selected':''}>24 ساعة</option></select></div>
+    <div class="field"><label for="psCity">المدينة (لمواقيت الصلاة)</label><select id="psCity">${Object.keys(PL_CITIES).map(c=>`<option ${c===p.city?'selected':''}>${c}</option>`).join('')}</select></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px"><button class="btn" data-act="md-sound-test">جرّب الصوت</button>${'Notification' in window?`<button class="btn" data-act="md-notif-perm">${Notification.permission==='granted'?'تنبيهات المتصفح مفعّلة':'تفعيل تنبيهات المتصفح'}</button>`:''}</div>
+    <div class="field"><label>مواقعي المثبتة</label><div class="md-led">${L.map((l,i)=>`<input data-ln="n" data-i="${i}" value="${esc(l.n)}" placeholder="الاسم"><input data-ln="u" data-i="${i}" value="${esc(l.u)}" placeholder="https://" dir="ltr">`).join('')}</div><small class="muted">اترك الرابط فارغًا لإخفائه.</small></div></div>
+   <footer><button class="btn pri" data-act="md-set-save">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`);
+}
+
+/* --- الأحداث --- */
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act; if(!/^(md-|pl-)/.test(a)) return;
+  ev.preventDefault();
+  switch(a){
+   case 'md-add': plItemModal({type:t.dataset.type,d:t.dataset.d}); break;
+   case 'md-edit': plItemModal({id:t.dataset.id}); break;
+   case 'pl-save': {const x=document.getElementById('plX').value.trim(),d=document.getElementById('plD').value,tm=document.getElementById('plT').value,type=document.getElementById('plType').value,dur=+document.getElementById('plDur').value||null,rv=document.getElementById('plRem').value;
+     if(!x||!d){toast('اكتب العنوان وحدد التاريخ.');return} if(type!=='task'&&!tm){toast('حدد وقت '+PL_TYPES[type]+'.');return}
+     const id=t.dataset.id; plEdit(r=>{r.items=r.items||[];const rec={x,d,t:tm||'',type,dur,rem:rv===''?null:+rv};
+       if(id){const i=r.items.find(z=>z.id===id);if(i)Object.assign(i,rec)}else r.items.push({id:plId(),...rec,done:false})});
+     closeModal(); toast(id?'تم التعديل.':'أُضيف إلى '+(d===TODAY_S?'اليوم':fmtD(d))+'.'); break;}
+   case 'md-del': {const id=t.dataset.id; plEdit(r=>{r.items=(r.items||[]).filter(i=>i.id!==id)}); closeModal(); break;}
+   case 'md-toggle': {const id=t.dataset.id; let all=false; plEdit(r=>{const i=(r.items||[]).find(z=>z.id===id);if(i){i.done=!i.done;i.doneAt=i.done?new Date().toISOString():null;
+       const td=(r.items||[]).filter(z=>z.type==='task'&&z.d===TODAY_S);all=i.done&&td.length&&td.every(z=>z.done)}});
+     if(all){chime('done');toast('رائع! أنجزت كل مهامك الشخصية لليوم.')} break;}
+   case 'md-task': closeModal(); openTask(t.dataset.id); break;
+   case 'pl-sched': plSchedModal(t.dataset.id); break;
+   case 'pl-sched-save': {const id=t.dataset.id,d=document.getElementById('psD').value,tm=document.getElementById('psT').value,dur=+document.getElementById('psDur').value||60,rv=document.getElementById('psRem').value;
+     if(!d){toast('حدد اليوم.');return} plEdit(r=>{r.sched=r.sched||{};r.sched[id]={d,t:tm||'',dur,rem:rv===''?null:+rv}}); closeModal(); toast('جُدولت المهمة '+(d===TODAY_S?'اليوم':fmtD(d))+(tm?' الساعة '+plHM(tm):'')+'.'); break;}
+   case 'pl-unsched': {const id=t.dataset.id; plEdit(r=>{if(r.sched)delete r.sched[id]}); closeModal(); break;}
+   case 'pl-week': plWeekOff=+t.dataset.o?plWeekOff+(+t.dataset.o):0; render(true); break;
+   case 'md-q': plQi=(plQi+1)%PL_Q.length; render(true); break;
+   case 'md-settings': plSettingsModal(); break;
+   case 'md-sound-test': chime('notif',true); break;
+   case 'md-notif-perm': if('Notification' in window) Notification.requestPermission().then(p=>{toast(p==='granted'?'فُعّلت تنبيهات المتصفح.':'لم تُفعّل تنبيهات المتصفح.');if(document.querySelector('.dlg'))plSettingsModal();else render(true)}); break;
+   case 'md-set-save': {const links=[];document.querySelectorAll('[data-ln="n"]').forEach(n=>{const i=n.dataset.i,u=document.querySelector(`[data-ln="u"][data-i="${i}"]`).value.trim();if(u)links.push({n:n.value.trim()||'رابط',u:/^https?:\/\//.test(u)?u:'https://'+u})});
+     const prefs={sound:document.getElementById('psSound').value==='1',fmt:document.getElementById('psFmt').value,city:document.getElementById('psCity').value};
+     plEdit(r=>{r.prefs=prefs;r.links=links}); closeModal(); toast('حُفظت الإعدادات.'); break;}
+   case 'md-tm-mode': plTm={total:+t.dataset.m*60,left:+t.dataset.m*60,run:false,end:0,mode:t.dataset.m,lbl:t.dataset.l}; render(true); break;
+   case 'md-tm-go': if(plTm.run){plTm.run=false;plTm.left=(plTm.end-Date.now())/1000}else{if(plTm.left<=0)plTm.left=plTm.total;plTm.run=true;plTm.end=Date.now()+plTm.left*1000;sndCtx()} render(true); break;
+   case 'md-tm-reset': plTm.run=false; plTm.left=plTm.total; render(true); break;
+  }
+});
+// الملاحظات: حفظ تلقائي بعد التوقف عن الكتابة
+let plNoteT=null;
+document.addEventListener('input',ev=>{if(ev.target.id!=='mdNotes')return; const v=ev.target.value,st=document.getElementById('mdNoteSt'); if(st)st.textContent='…';
+  clearTimeout(plNoteT); plNoteT=setTimeout(()=>{plEdit(r=>{r.notes=r.notes||{};r.notes[TODAY_S]=v},true); const s2=document.getElementById('mdNoteSt'); if(s2)s2.textContent='حُفظت'},800)});
+// السحب والإفلات في «أسبوعي»
+document.addEventListener('dragstart',ev=>{const c=ev.target.closest&&ev.target.closest('.pl-c'); if(!c)return; ev.dataTransfer.setData('text/plain',JSON.stringify({task:c.dataset.task||null,item:c.dataset.item||null})); ev.dataTransfer.effectAllowed='move'; c.classList.add('drag')});
+document.addEventListener('dragend',ev=>{const c=ev.target.closest&&ev.target.closest('.pl-c'); if(c)c.classList.remove('drag'); document.querySelectorAll('.pl-col.over').forEach(x=>x.classList.remove('over'))});
+document.addEventListener('dragover',ev=>{const c=ev.target.closest&&ev.target.closest('.pl-col,.pl-tray'); if(!c)return; ev.preventDefault(); document.querySelectorAll('.pl-col.over').forEach(x=>x!==c&&x.classList.remove('over')); c.classList.add('over')});
+document.addEventListener('drop',ev=>{const c=ev.target.closest&&ev.target.closest('.pl-col,.pl-tray'); if(!c)return; ev.preventDefault(); c.classList.remove('over');
+  let p={}; try{p=JSON.parse(ev.dataTransfer.getData('text/plain')||'{}')}catch(e){} const d=c.dataset.day;
+  if(p.task) plEdit(r=>{r.sched=r.sched||{}; if(!d){delete r.sched[p.task];return} const s=r.sched[p.task]||{t:'',dur:60,rem:10}; r.sched[p.task]={...s,d}});
+  else if(p.item&&d) plEdit(r=>{const i=(r.items||[]).find(z=>z.id===p.item); if(i)i.d=d});
+});
+
+/* --- الساعة والمؤقت والتذكيرات --- */
+const plFired=()=>{try{return JSON.parse(localStorage.getItem('masar-fired-'+plUid())||'[]')}catch(e){return []}};
+function plFire(key,text){const f=plFired(); if(f.includes(key)) return false; f.push(key); try{localStorage.setItem('masar-fired-'+plUid(),JSON.stringify(f.slice(-300)))}catch(e){}
+  chime('rem'); toast('🔔 '+esc(text));
+  try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden) new Notification('مَسار',{body:text,tag:key})}catch(e){} return true}
+function plTick(){
+  const u=curU(); if(!u||!['admin','exec','sup','head','member','auditor'].includes(u.role)) return;
+  if(FB.on&&(!FB.ready||!FB.user)) return;
+  const now=new Date(),nm=plNowMin(),day=TODAY_S,r=plRec();
+  // الساعة والعد التنازلي دون إعادة رسم الصفحة
+  const ck=document.getElementById('mdClock'); if(ck){const h=now.getHours(),m=now.getMinutes();ck.firstChild.nodeValue=plHM(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'),false)}
+  const cd=document.getElementById('mdCd'); if(cd){const P=plPrayerList(),s=Math.max(0,Math.floor((P.nd-P.now)/1000));cd.textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')}
+  if(plTm.run){plTm.left=(plTm.end-Date.now())/1000; if(plTm.left<=0){plTm.left=0;plTm.run=false;chime('done');
+      if(plTm.total>5*60){plEdit(x=>{x.focus=x.focus||{};x.focus[day]=(x.focus[day]||0)+1},true);toast('أحسنت! أنهيت جلسة تركيز… خذ استراحة قصيرة')}else toast('انتهت الاستراحة… لننطلق بطاقة جديدة');
+      if(route()==='myday')render(true)}
+    const v=document.getElementById('mdTmVal'),arc=document.getElementById('mdArc'); if(v){const s=Math.max(0,Math.ceil(plTm.left));v.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+    if(arc){const C=2*Math.PI*52;arc.setAttribute('stroke-dashoffset',(C*(1-plTm.left/plTm.total)).toFixed(2))}}
+  if(!r) return;
+  // التذكيرات: البنود الشخصية ومهام المنصة المجدولة
+  for(const i of r.items||[]){ if(i.done||i.d!==day||!i.t||i.rem==null||i.rem==='') continue; const at=plMin(i.t)-(+i.rem);
+    if(nm>=at&&nm<plMin(i.t)+30) plFire(i.id+'@'+i.d+i.t,(i.type==='meet'?'اجتماع ':'')+i.x+(i.rem>0?' بعد '+i.rem+' دقيقة':' الآن')+' ('+plHM(i.t)+')')}
+  for(const [id,s] of Object.entries(r.sched||{})){ if(!s||s.d!==day||!s.t||s.rem==null) continue; const at=plMin(s.t)-(+s.rem), tk=S.tasks.find(x=>x.id===id);
+    if(tk&&tk.status==='open'&&nm>=at&&nm<plMin(s.t)+30) plFire('s'+id+'@'+s.d+s.t,'موعد العمل على مهمة: '+tk.title+' ('+plHM(s.t)+')')}
+}
+setInterval(plTick,1000);
+// تحديث «يومي» كل دقيقة (حالة «جارٍ الآن» و«التالي») إن لم يكن المستخدم يكتب أو في نافذة
+setInterval(()=>{try{if(route()==='myday'&&!document.querySelector('.dlg')&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)))render(true)}catch(e){}},60000);
+
+/* --- مهام الأسبوع الحالي في لوحة المؤشرات (التنفيذية والمشرف ومسؤول الإدارة ومدير النظام والمراجع) --- */
+function weekTasksSec(){
+  const u=curU(); if(!['admin','exec','sup','head','auditor'].includes(u.role)) return '';
+  const ws=plWeekStart(0),we=addD(ws,6), deps=u.role==='head'?uDepts(u):null;
+  const inScope=t=>t.status!=='proposed'&&t.status!=='rejected'&&(!deps||deps.includes(t.dept));
+  const wk=S.tasks.filter(t=>inScope(t)&&t.due>=ws&&t.due<=we), late=S.tasks.filter(t=>inScope(t)&&t.status==='open'&&t.due<TODAY_S);
+  const dn=wk.filter(t=>t.status==='done').length, rows=[...late,...wk.filter(t=>t.status==='open')].sort((a,b)=>a.due.localeCompare(b.due));
+  const byDept=(deps||DEPTS.map(d=>d.id)).map(d=>({d,w:wk.filter(t=>t.dept===d).length,dn:wk.filter(t=>t.dept===d&&t.status==='done').length,l:late.filter(t=>t.dept===d).length})).filter(x=>x.w||x.l);
+  return `<div class="card"><h2>مهام الأسبوع الحالي <small>${fmtD(ws)} – ${fmtD(we)} · ${deps?'إداراتي':'كل الإدارات'}</small></h2>
+   <div class="md-wk"><div><b>${N(wk.length)}</b><span>تستحق هذا الأسبوع</span></div><div><b style="color:var(--ok)">${N(dn)}</b><span>أُنجزت</span></div><div><b>${N(wk.length-dn)}</b><span>مفتوحة</span></div><div><b style="color:var(--over)">${N(late.length)}</b><span>متأخرة من قبل</span></div></div>
+   <div class="split" style="margin-top:10px"><div class="tbl-wrap"><table><thead><tr><th>المهمة</th><th>الإدارة</th><th>المكلّف</th><th>الاستحقاق</th></tr></thead><tbody>
+    ${rows.slice(0,10).map(t=>`<tr class="click" data-act="md-task" data-id="${t.id}"><td><b>${esc(t.title)}</b></td><td>${deptName(t.dept)}</td><td>${esc(uName(t.asg)||t.owner||'—')}</td><td>${t.due<TODAY_S?`<span style="color:var(--over)">${fmtD(t.due)}</span>`:fmtD(t.due)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">لا مهام مفتوحة هذا الأسبوع.</td></tr>'}
+   </tbody></table></div>
+   <div class="list" style="font-size:13px">${byDept.map(x=>`<div class="it"><span>${deptName(x.d)}</span><span>${N(x.dn)}/${N(x.w)}${x.l?` · <span style="color:var(--over)">${N(x.l)} متأخرة</span>`:''}</span></div>`).join('')||'<span class="muted">لا مهام هذا الأسبوع.</span>'}</div></div></div>`;
+}
+{const _dash=VIEWS.dash; VIEWS.dash=()=>{const h=_dash(),w=weekTasksSec(); if(!w) return h; const m='<div class="card"><h2>المنظورات</h2>'; const i=h.indexOf(m); return i<0?h+w:h.slice(0,i)+w+h.slice(i)}}
+
+/* --- القوائم: «يومي» صفحة البداية للموظف ومسؤول الإدارة، وبعد اللوحة لبقية الأدوار --- */
+{const add=(arr,first,code)=>{if(!arr||arr.some(x=>x[0]==='myday'))return; const i=first?0:Math.max(0,arr.findIndex(x=>x[0]==='dash')+1); arr.splice(i,0,['myday','يومي',code+'-90'],['planner','أسبوعي',code+'-91'])};
+ add(NAV.member,true,'M'); add(NAV.dept,true,'D'); add(NAV.exec,false,'E'); add(NAV.sup,false,'S'); add(NAV.admin,false,'A'); add(NAV.aud,false,'R');}
+
+/* --- بيانات توضيحية لـ«يومي» في النسخة التجريبية --- */
+function plSeedDemo(){
+  if(!DEMO_MODE||(Array.isArray(S.planner)&&S.planner.length)) return; S.planner=[];
+  S.users.filter(u=>['exec','head','member','sup'].includes(u.role)).forEach((u,n)=>{
+    const d=TODAY_S, mk=(x,type,t,dur,rem,dd)=>({id:'pd'+u.id+Math.random().toString(36).slice(2,7),x,type,d:dd||d,t,dur,rem,done:false});
+    S.planner.push({id:u.id,items:[mk('اجتماع الفريق الصباحي','meet','09:00',30,10),mk('مراجعة مسودة التقرير الشهري','task','',30,null),mk('الرد على بريد الشركاء','task','11:00',20,5),
+      mk('لقاء شريك – المدرسة الإيجابية','meet','12:30',60,15),mk('متابعة تسجيل المتطوعين الجدد','rem','14:00',null,0),mk('ورشة سفراء الإيجابية','meet','10:00',90,30,addD(d,1)),mk('تحضير عرض لجنة البرامج','task','13:00',45,10,addD(d,2))],
+      notes:{},links:PL_LINKS.map(x=>({...x})),sched:{},prefs:{sound:true,fmt:'12',city:'الرياض'},focus:{}});
+  });
+}
+{const _sd=seedDemoKpis; seedDemoKpis=function(){const r=_sd(); try{plSeedDemo()}catch(e){} return r}}
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
