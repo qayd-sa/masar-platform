@@ -124,7 +124,7 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov'];
 // يكتبها الخادم وحده: الحضور عند الدخول، وسجل النشاط عند كل حفظ
 const SERVER_ONLY = ['attendance', 'activity'];
 // بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
@@ -172,13 +172,13 @@ const WRITE = {
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
   head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'gov', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
   board: ['decisions', 'tasks', 'tickets', 'notifs', 'audit', 'nextId', 'tId', 'dId', ...PERSONAL],
   donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', ...PERSONAL],
   auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'notifs', 'audit', ...PERSONAL],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
-const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin'] };
+const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'gov'] };
 function readView(me, data) {
   const out = {}; const hide = HIDE[me.role] || [];
   for (const k of KEYS) if (data && data[k] !== undefined && !hide.includes(k)) out[k] = data[k];
@@ -231,6 +231,13 @@ function canItem(me, users, k, old, it, data) {
     return it.status === old.status || (it.status === 'cancelled' && !['done', 'rejected'].includes(old.status)) || (it.status === 'review' && ['done', 'rejected'].includes(old.status));
   }
   if (k === 'qreps' || k === 'qsubs') return qrCan(me, users, k, old, it, data);
+  if (k === 'gov') {   // الحوكمة: التنفيذية والمشرف يديرون الخطة، ومسؤولو الحوكمة المكلّفون يجيبون عن التقييم الذاتي فقط
+    if (['exec', 'sup'].includes(r)) return true;
+    if (!it || it.kind !== 'sa' || it.id !== 'GS-' + it.year || (old && old.id !== it.id)) return false;
+    const pl = (data.gov || []).find(x => x && x.id === 'GP-' + it.year);
+    if (!pl || !(pl.officers || []).includes(me.uid)) return false;
+    const F = ['ans', 'fin', 'at', 'by']; return !old || same(without(old, F), without(it, F));
+  }
   if (del && k === 'leaves') return r === 'exec';
   if (del) return ['exec'].includes(r) && !['decisions', 'surveys', 'budgets', 'fin'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
   switch (k) {

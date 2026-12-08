@@ -324,4 +324,17 @@ r = await W._test.qrepScan(env, Date.parse('2026-12-04T08:00:00Z')); ok(r.sent =
 r = await W._test.qrepScan(env, Date.parse('2026-12-08T08:00:00Z')); ok(r.sent >= 2 && st().notifs.slice(-2).some(n => n.to === 'dept:fin' && n.t.includes('تذكير')), 'weekly reminder to departments that have not submitted');
 r = await W._test.qrepScan(env, Date.parse('2027-01-12T08:00:00Z')); ok(st().notifs.some(n => n.to === 'exec' && n.t.includes('تأخر')), 'exec alerted when the report is overdue');
 
+// الحوكمة: الخطة للتنفيذية والمشرف، والتقييم الذاتي لمسؤولي الحوكمة المكلّفين
+const GP = (o = {}) => ({ id: 'GP-2027', kind: 'plan', year: 2027, acts: [{ id: 'g1', dept: 'fin', title: 'نشاط', due: '2027-01-14' }], officers: [], ...o });
+const GS = (o = {}) => ({ id: 'GS-2027', kind: 'sa', year: 2027, ans: { 'comp:1': { a: 'yes' } }, fin: {}, ...o });
+r = await call('save', 'finh@org.sa', { ops: [up('gov', [GP()], { new: ['GP-2027'] })] }); ok(!(st().gov || []).length, 'head cannot create the governance plan');
+r = await call('save', 'exec@org.sa', { ops: [up('gov', [GP()], { new: ['GP-2027'] })] }); ok(st().gov.length === 1, 'exec creates the governance plan');
+r = await call('save', 'sara@org.sa', { ops: [up('gov', [GS()], { new: ['GS-2027'] })] }); ok(!st().gov.some(x => x.id === 'GS-2027'), 'non-officer cannot answer the self-assessment');
+r = await call('save', 'exec@org.sa', { ops: [up('gov', [GP({ officers: ['u_fin_1'] })])] }); ok(st().gov[0].officers[0] === 'u_fin_1', 'exec assigns a governance officer');
+r = await call('save', 'sara@org.sa', { ops: [up('gov', [GS()], { new: ['GS-2027'] })] }); ok(st().gov.some(x => x.id === 'GS-2027'), 'officer answers the self-assessment');
+r = await call('save', 'sara@org.sa', { ops: [up('gov', [GS({ year: 2028 })])] }); ok(st().gov.find(x => x.id === 'GS-2027').year === 2027, 'officer cannot change assessment identity');
+r = await call('save', 'sara@org.sa', { ops: [up('gov', [GP({ officers: ['u_fin_1', 'u_fin_2'] })])] }); ok(st().gov.find(x => x.id === 'GP-2027').officers.length === 1, 'officer cannot edit the plan');
+r = await call('state', 'donor@org.sa', {}); ok(r.j.data.gov === undefined, 'donors do not see governance');
+r = await call('state', 'board@org.sa', {}); ok(r.j.data.gov.length === 2, 'board reads governance readiness');
+
 console.log(`worker-ms: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
