@@ -3519,8 +3519,9 @@ const FSRC_COLOR={r:'var(--brand)',u:'var(--cyan)',g:'var(--orange)'};
 const BTYPE={prog:'برامج وأنشطة',ops:'تشغيلية وإدارية',fund:'جمع الأموال'};
 const BTYPE_COLOR={prog:'var(--brand)',ops:'var(--idle)',fund:'var(--orange)'};
 const FCATS=['مواد ومستلزمات','مواد غذائية','نقل وتوزيع','أجور مدربين ومتعاونين','قاعات وتجهيزات','تسويق وإعلان','رواتب ومزايا','إيجارات','خدمات واتصالات','صيانة','مصاريف إدارية','أخرى'];
-const FXST={pending:'بانتظار الاعتماد',approved:'معتمد بانتظار الصرف',paid:'مصروف',rejected:'مرفوض',cancelled:'ملغى',rec:'إيراد مستلم'};
-const FXST_PILL={pending:'e-submitted',approved:'e-due',paid:'e-accepted',rejected:'e-returned',cancelled:'',rec:'e-accepted'};
+const FXST={pending:'بانتظار اعتماد المالية',escal:'بانتظار اعتماد التنفيذية',approved:'معتمد بانتظار الصرف',paid:'مصروف',rejected:'مرفوض',cancelled:'ملغى',rec:'إيراد مستلم'};
+const FBASIS={plan:'حسب الموازنة المعتمدة',extra:'صرف استثنائي خارج الموازنة'};
+const FXST_PILL={pending:'e-submitted',escal:'e-submitted',approved:'e-due',paid:'e-accepted',rejected:'e-returned',cancelled:'',rec:'e-accepted'};
 const BST={over:['تجاوز الميزانية','e-returned'],deficit:['عجز في التمويل','s-late'],near:['قارب الحد','e-due'],none:['لا حركات',''],ok:['ضمن الميزانية','e-accepted']};
 const finWarn=()=>{const w=+(S.settings&&S.settings.finWarn);return w>=50&&w<=100?w:90};
 const BG=()=>Array.isArray(S.budgets)?S.budgets:(S.budgets=[]);
@@ -3539,13 +3540,17 @@ function finScope(u){u=u||curU(); if(!u) return null;
   if(u.role==='head') return 'dept'; if(u.role==='member') return 'own'; return null;}
 function canSeeBg(b,u){u=u||curU(); const s=finScope(u); if(!b||!s) return false;
   return s==='all'||b.owner===u.id||(s==='dept'&&uDepts(u).includes(b.dept));}
-const canBudget=u=>{u=u||curU();return ['admin','exec'].includes(u.role)||finHeadU(u)};
-const canLedger=u=>{u=u||curU();return ['admin','exec'].includes(u.role)||inFin(u)};
+const canBudget=u=>{u=u||curU();return u.role==='admin'||finHeadU(u)};
+const canLedger=u=>{u=u||curU();return u.role==='admin'||inFin(u)};
 function canRequest(b,u){u=u||curU(); if(!b||b.closed) return false; if(canLedger(u)) return true;
   if(u.role==='head') return uDepts(u).includes(b.dept)||b.owner===u.id; if(u.role==='member') return b.owner===u.id; return false;}
-const canApproveFx=(x,u)=>{u=u||curU();return !!x&&x.status==='pending'&&['admin','exec'].includes(u.role)&&x.by!==u.id};
+// الاعتماد: مسؤول الإدارة المالية. طلبات مسؤول المالية نفسه، والصرف الاستثنائي بعد موافقة المالية، تعتمدها الإدارة التنفيذية. لا يعتمد أحد طلبه
+const finHeadById=id=>finHeadU(uById(id));
+function fxStage(x){if(!x) return null; if(x.status==='escal') return 'exec'; if(x.status==='pending') return finHeadById(x.by)?'exec':'fin'; return null}
+const canApproveFx=(x,u)=>{u=u||curU(); const st=fxStage(x); if(!st||x.by===u.id) return false; if(u.role==='admin') return true;
+  return st==='fin'?finHeadU(u):u.role==='exec'};
 const canPayFx=(x,u)=>!!x&&x.status==='approved'&&canLedger(u);
-const canCancelFx=(x,u)=>{u=u||curU();return !!x&&x.status==='pending'&&(x.by===u.id||inFin(u)||(u.role==='admin'&&x.by===u.id))};
+const canCancelFx=(x,u)=>{u=u||curU();return !!x&&['pending','escal'].includes(x.status)&&(x.by===u.id||inFin(u)||(u.role==='admin'&&x.by===u.id))};
 const canAttachFx=(x,u)=>{u=u||curU();return !!x&&x.kind==='out'&&!['rejected','cancelled'].includes(x.status)&&(x.by===u.id||canLedger(u))};
 const showFinNav=u=>{u=u||curU();const s=finScope(u);return s==='all'||s==='dept'||(s==='own'&&BG().some(b=>b.owner===u.id))};
 {const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
@@ -3553,14 +3558,15 @@ const showFinNav=u=>{u=u||curU();const s=finScope(u);return s==='all'||s==='dept
  add('fin.budget','إنشاء الميزانيات وتعديل مبالغها مع ذكر السبب','YY-P----','مسؤول الإدارة المالية');
  add('fin.record','تسجيل الإيرادات والمصروفات، وصرف الطلبات المعتمدة، وإرفاق الفواتير','YY-PP---','فريق الإدارة المالية');
  add('fin.request','تقديم طلب صرف على ميزانية','Y--PP---','ميزانيات إدارته أو التي يملكها');
- add('fin.approve','اعتماد طلبات الصرف أو رفضها','YY------','لا يعتمد أحد طلبًا قدّمه بنفسه');}
+ add('fin.approve','اعتماد طلبات الصرف أو رفضها','YY-P----','مسؤول الإدارة المالية. التنفيذية: طلبات مسؤول المالية والصرف الاستثنائي بعد موافقة المالية. لا يعتمد أحد طلبه');
+ add('fin.annual','رفع الموازنة السنوية المعتمدة وبرنامج الصرف','Y--P----','مسؤول الإدارة المالية');}
 
 /* --- الحساب --- */
 function bgStats(b){
   let inc=0,paid=0,com=0,pend=0; const by={r:0,u:0,g:0}; let n=0;
   for(const x of FX()){ if(x.bg!==b.id) continue; n++; const v=+x.amount||0;
     if(x.kind==='in'){inc+=v;by[x.src]=(by[x.src]||0)+v}
-    else if(x.status==='paid') paid+=v; else if(x.status==='approved') com+=v; else if(x.status==='pending') pend+=v; }
+    else if(x.status==='paid') paid+=v; else if(x.status==='approved') com+=v; else if(x.status==='pending'||x.status==='escal') pend+=v; }
   const bud=+b.amount||0;
   return {inc,paid,com,pend,bud,by,n,rem:bud-paid-com,sur:inc-paid,pct:bud>0?paid/bud:(paid>0?1.01:0),pctC:bud>0?(paid+com)/bud:(paid+com>0?1.01:0),restr:Math.max(0,by.r+by.g-paid)};
 }
@@ -3594,10 +3600,11 @@ VIEWS.expenses=()=>{
   if(FS.sel) return fxDetail(b);
   const ys=fxYears(), y=fxYear(), sc=finScope(me);
   const pendN=FX().filter(x=>canApproveFx(x)&&canSeeBg(bgById(x.bg))).length, payN=FX().filter(x=>canPayFx(x)).length;
-  const tabs=[['over','نظرة عامة'],['bgs','الميزانيات'],['req','طلبات الصرف'+(pendN+payN?` (${pendN+payN})`:'')],['tx','الحركات'],['month','التقرير الشهري']];
+  const tabs=[['over','نظرة عامة']].concat(sc==='all'||uDepts(me).length>1?[['depts','الإدارات']]:[]).concat([['bgs',sc==='all'?'بنود الموازنة':'بنود الإدارة'],['req','طلبات الصرف'+(pendN+payN?` (${pendN+payN})`:'')],['tx','الحركات'],['month','التقرير الشهري']]);
   const scopeTxt=sc==='all'?'الجمعية كلها':sc==='dept'?'ميزانيات '+uDepts(me).map(deptName).join('، '):'الميزانيات المسندة إليك';
-  return `<div class="ph"><div><h1>متابعة المصروفات<span class="scr">F-01</span></h1><p>ميزانيات البرامج والأنشطة والمصاريف التشغيلية: المرصود والإيراد والمصروف الفعلي · ${esc(scopeTxt)} · المبالغ بالريال السعودي</p></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${canBudget()?'<button class="btn pri" data-act="fx-newbg">+ ميزانية جديدة</button>':''}${canBudget()?'<button class="btn" data-act="fx-import">استيراد من Excel</button>':''}<button class="btn" data-act="fx-xlsx">تصدير Excel</button></div></div>
+  const ttl=sc==='dept'?'الأداء المالي · '+uDepts(me).map(deptName).join('، '):sc==='own'?'متابعة المصروفات · بنودي':'متابعة المصروفات';
+  return `<div class="ph"><div><h1>${esc(ttl)}<span class="scr">F-01</span></h1><p>${sc==='dept'?'موازنة الإدارة المعتمدة وما صُرف منها وطلبات الصرف':'الموازنة المعتمدة للبرامج والأنشطة والمصاريف التشغيلية: المرصود والإيراد والمصروف الفعلي'} · ${esc(scopeTxt)} · المبالغ بالريال السعودي</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${canBudget()?'<button class="btn pri" data-act="fx-annual">رفع الموازنة السنوية</button><button class="btn" data-act="fx-newbg">+ بند</button>':''}${FX().length||BG().length?'<button class="btn" data-act="fx-xlsx">تصدير Excel</button>':''}</div></div>
   <div class="fx-tools">
    <div class="seg" role="tablist" aria-label="أقسام متابعة المصروفات">${tabs.map(([k,t])=>`<button class="${FS.tab===k?'on':''}" data-act="fx-tab" data-v="${k}" role="tab" aria-selected="${FS.tab===k}">${t}</button>`).join('')}</div>
    <span style="flex:1"></span>
@@ -3605,7 +3612,7 @@ VIEWS.expenses=()=>{
    ${sc==='all'||uDepts(me).length>1?`<label class="fx-flt">الإدارة <select id="fxDept"><option value="">الكل</option>${DEPTS.filter(d=>sc==='all'||uDepts(me).includes(d.id)).map(d=>`<option value="${d.id}"${FS.dept===d.id?' selected':''}>${esc(d.name)}</option>`).join('')}</select></label>`:''}
    <label class="fx-flt">النوع <select id="fxType"><option value="">الكل</option>${Object.entries(BTYPE).map(([k,t])=>`<option value="${k}"${FS.type===k?' selected':''}>${t}</option>`).join('')}</select></label>
   </div>
-  ${({over:fxOverview,bgs:fxBudgets,req:fxRequests,tx:fxLedger,month:fxMonthly}[FS.tab]||fxOverview)()}`;
+  ${({over:fxOverview,depts:fxDepts,bgs:fxBudgets,req:fxRequests,tx:fxLedger,month:fxMonthly}[FS.tab]||fxOverview)()}`;
 };
 
 function fxKpis(T){
@@ -3636,9 +3643,10 @@ function fxAlerts(list){
     else if(st==='deficit') out.push([2,`«${esc(b.name)}» فيه عجز تمويل ${M(-s.sur)}: المصروف أكبر من الإيراد الوارد`,b.id]);
     else if(st==='near') out.push([1,`«${esc(b.name)}» بلغ ${Math.round(s.pctC*100)}% من المرصود (مع المعتمد)`,b.id]);
     if(s.restr>0&&b.end&&b.end>=now&&daysBetweenS(now,b.end)<=30) out.push([2,`«${esc(b.name)}» ينتهي خلال ${daysBetweenS(now,b.end)} يومًا وفيه رصيد مقيد غير مصروف ${M(s.restr)}`,b.id]);
+    {const pl=fxPlanned(b); if(pl>0&&fxPlanIdx(b)>1){const pd=fxPaidTo(b); if(pd<pl*0.6) out.push([1,`«${esc(b.name)}» صرفه أبطأ من برنامج الصرف: ${M(pd)} من ${M(pl)} مخطط حتى الآن`,b.id]); else if(pd>pl*1.25&&st!=='over') out.push([1,`«${esc(b.name)}» صرفه أسرع من برنامج الصرف: ${M(pd)} مقابل ${M(pl)} مخطط حتى الآن`,b.id])}}
     if(s.restr>0&&b.end&&b.end<now) out.push([2,`«${esc(b.name)}» انتهت مدته وفيه رصيد مقيد غير مصروف ${M(s.restr)}: يلزم صرفه على الغرض أو إشعار المانح`,b.id]);});
   const ids=new Set(list.map(b=>b.id));
-  FX().filter(x=>ids.has(x.bg)&&x.status==='pending'&&daysBetweenS((x.at||'').slice(0,10)||now,now)>=3).forEach(x=>out.push([1,`طلب صرف ${M(x.amount)} على «${esc(bgById(x.bg).name)}» بانتظار الاعتماد منذ ${daysBetweenS(x.at.slice(0,10),now)} أيام`,x.bg]));
+  FX().filter(x=>ids.has(x.bg)&&['pending','escal'].includes(x.status)&&daysBetweenS((x.at||'').slice(0,10)||now,now)>=3).forEach(x=>out.push([1,`طلب صرف ${M(x.amount)} على «${esc(bgById(x.bg).name)}» بانتظار الاعتماد منذ ${daysBetweenS(x.at.slice(0,10),now)} أيام`,x.bg]));
   return out.sort((a,b)=>b[0]-a[0]);
 }
 const daysBetweenS=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
@@ -3671,8 +3679,8 @@ function fxOverview(){
 function fxEmpty(){
   const me=curU();
   return `<div class="card fx-empty"><h2>لا توجد ميزانيات ${fxYear()==='all'?'':'للسنة '+esc(fxYear())} بعد</h2>
-   <p class="muted">${canBudget()?'ابدأ بإضافة ميزانية لكل برنامج أو نشاط أو بند تشغيلي، أو استورد ملف Excel «متابعة ميزانيات الأنشطة» كما هو (ورقتا الأنشطة والحركات).':me.role==='member'?'لا توجد ميزانيات مسندة إليك. تُنشئ الإدارة المالية الميزانيات وتحدد مسؤول كل منها.':'تُنشئ الإدارة المالية ميزانيات الإدارات، وبعدها تقدّم طلبات الصرف من هنا.'}</p>
-   ${canBudget()?'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="fx-newbg">+ ميزانية جديدة</button><button class="btn" data-act="fx-import">استيراد من Excel</button></div>':''}</div>`;
+   <p class="muted">${canBudget()?'ابدأ برفع الموازنة السنوية المعتمدة من قالب Excel: بند لكل نشاط أو برنامج أو مصروف تشغيلي، مع الإدارة المسؤولة وبرنامج الصرف الشهري.':me.role==='member'?'لا توجد ميزانيات مسندة إليك. تُنشئ الإدارة المالية الميزانيات وتحدد مسؤول كل منها.':'ترفع الإدارة المالية الموازنة السنوية المعتمدة لكل إدارة، وبعدها تتابع هنا أداء إدارتك المالي وتقدّم طلبات الصرف.'}</p>
+   ${canBudget()?'<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="fx-annual">رفع الموازنة السنوية</button><button class="btn" data-act="fx-anntpl">تنزيل القالب</button><button class="btn" data-act="fx-newbg">+ بند يدوي</button></div>':''}</div>`;
 }
 function fxBudgets(){
   const list=visBgs(); if(!BG().some(b=>canSeeBg(b))) return fxEmpty();
@@ -3689,8 +3697,8 @@ function fxTxTable(xs,opt={}){
   if(!xs.length) return `<p class="muted" style="margin:0">${opt.empty||'لا توجد حركات.'}</p>`;
   return `<div class="tbl-wrap"><table class="fx-tbl"><thead><tr><th>التاريخ</th>${opt.bg?'<th>الميزانية</th>':''}<th>النوع / الحالة</th><th>المصدر / البند</th><th>الجهة</th><th>البيان</th><th>السند / الفاتورة</th><th class="n">المبلغ</th><th>سجّلها</th><th></th></tr></thead><tbody>
   ${xs.map(x=>{const b=bgById(x.bg)||{};return `<tr><td class="fx-num">${esc(x.date||'')}</td>${opt.bg?`<td><a href="#expenses" data-act="fx-open" data-id="${x.bg}">${esc(b.name||'—')}</a><span class="sub">${esc(deptName(b.dept||''))}</span></td>`:''}
-   <td>${fxPill(x)}${x.over?'<span class="sub" style="color:var(--bad)">يتجاوز المتاح</span>':''}</td><td>${esc(x.kind==='in'?FSRC[x.src]||'':x.cat||'')}</td><td>${esc(x.party||'')}</td>
-   <td>${esc(x.note||'')}${x.reason?`<span class="sub">${x.status==='rejected'?'سبب الرفض':'ملاحظة القرار'}: ${esc(x.reason)}</span>`:''}${x.over?`<span class="sub">مبرر التجاوز: ${esc(x.over)}</span>`:''}</td>
+   <td>${fxPill(x)}${x.basis==='extra'?'<span class="sub" style="color:var(--bad)">صرف استثنائي</span>':x.over?'<span class="sub" style="color:var(--bad)">يتجاوز المتاح</span>':''}</td><td>${esc(x.kind==='in'?FSRC[x.src]||'':x.cat||'')}</td><td>${esc(x.party||'')}</td>
+   <td>${esc(x.note||'')}${x.reason?`<span class="sub">${x.status==='rejected'?'سبب الرفض':'ملاحظة القرار'}: ${esc(x.reason)}</span>`:''}${x.over?`<span class="sub">المبرر: ${esc(x.over)}</span>`:''}</td>
    <td class="fx-num">${esc(x.ref||'')}${(x.files||[]).map(f=>`<span class="sub">${fxFileBtn(f,x)}</span>`).join('')}</td>
    <td class="n ${x.kind==='in'?'fx-pos':''}"><span class="fx-num">${x.kind==='in'?'+':'−'}${money(x.amount)}</span></td><td><span class="sub" style="margin:0">${esc(uName(x.by))}${x.decidedBy?`<br>القرار: ${esc(uName(x.decidedBy))}`:''}${x.paidBy?`<br>الصرف: ${esc(uName(x.paidBy))}`:''}</span></td>
    <td><span class="fx-acts">${fxRowActs(x,opt.queue)}</span></td></tr>`}).join('')}
@@ -3702,7 +3710,7 @@ function fxRowActs(x,queue){const a=[],more=[];
   if(canAttachFx(x)) more.push(`<label class="btn" style="cursor:pointer">إرفاق فاتورة<input type="file" class="fx-file" data-id="${x.id}" hidden></label>`);
   if(canCancelFx(x)) more.push(`<button class="btn" data-act="fx-cancel" data-id="${x.id}">إلغاء الطلب</button>`);
   if(canLedger()&&!['pending','cancelled'].includes(x.status)) more.push(`<button class="btn" data-act="fx-edit" data-id="${x.id}">تعديل</button>`);
-  if(['admin','exec'].includes(curU().role)) more.push(`<button class="btn" data-act="fx-del" data-id="${x.id}">حذف</button>`);
+  if(curU().role==='admin') more.push(`<button class="btn" data-act="fx-del" data-id="${x.id}">حذف</button>`);
   if(!more.length) return a.join('');
   if(!a.length&&more.length===1) return more[0];
   return a.join('')+`<details class="fx-more"><summary class="btn" aria-label="إجراءات أخرى">⋯</summary><div>${more.join('')}</div></details>`;}
@@ -3715,7 +3723,7 @@ function fxDetail(b){
   const btns=[]; if(canLedger()&&!b.closed){btns.push('<button class="btn pri" data-act="fx-add" data-k="in">+ إيراد</button>','<button class="btn" data-act="fx-add" data-k="out">+ مصروف مباشر</button>')}
   if(canRequest(b)) btns.push(`<button class="btn ${canLedger()?'':'pri'}" data-act="fx-add" data-k="req">+ طلب صرف</button>`);
   if(canBudget()) btns.push('<button class="btn" data-act="fx-editbg">تعديل الميزانية</button>',`<button class="btn" data-act="fx-close" data-v="${b.closed?0:1}">${b.closed?'إعادة فتح':'إغلاق الميزانية'}</button>`);
-  if(['admin','exec'].includes(curU().role)) btns.push('<button class="btn" data-act="fx-delbg">حذف</button>');
+  if(curU().role==='admin') btns.push('<button class="btn" data-act="fx-delbg">حذف</button>');
   return `<div><button class="btn fx-back" data-act="fx-back">→ كل الميزانيات</button></div>
   <div class="ph"><div><h1>${esc(b.name)}</h1><p>${esc(b.prog||'')}${b.prog?' · ':''}${BTYPE[b.type]||''} · ${esc(deptName(b.dept))} · السنة المالية ${esc(b.year)}${b.start?' · من '+esc(b.start):''}${b.end?' إلى '+esc(b.end):''}${b.owner?' · المسؤول: '+esc(uName(b.owner)):''}</p></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">${btns.join('')}</div></div>
@@ -3725,10 +3733,11 @@ function fxDetail(b){
    <div class="card"><h2>نسبة الصرف ${bgPill(st)}</h2><div style="display:flex;gap:10px;align-items:center">${fxMeter(s)}<b class="fx-num">${Math.round(s.pct*100)}%</b></div>
     <p class="muted" style="margin:8px 0 0;font-size:12.5px">مصروف ${money(s.paid)} · معتمد بانتظار الصرف ${money(s.com)} · بانتظار الاعتماد ${money(s.pend)} من ${money(s.bud)}</p>
     ${s.restr>0?`<p class="note" style="margin:10px 0 0">رصيد مقيد غير مصروف: <b>${M(s.restr)}</b> ر.س (تبرعات مقيدة ومنح لهذا الغرض).</p>`:''}
-    ${a?`<p style="margin:10px 0 0;font-size:13px">مرتبطة بنشاط الخطة: <b>${esc(a.id)} · ${esc(a.title)}</b></p>`:''}${b.note?`<p class="muted" style="margin:8px 0 0;font-size:13px">${esc(b.note)}</p>`:''}</div>
+    ${b.appr?`<p style="margin:10px 0 0;font-size:13px">من الموازنة المعتمدة${b.appr.ref?': '+esc(b.appr.ref):''}${b.appr.date?' · '+esc(b.appr.date):''}</p>`:''}${a?`<p style="margin:10px 0 0;font-size:13px">مرتبطة بنشاط الخطة: <b>${esc(a.id)} · ${esc(a.title)}</b></p>`:''}${b.note?`<p class="muted" style="margin:8px 0 0;font-size:13px">${esc(b.note)}</p>`:''}</div>
    <div class="card"><h2>مصادر الإيراد</h2>${fxSrcBar(s.by)}
     ${(b.hist||[]).length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">سجل تعديل المبلغ (${N(b.hist.length)})</summary><div class="list" style="font-size:12.5px">${b.hist.slice().reverse().map(h=>`<div class="it"><span>${M(h.old)} ← ${M(h.neu)}<span class="sub muted">${esc(h.why)} · ${esc(uName(h.by))} · ${fmtD(h.at)}</span></span></div>`).join('')}</div></details>`:''}</div>
   </div>
+  ${fxPlanCard(b)}
   <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">الحركات</h2>
    <div class="seg" role="group" aria-label="تصفية الحركات">${[['all','الكل'],['in','الإيرادات'],['out','المصروفات والطلبات']].map(([k,t])=>`<button class="${FS.kind===k?'on':''}" data-act="fx-kind" data-v="${k}">${t}</button>`).join('')}</div></div>
    ${fxTxTable(xs,{empty:'لا توجد حركات على هذه الميزانية بعد.'})}</div>`;
@@ -3740,9 +3749,9 @@ function fxRequests(){
   const toPay=FX().filter(x=>canPayFx(x)&&ids.has(x.bg)).sort((a,b)=>(a.at||'').localeCompare(b.at||''));
   const deptReqs=me.role==='head'&&!inFin(me)?FX().filter(x=>x.kind==='out'&&x.reqAt&&x.by!==me.id&&ids.has(x.bg)&&['pending','approved'].includes(x.status)):[];
   const canReq=list.filter(b=>canRequest(b));
-  return `<div class="card fx-flow"><h2>مسار طلب الصرف</h2><ol class="fx-steps"><li><b>طلب الصرف</b><span>مسؤول الإدارة أو مالك الميزانية، مع البند والمبلغ والمستفيد وعرض السعر</span></li><li><b>الاعتماد</b><span>الإدارة التنفيذية، ولا يعتمد أحد طلبه. يظهر تنبيه إن تجاوز المتاح</span></li><li><b>الصرف</b><span>الإدارة المالية تسجّل رقم السند وتاريخ الصرف وترفق الفاتورة</span></li><li><b>الأرشفة</b><span>الفواتير في SharePoint، ويُحدَّث المصروف الفعلي فورًا</span></li></ol>
+  return `<div class="card fx-flow"><h2>مسار طلب الصرف</h2><ol class="fx-steps"><li><b>طلب الصرف</b><span>مسؤول الإدارة أو مسؤول البند: حسب الموازنة المعتمدة، أو صرف استثنائي بمبرر</span></li><li><b>الاعتماد</b><span>مسؤول الإدارة المالية، ولا يعتمد أحد طلبه. الصرف الاستثنائي خارج الموازنة يعتمده بعده الإدارة التنفيذية</span></li><li><b>الصرف</b><span>الإدارة المالية تسجّل رقم السند وتاريخ الصرف وترفق الفاتورة</span></li><li><b>الأرشفة</b><span>الفواتير في SharePoint، ويُحدَّث المصروف الفعلي فورًا</span></li></ol>
    ${canReq.length?'<button class="btn pri" data-act="fx-newreq">+ طلب صرف جديد</button>':''}</div>
-  ${toApprove.length||['admin','exec'].includes(me.role)?`<div class="card" style="margin-top:12px"><h2>بانتظار اعتمادك <small>${N(toApprove.length)}</small></h2>${fxTxTable(toApprove,{bg:1,empty:'لا طلبات بانتظار الاعتماد.'})}</div>`:''}
+  ${toApprove.length||me.role==='admin'||finHeadU(me)||me.role==='exec'?`<div class="card" style="margin-top:12px"><h2>بانتظار اعتمادك <small>${N(toApprove.length)}</small></h2>${fxTxTable(toApprove,{bg:1,empty:'لا طلبات بانتظار الاعتماد.'})}</div>`:''}
   ${canLedger()?`<div class="card" style="margin-top:12px"><h2>معتمدة بانتظار الصرف <small>${N(toPay.length)}</small></h2>${fxTxTable(toPay,{bg:1,empty:'لا طلبات معتمدة بانتظار الصرف.'})}</div>`:''}
   ${deptReqs.length?`<div class="card" style="margin-top:12px"><h2>طلبات فريق الإدارة <small>${N(deptReqs.length)}</small></h2>${fxTxTable(deptReqs,{bg:1})}</div>`:''}
   <div class="card" style="margin-top:12px"><h2>طلباتي <small>${N(mine.length)}</small></h2>${fxTxTable(mine,{bg:1,empty:'لم تقدّم طلبات صرف بعد.'})}</div>`;
@@ -3801,6 +3810,7 @@ function fxBgForm(b){
    <div class="field"><label for="bgEnd">تاريخ النهاية</label><input id="bgEnd" type="date" value="${esc(b.end||'')}"></div>
    <div class="field" style="grid-column:1/-1"><label for="bgAct">النشاط المرتبط في الخطة (اختياري)</label><select id="bgAct">${actOptions('',b.act||'')}</select></div>
    <div class="field" style="grid-column:1/-1"><label for="bgNote">ملاحظات</label><textarea id="bgNote" rows="2" maxlength="500">${esc(b.note||'')}</textarea></div>
+   ${fxPlanFields(b)}
    ${ed?`<div class="field" style="grid-column:1/-1"><label for="bgWhy">سبب تعديل المبلغ (إلزامي إن تغيّر المبلغ، ويُسجَّل في سجل الميزانية)</label><input id="bgWhy" maxlength="200" placeholder="مثال: مناقلة من بند التسويق بقرار الإدارة التنفيذية"></div>`:''}
   </div></div><footer><button class="btn pri" type="submit">حفظ</button><button class="btn" type="button" data-act="close">إلغاء</button></footer></form>`,true);
 }
@@ -3808,6 +3818,7 @@ function saveBgForm(f){
   const id=f.dataset.id, v=k=>document.getElementById(k).value, me=curU(), old=id&&bgById(id);
   const d={name:v('bgName').trim(),type:v('bgType'),prog:v('bgProg').trim(),dept:v('bgDept'),owner:v('bgOwner'),amount:Math.round((+v('bgAmt')||0)*100)/100,year:String(v('bgYear')),start:v('bgStart'),end:v('bgEnd'),act:v('bgAct'),note:v('bgNote').trim()};
   if(!d.name){toast('أدخل اسم الميزانية.');return}
+  {const pl=MONTHS_AR.map((m,i)=>Math.round((+v('pl'+i)||0)*100)/100); if(pl.some(x=>x>0)){const sm=pl.reduce((a,x)=>a+x,0); if(Math.abs(sm-d.amount)>1){toast(`مجموع برنامج الصرف (${money(sm)}) لا يساوي المبلغ (${money(d.amount)}).`);return} d.plan=pl} else d.plan=null}
   if(d.start&&d.end&&d.end<d.start){toast('تاريخ النهاية قبل تاريخ البداية.');return}
   if(BG().some(b=>b.id!==id&&b.name===d.name&&String(b.year)===d.year&&b.dept===d.dept)){toast('توجد ميزانية بالاسم نفسه لهذه الإدارة والسنة.');return}
   if(old){
@@ -3843,8 +3854,11 @@ function fxTxForm(kind,b,x){ // kind: in | out (مصروف مباشر) | req (ط
    ${kind==='req'?'':`<div class="field"><label for="txRef">${kind==='in'?'رقم سند القبض':'رقم سند الصرف / الفاتورة'}</label><input id="txRef" maxlength="60" value="${esc(x?x.ref||'':'')}"></div>`}
    <div class="field" style="grid-column:1/-1"><label for="txNote">${kind==='req'?'الغرض من الصرف (إلزامي)':'البيان'}</label><textarea id="txNote" rows="2" maxlength="500" ${kind==='req'?'required':''}>${esc(x?x.note||'':'')}</textarea></div>
    ${kind==='in'?'':`<div class="field" style="grid-column:1/-1"><label for="txFile">${kind==='req'?'عرض السعر أو المستند المؤيد (اختياري)':'الفاتورة أو سند الصرف'}</label><input id="txFile" type="file" multiple></div>`}
-   ${kind==='in'?'':`<div class="field" id="txOverW" style="grid-column:1/-1" ${x&&x.over?'':'hidden'}><label for="txOver">المبلغ يتجاوز المتاح في الميزانية${s?` (${money(s.rem+(x&&['approved','pending'].includes(x.status)?+x.amount:0))} ر.س)`:''}. اذكر مبرر التجاوز</label><input id="txOver" maxlength="200" value="${esc(x?x.over||'':'')}"></div>`}
-  </div>${kind==='req'?'<p class="note" style="margin:10px 0 0">يصل الطلب إلى الإدارة التنفيذية للاعتماد، ثم تصرفه الإدارة المالية وترفق الفاتورة. يصلك إشعار بكل خطوة.</p>':''}
+   ${kind==='req'?`<fieldset class="field fx-basis" style="grid-column:1/-1"><legend>برنامج الصرف</legend>
+     <label><input type="radio" name="txBasis" value="plan" ${!x||x.basis!=='extra'?'checked':''}> <b>حسب الموازنة المعتمدة</b> <span class="muted">ضمن المتاح في البند${s?` (${fxAvail(b.id,x&&x.id)>0?money(fxAvail(b.id,x&&x.id))+' ر.س':'لا يوجد متاح'})`:''}، ويعتمده مسؤول الإدارة المالية</span></label>
+     <label><input type="radio" name="txBasis" value="extra" ${x&&x.basis==='extra'?'checked':''}> <b>صرف استثنائي خارج الموازنة</b> <span class="muted">يتجاوز المتاح أو غير مدرج في الموازنة: تعتمده الإدارة المالية ثم الإدارة التنفيذية</span></label></fieldset>`:''}
+   ${kind==='in'?'':`<div class="field" id="txOverW" style="grid-column:1/-1" ${x&&x.over?'':'hidden'}><label for="txOver">${kind==='req'?'مبرر الصرف الاستثنائي (إلزامي)':'المبلغ يتجاوز المتاح في الميزانية. اذكر المبرر'}</label><input id="txOver" maxlength="200" value="${esc(x?x.over||'':'')}"></div>`}
+  </div>${kind==='req'?'<p class="note" style="margin:10px 0 0">يصل الطلب إلى مسؤول الإدارة المالية للاعتماد، ثم تصرفه الإدارة المالية وترفق الفاتورة. يصلك إشعار بالبريد وفي المنصة بكل خطوة.</p>':''}
   ${kind==='out'&&!ed?'<p class="note" style="margin:10px 0 0">المصروف المباشر يُسجَّل مصروفًا فورًا (للمصروفات المنفّذة أو الدورية كالإيجار). لما يحتاج اعتمادًا استخدم «طلب صرف».</p>':''}</div>
   <footer><button class="btn pri" type="submit">${kind==='req'&&!ed?'إرسال للاعتماد':'حفظ'}</button><button class="btn" type="button" data-act="close">إلغاء</button></footer></form>`,true);
 }
@@ -3859,12 +3873,14 @@ async function saveTxForm(){
   if(c.kind==='req'&&!v('txNote').trim()){toast('اذكر الغرض من الصرف.');return}
   const old=c.id&&FX().find(t=>t.id===c.id);
   const exceeds=c.kind!=='in'&&amount>fxAvail(bgId,c.id)+0.001, over=v('txOver').trim();
-  if(exceeds&&!over){document.getElementById('txOverW').hidden=false;document.getElementById('txOver').focus();toast('المبلغ يتجاوز المتاح في الميزانية. اذكر مبرر التجاوز.');return}
+  const basisEl=document.querySelector('input[name="txBasis"]:checked'), basis=c.kind==='req'?(basisEl?basisEl.value:'plan'):'';
+  if(c.kind==='req'&&basis==='plan'&&exceeds){toast(`المبلغ أكبر من المتاح في الموازنة المعتمدة (${money(fxAvail(bgId,c.id))} ر.س). خفّض المبلغ أو اختر «صرف استثنائي خارج الموازنة».`);return}
+  if(((c.kind==='req'&&basis==='extra')||(c.kind==='out'&&exceeds))&&!over){document.getElementById('txOverW').hidden=false;document.getElementById('txOver').focus();toast(c.kind==='req'?'اذكر مبرر الصرف الاستثنائي.':'المبلغ يتجاوز المتاح في الميزانية. اذكر المبرر.');return}
   const files=[...((document.getElementById('txFile')||{}).files||[])];
   for(const f of files) if(f.size>20*1048576){toast(`«${esc(f.name)}» أكبر من 20 ميغابايت.`);return}
   const base={bg:bgId,amount,date,party:v('txParty').trim(),note:v('txNote').trim()};
   if(c.kind==='in') Object.assign(base,{kind:'in',src:v('txSrc'),ref:v('txRef').trim(),status:'rec'});
-  else Object.assign(base,{kind:'out',cat:v('txCat').trim(),over:exceeds?over:''},c.kind==='req'?{}:{ref:v('txRef').trim()});
+  else Object.assign(base,{kind:'out',cat:v('txCat').trim(),over:(basis==='extra'||exceeds)?over:''},c.kind==='req'?{basis}:{ref:v('txRef').trim()});
   const before=bgState(b); let x;
   if(old){x=old; Object.assign(x,base,{upAt:new Date().toISOString(),upBy:me.id}); if(old.kind==='in')x.status='rec'; log('تعديل حركة مالية',b.name,money(amount)+' ر.س')}
   else {
@@ -3877,8 +3893,8 @@ async function saveTxForm(){
   if(files.length) await fxAddFiles(x,files,true);
   if(!old){
     if(c.kind==='req'){
-      notify('exec',`طلب صرف جديد ${money(amount)} ر.س على «${b.name}» من ${me.name}${exceeds?' (يتجاوز المتاح في الميزانية)':''}`,{hash:'expenses'});
-      fxNotifyFin(`طلب صرف جديد على «${b.name}» بانتظار اعتماد الإدارة التنفيذية: ${money(amount)} ر.س`,me);
+      const tt=`طلب صرف جديد ${money(amount)} ر.س على «${b.name}» من ${me.name} · ${FBASIS[basis]}`;
+      if(fxStage(x)==='exec') notify('exec',tt+' (بانتظار اعتماد الإدارة التنفيذية)',{hash:'expenses'}); else fxNotifyFin(tt+' (بانتظار اعتماد مسؤول المالية)',me);
       if(b.owner&&b.owner!==me.id) notify('u:'+b.owner,`قدّم ${me.name} طلب صرف ${money(amount)} ر.س على ميزانيتك «${b.name}»`,{hash:'expenses'});
       log('طلب صرف',b.name,money(amount)+' ر.س · '+x.cat);
       FS.tab='req';
@@ -3905,8 +3921,8 @@ async function fxAddFiles(x,files,quiet){
 function fxDecide(x,ok){
   const b=bgById(x.bg);
   modal(`<header><h3>${ok?'اعتماد':'رفض'} طلب صرف · ${esc(b.name)}</h3><button class="btn" data-act="close">إغلاق</button></header>
-  <div class="body"><div class="list" style="font-size:13px"><div class="it"><span>المبلغ</span><b>${M(x.amount)} ر.س</b></div><div class="it"><span>البند · المستفيد</span><span>${esc(x.cat||'')} · ${esc(x.party||'—')}</span></div><div class="it"><span>الغرض</span><span>${esc(x.note||'')}</span></div><div class="it"><span>مقدّم الطلب</span><span>${esc(uName(x.by))} · ${fmtD(x.at)}</span></div><div class="it"><span>المتاح في الميزانية قبل الطلب</span><b class="${fxAvail(x.bg)<x.amount?'fx-neg':''}">${M(fxAvail(x.bg))} ر.س</b></div></div>
-   ${x.over?`<div class="warnbox" style="margin-top:10px">الطلب يتجاوز المتاح. مبرر مقدم الطلب: ${esc(x.over)}</div>`:''}
+  <div class="body"><div class="list" style="font-size:13px"><div class="it"><span>المبلغ</span><b>${M(x.amount)} ر.س</b></div><div class="it"><span>البند · المستفيد</span><span>${esc(x.cat||'')} · ${esc(x.party||'—')}</span></div><div class="it"><span>الغرض</span><span>${esc(x.note||'')}</span></div><div class="it"><span>برنامج الصرف</span><b>${FBASIS[x.basis]||'—'}</b></div>${x.finBy?`<div class="it"><span>موافقة المالية</span><span>${esc(uName(x.finBy))}${x.finNote?' · '+esc(x.finNote):''}</span></div>`:''}<div class="it"><span>مقدّم الطلب</span><span>${esc(uName(x.by))} · ${fmtD(x.at)}</span></div><div class="it"><span>المتاح في الميزانية قبل الطلب</span><b class="${fxAvail(x.bg)<x.amount?'fx-neg':''}">${M(fxAvail(x.bg))} ر.س</b></div></div>
+   ${x.over?`<div class="warnbox" style="margin-top:10px">${x.basis==='extra'?'صرف استثنائي':'يتجاوز المتاح'}. المبرر: ${esc(x.over)}</div>`:''}${ok&&x.basis==='extra'&&x.status==='pending'&&fxStage(x)==='fin'?'<p class="note" style="margin:10px 0 0">بعد موافقتك يُحال الطلب للإدارة التنفيذية للاعتماد النهائي.</p>':''}
    <div class="field" style="margin-top:10px"><label for="fxWhy">${ok?'ملاحظة (اختياري)':'سبب الرفض (إلزامي)'}</label><input id="fxWhy" maxlength="200"></div></div>
   <footer><button class="btn ${ok?'ok':'pri'}" data-act="fx-decide" data-id="${x.id}" data-ok="${ok?1:0}">${ok?'اعتماد':'رفض الطلب'}</button><button class="btn" data-act="close">إلغاء</button></footer>`);
 }
@@ -4008,6 +4024,104 @@ function fxImpGo(){if(!fxImp) return; const o=fxImp; o.bgs.forEach(b=>BG().push(
   log('استيراد ميزانيات وحركات من Excel',o.bgs.length+' ميزانية',o.tx.length+' حركة'); if(o.bgs[0]) FS.year=String(o.bgs[0].year);
   save(); closeModal(); FS.tab='bgs'; render(true); toast(`استُوردت ${o.bgs.length} ميزانية و${o.tx.length} حركة.`); fxImp=null}
 
+/* --- برنامج الصرف الشهري للبند (من الموازنة المعتمدة) --- */
+const fxPlanIdx=b=>{const y=+b.year, ty=TODAY.getUTCFullYear(); return ty>y?12:ty<y?0:TODAY.getUTCMonth()+1}; // عدد الأشهر المنقضية من سنة البند (مع الشهر الحالي)
+const hasPlan=b=>Array.isArray(b.plan)&&b.plan.some(v=>+v>0);
+function fxPlanned(b){if(!hasPlan(b)) return null; const n=fxPlanIdx(b); return b.plan.slice(0,n).reduce((s,v)=>s+(+v||0),0)}
+function fxPaidTo(b){const n=fxPlanIdx(b); return FX().filter(x=>x.bg===b.id&&x.kind==='out'&&x.status==='paid'&&(x.date||'').slice(0,4)===String(b.year)&&+(x.date||'').slice(5,7)<=n).reduce((s,x)=>s+(+x.amount||0),0)}
+function fxEvenPlan(amount,start,end,year){const a=start&&start.slice(0,4)===String(year)?+start.slice(5,7)-1:0, z=end&&end.slice(0,4)===String(year)?+end.slice(5,7)-1:11;
+  const n=Math.max(1,z-a+1), each=Math.floor(amount/n*100)/100; const p=Array(12).fill(0); for(let i=a;i<=z;i++)p[i]=each; p[z]=Math.round((amount-each*(n-1))*100)/100; return p}
+function fxPlanChart(b){const act=fxMonthsOf(FX().filter(x=>x.bg===b.id),String(b.year)), mx=Math.max(1,...b.plan.map(v=>+v||0),...act.map(m=>m.out));
+  return `<div class="fx-months" role="img" aria-label="برنامج الصرف مقابل الفعلي">${b.plan.map((v,i)=>`<div class="fx-m" title="${MONTHS_AR[i]}: المخطط ${money(v)} · الفعلي ${money(act[i].out)}"><div class="bars"><i style="height:${((+v||0)/mx*100).toFixed(1)}%;background:color-mix(in srgb,var(--brand) 30%,transparent)"></i><i style="height:${(act[i].out/mx*100).toFixed(1)}%;background:var(--brand-deep)"></i></div><span data-n="${i+1}">${MONTHS_AR[i]}</span></div>`).join('')}</div>
+   <div class="fx-leg"><span><i style="background:color-mix(in srgb,var(--brand) 30%,transparent)"></i>المخطط في برنامج الصرف</span><span><i style="background:var(--brand-deep)"></i>المصروف الفعلي</span></div>`}
+function fxPlanCard(b){if(!hasPlan(b)) return canBudget()?`<div class="card" style="margin-top:12px"><h2>برنامج الصرف</h2><p class="muted" style="margin:0">لم يُحدَّد برنامج صرف شهري لهذا البند. حدّده من «تعديل الميزانية» أو ارفعه مع الموازنة السنوية.</p></div>`:'';
+  const pl=fxPlanned(b), pd=fxPaidTo(b), d=pd-pl;
+  return `<div class="card" style="margin-top:12px"><h2>برنامج الصرف حسب الموازنة المعتمدة <small>المخطط حتى الآن ${M(pl)} · المصروف ${M(pd)} · ${d>=0?'متقدم':'متأخر'} عن البرنامج بـ ${M(Math.abs(d))}</small></h2>${fxPlanChart(b)}</div>`}
+function fxPlanFields(b){const p=hasPlan(b)?b.plan:Array(12).fill('');
+  return `<details class="fx-plan" style="grid-column:1/-1" ${hasPlan(b)?'open':''}><summary>برنامج الصرف الشهري (اختياري)</summary>
+   <p class="muted" style="margin:6px 0">توزيع المبلغ المعتمد على أشهر السنة. يُقارن به المصروف الفعلي وتظهر تنبيهات التأخر أو التسارع. <button type="button" class="btn" data-act="fx-even">توزيع بالتساوي على مدة البند</button></p>
+   <div class="fx-plan-g">${MONTHS_AR.map((m,i)=>`<label>${m}<input id="pl${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${p[i]===''?'':+p[i]}"></label>`).join('')}</div></details>`}
+
+/* --- رفع الموازنة السنوية المعتمدة (الإدارة المالية) --- */
+const ANN_HEAD=['الإدارة','البند / النشاط','البرنامج','النوع','المبلغ المعتمد','مسؤول البند (البريد أو الاسم)','تاريخ البداية','تاريخ النهاية','رمز النشاط في الخطة','ملاحظات',...MONTHS_AR];
+async function fxAnnualTpl(){try{const X=await loadXLSX(), wb=X.utils.book_new(), y=fxYear()==='all'?TODAY.getUTCFullYear():+fxYear();
+  const ex=[[DEPTS.find(d=>d.id==='prj')?.name||DEPTS[0].name,'سلة رمضان الغذائية','برنامج الأمن الغذائي','برامج وأنشطة',120000,'',`${y}-02-01`,`${y}-03-31`,'','',0,60000,60000,0,0,0,0,0,0,0,0,0],
+    [DEPTS.find(d=>d.id==='hr')?.name||DEPTS[0].name,'الإيجار والخدمات','المصاريف العمومية','تشغيلية وإدارية',96000,'',`${y}-01-01`,`${y}-12-31`,'','',...Array(12).fill(8000)]];
+  const ws=X.utils.aoa_to_sheet([ANN_HEAD,...ex]); ws['!cols']=ANN_HEAD.map((h,i)=>({wch:i<2?28:i<6?18:11})); ws['!views']=[{RTL:true}]; X.utils.book_append_sheet(wb,ws,'الموازنة');
+  const g=X.utils.aoa_to_sheet([['طريقة التعبئة'],['سطر لكل بند في الموازنة المعتمدة. احذف المثالين قبل الرفع.'],['الإدارة: اسمها كما في المنصة: '+DEPTS.map(d=>d.name).join('، ')],['النوع: '+Object.values(BTYPE).join(' أو ')],['أعمدة الأشهر اختيارية (برنامج الصرف). إن عُبّئت يجب أن يساوي مجموعها المبلغ المعتمد، وإن تُركت فارغة تُوزّع لاحقًا من المنصة.'],['إعادة رفع الملف لنفس السنة تحدّث مبالغ البنود الموجودة وتُسجّل التعديل في سجل كل بند.']]);
+  g['!cols']=[{wch:110}]; g['!views']=[{RTL:true}]; X.utils.book_append_sheet(wb,g,'طريقة التعبئة'); wb.Workbook={Views:[{RTL:true}]};
+  X.writeFile(wb,`قالب-الموازنة-السنوية-${y}.xlsx`); toast('نُزّل القالب.')}catch(e){toast('تعذّر إنشاء القالب: '+esc(e.message||''))}}
+let fxAnn=null;
+function fxAnnualModal(){fxAnn=null; const y=fxYear()==='all'?TODAY.getUTCFullYear():fxYear();
+  modal(`<header><h3>رفع الموازنة السنوية المعتمدة</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body"><p class="note" style="margin:0 0 10px">ترفع الإدارة المالية الموازنة المعتمدة مرة كل سنة: بند لكل نشاط أو برنامج أو مصروف تشغيلي، مع الإدارة المسؤولة والمبلغ وبرنامج الصرف الشهري. بعدها تقدّم الإدارات طلبات الصرف «حسب الموازنة المعتمدة» ويُقاس أداء كل إدارة عليها.</p>
+   <div class="grid g2"><div class="field"><label for="annYear">السنة المالية</label><input id="annYear" type="number" min="2000" max="2100" value="${esc(y)}"></div>
+   <div class="field"><label for="annRef">مرجع الاعتماد (رقم قرار المجلس أو المحضر)</label><input id="annRef" maxlength="80" placeholder="مثال: قرار المجلس 12/2026"></div>
+   <div class="field"><label for="annDate">تاريخ الاعتماد</label><input id="annDate" type="date" value="${TODAY_S}"></div>
+   <div class="field"><label for="fxAnnFile">ملف الموازنة (Excel)</label><input id="fxAnnFile" type="file" accept=".xlsx,.xls"></div></div>
+   <p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="fx-anntpl">تنزيل قالب الموازنة</button><button class="btn" data-act="fx-import">استيراد ملف «متابعة ميزانيات الأنشطة» بدلًا من ذلك</button></p>
+   <div id="fxAnnOut"></div></div>
+  <footer><button class="btn pri" data-act="fx-ann-go" id="fxAnnGo" disabled>اعتماد ورفع الموازنة</button><button class="btn" data-act="close">إلغاء</button></footer>`,true);}
+async function fxAnnParse(f){
+  const X=await loadXLSX(); const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+  const k=wb.SheetNames.find(n=>n.trim()==='الموازنة')||wb.SheetNames[0]; const rows=X.utils.sheet_to_json(wb.Sheets[k],{header:1,raw:true,defval:''});
+  const h=(rows[0]||[]).map(c=>String(c).trim()), ix=(...n)=>n.map(x=>h.findIndex(c=>c===x||c.startsWith(x))).find(i=>i>=0);
+  const iD=ix('الإدارة'),iN=ix('البند','البند / النشاط','النشاط'),iP=ix('البرنامج'),iT=ix('النوع'),iA=ix('المبلغ المعتمد','المبلغ','المرصود'),iO=ix('مسؤول البند'),iS=ix('تاريخ البداية'),iE=ix('تاريخ النهاية'),iC=ix('رمز النشاط'),iNo=ix('ملاحظات'), iM=MONTHS_AR.map(m=>h.indexOf(m));
+  const year=String(document.getElementById('annYear').value||'').trim(), out={add:[],upd:[],errs:[],warn:[],total:0,year};
+  if(!/^\d{4}$/.test(year)) out.errs.push('أدخل السنة المالية.');
+  if(iD==null||iN==null||iA==null){out.errs.push('لم أجد أعمدة «الإدارة» و«البند / النشاط» و«المبلغ المعتمد». استخدم قالب الموازنة.');return out}
+  const seen=new Set();
+  rows.slice(1).forEach((r,i)=>{const name=String(r[iN]||'').trim(), dn=String(r[iD]||'').trim(); if(!name&&!dn) return; const ln=`السطر ${i+2}`;
+    const d=DEPTS.find(x=>x.name===dn||x.id===dn); if(!d){out.errs.push(`${ln}: الإدارة «${dn}» غير موجودة في المنصة.`);return}
+    if(!name){out.errs.push(`${ln}: اسم البند فارغ.`);return}
+    const amount=xNum(r[iA]); if(!(amount>=0)){out.errs.push(`${ln}: المبلغ المعتمد غير رقمي.`);return}
+    const key=d.id+'|'+name; if(seen.has(key)){out.errs.push(`${ln}: البند «${name}» مكرر للإدارة نفسها.`);return} seen.add(key);
+    const tl=String(iT!=null?r[iT]:'').trim(), type=Object.keys(BTYPE).find(t=>BTYPE[t]===tl)||(/تشغيل|إدار/.test(tl)?'ops':/جمع|تبرع/.test(tl)?'fund':'prog');
+    const on=iO!=null?String(r[iO]||'').trim().toLowerCase():''; const ow=on?S.users.find(u=>u.active!==false&&(String(u.email||'').toLowerCase()===on||normAr(u.name)===normAr(on))):null;
+    if(on&&!ow) out.warn.push(`${ln}: لم أجد المسؤول «${on}»، فيبقى مسؤول الإدارة.`);
+    let plan=iM.map(j=>j>=0?xNum(r[j]):0).map(v=>v>0?Math.round(v*100)/100:0); if(!plan.some(v=>v>0)) plan=null;
+    else if(Math.abs(plan.reduce((s,v)=>s+v,0)-amount)>1){out.errs.push(`${ln}: مجموع أشهر برنامج الصرف (${money(plan.reduce((s,v)=>s+v,0))}) لا يساوي المبلغ المعتمد (${money(amount)}).`);return}
+    const act=iC!=null?String(r[iC]||'').trim():''; if(act&&!actById(act)) out.warn.push(`${ln}: رمز النشاط «${act}» غير موجود في الخطة، فلم يُربط.`);
+    const d0={name,dept:d.id,year,amount:Math.round(amount*100)/100,type,prog:iP!=null?String(r[iP]||'').trim():'',owner:ow?ow.id:'',start:iS!=null?xDate(r[iS]):'',end:iE!=null?xDate(r[iE]):'',act:act&&actById(act)?act:'',note:iNo!=null?String(r[iNo]||'').trim():'',plan};
+    out.total+=d0.amount;
+    const ex=BG().find(b=>b.name===name&&b.dept===d.id&&String(b.year)===year);
+    if(ex) out.upd.push({b:ex,d:d0}); else out.add.push(d0);});
+  if(!out.add.length&&!out.upd.length&&!out.errs.length) out.errs.push('لا توجد بنود في الملف.');
+  return out;
+}
+function fxAnnPreview(o){
+  const byD={}; [...o.add,...o.upd.map(u=>u.d)].forEach(d=>{byD[d.dept]=(byD[d.dept]||0)+d.amount});
+  document.getElementById('fxAnnOut').innerHTML=`<div class="stats" style="margin-top:12px"><div class="stat"><span class="v">${M(o.total)}</span><span class="l">إجمالي الموازنة ${esc(o.year)}</span></div><div class="stat"><span class="v">${N(o.add.length)}</span><span class="l">بنود جديدة</span></div><div class="stat"><span class="v">${N(o.upd.length)}</span><span class="l">بنود موجودة تُحدَّث</span></div><div class="stat"><span class="v" style="color:${o.errs.length?'var(--bad)':'inherit'}">${N(o.errs.length)}</span><span class="l">أخطاء تمنع الرفع</span></div></div>
+   ${Object.keys(byD).length?`<div style="margin-top:10px">${Object.entries(byD).sort((a,b)=>b[1]-a[1]).map(([d,v])=>`<div class="hbar"><span>${esc(deptName(d))}</span><div class="bar"><i style="width:${(v/o.total*100).toFixed(1)}%;background:var(--brand)"></i></div><span class="fx-num">${money(v)}</span></div>`).join('')}</div>`:''}
+   ${o.errs.length?`<div class="warnbox" style="margin-top:10px"><b>صحّح هذه الأخطاء في الملف ثم ارفعه مرة أخرى:</b><br>${o.errs.slice(0,15).map(esc).join('<br>')}${o.errs.length>15?'<br>…':''}</div>`:''}
+   ${o.warn.length?`<p class="note" style="margin:10px 0 0">${o.warn.slice(0,8).map(esc).join('<br>')}</p>`:''}`;
+  document.getElementById('fxAnnGo').disabled=!!o.errs.length;
+}
+function fxAnnGo(){const o=fxAnn; if(!o||o.errs.length||!canBudget()) return; const me=curU(), now=new Date().toISOString();
+  const ref=document.getElementById('annRef').value.trim(), date=document.getElementById('annDate').value; const appr={ref,date,by:me.id,at:now};
+  o.add.forEach(d=>BG().push({id:fxId('BG'),...d,hist:[],by:me.id,at:now,appr}));
+  o.upd.forEach(({b,d})=>{if(b.amount!==d.amount) b.hist=(b.hist||[]).concat([{at:now,by:me.id,old:b.amount,neu:d.amount,why:'تحديث الموازنة المعتمدة'+(ref?' · '+ref:'')}]);
+    Object.assign(b,d,{owner:d.owner||b.owner,act:d.act||b.act,plan:d.plan||b.plan||null,appr,upAt:now,upBy:me.id})});
+  const depts=[...new Set([...o.add,...o.upd.map(u=>u.d)].map(d=>d.dept))];
+  depts.forEach(d=>notify('dept:'+d,`اعتُمدت موازنة ${o.year} لإدارتك (${money([...o.add,...o.upd.map(u=>u.d)].filter(x=>x.dept===d).reduce((s,x)=>s+x.amount,0))} ر.س). اطّلع عليها في «الأداء المالي للإدارة».`,{hash:'expenses'}));
+  notify('exec',`رفعت الإدارة المالية الموازنة المعتمدة ${o.year}: ${money(o.total)} ر.س${ref?' · '+ref:''}`,{hash:'expenses'});
+  log('رفع الموازنة السنوية المعتمدة',String(o.year),money(o.total)+' ر.س · '+(o.add.length+o.upd.length)+' بند'+(ref?' · '+ref:''));
+  FS.year=String(o.year); FS.tab='depts'; save(); closeModal(); render(true); toast(`رُفعت موازنة ${o.year}: ${o.add.length} بند جديد و${o.upd.length} محدَّث.`); fxAnn=null}
+
+/* --- الأداء المالي لكل إدارة --- */
+function fxDeptCard(d,list){const T=fxSum(list), h=headOf(d), sts=list.map(b=>bgState(b)), pl=list.filter(hasPlan), pTo=pl.reduce((s,b)=>s+fxPlanned(b),0), aTo=pl.reduce((s,b)=>s+fxPaidTo(b),0);
+  const reqN=FX().filter(x=>list.some(b=>b.id===x.bg)&&['pending','escal'].includes(x.status)).length, pct=T.bud?T.paid/T.bud:0;
+  return `<div class="card fx-dept"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h2 style="margin:0">${esc(deptName(d))}</h2><span class="muted" style="font-size:12px">${h?esc(h.name):'بلا مسؤول'} · ${N(list.length)} بند</span></div>
+   ${sts.includes('over')?bgPill('over'):sts.includes('deficit')?bgPill('deficit'):sts.includes('near')?bgPill('near'):bgPill(list.length?'ok':'none')}</div>
+   <div class="fx-dk"><div><b>${M(T.bud)}</b><span>الموازنة المعتمدة</span></div><div><b>${M(T.paid)}</b><span>المصروف ${Math.round(pct*100)}%</span></div><div><b class="${T.rem<0?'fx-neg':''}">${M(T.rem)}</b><span>المتاح</span></div></div>
+   <div style="display:flex;gap:8px;align-items:center">${fxMeter({paid:T.paid,bud:T.bud,pct,pctC:T.bud?(T.paid+T.com)/T.bud:0})}<span class="fx-num muted" style="font-size:12px">${Math.round(pct*100)}%</span></div>
+   <p class="muted" style="margin:8px 0 0;font-size:12px">${pl.length?`برنامج الصرف حتى الآن: مخطط ${money(pTo)} · فعلي ${money(aTo)} (${pTo?Math.round(aTo/pTo*100):0}%)`:'لا برنامج صرف شهري'}${reqN?` · ${reqN} طلب صرف معلّق`:''}${T.com?` · معتمد بانتظار الصرف ${money(T.com)}`:''}</p>
+   <button class="btn" data-act="fx-dept" data-v="${d}" style="margin-top:10px">بنود الإدارة وحركاتها</button></div>`}
+function fxDepts(){const list=visBgs({noQ:true}); if(!list.length) return fxEmpty();
+  const ds=[...new Set(list.map(b=>b.dept))].sort((a,b)=>fxSum(list.filter(x=>x.dept===b)).bud-fxSum(list.filter(x=>x.dept===a)).bud);
+  const apprs=[...new Set(list.map(b=>b.appr&&b.appr.ref).filter(Boolean))];
+  return `${apprs.length?`<p class="note" style="margin:0 0 12px">الموازنة المعتمدة ${esc(fxYear())}: ${M(fxSum(list).bud)} ر.س · ${apprs.map(esc).join('، ')}</p>`:''}<div class="fx-dgrid">${ds.map(d=>fxDeptCard(d,list.filter(b=>b.dept===d))).join('')}</div>`}
+
 /* --- الأحداث --- */
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act; if(!a.startsWith('fx-')) return;
   const x=t.dataset.id&&FX().find(z=>z.id===t.dataset.id);
@@ -4019,27 +4133,35 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); 
    case 'fx-newbg': if(canBudget()) fxBgForm(null); break;
    case 'fx-editbg': if(canBudget()) fxBgForm(bgById(FS.sel)); break;
    case 'fx-close': {const b=bgById(FS.sel); if(!b||!canBudget()) return; b.closed=t.dataset.v==='1'; log(b.closed?'إغلاق ميزانية':'إعادة فتح ميزانية',b.name,''); save(); render(true); break;}
-   case 'fx-delbg': {const b=bgById(FS.sel); if(!b) return; const n=FX().filter(z=>z.bg===b.id).length;
+   case 'fx-delbg': {const b=bgById(FS.sel); if(!b||curU().role!=='admin') return; const n=FX().filter(z=>z.bg===b.id).length;
      if(!confirm(`حذف ميزانية «${b.name}»${n?` و${n} حركة مرتبطة بها`:''} نهائيًا؟`)) return;
      S.fin=FX().filter(z=>z.bg!==b.id); S.budgets=BG().filter(z=>z.id!==b.id); log('حذف ميزانية',b.name,n+' حركة'); FS.sel=null; save(); render(); toast('حُذفت الميزانية.'); break;}
    case 'fx-add': {const b=bgById(FS.sel); if(t.dataset.k==='req'?canRequest(b):canLedger()) fxTxForm(t.dataset.k,b,null); break;}
    case 'fx-newreq': fxTxForm('req',null,null); break;
    case 'fx-edit': if(x&&canLedger()) fxTxForm(x.kind==='in'?'in':'out',bgById(x.bg),x); break;
-   case 'fx-del': if(x&&['admin','exec'].includes(curU().role)&&confirm('حذف هذه الحركة نهائيًا؟')){S.fin=FX().filter(z=>z.id!==x.id); log('حذف حركة مالية',(bgById(x.bg)||{}).name||'',money(x.amount)); save(); render(true)} break;
+   case 'fx-del': if(x&&curU().role==='admin'&&confirm('حذف هذه الحركة نهائيًا؟')){S.fin=FX().filter(z=>z.id!==x.id); log('حذف حركة مالية',(bgById(x.bg)||{}).name||'',money(x.amount)); save(); render(true)} break;
    case 'fx-approve': if(canApproveFx(x)) fxDecide(x,true); break;
    case 'fx-reject': if(canApproveFx(x)) fxDecide(x,false); break;
    case 'fx-decide': {if(!canApproveFx(x)) return; const ok=t.dataset.ok==='1', why=document.getElementById('fxWhy').value.trim(), b=bgById(x.bg), me=curU(), before=bgState(b);
      if(!ok&&!why){toast('اذكر سبب الرفض.');return}
-     Object.assign(x,{status:ok?'approved':'rejected',decidedBy:me.id,decidedAt:new Date().toISOString(),reason:why});
-     notify('u:'+x.by,ok?`اعتُمد طلب الصرف ${money(x.amount)} ر.س على «${b.name}»، وهو الآن لدى الإدارة المالية للصرف`:`رُفض طلب الصرف ${money(x.amount)} ر.س على «${b.name}»: ${why}`,{hash:'expenses'});
-     if(ok) fxNotifyFin(`اعتُمد طلب صرف ${money(x.amount)} ر.س على «${b.name}» وهو بانتظار الصرف`,null);
-     log(ok?'اعتماد طلب صرف':'رفض طلب صرف',b.name,money(x.amount)+' ر.س'+(why?' · '+why:'')); fxCheck(b,before); save(); closeModal(); render(true); toast(ok?'اعتُمد الطلب.':'رُفض الطلب.'); break;}
+     const toExec=ok&&x.status==='pending'&&x.basis==='extra'&&fxStage(x)==='fin'&&me.role!=='admin';
+     if(toExec) Object.assign(x,{status:'escal',finBy:me.id,finAt:new Date().toISOString(),finNote:why});
+     else Object.assign(x,{status:ok?'approved':'rejected',decidedBy:me.id,decidedAt:new Date().toISOString(),reason:why});
+     if(toExec){notify('exec',`صرف استثنائي ${money(x.amount)} ر.س على «${b.name}» وافقت عليه الإدارة المالية وينتظر اعتمادكم: ${x.over||''}`,{hash:'expenses'}); notify('u:'+x.by,`وافقت الإدارة المالية على طلبك الاستثنائي ${money(x.amount)} ر.س على «${b.name}»، وهو الآن لدى الإدارة التنفيذية`,{hash:'expenses'})}
+     else notify('u:'+x.by,ok?`اعتُمد طلب الصرف ${money(x.amount)} ر.س على «${b.name}»، وهو الآن لدى الإدارة المالية للصرف`:`رُفض طلب الصرف ${money(x.amount)} ر.س على «${b.name}»: ${why}`,{hash:'expenses'});
+     if(ok&&!toExec) fxNotifyFin(`اعتُمد طلب صرف ${money(x.amount)} ر.س على «${b.name}» وهو بانتظار الصرف`,null);
+     log(toExec?'موافقة المالية على صرف استثنائي':ok?'اعتماد طلب صرف':'رفض طلب صرف',b.name,money(x.amount)+' ر.س'+(why?' · '+why:'')); fxCheck(b,before); save(); closeModal(); render(true); toast(toExec?'وافقت عليه، وأُحيل للإدارة التنفيذية للاعتماد النهائي.':ok?'اعتُمد الطلب.':'رُفض الطلب.'); break;}
    case 'fx-pay': if(canPayFx(x)) fxPayForm(x); break;
    case 'fx-cancel': if(canCancelFx(x)&&confirm('إلغاء طلب الصرف؟')){x.status='cancelled';x.decidedAt=new Date().toISOString(); log('إلغاء طلب صرف',(bgById(x.bg)||{}).name||'',money(x.amount)); save(); render(true)} break;
    case 'fx-csv-bg': fxCsvBudgets(); break;
    case 'fx-csv-tx': fxCsvTx(); break;
    case 'fx-xlsx': fxXlsx(); break;
    case 'fx-import': if(canBudget()) fxImportModal(); break;
+   case 'fx-annual': if(canBudget()) fxAnnualModal(); break;
+   case 'fx-anntpl': fxAnnualTpl(); break;
+   case 'fx-ann-go': fxAnnGo(); break;
+   case 'fx-dept': FS.dept=t.dataset.v; FS.tab='bgs'; render(); break;
+   case 'fx-even': {const g=k=>document.getElementById(k).value, p=fxEvenPlan(+g('bgAmt')||0,g('bgStart'),g('bgEnd'),g('bgYear')); p.forEach((v,i)=>{document.getElementById('pl'+i).value=v||''}); break;}
    case 'fx-imp-go': fxImpGo(); break;
    case 'fx-warn': {if(curU().role!=='admin') return; const v=prompt('حد التنبيه «قارب الحد» كنسبة من المرصود (50–100):',finWarn()); if(v==null) return; const n=+v; if(!(n>=50&&n<=100)){toast('أدخل رقمًا بين 50 و100.');return} S.settings.finWarn=n; log('تعديل إعداد','حد تنبيه الميزانيات',n+'%'); save(); render(true); break;}
   }
@@ -4056,11 +4178,15 @@ document.addEventListener('change',async ev=>{const t=ev.target;
   else if(t.id==='fxMonth'){FS.month=t.value;render(true)}
   else if(t.id==='fxRepM'){FS.rm=t.value;render(true)}
   else if(t.classList&&t.classList.contains('fx-file')&&t.files[0]){const x=FX().find(z=>z.id===t.dataset.id); if(x&&canAttachFx(x)) await fxAddFiles(x,[...t.files]); t.value=''}
+  else if(t.id==='fxAnnFile'&&t.files[0]){try{fxAnn=await fxAnnParse(t.files[0]);fxAnnPreview(fxAnn)}catch(e){fxAnn=null;document.getElementById('fxAnnOut').innerHTML=`<div class="warnbox" style="margin-top:10px">${esc(e.message||'تعذّرت قراءة الملف.')}</div>`}}
+  else if(t.id==='annYear'&&fxAnn){const f=document.getElementById('fxAnnFile'); if(f&&f.files[0]){fxAnn=await fxAnnParse(f.files[0]);fxAnnPreview(fxAnn)}}
   else if(t.id==='fxImpFile'&&t.files[0]){try{fxImp=await fxParse(t.files[0]);fxImpPreview(fxImp)}catch(e){fxImp=null;document.getElementById('fxImpOut').innerHTML=`<div class="warnbox" style="margin-top:10px">${esc(e.message||'تعذّرت قراءة الملف.')}</div>`}}
 });
 document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='fxQ'){FS.q=t.value;const p=t.selectionStart;render(true);const n=document.getElementById('fxQ');if(n){n.focus();n.setSelectionRange(p,p)}}
-  else if(t.id==='txAmt'&&fxCtx&&fxCtx.kind!=='in'){const bg=fxCtx.bg||(document.getElementById('txBg')||{}).value, w=document.getElementById('txOverW'); if(w) w.hidden=!((+t.value||0)>fxAvail(bg,fxCtx.id)+0.001)}
+  else if((t.id==='txAmt'||t.name==='txBasis')&&fxCtx&&fxCtx.kind!=='in'){const bg=fxCtx.bg||(document.getElementById('txBg')||{}).value, w=document.getElementById('txOverW'), amt=+(document.getElementById('txAmt')||{}).value||0, ex=amt>fxAvail(bg,fxCtx.id)+0.001;
+    const be=document.querySelector('input[name="txBasis"]:checked'); if(fxCtx.kind==='req'&&ex&&be&&be.value==='plan'&&t.id==='txAmt'){const e=document.querySelector('input[name="txBasis"][value="extra"]'); if(e){e.checked=true}}
+    const bx=document.querySelector('input[name="txBasis"]:checked'); if(w) w.hidden=fxCtx.kind==='req'?!(bx&&bx.value==='extra'):!ex}
 });
 addEventListener('hashchange',()=>{if(location.hash!=='#expenses') FS.sel=null});
 
@@ -4069,8 +4195,8 @@ navAdd(NAV.admin,['expenses','متابعة المصروفات','F-01'],'kpis');
 navAdd(NAV.exec,['expenses','متابعة المصروفات','F-01'],'inbox');
 navAdd(NAV.sup,['expenses','متابعة المصروفات','F-01'],'tasks');
 navAdd(NAV.aud,['expenses','متابعة المصروفات','F-01'],'tasks');
-navAdd(NAV.dept,['expenses','متابعة المصروفات','F-01'],'mytasks');
-{const _ni=navItems; navItems=function(){const l=_ni(); if(curU().role==='member'&&showFinNav()&&!l.some(x=>x[0]==='expenses')) return l.concat([['expenses','متابعة المصروفات','F-01']]); return l}}
+navAdd(NAV.dept,['expenses','الأداء المالي للإدارة','F-01'],'mytasks');
+{const _ni=navItems; navItems=function(){let l=_ni(); if(inFin(curU())) l=l.map(x=>x[0]==='expenses'?['expenses','متابعة المصروفات',x[2]]:x); if(curU().role==='member'&&showFinNav()&&!l.some(x=>x[0]==='expenses')) return l.concat([['expenses','متابعة المصروفات','F-01']]); return l}}
 
 /* --- التنسيق --- */
 {const st=document.createElement('style'); st.id='fx-css'; st.textContent=`
@@ -4107,6 +4233,14 @@ tr.fx-row{cursor:pointer}tr.fx-row:hover,tr.fx-row:focus-visible{background:var(
 .fx-more{position:relative}.fx-more summary{list-style:none;cursor:pointer;min-width:34px;text-align:center}.fx-more summary::-webkit-details-marker{display:none}
 .fx-more>div{position:absolute;inset-inline-end:0;top:calc(100% + 4px);z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:6px;display:flex;flex-direction:column;gap:4px;min-width:130px}
 .fx-more>div .btn{width:100%;justify-content:center}
+.fx-basis{border:1px solid var(--line);border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;gap:8px;margin:0}
+.fx-basis legend{font-weight:700;padding:0 4px}.fx-basis label{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-weight:400;cursor:pointer}
+.fx-plan summary{cursor:pointer;font-weight:700;font-size:13px}
+.fx-plan-g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.fx-plan-g label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.fx-plan-g input{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;width:100%}
+.fx-dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.fx-dk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.fx-dk div{display:flex;flex-direction:column}.fx-dk b{font-size:17px}.fx-dk span{font-size:11.5px;color:var(--muted)}
+@media (max-width:700px){.fx-plan-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .fx-empty{text-align:center;padding:36px 20px}.fx-empty div{justify-content:center}
 @media (max-width:1100px){.stats.fx-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){.stats.fx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-steps{grid-template-columns:minmax(0,1fr)}.fx-m span{font-size:0}.fx-m span::after{content:attr(data-n);font-size:10px}.fx-tools>span[style*="flex:1"]{display:none}}
@@ -4128,6 +4262,8 @@ function ensureFin(){
    B('BGD6','الإيجار والخدمات','المصاريف العمومية','ops','hr',96000,'u_hr_h','-01-01','-12-31'),
    B('BGD7','التسويق والهوية','الاتصال المؤسسي','ops','com',30000,'u_com_h','-01-01','-12-31'),
    B('BGD8','سلة رمضان الغذائية','برنامج الأمن الغذائي','prog','prj',100000,'u_prj_h','-03-01','-04-15','',py)];
+  S.budgets.forEach(b=>{b.appr={ref:'قرار مجلس الإدارة رقم '+(b.year===py?'3':'14')+'/'+b.year,date:(+b.year-1)+'-12-20',by:fh,at:(+b.year-1)+'-12-21T09:00:00.000Z'};
+    if(b.year===y&&b.type!=='fund') b.plan=fxEvenPlan(b.amount,b.start,b.end,b.year)});
   S.budgets[0].hist=[{at:y+'-02-20T09:00:00.000Z',by:ex,old:100000,neu:120000,why:'زيادة عدد الأسر المستفيدة إلى 700 بقرار الإدارة التنفيذية'}];
   let n=0; const X=(bg,kind,amount,date,o)=>{const at=date+'T09:00:00.000Z';const x={id:'FXD'+(++n),bg,kind,amount,date,party:'',ref:'',note:'',files:[],by:f1,at,...o};
     if(kind==='in'){x.status='rec';x.src=x.src||'u'} else {x.status=x.status||'paid'; x.cat=x.cat||'أخرى'; if(x.status==='paid'){x.paidBy=fh;x.paidAt=at}} return x};
@@ -4136,13 +4272,14 @@ function ensureFin(){
    X('BGD1','in',70000,d('01-20'),{src:'g',party:'مؤسسة خيرية مانحة',ref:'ق-1001',note:'منحة دعم السلال'}),
    X('BGD1','in',38500,d('02-10'),{src:'r',party:'متبرعون أفراد',ref:'ق-1002',note:'تبرعات مخصصة للسلال'}),
    X('BGD1','in',12000,d('02-15'),{src:'u',party:'تبرعات عامة',ref:'ق-1003',note:'تخصيص من التبرعات العامة'}),
-   X('BGD1','out',98000,d('02-20'),{cat:'مواد غذائية',party:'مورّد مواد غذائية',ref:'ص-551',note:'شراء 700 سلة',files:f('فاتورة-551.pdf'),by:'u_prj_h',reqAt:d('02-16')+'T08:00:00.000Z',decidedBy:ex,decidedAt:d('02-17')+'T10:00:00.000Z'}),
+   X('BGD1','out',98000,d('02-20'),{cat:'مواد غذائية',party:'مورّد مواد غذائية',ref:'ص-551',note:'شراء 700 سلة',files:f('فاتورة-551.pdf'),by:'u_prj_h',reqAt:d('02-16')+'T08:00:00.000Z',decidedBy:fh,decidedAt:d('02-17')+'T10:00:00.000Z'}),
    X('BGD1','out',14500,d('03-05'),{cat:'نقل وتوزيع',party:'شركة نقل',ref:'ص-560',note:'توزيع السلال على الأحياء',files:f('فاتورة-560.pdf')}),
    X('BGD2','in',30000,d('07-20'),{src:'r',party:'متبرع مقيد',ref:'ق-1040',note:'كفالة 300 حقيبة'}),
    X('BGD2','out',41000,d('08-12'),{cat:'مستلزمات مدرسية',party:'مكتبة الجامعة',ref:'ص-610',note:'تجهيز 300 حقيبة',files:f('فاتورة-610.pdf')}),
-   X('BGD2','out',6500,d('09-28'),{status:'approved',cat:'نقل وتوزيع',party:'شركة نقل',note:'توزيع الدفعة الثانية',by:'u_prj_1',reqAt:d('09-25')+'T08:00:00.000Z',decidedBy:ex,decidedAt:d('09-27')+'T10:00:00.000Z',over:'زيادة أعداد الطلاب المسجلين'}),
+   X('BGD2','out',6500,d('09-28'),{status:'approved',cat:'نقل وتوزيع',party:'شركة نقل',note:'توزيع الدفعة الثانية',by:'u_prj_1',reqAt:d('09-25')+'T08:00:00.000Z',basis:'extra',finBy:fh,finAt:d('09-26')+'T10:00:00.000Z',decidedBy:ex,decidedAt:d('09-27')+'T10:00:00.000Z',over:'زيادة أعداد الطلاب المسجلين'}),
    X('BGD3','in',25000,d('09-30'),{src:'r',party:'متبرعون أفراد',ref:'ق-1061',note:'حملة كسوة الشتاء'}),
-   X('BGD3','out',18000,d('10-20'),{status:'pending',cat:'ملابس',party:'مصنع ملابس',note:'دفعة أولى 150 كسوة شتوية',by:'u_prj_2',reqAt:d('10-01')+'T08:00:00.000Z',at:d('10-01')+'T08:00:00.000Z'}),
+   X('BGD4','out',3500,d('10-05'),{status:'escal',basis:'extra',cat:'قاعات وتجهيزات',party:'فندق',note:'تكاليف إضافية للقاعة لم تُدرج في الموازنة',over:'زيادة عدد المتطوعين الحاضرين إلى 400',by:'u_vol_h',reqAt:d('10-01')+'T08:00:00.000Z',at:d('10-01')+'T08:00:00.000Z',finBy:fh,finAt:d('10-02')+'T09:00:00.000Z',finNote:'التكلفة مبررة'}),
+   X('BGD3','out',18000,d('10-20'),{status:'pending',basis:'plan',cat:'ملابس',party:'مصنع ملابس',note:'دفعة أولى 150 كسوة شتوية',by:'u_prj_2',reqAt:d('10-01')+'T08:00:00.000Z',at:d('10-01')+'T08:00:00.000Z'}),
    X('BGD4','out',21500,d('04-22'),{cat:'قاعات وتجهيزات',party:'فندق',ref:'ص-590',note:'قاعة الملتقى والضيافة',files:f('فاتورة-590.pdf')}),
    X('BGD4','out',16700,d('05-10'),{cat:'تسويق وإعلان',party:'مطبعة',ref:'ص-597',note:'دروع وشهادات ومطبوعات'}),
    X('BGD4','in',15000,d('04-01'),{src:'g',party:'جهة مانحة',ref:'ق-1020',note:'رعاية الملتقى'}),
@@ -4151,7 +4288,7 @@ function ensureFin(){
    ...['01','02','03','04','05','06','07','08','09'].map(m=>X('BGD6','out',8000,d(m+'-01'),{cat:'إيجارات',party:'مالك المقر',ref:'ص-4'+m,note:'إيجار المقر الشهري'})),
    X('BGD6','out',4200,d('06-15'),{cat:'خدمات واتصالات',party:'شركة الاتصالات',ref:'ص-620',note:'الإنترنت والهاتف للنصف الأول'}),
    X('BGD7','out',12000,d('05-05'),{cat:'تسويق وإعلان',party:'استوديو تصميم',ref:'ص-600',note:'تحديث الهوية'}),
-   X('BGD7','out',4500,d('10-04'),{status:'pending',cat:'تسويق وإعلان',party:'مطبعة',note:'طباعة التقرير السنوي',by:'u_com_h',reqAt:d('10-04')+'T08:00:00.000Z',at:d('10-04')+'T08:00:00.000Z'}),
+   X('BGD7','out',4500,d('10-04'),{status:'pending',basis:'plan',cat:'تسويق وإعلان',party:'مطبعة',note:'طباعة التقرير السنوي',by:'u_com_h',reqAt:d('10-04')+'T08:00:00.000Z',at:d('10-04')+'T08:00:00.000Z'}),
    X('BGD8','in',100000,py+'-02-20',{src:'g',party:'مؤسسة خيرية مانحة',ref:'ق-901'}),
    X('BGD8','out',97000,py+'-03-15',{cat:'مواد غذائية',party:'مورّد مواد غذائية',ref:'ص-401'})];
   S.fin.forEach(x=>{x.by=U(x.by)||f1});

@@ -188,7 +188,8 @@ function headScope(me, users, t) { const u = users.find(x => x.id === me.uid); r
 const ownTask = (me, t) => !!t && (t.asg === me.uid || (t.collab || []).includes(me.uid) || (t.sup || []).includes(me.uid));
 const EV_DECISION = ['status', 'accQty', 'reason', 'note', 'decidedAt', 'decidedBy', 'esc'];
 const KV_DECISION = ['status', 'reason', 'decidedAt', 'decidedBy', 'esc'];
-// متابعة المصروفات: الإدارة المالية تسجّل وتصرف، والإدارة التنفيذية تعتمد طلبات الصرف (لا يعتمد أحد طلبه)
+// متابعة المصروفات: الإدارة المالية ترفع الموازنة وتسجّل وتصرف، ومسؤولها يعتمد طلبات الصرف.
+// الإدارة التنفيذية تعتمد طلبات مسؤول المالية نفسه والصرف الاستثنائي بعد موافقة المالية. لا يعتمد أحد طلبه
 const FIN_DEPT = 'fin';
 const finTeam = (me, users, headOnly) => { if (!['head', 'member'].includes(me.role) || (headOnly && me.role !== 'head')) return false;
   const u = users.find(x => x && x.id === me.uid); return !!u && u.active !== false && uDepts(u).includes(FIN_DEPT); };
@@ -198,7 +199,7 @@ const evDept = (e, data) => ((data && data.acts) || []).find(a => a && a.id === 
 function canItem(me, users, k, old, it, data) {
   const r = me.role; if (r === 'admin') return true;
   const create = !old, del = !it;
-  if (del) return ['exec'].includes(r) && !['decisions', 'surveys'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
+  if (del) return ['exec'].includes(r) && !['decisions', 'surveys', 'budgets', 'fin'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
   switch (k) {
     case 'tasks':
       if (r === 'exec' || r === 'sup') return true;
@@ -234,15 +235,23 @@ function canItem(me, users, k, old, it, data) {
       return r === 'head' && uDepts(u).includes((it || old).dept) && (create || uDepts(u).includes(old.dept)) && (k !== 'changes' || create || same(old.status, it.status));
     }
     case 'reports': case 'snapshots': case 'kpis': return ['exec', 'sup'].includes(r);
-    case 'budgets': return r === 'exec' || finTeam(me, users, true);
+    case 'budgets': return finTeam(me, users, true);
     case 'fin': {
-      if (r === 'exec') return create || !(old.status === 'pending' && it.status === 'approved' && old.by === me.uid);
-      if (finTeam(me, users)) {
-        if (create) return it.by === me.uid && (it.kind === 'in' ? it.status === 'rec' : ['pending', 'paid'].includes(it.status));
-        if (old.status === 'pending') return ['pending', 'cancelled'].includes(it.status);          // الاعتماد للإدارة التنفيذية
-        if (old.status !== it.status) return old.status === 'approved' && it.status === 'paid';
-        return true;
-      }
+      const byFinHead = o => { const u = users.find(x => x && x.id === (o && o.by)); return !!u && u.role === 'head' && uDepts(u).includes(FIN_DEPT); };
+      const isFH = finTeam(me, users, true), isFT = finTeam(me, users);
+      if (create) {
+        if (isFT) return it.by === me.uid && (it.kind === 'in' ? it.status === 'rec' : ['pending', 'paid'].includes(it.status));
+      } else if (old.status !== it.status && ['pending', 'escal'].includes(old.status)) {
+        if (it.status === 'cancelled') return old.by === me.uid || isFT;
+        if (old.by === me.uid || !['approved', 'rejected', 'escal'].includes(it.status)) return false;            // لا يعتمد أحد طلبه
+        if (old.status === 'escal') return r === 'exec' && it.status !== 'escal';                              // الصرف الاستثنائي: الاعتماد النهائي للتنفيذية
+        if (byFinHead(old)) return r === 'exec' && it.status !== 'escal';                                      // طلب مسؤول المالية نفسه
+        if (!isFH) return false;
+        return old.basis === 'extra' ? it.status !== 'approved' : it.status !== 'escal';                       // الاستثنائي يُحال للتنفيذية بعد موافقة المالية
+      } else if (old.status !== it.status) {
+        return isFT && old.status === 'approved' && it.status === 'paid';
+      } else if (isFT) return true;
+      if (r === 'exec') return false;
       if (!['head', 'member'].includes(r)) return false;
       const u = users.find(x => x && x.id === me.uid), b = ((data && data.budgets) || []).find(x => x && x.id === (it || old).bg);
       const mine = !!b && !b.closed && (b.owner === me.uid || (r === 'head' && uDepts(u).includes(b.dept)));
@@ -536,11 +545,23 @@ async function escalate(env) {
       const t = `قيمة مؤشر بلا اعتماد منذ أكثر من ${H} ساعة: «${k.t}» (${v.period}). يحق لك اعتمادها أو إرجاعها.`;
       for (const to of ['exec', 'sup', 'aud']) { const nn = { to, t, at: now, readBy: [], link: { hash: 'kpis' }, by: 'system' }; (d.notifs = d.notifs || []).push(nn); out.push(nn); }
     }
+    // الموازنات: تنبيه مرة واحدة عند بلوغ حد التنبيه أو التجاوز، وقبل انتهاء مدة البند بأسبوعين وفيه متبقٍ
+    const W = (() => { const w = +(d.settings && d.settings.finWarn); return w >= 50 && w <= 100 ? w : 90; })(), today = now.slice(0, 10);
+    for (const b of d.budgets || []) {
+      if (!b || b.closed) continue; const xs = (d.fin || []).filter(x => x && x.bg === b.id && x.kind === 'out');
+      const paid = xs.filter(x => x.status === 'paid').reduce((s, x) => s + (+x.amount || 0), 0), com = xs.filter(x => x.status === 'approved').reduce((s, x) => s + (+x.amount || 0), 0), bud = +b.amount || 0;
+      const al = b.alerts = b.alerts || {}, fmt = v => Math.round(v).toLocaleString('en-US'); const msgs = [];
+      if (bud > 0 && paid > bud && !al.over) { al.over = now; msgs.push(`تجاوزت ميزانية «${b.name}» المبلغ المعتمد: المصروف ${fmt(paid)} من ${fmt(bud)} ر.س`); }
+      else if (bud > 0 && (paid + com) / bud * 100 >= W && !al.near && !al.over) { al.near = now; msgs.push(`قاربت ميزانية «${b.name}» على النفاد: ${Math.round((paid + com) / bud * 100)}% من ${fmt(bud)} ر.س مصروف أو معتمد`); }
+      if (b.end && b.end >= today && (Date.parse(b.end) - Date.parse(today)) / 864e5 <= 14 && bud - paid - com > bud * 0.1 && !al.end) { al.end = now; msgs.push(`تنتهي مدة بند «${b.name}» في ${b.end} وما زال فيه ${fmt(bud - paid - com)} ر.س غير مصروف`); }
+      for (const t of msgs) for (const to of ['dept:fin', 'dept:' + b.dept, ...(b.owner ? ['u:' + b.owner] : []), ...(/تجاوز/.test(t) ? ['exec'] : [])].filter((v, i, a) => a.indexOf(v) === i)) {
+        const nn = { to, t, at: now, readBy: [], link: { hash: 'expenses' }, by: 'system', subj: 'مَسار: تنبيه الموازنة' }; (d.notifs = d.notifs || []).push(nn); out.push(nn); }
+    }
     if (!out.length) return { sent: 0 };
     if (await storeState(env, d, st.etag)) {
       if (env.MAIL_SENDER) for (const nn of out) for (const u of recipients(nn.to, d.users || [])) if (u.email)
         await graph(env, `/users/${encodeURIComponent(env.MAIL_SENDER)}/sendMail`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ saveToSentItems: false, message: {
-          subject: 'مَسار: شاهد بانتظار المراجعة', body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(nn.t)}<br><br><a href="${escH(env.APP_URL || '')}#review">افتح طابور المراجعة</a></div>` },
+          subject: nn.subj || 'مَسار: شاهد بانتظار المراجعة', body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">مرحبًا ${escH(u.name || '')}،<br><br>${escH(nn.t)}<br><br><a href="${escH(env.APP_URL || '')}#review">افتح طابور المراجعة</a></div>` },
           toRecipients: [{ emailAddress: { address: u.email } }] } }) }).catch(e => console.log('mail', e.message));
       return { sent: out.length };
     }

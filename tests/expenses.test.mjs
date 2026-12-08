@@ -55,7 +55,8 @@ const seed = {
   tasks: [], reqs: [], decisions: [], surveys: [], reports: [], changes: [], notifs: [], audit: [], imports: [], settings: {}, tId: 1, qId: 1, dId: 1, nextId: 1,
   budgets: [{ id: 'BG1', name: 'سلة رمضان', dept: 'prj', owner: 'u_prj_1', amount: 1000, year: '2026', type: 'prog' }, { id: 'BG2', name: 'ملتقى', dept: 'vol', amount: 500, year: '2026', type: 'prog' }],
   fin: [{ id: 'FX1', bg: 'BG1', kind: 'out', amount: 200, status: 'pending', by: 'u_prj_1', at: now, files: [] },
-        { id: 'FX2', bg: 'BG1', kind: 'out', amount: 300, status: 'pending', by: 'u_exec1', at: now, files: [] },
+        { id: 'FX2', bg: 'BG1', kind: 'out', amount: 300, status: 'pending', by: 'u_fin_h', at: now, files: [] },
+        { id: 'FX4', bg: 'BG1', kind: 'out', amount: 900, status: 'pending', basis: 'extra', by: 'u_prj_h', at: now, files: [] },
         { id: 'FX3', bg: 'BG1', kind: 'out', amount: 100, status: 'paid', by: 'u_fin_1', at: now, files: [{ name: 'inv.pdf', sp: 'root/المصروفات والفواتير/x/FX3_inv.pdf' }] }],
 };
 let r = await call('importState', 'boss@org.sa', { data: seed }); ok(r.s === 200, 'seed imported');
@@ -67,7 +68,8 @@ const fx = id => st().fin.find(x => x.id === id), bg = id => st().budgets.find(x
 r = await call('state', 'board@org.sa'); ok(r.j.data && !r.j.data.budgets && !r.j.data.fin, 'board does not see budgets/fin');
 r = await call('state', 'aud@org.sa'); ok(r.j.data.budgets && r.j.data.fin, 'auditor reads budgets/fin');
 
-// الميزانيات: التنفيذية ومسؤول الإدارة المالية فقط
+// الميزانيات: مسؤول الإدارة المالية (ومدير النظام) فقط
+r = await call('save', 'exec@org.sa', { ops: [up('budgets', [{ ...seed.budgets[0], amount: 9 }])] }); ok(bg('BG1').amount === 1000, 'exec cannot edit budget (finance uploads it)');
 r = await call('save', 'prjh@org.sa', { ops: [up('budgets', [{ ...seed.budgets[0], amount: 5000 }])] }); ok(bg('BG1').amount === 1000, 'other head cannot edit budget');
 r = await call('save', 'acc@org.sa', { ops: [up('budgets', [{ id: 'BG9', name: 'x', dept: 'fin', amount: 1 }], { new: ['BG9'] })] }); ok(!bg('BG9'), 'finance member cannot create budget');
 r = await call('save', 'sup@org.sa', { ops: [up('budgets', [{ ...seed.budgets[0], amount: 7 }])] }); ok(bg('BG1').amount === 1000, 'supervisor cannot edit budget');
@@ -85,11 +87,17 @@ r = await call('save', 'prj1@org.sa', { ops: [up('fin', [{ ...fx('FXE'), status:
 r = await call('save', 'prj1@org.sa', { ops: [up('fin', [{ ...fx('FXE'), status: 'cancelled' }])] }); ok(fx('FXE').status === 'cancelled', 'requester cancels own pending');
 r = await call('save', 'prj1@org.sa', { ops: [up('fin', [{ ...fx('FXB'), status: 'cancelled' }])] }); ok(fx('FXB').status === 'pending', 'cannot cancel others request');
 
-// الاعتماد: الإدارة التنفيذية، ولا يعتمد أحد طلبه
-r = await call('save', 'finh@org.sa', { ops: [up('fin', [{ ...fx('FX1'), status: 'approved', decidedBy: 'u_fin_h' }])] }); ok(fx('FX1').status === 'pending', 'finance cannot approve');
-r = await call('save', 'exec@org.sa', { ops: [up('fin', [{ ...fx('FX2'), status: 'approved', decidedBy: 'u_exec1' }])] }); ok(fx('FX2').status === 'pending', 'exec cannot approve own request');
-r = await call('save', 'exec2@org.sa', { ops: [up('fin', [{ ...fx('FX2'), status: 'approved', decidedBy: 'u_exec2' }])] }); ok(fx('FX2').status === 'approved', 'another exec approves');
-r = await call('save', 'exec@org.sa', { ops: [up('fin', [{ ...fx('FX1'), status: 'approved', decidedBy: 'u_exec1' }])] }); ok(fx('FX1').status === 'approved', 'exec approves');
+// الاعتماد: مسؤول الإدارة المالية، والتنفيذية لطلبات مسؤول المالية والصرف الاستثنائي. لا يعتمد أحد طلبه
+r = await call('save', 'exec@org.sa', { ops: [up('fin', [{ ...fx('FX1'), status: 'approved', decidedBy: 'u_exec1' }])] }); ok(fx('FX1').status === 'pending', 'exec cannot approve regular request');
+r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ ...fx('FX1'), status: 'approved', decidedBy: 'u_fin_1' }])] }); ok(fx('FX1').status === 'pending', 'finance member cannot approve');
+r = await call('save', 'finh@org.sa', { ops: [up('fin', [{ ...fx('FX1'), status: 'approved', decidedBy: 'u_fin_h' }])] }); ok(fx('FX1').status === 'approved', 'finance head approves');
+r = await call('save', 'finh@org.sa', { ops: [up('fin', [{ ...fx('FX2'), status: 'approved', decidedBy: 'u_fin_h' }])] }); ok(fx('FX2').status === 'pending', 'finance head cannot approve own request');
+r = await call('save', 'exec2@org.sa', { ops: [up('fin', [{ ...fx('FX2'), status: 'approved', decidedBy: 'u_exec2' }])] }); ok(fx('FX2').status === 'approved', 'exec approves finance head request');
+r = await call('save', 'finh@org.sa', { ops: [up('fin', [{ ...fx('FX4'), status: 'approved' }])] }); ok(fx('FX4').status === 'pending', 'extra spend cannot be fully approved by finance');
+r = await call('save', 'exec@org.sa', { ops: [up('fin', [{ ...fx('FX4'), status: 'approved' }])] }); ok(fx('FX4').status === 'pending', 'exec cannot skip finance on extra spend');
+r = await call('save', 'finh@org.sa', { ops: [up('fin', [{ ...fx('FX4'), status: 'escal', finBy: 'u_fin_h' }])] }); ok(fx('FX4').status === 'escal', 'finance forwards extra spend to exec');
+r = await call('save', 'finh@org.sa', { ops: [up('fin', [{ ...fx('FX4'), status: 'approved' }])] }); ok(fx('FX4').status === 'escal', 'finance cannot finalise escalated');
+r = await call('save', 'exec@org.sa', { ops: [up('fin', [{ ...fx('FX4'), status: 'approved', decidedBy: 'u_exec1' }])] }); ok(fx('FX4').status === 'approved', 'exec finalises extra spend');
 
 // الصرف: الإدارة المالية بعد الاعتماد فقط
 r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ ...fx('FX1'), status: 'paid' }])] }); ok(fx('FX1').status === 'approved', 'dept head cannot mark paid');
@@ -100,7 +108,8 @@ r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ id: 'FXH', bg: 'BG2', 
 r = await call('save', 'prj1@org.sa', { ops: [up('fin', [{ ...fx('FX1'), files: [{ name: 'فاتورة.pdf', sp: 'p/FX1_f.pdf' }] }])] }); ok(fx('FX1').files.length === 1, 'requester attaches invoice to own request');
 r = await call('save', 'prj1@org.sa', { ops: [up('fin', [{ ...fx('FX1'), amount: 1 }])] }); ok(fx('FX1').amount === 200, 'requester cannot change a paid amount');
 r = await call('save', 'acc@org.sa', { ops: [{ k: 'fin', up: [], del: ['FX3'] }] }); ok(!!fx('FX3'), 'finance cannot delete');
-r = await call('save', 'exec@org.sa', { ops: [{ k: 'fin', up: [], del: ['FXG'] }] }); ok(!fx('FXG'), 'exec deletes');
+r = await call('save', 'exec@org.sa', { ops: [{ k: 'fin', up: [], del: ['FXG'] }] }); ok(!!fx('FXG'), 'exec cannot delete budget entries');
+r = await call('save', 'boss@org.sa', { ops: [{ k: 'fin', up: [], del: ['FXG'] }] }); ok(!fx('FXG'), 'admin deletes');
 r = await call('save', 'sup@org.sa', { ops: [up('fin', [{ id: 'FXS', bg: 'BG2', kind: 'in', amount: 1, status: 'rec', by: 'u_sup' }], { new: ['FXS'] })] }); ok(!fx('FXS'), 'supervisor read-only');
 r = await call('save', 'board@org.sa', { ops: [up('fin', [{ id: 'FXZ', bg: 'BG2', kind: 'in', amount: 1, status: 'rec', by: 'u_b1' }], { new: ['FXZ'] })] }); ok(!fx('FXZ'), 'board cannot write fin');
 
@@ -112,4 +121,12 @@ r = await call('evidenceDownload', 'volh@org.sa', { path }); ok(r.s === 403, 'ot
 r = await call('evidenceDownload', 'prj1@org.sa', { path }); ok(r.s === 200, 'budget owner opens invoice');
 r = await call('evidenceDownload', 'aud@org.sa', { path }); ok(r.s === 200, 'auditor opens invoice');
 
+// تنبيهات الموازنة المجدولة بالبريد
+{ const d = st(); d.budgets.push({ id: 'BG5', name: 'بند ينتهي', dept: 'prj', amount: 1000, year: '2026', end: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10) });
+  d.fin.push({ id: 'FXQ', bg: 'BG2', kind: 'out', amount: 600, status: 'paid', by: 'u_fin_1' }); file = JSON.stringify(d); ver++;
+  const before = mails.length; await W._test.escalate(env); const n = st().notifs;
+  ok(n.some(x => x.to === 'exec' && x.t.includes('تجاوزت ميزانية «ملتقى»')), 'cron alerts overspend to exec');
+  ok(n.some(x => x.to === 'dept:fin' && x.t.includes('تنتهي مدة بند')), 'cron alerts budget end to finance');
+  ok(mails.length > before, 'budget alerts are emailed');
+  const c = n.length; await W._test.escalate(env); ok(st().notifs.length === c, 'budget alerts sent once'); }
 console.log(`expenses: ${pass} passed, ${fail} failed`); if (fail) process.exit(1);
