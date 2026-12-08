@@ -243,6 +243,8 @@ function canItem(me, users, k, old, it, data) {
   switch (k) {
     case 'tasks':
       if (r === 'exec' || r === 'sup') return true;
+      // المهمة المشتركة: مسؤول الإدارة القائدة يُنشئ مهمة مشاركة غير مسندة في الإدارة الشريكة، ويتولاها مسؤولها
+      if (r === 'head' && create && it.src === 'shared') { const lead = (data.tasks || []).find(x => x && x.id === it.lead); return !!lead && lead.src !== 'shared' && headScope(me, users, lead) && lead.dept !== it.dept && (!it.asg || users.some(x => x && x.id === it.asg && x.role === 'head' && uDepts(x).includes(it.dept))); }
       if (r === 'head') return create ? headScope(me, users, it) : headScope(me, users, old) && headScope(me, users, it);
       if (r === 'member') return !create && ownTask(me, old) && ['asg', 'dept', 'due', 'src', 'rec', 'rk'].every(f => same(old[f], it[f]));
       if (r === 'board') return create && it.src === 'board';
@@ -607,14 +609,17 @@ const OPS = {
     const path = String((await req.json()).path || '');
     let d;
     if (me.ms) d = (await loadState(env)).data || {};
-    else { const st = await fsGet(env, me.tok, 'masar/state', ['tasks', 'ev', 'acts', 'users', 'qreps', 'qsubs']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
-      d = { tasks: jparse(st.tasks || '[]'), ev: jparse(st.ev || '[]'), acts: jparse(st.acts || '[]'), users: jparse(st.users || '[]'), qreps: jparse(st.qreps || '[]'), qsubs: jparse(st.qsubs || '[]') }; }
+    else { const st = await fsGet(env, me.tok, 'masar/state', ['tasks', 'ev', 'acts', 'users', 'qreps', 'qsubs', 'strategy']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
+      d = { tasks: jparse(st.tasks || '[]'), ev: jparse(st.ev || '[]'), acts: jparse(st.acts || '[]'), users: jparse(st.users || '[]'), qreps: jparse(st.qreps || '[]'), qsubs: jparse(st.qsubs || '[]'), strategy: jparse(st.strategy || '{}') }; }
     const users = d.users || [], u = users.find(x => x && x.id === me.uid) || { role: me.role };
     let task = null, dept = null;
     for (const t of d.tasks || []) if ((t.files || []).some(f => f && f.sp === path)) { task = t; dept = t.dept; break; }
     if (!task) { const e = (d.ev || []).find(x => x && x.sp === path); if (e) dept = evDept(e, d); }
     let fx = null, bg = null;   // فواتير المصروفات
     if (!task && !dept) { fx = (d.fin || []).find(x => x && (x.files || []).some(f => f && f.sp === path)); bg = fx && (d.budgets || []).find(b => b && b.id === fx.bg); if (bg) dept = bg.dept; }
+    const pdoc = !task && !dept && ((d.strategy || {}).docs || []).find(x => x && x.sp === path);   // مكتبة ملفات الخطة
+    if (pdoc) { if (!['admin', 'exec', 'sup', 'auditor', 'head', 'member', 'board'].includes(me.role)) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
+      const p = path.split('/').filter(Boolean); const name = p.pop(); const s = await spDrive(env); const it = await graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`); return { url: it['@microsoft.graph.downloadUrl'] || it.webUrl }; }
     let qs = null, qpub = false;   // صور التقرير الربعي ومرفقاته
     if (!task && !dept) { qs = (d.qsubs || []).find(x => x && Object.values(x.ans || {}).some(v => Array.isArray(v) && v.some(f => f && f.sp === path)));
       if (qs) { dept = qs.dept; const rp = (d.qreps || []).find(x => x && x.id === qs.q); qpub = !!rp && rp.status === 'published' && !!(rp.shared || {})[me.role === 'board' ? 'board' : 'donors'] && ['submitted', 'accepted'].includes(qs.status); } }
