@@ -87,6 +87,12 @@
 - **الدعم الفني** (`tickets`): أي مستخدم يرسل مشكلة تقنية أو طلب تعديل أو اقتراح تطوير أو استفسارًا، وتُرفق الصفحة الحالية تلقائيًا. فريق الدعم (مدير النظام ومن يختاره في «فريق الدعم») يرد ويغيّر الحالة والأولوية. لا يرى الطلب إلا صاحبه وفريق الدعم، وصاحبه يضيف رسائل ويلغي أو يعيد الفتح ويقيّم المعالجة.
 - **مركز التدريب**: مسار تعلم لكل دور مبني من صفحاته، بخطوات إجرائية ونصائح وتتبع للتقدم. زر «؟» أعلى كل صفحة يشرح الصفحة الحالية ويفتح طلب دعم.
 
+## الحضور وسجل النشاط
+- **الحضور يسجله الخادم** (`attendance`) عند فتح الجلسة وأثناء المزامنة: أول دخول في اليوم وآخر ظهور، ولا يستطيع المتصفح كتابته. **سجل النشاط** (`activity`) يكتبه الخادم مع كل حفظ: من، ومتى، وأي أقسام عدّل. يُحتفظ بالحضور 120 يومًا وبالنشاط 90 يومًا.
+- **تنبيه الغياب**: المهمة الدورية تحسب ساعات العمل منذ آخر دخول دون العطلة الأسبوعية (الجمعة والسبت افتراضيًا) والعطل الرسمية وإجازات الموظف، فإذا بلغت 24 ساعة نبّهت الإدارة التنفيذية ومدير النظام ومسؤول الإدارة داخل المنصة وبالبريد، وأرسلت للموظف بريد تذكير، مرة واحدة لكل غياب.
+- **الإعدادات** (مدير النظام): الأدوار المشمولة، ومن يُنبَّه، والمدة، والعطلة الأسبوعية، والعطل الرسمية، وبريد الموظف، والإيقاف. **الإجازات** (`leaves`) تسجلها الإدارة التنفيذية.
+- **من يرى ماذا**: التنفيذية ومدير النظام والمراجع يرون الجميع، ومسؤول الإدارة فريقه، والموظف حضوره فقط («حضوري»). الخادم يطبّق ذلك عند القراءة.
+
 ## مهلة التصعيد
 - تُضبط من «العتبات والمهل» بالساعات (افتراضيًا 72، من 12 إلى 240). إذا مضت المهلة على شاهد أو قيمة مؤشر دون مراجعة، يُنبَّه كلٌّ من الإدارة التنفيذية والمشرف والمراجع داخل المنصة وبالبريد.
 - الخادم يقرأ القيمة نفسها من `settings.slaHours` في المهمة الدورية (Cron) وفي صلاحية المراجع على الشواهد المتأخرة.
@@ -150,7 +156,7 @@
 
 ## الاختبارات
 ```bash
-npm i playwright && node tests/permissions.test.js && node tests/v4.test.js && node tests/org.test.js && node tests/sync.test.js && node tests/ms.test.js && node tests/stage1.test.js && npm i xlsx && node tests/stage2.test.js && node tests/stage3.test.js && node tests/stage4.test.js && node tests/stage5.test.js && node tests/stage6.test.js && node tests/stage7.test.js && node tests/worker.test.mjs && node tests/worker-ms.test.mjs
+npm i playwright && node tests/permissions.test.js && node tests/v4.test.js && node tests/org.test.js && node tests/sync.test.js && node tests/ms.test.js && node tests/stage1.test.js && npm i xlsx && node tests/stage2.test.js && node tests/stage3.test.js && node tests/stage4.test.js && node tests/stage5.test.js && node tests/stage6.test.js && node tests/stage7.test.js && node tests/stage8.test.js && node tests/worker.test.mjs && node tests/worker-ms.test.mjs
 ```
 اختبار قواعد Firestore على المحاكي (يحتاج Java):
 ```bash
