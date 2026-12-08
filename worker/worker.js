@@ -124,7 +124,7 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'budgets', 'fin'];
 const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
 let stCache = { etag: null, data: null };
 async function loadState(env) {
@@ -166,13 +166,13 @@ const WRITE = {
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
   head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'notifs', 'audit', 'nextId', 'tId', 'qId'],
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'notifs', 'audit', 'nextId', 'tId', 'qId'],
   board: ['decisions', 'tasks', 'notifs', 'audit', 'nextId', 'tId', 'dId'],
   donor: ['surveys', 'notifs', 'audit', 'nextId'],
   auditor: ['tasks', 'ev', 'kpiVals', 'notifs', 'audit'],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
-const HIDE = { board: ['audit', 'imports', 'reqs', 'changes'], donor: ['audit', 'imports', 'reqs', 'changes'] };
+const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin'] };
 function readView(me, data) {
   const out = {}; const hide = HIDE[me.role] || [];
   for (const k of KEYS) if (data && data[k] !== undefined && !hide.includes(k)) out[k] = data[k];
@@ -188,6 +188,10 @@ function headScope(me, users, t) { const u = users.find(x => x.id === me.uid); r
 const ownTask = (me, t) => !!t && (t.asg === me.uid || (t.collab || []).includes(me.uid) || (t.sup || []).includes(me.uid));
 const EV_DECISION = ['status', 'accQty', 'reason', 'note', 'decidedAt', 'decidedBy', 'esc'];
 const KV_DECISION = ['status', 'reason', 'decidedAt', 'decidedBy', 'esc'];
+// متابعة المصروفات: الإدارة المالية تسجّل وتصرف، والإدارة التنفيذية تعتمد طلبات الصرف (لا يعتمد أحد طلبه)
+const FIN_DEPT = 'fin';
+const finTeam = (me, users, headOnly) => { if (!['head', 'member'].includes(me.role) || (headOnly && me.role !== 'head')) return false;
+  const u = users.find(x => x && x.id === me.uid); return !!u && u.active !== false && uDepts(u).includes(FIN_DEPT); };
 const slaH = data => { const h = +(data && data.settings && data.settings.slaHours); return h >= 12 && h <= 240 ? h : 72; }; // مهلة التصعيد بالساعات من إعدادات المنصة
 const evOverdue = (e, data) => !!e.esc || (Date.now() - Date.parse(e.at)) / 36e5 >= slaH(data);
 const evDept = (e, data) => ((data && data.acts) || []).find(a => a && a.id === e.act)?.dept;
@@ -230,6 +234,23 @@ function canItem(me, users, k, old, it, data) {
       return r === 'head' && uDepts(u).includes((it || old).dept) && (create || uDepts(u).includes(old.dept)) && (k !== 'changes' || create || same(old.status, it.status));
     }
     case 'reports': case 'snapshots': case 'kpis': return ['exec', 'sup'].includes(r);
+    case 'budgets': return r === 'exec' || finTeam(me, users, true);
+    case 'fin': {
+      if (r === 'exec') return create || !(old.status === 'pending' && it.status === 'approved' && old.by === me.uid);
+      if (finTeam(me, users)) {
+        if (create) return it.by === me.uid && (it.kind === 'in' ? it.status === 'rec' : ['pending', 'paid'].includes(it.status));
+        if (old.status === 'pending') return ['pending', 'cancelled'].includes(it.status);          // الاعتماد للإدارة التنفيذية
+        if (old.status !== it.status) return old.status === 'approved' && it.status === 'paid';
+        return true;
+      }
+      if (!['head', 'member'].includes(r)) return false;
+      const u = users.find(x => x && x.id === me.uid), b = ((data && data.budgets) || []).find(x => x && x.id === (it || old).bg);
+      const mine = !!b && !b.closed && (b.owner === me.uid || (r === 'head' && uDepts(u).includes(b.dept)));
+      if (create) return mine && it.by === me.uid && it.kind === 'out' && it.status === 'pending';
+      if (old.by !== me.uid) return false;
+      if (same(without(old, ['files']), without(it, ['files']))) return true;                    // إرفاق فاتورة لطلبه
+      return old.status === 'pending' && ['pending', 'cancelled'].includes(it.status) && it.by === me.uid && it.kind === 'out' && it.bg === old.bg && mine;
+    }
     case 'kpiVals': {
       const k = ((data && data.kpis) || []).find(x => x && x.id === (it || old).kpi), u = users.find(x => x.id === me.uid);
       const owner = !!k && ((r === 'head' && (uDepts(u).includes(k.dept) || k.owner === me.uid)) || (r === 'member' && k.owner === me.uid));
@@ -388,9 +409,12 @@ const OPS = {
     let task = null, dept = null;
     for (const t of d.tasks || []) if ((t.files || []).some(f => f && f.sp === path)) { task = t; dept = t.dept; break; }
     if (!task) { const e = (d.ev || []).find(x => x && x.sp === path); if (e) dept = evDept(e, d); }
+    let fx = null, bg = null;   // فواتير المصروفات
+    if (!task && !dept) { fx = (d.fin || []).find(x => x && (x.files || []).some(f => f && f.sp === path)); bg = fx && (d.budgets || []).find(b => b && b.id === fx.bg); if (bg) dept = bg.dept; }
     if (!task && !dept) fail('not-found', 'الملف غير مسجّل في المنصة.', 404);
     const r = me.role;
     const ok = ['admin', 'exec', 'sup', 'auditor'].includes(r)
+      || (fx && (finTeam(me, users) || fx.by === me.uid || (bg && bg.owner === me.uid)))
       || (r === 'head' && (uDepts(u).includes(dept) || (task && [task.asg, ...(task.collab || [])].some(id => id === me.uid || subTree(users, me.uid).includes(id)))))
       || (r === 'member' && task && [task.asg, ...(task.collab || []), ...(task.sup || [])].includes(me.uid));
     if (!ok) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
