@@ -376,6 +376,15 @@ details.card>summary{list-style:none}
 .pl-c.drag{opacity:.45}.pl-c.done .pl-x{text-decoration:line-through;opacity:.55}.pl-c.due{border-style:dashed;border-inline-start-style:solid}.pl-c.late{background:color-mix(in srgb,var(--over) 7%,var(--surface))}
 .pl-t{font-size:11px;font-weight:700;color:var(--pc)}.pl-x{font-weight:700;line-height:1.4}.pl-k{font-size:10.5px;color:var(--muted)}
 .pl-tray{display:flex;flex-wrap:wrap;gap:8px;min-height:44px;border:1.5px dashed transparent;border-radius:10px;padding:2px}.pl-tray .pl-c{width:230px}
+@media(max-width:700px){.pl-week{grid-template-columns:minmax(0,1fr);overflow:visible}.pl-col{min-height:0}.pl-col.wkend .pl-body{min-height:0}.pl-empty{padding:10px 0}.pl-tray .pl-c{width:100%}}
+/* مركز التدريب */
+.tr-list{display:flex;flex-direction:column;gap:10px}
+.tr-l summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;flex-wrap:wrap}
+.tr-l summary::-webkit-details-marker{display:none}
+.tr-l summary .muted{flex-basis:100%;padding-inline-start:40px;font-size:12.5px}
+.tr-l ol{margin:10px 0 8px;padding-inline-start:60px;line-height:1.9}
+.tr-n{width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--brand-deep);display:inline-grid;place-items:center;font-weight:800;flex:none}
+.tr-n.ok{background:var(--ok);color:#fff}
 /* شريط النسخة التجريبية */
 .demo-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);color:var(--fg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px}
 .demo-bar b{background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
@@ -3886,6 +3895,232 @@ function plSeedDemo(){
   });
 }
 {const _sd=seedDemoKpis; seedDemoKpis=function(){const r=_sd(); try{plSeedDemo()}catch(e){} return r}}
+
+/* ============ المرحلة 7: قرار المجلس عبر التنفيذية، والدعم الفني، ومركز التدريب ============ */
+if(!FB_KEYS.includes('tickets')) FB_KEYS.push('tickets');
+
+/* --- 1) قرارات المجلس: المجلس يصدر، والإدارة التنفيذية تُسند وتُزمّن --- */
+const decPending=d=>d&&d.status==='pending_exec';
+{const _ds=decStatus; decStatus=function(d){if(decPending(d)) return {ts:[],done:0,st:'pending'}; return _ds(d)}}
+openDecision=function(actId){
+  const a=actById(actId)||{id:actId,title:actId,dept:''};
+  modal(`<header><h3>قرار المجلس على: ${esc(a.title)}</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body"><div class="field"><label for="dText">نص القرار (إلزامي)</label><textarea id="dText" rows="3" placeholder="مثال: تسريع تنفيذ النشاط وتقديم تقرير متابعة للمجلس"></textarea></div>
+   <div class="grid g3"><div class="field"><label>تاريخ القرار</label><input disabled value="${fmtG(TODAY,{day:'numeric',month:'long',year:'numeric'})}"></div>
+    <div class="field"><label for="dDue">الانتهاء المتوقع (مقترح)</label><input id="dDue" type="date" value="${addD(TODAY_S,21)}"></div>
+    <div class="field"><label for="dPrio">الأولوية</label><select id="dPrio"><option value="normal">عادية</option><option value="high">عالية</option><option value="urgent">عاجلة</option></select></div></div>
+   <div class="field"><label for="dDeptS">الإدارة المقترحة للتنفيذ</label><select id="dDeptS"><option value="">تحددها الإدارة التنفيذية</option>${DEPTS.map(d=>`<option value="${d.id}" ${d.id===a.dept?'selected':''}>${d.name}</option>`).join('')}</select></div>
+   <p class="note" style="margin:0">يصل القرار أولًا إلى الإدارة التنفيذية، وهي تختار الموظفين المسؤولين وتحدد التزمين، ثم يتحول إلى مهام ويُتابع تنفيذه هنا وفي «قرارات المجلس».</p></div>
+  <footer><button class="btn pri" data-act="dec-issue" data-a="${a.id}">إصدار القرار ورفعه للإدارة التنفيذية</button><button class="btn" data-act="close">إلغاء</button></footer>`);
+};
+function openDecAssign(id){
+  const d=S.decisions.find(x=>x.id===id); if(!d) return; const a=actById(d.act)||{title:d.act,dept:''}, dept=d.dept||a.dept||DEPTS[0].id;
+  modal(`<header><h3>إسناد قرار المجلس وتزمينه</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body"><div class="note" style="margin:0 0 10px"><b>${esc(d.text)}</b><br><span class="muted">على: ${esc(a.title)} · صدر ${fmtD(d.at)} · الانتهاء المقترح من المجلس ${fmtD(d.due)}${d.prio&&d.prio!=='normal'?' · الأولوية: '+(d.prio==='urgent'?'عاجلة':'عالية'):''}</span></div>
+   <div class="field"><label for="daDept">الإدارة المنفذة</label><select id="daDept">${DEPTS.map(x=>`<option value="${x.id}" ${x.id===dept?'selected':''}>${x.name}</option>`).join('')}</select></div>
+   <div class="field"><label>الموظفون المسؤولون</label><div class="chk" id="daEmps">${decEmps(dept)}</div></div>
+   <div class="grid g2"><div class="field"><label for="daStart">بداية التنفيذ</label><input id="daStart" type="date" value="${TODAY_S}"></div><div class="field"><label for="daDue">موعد الإنجاز (التزمين)</label><input id="daDue" type="date" value="${d.due||addD(TODAY_S,21)}"></div></div>
+   <div class="field"><label for="daNote">توجيه للمكلفين (اختياري)</label><textarea id="daNote" rows="2" placeholder="المخرج المطلوب، ومن يُنسَّق معه، وكيف يُرفع الشاهد"></textarea></div></div>
+  <footer><button class="btn pri" data-act="dec-assign-save" data-id="${d.id}">إسناد وتحويل إلى مهام</button><button class="btn" data-act="close">إلغاء</button></footer>`);
+}
+document.addEventListener('change',ev=>{if(ev.target.id==='daDept'){const e=document.getElementById('daEmps');if(e)e.innerHTML=decEmps(ev.target.value)}});
+VIEWS.decisions=()=>{
+  const u=curU(), canAsg=['exec','admin'].includes(u.role);
+  let list=S.decisions.slice().sort((a,b)=>b.at.localeCompare(a.at)); if(u.role==='head') list=list.filter(d=>uDepts(u).includes(d.dept));
+  const code={stk:'P-03',exec:'E-08',dept:'D-11',sup:'S-11',admin:'A-07',aud:'R-05'}[S.role]||'';
+  const pend=list.filter(decPending), act=list.filter(d=>!decPending(d));
+  const prio=d=>d.prio==='urgent'?'<span class="pill s-late">عاجلة</span>':d.prio==='high'?'<span class="pill s-slight">عالية</span>':'';
+  const pendSec=pend.length?`<div class="card" style="border-color:var(--orange)"><h2>بانتظار الإسناد من الإدارة التنفيذية <small>${N(pend.length)}</small></h2><div class="list">
+    ${pend.map(d=>{const a=actById(d.act)||{title:d.act};return `<div class="it"><span><b>${esc(d.text)}</b> ${prio(d)}<span class="sub">على «${esc(a.title)}» · صدر ${fmtD(d.at)} من ${esc(uName(d.by))} · الانتهاء المقترح ${fmtD(d.due)}${d.dept?' · مقترح لـ'+deptName(d.dept):''}</span></span>${canAsg?`<button class="btn pri" data-act="dec-assign" data-id="${d.id}">إسناد وتزمين</button>`:'<span class="tag">لدى الإدارة التنفيذية</span>'}</div>`}).join('')}</div></div>`:'';
+  return `<div class="ph"><div><h1>قرارات مجلس الإدارة<span class="scr">${code}</span></h1><p>يصدر المجلس القرار، فتُسنده الإدارة التنفيذية لموظفين وتحدد التزمين، ثم يُتابع تنفيذه حتى الإنجاز</p></div>${can('board.decide')?'<a class="btn pri" href="#board">إصدار قرار من التقرير</a>':''}</div>
+  <div class="stats"><div class="stat"><span class="v">${N(list.length)}</span><span class="l">قرارًا</span></div><div class="stat"><span class="v" style="color:var(--orange)">${N(pend.length)}</span><span class="l">بانتظار الإسناد</span></div><div class="stat"><span class="v" style="color:var(--done)">${N(act.filter(d=>decStatus(d).st==='complete').length)}</span><span class="l">منفذ</span></div><div class="stat"><span class="v" style="color:var(--ok)">${N(act.filter(d=>decStatus(d).st==='ontrack').length)}</span><span class="l">في الموعد</span></div><div class="stat"><span class="v" style="color:var(--over)">${N(act.filter(d=>decStatus(d).st==='overdue').length)}</span><span class="l">متجاوز الموعد</span></div></div>
+  ${pendSec}
+  <div class="card"><h2>القرارات المسندة <small>${N(act.length)}</small></h2><div class="tbl-wrap"><table><thead><tr><th>القرار</th><th>النشاط</th><th>الإدارة والموظفون</th><th>صدر</th><th>التزمين</th><th>التنفيذ</th><th>الحالة</th></tr></thead><tbody>
+  ${act.map(d=>{const s=decStatus(d),a=actById(d.act)||{title:d.act};return `<tr><td><b>${esc(d.text)}</b> ${prio(d)}<span class="sub">${esc(uName(d.by))}${d.assignedBy?' · أسندها '+esc(uName(d.assignedBy)):''}</span></td><td>${esc(d.act)} · ${esc(a.title)}</td><td>${deptName(d.dept)}<span class="sub">${(d.emps||[]).map(uName).join('، ')}</span></td><td>${fmtD(d.at)}</td><td>${d.start?fmtD(d.start)+' – ':''}${fmtD(d.due)}</td><td>${N(s.done+' / '+s.ts.length)}<div class="bar"><i style="width:${s.ts.length?s.done/s.ts.length*100:0}%"></i></div></td><td>${s.st==='complete'?'<span class="pill s-done">منفذ</span>':s.st==='overdue'?'<span class="pill s-late">متجاوز</span>':'<span class="pill s-ontrack">في الموعد</span>'}</td></tr>`}).join('')||'<tr><td colspan="7" class="muted">لا قرارات مسندة بعد.</td></tr>'}
+  </tbody></table></div></div>`;
+};
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act;
+  if(a==='dec-issue'){ if(!can('board.decide')) return;
+    const text=document.getElementById('dText').value.trim(),due=document.getElementById('dDue').value,dept=document.getElementById('dDeptS').value,prio=document.getElementById('dPrio').value;
+    if(!text||!due){toast('اكتب نص القرار وحدد الانتهاء المتوقع.');return}
+    const id='BD'+(S.dId++),act=actById(t.dataset.a)||{id:t.dataset.a,title:t.dataset.a};
+    S.decisions.push({id,act:act.id,text,by:S.uid,at:TODAY_S,due,dept,prio,emps:[],status:'pending_exec'});
+    notify('exec',`قرار جديد من مجلس الإدارة بانتظار الإسناد والتزمين: «${text}»`,{hash:'decisions'}); notify('sup',`قرار جديد من مجلس الإدارة على «${act.title}»`,{hash:'decisions'});
+    log('قرار مجلس الإدارة',act.title,text); save(); closeModal(); render(true); toast('صدر القرار ورُفع إلى الإدارة التنفيذية لإسناده وتزمينه.'); return; }
+  if(a==='dec-assign'){ if(!['exec','admin'].includes(curU().role)) return; openDecAssign(t.dataset.id); return; }
+  if(a==='dec-assign-save'){ if(!['exec','admin'].includes(curU().role)) return;
+    const d=S.decisions.find(x=>x.id===t.dataset.id); if(!d||!decPending(d)){closeModal();return}
+    const dept=document.getElementById('daDept').value,emps=[...document.querySelectorAll('#daEmps input:checked')].map(c=>c.value),start=document.getElementById('daStart').value,due=document.getElementById('daDue').value,note=document.getElementById('daNote').value.trim();
+    if(!emps.length||!due){toast('اختر موظفًا واحدًا على الأقل وحدد موعد الإنجاز.');return} if(start&&start>due){toast('بداية التنفيذ بعد موعد الإنجاز.');return}
+    Object.assign(d,{dept,emps,start,due,status:'assigned',assignedBy:S.uid,assignedAt:new Date().toISOString(),execNote:note});
+    emps.forEach(e=>{const n={id:'T'+(S.tId++),title:'قرار المجلس: '+d.text,dept,asg:e,owner:uName(e),act:d.act,due,start,status:'open',src:'board',dec:d.id,note,files:[],collab:[],sup:[],hist:[{at:new Date().toISOString(),by:curU().name,t:'أُسند قرار المجلس من الإدارة التنفيذية'+(note?': '+note:'')}]};S.tasks.push(n);notify('u:'+e,`قرار من مجلس الإدارة أُسند إليك: «${d.text}» · من ${fmtD(start||TODAY_S)} حتى ${fmtD(due)}`,{task:n.id})});
+    notify('dept:'+dept,`قرار من مجلس الإدارة أُسند لإدارتك: «${d.text}»`,{hash:'decisions'}); notify('stk:board',`أُسند قراركم «${d.text}» إلى ${deptName(dept)} · الإنجاز حتى ${fmtD(due)}`,{hash:'decisions'});
+    log('إسناد قرار المجلس',d.text,deptName(dept)+' · '+emps.map(uName).join('، ')); save(); closeModal(); render(true); toast(`أُسند القرار إلى ${emps.length} موظف وتحول إلى مهام.`); return; }
+});
+
+/* --- 2) الدعم الفني: طلبات التعديل والاقتراحات والمشكلات --- */
+const TK_TYPE={bug:'مشكلة تقنية',change:'طلب تعديل',idea:'اقتراح تطوير',question:'استفسار',access:'صلاحيات ووصول'};
+const TK_ST={new:'جديد',review:'قيد الدراسة',planned:'مجدول للتطوير',progress:'قيد التنفيذ',done:'مكتمل',rejected:'معتذر عنه',cancelled:'ملغى'};
+const TK_STC={new:'s-slight',review:'s-ontrack',planned:'s-ontrack',progress:'s-ontrack',done:'s-done',rejected:'s-late',cancelled:'s-notyet'};
+const TK_PRIO={low:'منخفضة',normal:'عادية',high:'عالية',urgent:'عاجلة'};
+const isSupport=u=>{u=u||curU();return u.role==='admin'||((S.settings||{}).support||[]).includes(u.id)};
+const tkList=()=>{const u=curU(),l=Array.isArray(S.tickets)?S.tickets:[];return isSupport(u)?l:l.filter(t=>t.by===u.id)};
+const tkOpen=t=>!['done','rejected','cancelled'].includes(t.status);
+const tkNextId=()=>'TK'+(Math.max(0,...(S.tickets||[]).map(t=>+(/^TK(\d+)$/.exec(t.id)||[])[1]||0))+1);
+let tkF={st:'open',type:'all'};
+VIEWS.support=()=>{
+  const u=curU(),sup=isSupport(u),l=tkList().slice().sort((a,b)=>(b.up||b.at).localeCompare(a.up||a.at));
+  const f=l.filter(t=>(tkF.st==='all'||(tkF.st==='open'?tkOpen(t):!tkOpen(t)))&&(tkF.type==='all'||t.type===tkF.type));
+  const first=t=>(t.thread||[]).find(m=>m.by!==t.by), resp=l.filter(first).map(t=>(Date.parse(first(t).at)-Date.parse(t.at))/36e5);
+  const stats=sup?`<div class="stats"><div class="stat"><span class="v">${N(l.filter(tkOpen).length)}</span><span class="l">طلبات مفتوحة</span></div><div class="stat"><span class="v" style="color:var(--orange)">${N(l.filter(t=>t.status==='new').length)}</span><span class="l">جديدة بلا رد</span></div><div class="stat"><span class="v" style="color:var(--over)">${N(l.filter(t=>tkOpen(t)&&['high','urgent'].includes(t.prio)).length)}</span><span class="l">أولوية عالية أو عاجلة</span></div><div class="stat"><span class="v">${N(l.filter(t=>t.status==='done').length)}</span><span class="l">مكتملة</span></div><div class="stat"><span class="v">${resp.length?N(Math.round(avg(resp)))+' س':'—'}</span><span class="l">متوسط زمن الرد الأول</span></div></div>`:'';
+  return `<div class="ph"><div><h1>الدعم الفني<span class="scr">H-01</span></h1><p>${sup?'طابور طلبات المستخدمين: المشكلات التقنية وطلبات التعديل واقتراحات التطوير':'أبلغ عن مشكلة، أو اطلب تعديلًا، أو اقترح تطويرًا للمنصة، وتابع الرد هنا'}</p></div>
+   <div style="display:flex;gap:6px">${sup&&u.role==='admin'?'<button class="btn" data-act="tk-team">فريق الدعم</button>':''}<button class="btn pri" data-act="tk-new">+ طلب جديد</button></div></div>
+  ${stats}
+  <div class="card"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:10px">
+    <div class="field"><label for="tkFst">الحالة</label><select id="tkFst"><option value="open" ${tkF.st==='open'?'selected':''}>المفتوحة</option><option value="closed" ${tkF.st==='closed'?'selected':''}>المغلقة</option><option value="all" ${tkF.st==='all'?'selected':''}>الكل</option></select></div>
+    <div class="field"><label for="tkFty">النوع</label><select id="tkFty"><option value="all">كل الأنواع</option>${Object.entries(TK_TYPE).map(([k,v])=>`<option value="${k}" ${tkF.type===k?'selected':''}>${v}</option>`).join('')}</select></div></div>
+   <div class="tbl-wrap"><table><thead><tr><th>الطلب</th><th>النوع</th>${sup?'<th>مقدّم الطلب</th>':''}<th>الأولوية</th><th>آخر تحديث</th><th>الحالة</th></tr></thead><tbody>
+   ${f.map(t=>`<tr class="click" data-act="tk-open" data-id="${t.id}"><td><b>${esc(t.title)}</b><span class="sub">${esc(t.id)}${t.page?' · صفحة: '+esc(t.page):''} · ${N((t.thread||[]).length)} رسالة</span></td><td>${TK_TYPE[t.type]||t.type}</td>${sup?`<td>${esc(uName(t.by))}<span class="sub">${ROLE7_NAME[(uById(t.by)||{}).role]||''}</span></td>`:''}<td>${t.prio==='urgent'||t.prio==='high'?`<b style="color:var(--over)">${TK_PRIO[t.prio]}</b>`:TK_PRIO[t.prio]||'عادية'}</td><td>${fmtD((t.up||t.at).slice(0,10))}</td><td><span class="pill ${TK_STC[t.status]||''}">${TK_ST[t.status]||t.status}</span></td></tr>`).join('')||`<tr><td colspan="${sup?6:5}" class="muted">لا طلبات${tkF.st==='open'?' مفتوحة':''}.</td></tr>`}
+   </tbody></table></div></div>
+  <p class="note">يصل كل طلب جديد إلى ${sup?'فريق الدعم':'فريق الدعم الفني (مدير النظام ومن يكلّفه)'} بإشعار وبريد، ويصلك إشعار عند كل رد أو تغيير في الحالة. لا يرى طلبك غيرك وفريق الدعم.</p>`;
+};
+function tkNewModal(page){
+  modal(`<header><h3>طلب دعم أو تعديل أو اقتراح</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body"><div class="grid g2"><div class="field"><label for="tkType">نوع الطلب</label><select id="tkType">${Object.entries(TK_TYPE).map(([k,v])=>`<option value="${k}" ${k==='change'?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="field"><label for="tkPrio">الأولوية</label><select id="tkPrio">${Object.entries(TK_PRIO).map(([k,v])=>`<option value="${k}" ${k==='normal'?'selected':''}>${v}</option>`).join('')}</select></div></div>
+   <div class="field"><label for="tkTitle">العنوان</label><input id="tkTitle" placeholder="مثال: إضافة عمود الملاحظات في جدول مهامي"></div>
+   <div class="field"><label for="tkDesc">التفاصيل</label><textarea id="tkDesc" rows="5" placeholder="ما الذي تريده أو ما المشكلة؟ ما الخطوات التي أدت إليها؟ وما الفائدة المتوقعة؟"></textarea></div>
+   <div class="field"><label for="tkLink">رابط صورة الشاشة أو ملف توضيحي (اختياري)</label><input id="tkLink" dir="ltr" placeholder="https://"></div>
+   <p class="muted" style="font-size:12px;margin:0">الصفحة الحالية: <b>${esc(page||'')}</b> · تُرفق تلقائيًا مع الطلب.</p></div>
+  <footer><button class="btn pri" data-act="tk-save" data-page="${esc(page||'')}">إرسال الطلب</button><button class="btn" data-act="close">إلغاء</button></footer>`);
+  setTimeout(()=>{const x=document.getElementById('tkTitle');if(x)x.focus()},40);
+}
+function tkOpenModal(id){
+  const t=(S.tickets||[]).find(x=>x.id===id); if(!t) return; const u=curU(),sup=isSupport(u),own=t.by===u.id;
+  modal(`<header><h3>${esc(t.id)} · ${esc(t.title)}</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><span class="pill ${TK_STC[t.status]}">${TK_ST[t.status]}</span><span class="tag">${TK_TYPE[t.type]}</span><span class="tag">الأولوية: ${TK_PRIO[t.prio]||'عادية'}</span><span class="tag">${esc(uName(t.by))} · ${fmtD(t.at.slice(0,10))}</span>${t.page?`<span class="tag">صفحة: ${esc(t.page)}</span>`:''}</div>
+   <div class="note" style="white-space:pre-wrap;margin:0 0 10px">${esc(t.desc||'')}${t.link?`<br><a href="${esc(t.link)}" target="_blank" rel="noopener" dir="ltr">${esc(t.link)}</a>`:''}</div>
+   <div class="list" style="max-height:260px;overflow:auto">${(t.thread||[]).map(m=>`<div class="it" style="flex-direction:column;align-items:stretch;${m.by===t.by?'':'background:var(--soft)'}"><span style="font-size:12px" class="muted">${esc(uName(m.by))}${m.by===t.by?'':' · الدعم الفني'} · ${fmtD(m.at.slice(0,10))} ${m.at.slice(11,16)}${m.st?' · غيّر الحالة إلى «'+TK_ST[m.st]+'»':''}</span><span style="white-space:pre-wrap">${esc(m.t)}</span></div>`).join('')||'<span class="muted">لا ردود بعد.</span>'}</div>
+   ${sup||own?`<div class="field" style="margin-top:10px"><label for="tkReply">${sup?'رد الدعم الفني':'إضافة رسالة'}</label><textarea id="tkReply" rows="3"></textarea></div>`:''}
+   ${sup?`<div class="grid g2"><div class="field"><label for="tkSt">الحالة</label><select id="tkSt">${Object.entries(TK_ST).filter(([k])=>k!=='cancelled').map(([k,v])=>`<option value="${k}" ${k===t.status?'selected':''}>${v}</option>`).join('')}</select></div><div class="field"><label for="tkPr2">الأولوية</label><select id="tkPr2">${Object.entries(TK_PRIO).map(([k,v])=>`<option value="${k}" ${k===t.prio?'selected':''}>${v}</option>`).join('')}</select></div></div>`:''}
+   ${own&&t.status==='done'&&!t.rating?`<div class="field"><label>قيّم معالجة طلبك</label><div style="display:flex;gap:6px">${[1,2,3,4,5].map(n=>`<button class="btn" data-act="tk-rate" data-id="${t.id}" data-v="${n}">${'★'.repeat(n)}</button>`).join('')}</div></div>`:''}
+   ${t.rating?`<p class="muted" style="margin:6px 0 0">تقييم مقدّم الطلب: ${'★'.repeat(t.rating)}</p>`:''}</div>
+  <footer>${sup||own?`<button class="btn pri" data-act="tk-reply" data-id="${t.id}">${sup?'حفظ وإرسال':'إرسال'}</button>`:''}${own&&tkOpen(t)?`<button class="btn" data-act="tk-cancel" data-id="${t.id}">إلغاء الطلب</button>`:''}${own&&['done','rejected'].includes(t.status)?`<button class="btn" data-act="tk-reopen" data-id="${t.id}">إعادة فتح</button>`:''}<button class="btn" data-act="close">إغلاق</button></footer>`,true);
+}
+function tkTeamModal(){
+  const cur=(S.settings||{}).support||[];
+  modal(`<header><h3>فريق الدعم الفني</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body"><p class="muted" style="margin:0 0 8px">مدير النظام عضو دائم. أضف من يشاركه معالجة الطلبات: يرون كل الطلبات ويردّون عليها ويغيّرون حالتها.</p>
+   <div class="chk" id="tkTeam" style="max-height:320px;overflow:auto">${S.users.filter(x=>x.active!==false&&!['admin','board','donor'].includes(x.role)).map(x=>`<label><input type="checkbox" value="${x.id}" ${cur.includes(x.id)?'checked':''}>${esc(x.name)} <span class="muted">· ${esc(x.title||ROLE7_NAME[x.role])}</span></label>`).join('')}</div></div>
+  <footer><button class="btn pri" data-act="tk-team-save">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`);
+}
+const tkNotifySupport=(t,txt)=>{notify('admin',txt,{hash:'support'});((S.settings||{}).support||[]).forEach(id=>notify('u:'+id,txt,{hash:'support'}))};
+document.addEventListener('change',ev=>{if(ev.target.id==='tkFst'){tkF.st=ev.target.value;render(true)} if(ev.target.id==='tkFty'){tkF.type=ev.target.value;render(true)}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act; if(!/^(tk-|help-)/.test(a)) return; ev.preventDefault();
+  const now=()=>new Date().toISOString(), tk=id=>(S.tickets||[]).find(x=>x.id===id);
+  switch(a){
+   case 'tk-new': tkNewModal(t.dataset.page||pageTitle(route())); break;
+   case 'tk-save': {const title=document.getElementById('tkTitle').value.trim(),desc=document.getElementById('tkDesc').value.trim(),link=document.getElementById('tkLink').value.trim();
+     if(!title||!desc){toast('اكتب العنوان والتفاصيل.');return}
+     if(!Array.isArray(S.tickets)) S.tickets=[];
+     const n={id:tkNextId(),by:S.uid,at:now(),up:now(),type:document.getElementById('tkType').value,prio:document.getElementById('tkPrio').value,title,desc,link:/^https?:\/\//.test(link)?link:'',page:t.dataset.page||'',status:'new',thread:[]};
+     S.tickets.push(n); tkNotifySupport(n,`طلب دعم جديد (${TK_TYPE[n.type]}) من ${curU().name}: «${title}»`);
+     save(); closeModal(); if(route()==='support') render(true); toast(`أُرسل طلبك ${n.id}. ستصلك الردود بإشعار.`); break;}
+   case 'tk-open': tkOpenModal(t.dataset.id); break;
+   case 'tk-reply': {const x=tk(t.dataset.id); if(!x) return; const u=curU(),sup=isSupport(u),txt=(document.getElementById('tkReply')||{}).value?.trim()||'';
+     const st=sup?document.getElementById('tkSt').value:x.status, pr=sup?document.getElementById('tkPr2').value:x.prio;
+     if(!txt&&st===x.status&&pr===x.prio){toast('اكتب رسالة أو غيّر الحالة.');return}
+     const changed=st!==x.status; x.thread=x.thread||[]; if(txt||changed){const m={by:u.id,at:now(),t:txt||''};if(changed)m.st=st;x.thread.push(m)}
+     if(sup){x.status=st;x.prio=pr;if(st==='done'||st==='rejected')x.closedAt=now()} x.up=now();
+     if(u.id!==x.by) notify('u:'+x.by,`${txt?'رد الدعم الفني على':'تحديث على'} طلبك ${x.id}${changed?' · الحالة: '+TK_ST[x.status]:''}: «${x.title}»`,{hash:'support'});
+     else tkNotifySupport(x,`رسالة جديدة من ${u.name} على الطلب ${x.id}: «${x.title}»`);
+     save(); tkOpenModal(x.id); if(route()==='support') render(true); break;}
+   case 'tk-cancel': {const x=tk(t.dataset.id); if(!x) return; x.status='cancelled'; x.up=now(); x.thread=(x.thread||[]).concat([{by:S.uid,at:now(),t:'ألغى مقدّم الطلب الطلب.',st:'cancelled'}]); save(); closeModal(); render(true); break;}
+   case 'tk-reopen': {const x=tk(t.dataset.id); if(!x) return; x.status='review'; x.up=now(); x.thread=(x.thread||[]).concat([{by:S.uid,at:now(),t:'أعاد مقدّم الطلب فتح الطلب.',st:'review'}]); tkNotifySupport(x,`أُعيد فتح الطلب ${x.id}: «${x.title}»`); save(); tkOpenModal(x.id); break;}
+   case 'tk-rate': {const x=tk(t.dataset.id); if(!x) return; x.rating=+t.dataset.v; x.up=now(); save(); tkOpenModal(x.id); toast('شكرًا لتقييمك.'); break;}
+   case 'tk-team': tkTeamModal(); break;
+   case 'tk-team-save': {S.settings.support=[...document.querySelectorAll('#tkTeam input:checked')].map(c=>c.value); save(); closeModal(); toast('حُفظ فريق الدعم.'); break;}
+   case 'help-menu': helpMenu(); break;
+   case 'help-train': closeModal(); location.hash='training'; break;
+  }
+});
+
+/* --- 3) مركز التدريب: دليل إجرائي لكل صفحة ومسار تعلم لكل دور --- */
+const GUIDE={
+ myday:{p:'صفحتك اليومية: ما عليك اليوم ومواعيدك وتذكيراتك وأدوات التركيز.',s:['راجع «مهام اليوم»: المهام الشخصية ومهام المنصة المستحقة أو المجدولة اليوم والمتأخرة.','أضف مهمة أو موعدًا أو تذكيرًا من زر «+» في البطاقة، وحدد الوقت والتذكير.','انقر مهمة المنصة لفتحها، أو زر ⏱ لجدولتها في وقت محدد.','اكتب ملاحظاتك في «ملاحظات اليوم»؛ تُحفظ تلقائيًا.','عدّل مدينتك وصوت التنبيه ومواقعك المثبتة من ⚙.'],tip:'التذكير يصلك داخل المنصة بصوت خافت؛ فعّل تنبيهات المتصفح ليصلك وأنت في نافذة أخرى.'},
+ planner:{p:'تنظيم أسبوعك بصريًا: مهام المنصة ومواعيدك ومهامك الشخصية في أعمدة الأيام.',s:['اسحب مهمة من «بانتظار الجدولة» إلى اليوم المناسب.','انقر «جدولة» لتحديد الوقت والمدة والتذكير.','أضف بندًا لأي يوم من زر «+» في رأس العمود.','تنقّل بين الأسابيع بزري «السابق» و«التالي».'],tip:'الجدولة خاصة بك ولا تغيّر موعد استحقاق المهمة عند مسؤولك.'},
+ dash:{p:'لوحة المؤشرات الاستراتيجية في نطاق صلاحيتك: مؤشر الأداء، والالتزام التشغيلي، والمنظورات، والأهداف، والمبادرات.',s:['اقرأ «مؤشر الأداء الاستراتيجي» و«الالتزام التشغيلي» أعلى الصفحة.','صفِّ حسب المنظور أو الإدارة.','انقر أي مؤشر لفتح بطاقته وتاريخ قيمه.','راجع «يحتاج انتباهًا» و«مهام الأسبوع الحالي».','اطبع اللوحة أو احفظها PDF.'],tip:'المؤشر يُحسب من القيم المعتمدة فقط.'},
+ mywork:{p:'كل المهام المسندة إليك أو التي تتعاون فيها.',s:['افتح المهمة لقراءة المطلوب وموعدها.','ارفع الشواهد داخل المهمة (يمكن أكثر من ملف وأكثر من نسخة قبل الاعتماد).','اطلب تمديدًا أو تعاونًا أو استفسارًا من داخل المهمة.','علّم المهمة منجزة بعد رفع الشاهد.'],tip:'المهام المتأخرة تظهر أولًا باللون الأحمر.'},
+ inbox:{p:'الطلبات التي قدمتها أو التي تنتظر قرارك: التمديد والتعاون والمشاركة والاستفسارات.',s:['تابع حالة طلباتك.','إن كانت لديك صلاحية القرار: افتح الطلب، ثم اعتمد أو ارفض مع السبب.'],tip:''},
+ myev:{p:'شواهدك المرفوعة ونسخها وحالة مراجعتها.',s:['افتح الشاهد لمعرفة قرار المراجعة.','ارفع نسخة جديدة للشاهد المرجع أو قبل اعتماده.'],tip:'النسخة الجديدة تحل محل السابقة قبل التقييم.'},
+ dept:{p:'لوحة إدارتك الأسبوعية: المستحق والمتأخر والمرجع من أنشطة الخطة.',s:['راجع المنجز مقابل المخطط والالتزام الزمني.','ارفع شواهد الأنشطة المستحقة.','عالج الأنشطة المرجعة أولًا.'],tip:''},
+ mytasks:{p:'مهام إدارتك كلها مع التوزيع على الفريق.',s:['وزّع المهام غير المسندة على موظفيك.','تابع المتأخر وراجع الشواهد داخل المهام.','اقترح مهامًا جديدة للإدارة.'],tip:''},
+ team:{p:'فريق إدارتك وأداء كل موظف.',s:['راجع نسب الإنجاز والتأخر لكل موظف.','افتح ملف الموظف لمهامه.'],tip:''},
+ kpis:{p:'سجل المؤشرات: القيم الفعلية والمستهدفات والاعتماد.',s:['افتح المؤشر لترى بطاقته ومعادلته.','أدخل القيمة الفعلية للفترة مع شاهد (لمالك المؤشر).','اعتمد القيم أو أرجعها مع السبب (للمعتمدين).'],tip:'لا يعتمد أحد قيمة أدخلها بنفسه.'},
+ strategy:{p:'الخطة الاستراتيجية: المنظورات والأهداف والمؤشرات والمبادرات وأوزانها.',s:['تصفح المنظورات وأهدافها.','عدّل البيانات الأساسية إن كانت لديك الصلاحية.'],tip:''},
+ import:{p:'استيراد الخطة والمهام من قالب Excel الشامل.',s:['نزّل القالب واملأه حسب «الدليل».','ارفع الملف لمعاينة ما سيُستورد والتحذيرات.','اعتمد الاستيراد.'],tip:'الصفوف التي تبدأ بـ«مثال» تُتجاهل.'},
+ tasks:{p:'المهام التشغيلية لكل الإدارات وتوجيهها.',s:['صفِّ بالإدارة أو الحالة أو الشهر.','أنشئ مهمة وأسندها، أو وجّه مهمة لموظف آخر.','اعتمد المهام المقترحة من الإدارات.'],tip:''},
+ review:{p:'الشواهد بانتظار المراجعة، والمتأخرة عن 72 ساعة.',s:['افتح الشاهد وراجع الملف.','اقبل أو اقبل جزئيًا أو أرجع مع السبب.'],tip:'بعد المهلة يحق للتنفيذية والمراجع البت فيه.'},
+ reports:{p:'التقارير الشهرية: الإعداد والاعتماد والمشاركة.',s:['راجع مسودة الشهر.','اعتمد التقرير ليصل لمجلس الإدارة والمانحين.'],tip:''},
+ decisions:{p:'قرارات مجلس الإدارة: إصدار، ثم إسناد وتزمين من التنفيذية، ثم متابعة التنفيذ.',s:['المجلس: يصدر القرار من التقرير الشهري على النشاط.','التنفيذية: «إسناد وتزمين» لاختيار الموظفين وتحديد البداية والإنجاز.','الجميع: تابع نسبة التنفيذ وحالته.'],tip:''},
+ revnotes:{p:'ملاحظات المراجع على المهام والشواهد.',s:['اقرأ الملاحظات وعالجها في المهمة المعنية.'],tip:''},
+ archive:{p:'أرشيف الشواهد وتصديره.',s:['ابحث وصفِّ الشواهد.','صدّر القائمة عند الحاجة.'],tip:''},
+ exec:{p:'اللوحة التنفيذية: الجمعية ككل والإدارات والأنشطة الحرجة.',s:['راجع الالتزام العام واتجاهه.','انتقل إلى الإدارات المتأخرة.'],tip:''},
+ depts:{p:'متابعة الإدارات وترتيبها حسب الإنجاز.',s:['افتح الإدارة لتفاصيلها.'],tip:''},
+ critical:{p:'الأنشطة الحرجة المتأخرة.',s:['افتح النشاط واتخذ الإجراء أو وجّه مهمة.'],tip:''},
+ pers:{p:'الأبعاد الخمسة للخطة وأداؤها.',s:['قارن إنجاز كل بعد.'],tip:''},
+ changes:{p:'طلبات تعديل الخطة المعتمدة.',s:['قدّم الطلب مع المبرر (مسؤول الإدارة).','اعتمد أو ارفض (التنفيذية).'],tip:''},
+ surveys:{p:'نتائج استبيانات رضا المانحين.',s:['راجع المتوسطات والتعليقات حسب الشهر.'],tip:''},
+ plan:{p:'بناء الخطة التشغيلية وأنشطتها.',s:['أضف الأنشطة وكمياتها الربعية.'],tip:''},
+ snaps:{p:'لقطات الإقفال الشهرية للأداء.',s:['أقفل لقطة نهاية الشهر لتثبيت الأرقام.'],tip:''},
+ inits:{p:'مبادرات إدارتك وتقدمها.',s:['راجع إنجاز كل مبادرة وأنشطتها.'],tip:''},
+ gantt:{p:'الشبكة الزمنية لأنشطة الإدارة.',s:['تابع توزيع الأنشطة على الأسابيع.'],tip:''},
+ board:{p:'التقرير الشهري لمجلس الإدارة أو المانحين.',s:['اقرأ ملخص الأداء والأنشطة المتأخرة.','المجلس: أصدر قرارًا على نشاط يحتاج انتباهًا.'],tip:''},
+ boardarch:{p:'أرشيف التقارير السابقة.',s:['افتح تقرير أي شهر.'],tip:''},
+ survey:{p:'تقييم رضا الجهة المانحة عن التنفيذ.',s:['أجب عن أسئلة الشهر واحفظ.'],tip:''},
+ org:{p:'الهيكل التنظيمي والإدارات.',s:['أضف إدارة أو عدّلها.','حدّد مسؤول كل إدارة.'],tip:''},
+ users:{p:'المستخدمون وأدوارهم ومصفوفة الصلاحيات.',s:['أضف مستخدمًا وحدد دوره وإدارته ومديره.','راجع مصفوفة الصلاحيات.'],tip:''},
+ accounts:{p:'حسابات الدخول وربط البريد بحساب Microsoft 365.',s:['اربط بريد كل مستخدم بحسابه في المنصة.'],tip:''},
+ recurring:{p:'المهام المتكررة (أسبوعية، شهرية…).',s:['أنشئ قالب المهمة وتكرارها والمكلّف.'],tip:''},
+ storage:{p:'التخزين في SharePoint والنسخ الاحتياطية.',s:['تحقق من الربط.','نزّل نسخة كاملة دوريًا.'],tip:''},
+ config:{p:'العتبات والأوزان ومهلة التصعيد.',s:['حدد عتبتي «على المسار» و«طفيف».','حدد مهلة التصعيد بالساعات (72 افتراضيًا).'],tip:''},
+ audit:{p:'سجل التدقيق لكل الإجراءات.',s:['ابحث بالمستخدم أو الإجراء.'],tip:''},
+ support:{p:'الدعم الفني: أبلغ عن مشكلة أو اطلب تعديلًا أو اقترح تطويرًا وتابع الرد.',s:['انقر «+ طلب جديد» واختر النوع والأولوية.','اكتب التفاصيل وأرفق رابط صورة إن وجدت.','تابع الرد والحالة، وقيّم المعالجة عند الإكمال.'],tip:'يمكنك فتح الطلب من أي صفحة عبر زر «؟» أعلى الشاشة.'},
+ training:{p:'مركز التدريب: مسار تعلم خاص بدورك وصلاحياتك.',s:['اتبع الدروس بالترتيب.','افتح الصفحة من «انتقل إلى الصفحة» وجرّب الخطوات.','علّم الدرس «أتممته» لتتبع تقدمك.'],tip:''}
+};
+const ROLE_INTRO={admin:'أنت مدير النظام: تضبط الهيكل والمستخدمين والإعدادات، وتستورد الخطة، وتتابع كل شيء، وتقود الدعم الفني.',exec:'أنت في الإدارة التنفيذية: تتابع أداء الجمعية، وتعتمد الطلبات والقيم، وتوجّه المهام، وتُسند قرارات المجلس وتُزمّنها.',sup:'أنت المشرف: تراجع الشواهد، وتبني الخطة وتقفل اللقطات، وتعد التقارير الشهرية.',auditor:'أنت المراجع: تتابع التنفيذ وتسجل ملاحظات المراجعة، وتبت في الشواهد والقيم المتأخرة عن المهلة.',head:'أنت مسؤول إدارة: توزع مهام إدارتك وتتابع فريقك، وتدخل قيم مؤشرات إدارتك، وتعتمد طلبات موظفيك.',member:'أنت موظف: تنجز مهامك وترفع شواهدها، وتنظم يومك وأسبوعك، وتطلب الدعم عند الحاجة.',board:'أنت عضو مجلس الإدارة: تطلع على التقرير الشهري والمؤشرات، وتصدر القرارات وتتابع تنفيذها.',donor:'أنت جهة مانحة: تطلع على التقرير الشهري والمؤشرات، وتقيّم رضاك عن التنفيذ.'};
+const pageTitle=k=>{const l=(navItems()||[]).find(x=>x[0]===k);return l?l[1]:k};
+VIEWS.training=()=>{
+  const u=curU(),r=plGet(),done=r.train||{},keys=navItems().filter(x=>x[0]&&x[0]!=='training').map(x=>x[0]);
+  const lessons=keys.map((k,i)=>({k,i,t:pageTitle(k),g:GUIDE[k]||{p:'صفحة من صفحات دورك.',s:['افتح الصفحة واستعرض محتواها.'],tip:''}}));
+  const n=lessons.filter(l=>done[l.k]).length, pc=lessons.length?Math.round(n/lessons.length*100):0, q=(trF||'').trim();
+  const show=lessons.filter(l=>!q||(l.t+l.g.p+l.g.s.join(' ')).includes(q));
+  return `<div class="ph"><div><h1>مركز التدريب<span class="scr">H-02</span></h1><p>دليل إجرائي خطوة بخطوة لكل صفحة في دورك: ${esc(ROLE7_NAME[u.role]||'')}</p></div>
+   <button class="btn" data-act="tk-new" data-page="مركز التدريب">سؤال لم تجد إجابته؟</button></div>
+  <div class="card"><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="margin:0 0 6px">مسار تعلمك</h2><p class="muted" style="margin:0">${esc(ROLE_INTRO[u.role]||'')}</p></div>
+    <div style="min-width:220px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>التقدم</span><b>${N(n)} / ${N(lessons.length)} · ${N(pc+'%')}</b></div><div class="md-prog" style="margin:6px 0 0"><i style="width:${pc}%"></i></div></div></div>
+   <div class="field" style="margin-top:12px"><label for="trQ">ابحث في الدليل</label><input id="trQ" value="${esc(q)}" placeholder="مثال: رفع شاهد، تمديد، اعتماد"></div></div>
+  <div class="tr-list">${show.map(l=>`<details class="card tr-l" ${(!q&&!done[l.k]&&lessons.find(x=>!done[x.k])===l)||q?'open':''}><summary><span class="tr-n ${done[l.k]?'ok':''}">${done[l.k]?'✓':N(l.i+1)}</span><b>${esc(l.t)}</b><span class="muted">${esc(l.g.p)}</span></summary>
+    <ol>${l.g.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${l.g.tip?`<p class="note" style="margin:8px 0">💡 ${esc(l.g.tip)}</p>`:''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn" href="#${l.k}">انتقل إلى الصفحة</a><button class="btn ${done[l.k]?'':'pri'}" data-act="tr-done" data-k="${l.k}">${done[l.k]?'إلغاء الإتمام':'أتممت هذا الدرس'}</button></div></details>`).join('')||'<p class="muted">لا نتائج.</p>'}</div>`;
+};
+let trF='';
+document.addEventListener('input',ev=>{if(ev.target.id==='trQ'){trF=ev.target.value;clearTimeout(window._trT);window._trT=setTimeout(()=>{render(true);const i=document.getElementById('trQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="tr-done"]'); if(!t) return; const k=t.dataset.k; plEdit(r=>{r.train=r.train||{}; if(r.train[k]) delete r.train[k]; else r.train[k]=TODAY_S}); });
+// زر المساعدة في الشريط العلوي: شرح الصفحة الحالية، وطلب دعم، ومركز التدريب
+function helpMenu(){
+  const k=route(),g=GUIDE[k];
+  modal(`<header><h3>مساعدة: ${esc(pageTitle(k))}</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body">${g?`<p style="margin:0 0 8px">${esc(g.p)}</p><ol style="margin:0;padding-inline-start:20px">${g.s.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>${g.tip?`<p class="note" style="margin:8px 0 0">💡 ${esc(g.tip)}</p>`:''}`:'<p class="muted">لا شرح لهذه الصفحة بعد.</p>'}</div>
+  <footer><button class="btn pri" data-act="tk-new" data-page="${esc(pageTitle(k))}">طلب دعم أو اقتراح تعديل</button><button class="btn" data-act="help-train">مركز التدريب</button><button class="btn" data-act="close">إغلاق</button></footer>`);
+}
+{const _rc=renderChrome; renderChrome=function(view){_rc(view); const bell=document.getElementById('bell');
+  if(bell&&!document.getElementById('helpBtn')){const b=document.createElement('button');b.className='iconbtn';b.id='helpBtn';b.dataset.act='help-menu';b.setAttribute('aria-label','المساعدة والدعم الفني');b.title='المساعدة والدعم الفني';b.innerHTML='<b style="font-size:15px">؟</b>';bell.parentNode.insertBefore(b,bell)}}}
+
+/* --- القوائم --- */
+{const add=(arr,grp)=>{if(!arr||arr.some(x=>x[0]==='support'))return; if(grp) arr.push(['','المساعدة','']); arr.push(['training','مركز التدريب','H-02'],['support','الدعم الفني','H-01'])};
+ add(NAV.admin,true); ['exec','sup','dept','member','aud'].forEach(k=>add(NAV[k]));
+ const _ni3=navItems; navItems=function(){const l=_ni3(); if(S.role==='stk'&&!l.some(x=>x[0]==='support')) return l.concat([['training','مركز التدريب','H-02'],['support','الدعم الفني','H-01']]); return l}}
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
