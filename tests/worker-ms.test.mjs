@@ -73,11 +73,12 @@ r = await call('session', 'off@org.sa'); ok(r.s === 403, 'inactive user denied')
 r = await call('session', 'SARA@org.sa'); ok(r.s === 200 && r.j.uid === 'u_fin_1' && r.j.role === 'member', 'email match is case-insensitive');
 
 // القراءة
-r = await call('state', 'sara@org.sa', { etag: 'e1' }); ok(r.j.same === true, 'same etag short-circuits');
+r = await call('state', 'sara@org.sa', { etag: 'e' + ver }); ok(r.j.same === true, 'same etag short-circuits');
 r = await call('state', 'board@org.sa'); ok(r.j.data && !r.j.data.audit && !r.j.data.reqs && r.j.data.users.every(u => u.id === 'u_b1' || !u.email), 'board view hides audit/reqs and others emails');
 r = await call('state', 'sara@org.sa'); ok(r.j.data.audit && r.j.data.users.some(u => u.email), 'staff view is full');
 
 const st = () => JSON.parse(file);
+ok((st().attendance || []).some(a => a.uid === 'u_fin_1' && a.first), 'login records attendance on the server');
 const up = (k, items, extra = {}) => ({ k, up: items, del: [], new: [], ...extra });
 
 // الموظف
@@ -256,5 +257,30 @@ r = await call('save', 'exec@org.sa', { ops: [up('tickets', [{ ...st().tickets[0
 ok(st().tickets[0].status === 'done', 'support team member handles tickets');
 r = await call('save', 'sara@org.sa', { ops: [up('tickets', [{ ...st().tickets[0], status: 'review' }])] });
 ok(st().tickets[0].status === 'review', 'owner can reopen a closed ticket');
+
+// الحضور وسجل النشاط والتنبيه بعد 24 ساعة عمل
+r = await call('save', 'exec@org.sa', { ops: [{ k: 'attendance', up: [{ id: 'x', uid: 'u_fin_1', d: '2026-01-01' }], del: [], new: ['x'] }] });
+ok(!st().attendance.some(a => a.id === 'x') && r.j.ignored.includes('attendance'), 'clients cannot write attendance');
+const actN = (st().activity || []).length;
+await call('save', 'sara@org.sa', { ops: [up('tasks', [{ ...st().tasks.find(t => t.asg === 'u_fin_1'), note: 'نشاط' }])] });
+ok((st().activity || []).length === actN + 1 && st().activity.at(-1).uid === 'u_fin_1' && st().activity.at(-1).k.includes('tasks'), 'save writes the activity log');
+await call('session', 'finh@org.sa'); await call('session', 'exec@org.sa');
+r = await call('state', 'sara@org.sa', {}); ok(r.j.data.attendance.every(a => a.uid === 'u_fin_1') && r.j.data.activity.every(a => a.uid === 'u_fin_1'), 'member sees own attendance only');
+r = await call('state', 'finh@org.sa', {}); ok(r.j.data.attendance.some(a => a.uid === 'u_fin_1') && !r.j.data.attendance.some(a => a.uid === 'u_exec1'), 'head sees the team, not others');
+r = await call('state', 'exec@org.sa', {}); ok(r.j.data.attendance.some(a => a.uid === 'u_exec1') && r.j.data.attendance.some(a => a.uid === 'u_fin_1'), 'exec sees everyone');
+{ const wh = W._test.workHoursSince;
+  const cfg = { hours: 24, weekend: [5, 6], holidays: [] }, thu = Date.parse('2026-12-03T06:00:00Z');   // الخميس 9 صباحًا بتوقيت الرياض
+  ok(wh({}, 'u', thu, Date.parse('2026-12-06T05:00:00Z'), cfg) === 23 && wh({}, 'u', thu, Date.parse('2026-12-06T06:00:00Z'), cfg) === 24, 'Friday and Saturday not counted (Thu 9am to Sun 9am = 24h)');
+  ok(wh({ leaves: [{ uid: 'u', from: '2026-12-06', to: '2026-12-07' }] }, 'u', thu, Date.parse('2026-12-08T06:00:00Z'), cfg) === 24, 'leave days not counted');
+  ok(wh({}, 'u', thu, Date.parse('2026-12-06T06:00:00Z'), { ...cfg, holidays: ['2026-12-06'] }) < 24, 'official holidays not counted'); }
+{ const d7 = st(); const old = new Date(Date.now() - 6 * 864e5).toISOString(); d7.attendance = d7.attendance.filter(a => a.uid !== 'u_fin_1').concat([{ id: 'u_fin_1|old', uid: 'u_fin_1', d: old.slice(0, 10), first: old, last: old }]);
+  d7.settings = { ...d7.settings, att: { roles: ['member'] } }; await call('importState', 'boss@org.sa', { data: d7, force: true }); }
+mails.length = 0; const nb2 = st().notifs.length; r = await W._test.attendanceScan(env);
+const an = st().notifs.slice(nb2);
+ok(r.mails === 1 && an.some(n => n.to === 'exec') && an.some(n => n.to === 'admin') && an.some(n => n.to === 'dept:fin') && an.every(n => n.t.includes('سارة')), 'absence alerts exec, admin, head and emails the employee: ' + an.map(n => n.to));
+ok(mails.length >= 2, 'alert emails sent: ' + mails.length);
+r = await W._test.attendanceScan(env); ok(r.sent === 0, 'absence alert not repeated for the same gap');
+r = await call('save', 'exec@org.sa', { ops: [up('leaves', [{ id: 'LV1', uid: 'u_fin_1', from: '2026-12-01', to: '2026-12-03', type: 'سنوية' }], { new: ['LV1'] })] }); ok(st().leaves.length === 1, 'exec records a leave');
+r = await call('save', 'finh@org.sa', { ops: [up('leaves', [{ id: 'LV2', uid: 'u_fin_1', from: '2026-12-05', to: '2026-12-06' }], { new: ['LV2'] })] }); ok(st().leaves.length === 1, 'head cannot record leaves');
 
 console.log(`worker-ms: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
