@@ -386,6 +386,15 @@ details.card>summary{list-style:none}
 .tr-l ol{margin:10px 0 8px;padding-inline-start:60px;line-height:1.9}
 .tr-n{width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--brand-deep);display:inline-grid;place-items:center;font-weight:800;flex:none}
 .tr-n.ok{background:var(--ok);color:#fff}
+/* الحضور */
+.att-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.att-h{font-size:11px;color:var(--muted);text-align:center;padding:2px 0}
+.att-d{border-radius:8px;min-height:46px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--surface-2);border:1px solid var(--line);font-size:12px}
+.att-d span{font-size:10.5px;opacity:.85;font-variant-numeric:tabular-nums}
+.att-d.in{background:color-mix(in srgb,var(--ok) 20%,var(--surface));border-color:color-mix(in srgb,var(--ok) 45%,transparent)}
+.att-d.out{background:color-mix(in srgb,var(--orange) 18%,var(--surface));border-color:color-mix(in srgb,var(--orange) 45%,transparent)}
+.att-d.leave{background:color-mix(in srgb,var(--cyan) 18%,var(--surface))}
+.att-d.off{opacity:.55}.att-d.fut{opacity:.35}
 /* شريط النسخة التجريبية */
 .demo-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);color:var(--fg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px}
 .demo-bar b{background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
@@ -4986,6 +4995,158 @@ function helpMenu(){
 {const add=(arr,grp)=>{if(!arr||arr.some(x=>x[0]==='support'))return; if(grp) arr.push(['','المساعدة','']); arr.push(['training','مركز التدريب','H-02'],['support','الدعم الفني','H-01'])};
  add(NAV.admin,true); ['exec','sup','dept','member','aud'].forEach(k=>add(NAV[k]));
  const _ni3=navItems; navItems=function(){const l=_ni3(); if(S.role==='stk'&&!l.some(x=>x[0]==='support')) return l.concat([['training','مركز التدريب','H-02'],['support','الدعم الفني','H-01']]); return l}}
+
+/* ============ المرحلة 8: الحضور التلقائي وسجل النشاط وتنبيه الغياب ============ */
+['attendance','activity','leaves'].forEach(k=>{if(!FB_KEYS.includes(k))FB_KEYS.push(k)});
+const ATT_KEYS_AR={tasks:'المهام',ev:'الشواهد',reqs:'الطلبات',kpiVals:'قيم المؤشرات',kpis:'المؤشرات',planner:'يومي وأسبوعي',tickets:'الدعم الفني',acts:'الأنشطة',decisions:'قرارات المجلس',reports:'التقارير',changes:'طلبات التعديل',recur:'المهام المتكررة',surveys:'الاستبيانات',snapshots:'اللقطات',strategy:'الخطة',users:'المستخدمون',settings:'الإعدادات',leaves:'الإجازات',imports:'الاستيراد'};
+const ATT_DAYS=PL_DAYS;
+const attCfg=()=>Object.assign({roles:['member','head'],hours:24,weekend:[5,6],holidays:[],alertTo:['exec','admin','head'],email:true},(S.settings||{}).att||{});
+const rDateC=ms=>new Date(ms+3*36e5).toISOString().slice(0,10);
+// «الآن» بتوقيت المنصة: الحقيقي في التشغيل الفعلي، وتاريخ العرض التجريبي مع ساعة اليوم الحالية محليًا
+const attNow=()=>{if(LIVE_CAL) return Date.now(); const d=new Date(); return Date.parse(TODAY_S+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':00+03:00')};
+const attRecs=uid=>(S.attendance||[]).filter(a=>a&&a.uid===uid&&!String(a.id).startsWith('alert|'));
+const attLast=uid=>{const r=attRecs(uid);return r.length?Math.max(...r.map(a=>Date.parse(a.last))):null};
+const onLeaveC=(uid,d)=>(S.leaves||[]).find(l=>l&&l.uid===uid&&l.from<=d&&d<=l.to);
+const isOffDay=d=>{const c=attCfg();return c.weekend.includes(dOf(d).getUTCDay())||c.holidays.includes(d)};
+function whSince(uid,lastMs,nowMs){const c=attCfg();let h=0;for(let t=lastMs;t+36e5<=nowMs&&h<=c.hours*10;t+=36e5){const d=rDateC(t),wd=new Date(t+3*36e5).getUTCDay();if(c.weekend.includes(wd)||c.holidays.includes(d)||onLeaveC(uid,d))continue;h++}return h}
+const attTracked=()=>{const c=attCfg();return S.users.filter(u=>u&&u.active!==false&&c.roles.includes(u.role))};
+function attScope(){const u=curU();
+  if(['admin','exec','auditor'].includes(u.role)) return attTracked();
+  if(u.role==='head'){const team=new Set([u.id,...S.users.filter(x=>uDepts(u).includes(x.dept)||subTree(u.id).includes(x.id)).map(x=>x.id)]);return S.users.filter(x=>x.active!==false&&team.has(x.id)&&(attCfg().roles.includes(x.role)||x.id===u.id))}
+  return [u]}
+function attToday(u,nowMs){const d=rDateC(nowMs),lv=onLeaveC(u.id,d),rec=attRecs(u.id).find(a=>a.d===d),c=attCfg();
+  if(rec) return {k:'in',t:'حاضر',sub:new Date(Date.parse(rec.first)+3*36e5).toISOString().slice(11,16),col:'var(--ok)'};
+  if(lv) return {k:'leave',t:'إجازة',sub:lv.type||'',col:'var(--cyan)'};
+  if(c.weekend.includes(dOf(d).getUTCDay())) return {k:'off',t:'عطلة أسبوعية',col:'var(--idle)'};
+  if(c.holidays.includes(d)) return {k:'off',t:'عطلة رسمية',col:'var(--idle)'};
+  return {k:'out',t:'لم يدخل بعد',col:'var(--orange)'}}
+function attRate(u,month){const days=[],[y,m]=month.split('-').map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate(),today=rDateC(attNow());
+  for(let i=1;i<=n;i++){const d=month+'-'+String(i).padStart(2,'0'); if(d>today) break; if(isOffDay(d)||onLeaveC(u.id,d)) continue; days.push(d)}
+  const pres=new Set(attRecs(u.id).map(a=>a.d)); const p=days.filter(d=>pres.has(d)).length; return {p,n:days.length,r:days.length?p/days.length:null}}
+const fmtWh=h=>h>=48?Math.floor(h/24)+' يوم عمل':h+' س';
+const hhmm=iso=>iso?new Date(Date.parse(iso)+3*36e5).toISOString().slice(11,16):'—';
+
+/* --- التسجيل المحلي في النسخة المحلية والتجريبية (في التشغيل الفعلي يسجّله الخادم وحده) --- */
+function attTouchLocal(){
+  if(FB.on) return; const u=curU(); if(!u||!S.users.length) return; const ms=attNow(),d=rDateC(ms),id=u.id+'|'+d,at=new Date(ms).toISOString();
+  if(!Array.isArray(S.attendance)) S.attendance=[]; const r=S.attendance.find(x=>x.id===id);
+  if(r){if(ms-Date.parse(r.last)<10*60000) return; r.last=at; r.n=(r.n||1)+1} else S.attendance.push({id,uid:u.id,d,first:at,last:at,n:1});
+}
+function attSeedDemo(){
+  if(FB.on||(Array.isArray(S.attendance)&&S.attendance.length)) return; S.attendance=[]; S.leaves=S.leaves||[];
+  const today=TODAY_S, users=attTracked(); let seed=7; const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  const lv=users[2]; if(lv&&!S.leaves.length) S.leaves.push({id:'LV1',uid:lv.id,from:addD(today,-1),to:addD(today,3),type:'إجازة سنوية',by:(S.users.find(x=>x.role==='exec')||{}).id,at:today});
+  users.forEach((u,ui)=>{ const gone=ui===5?3:ui===11?2:0;          // موظفان غائبان منذ أيام لعرض التنبيه
+    for(let k=34;k>=0;k--){const d=addD(today,-k); if(isOffDay(d)||onLeaveC(u.id,d)) continue; if(k<gone||(k>0&&rnd()<.05)) continue; if(k===0&&rnd()<.06) continue;
+      const fm=7*60+30+Math.floor(rnd()*90), lm=13*60+30+Math.floor(rnd()*150), iso=m=>new Date(Date.parse(d+'T00:00:00+03:00')+m*60000).toISOString();
+      S.attendance.push({id:u.id+'|'+d,uid:u.id,d,first:iso(fm),last:iso(k===0?Math.min(lm,fm+60):lm),n:3+Math.floor(rnd()*12)})}});
+}
+{const _sd=seedDemoKpis; seedDemoKpis=function(){const r=_sd(); try{if(DEMO_MODE){attSeedDemo();attTouchLocal();attScanLocal()}}catch(e){} return r}}
+{const _su=setUser; setUser=function(id){_su(id); try{attTouchLocal(); save()}catch(e){}}}
+
+/* --- الصفحة --- */
+let attMonth=null;
+VIEWS.attendance=()=>{
+  const u=curU(),nowMs=attNow(),c=attCfg(),list=attScope(),mgr=['admin','exec'].includes(u.role),self=list.length===1&&list[0].id===u.id&&!['admin','exec','auditor','head'].includes(u.role);
+  attMonth=attMonth||rDateC(nowMs).slice(0,7);
+  const rows=list.map(x=>{const td=attToday(x,nowMs),last=attLast(x.id),wh=last?whSince(x.id,last,nowMs):null,rt=attRate(x,attMonth);return {x,td,last,wh,rt,alert:wh!=null&&wh>=c.hours&&c.roles.includes(x.role)}})
+    .sort((a,b)=>(b.alert-a.alert)||((b.wh||0)-(a.wh||0)));
+  const cnt=k=>rows.filter(r=>r.td.k===k).length;
+  const months=[...new Set((S.attendance||[]).map(a=>a.d&&a.d.slice(0,7)).filter(Boolean))].sort().reverse(); if(!months.includes(attMonth)) months.unshift(attMonth);
+  const code=self?'M-07':u.role==='head'?'D-12':'E-13';
+  if(self){const r=rows[0]; return `<div class="ph"><div><h1>حضوري<span class="scr">${code}</span></h1><p>يُسجَّل حضورك تلقائيًا عند دخولك المنصة، وآخر ظهور لك أثناء العمل</p></div></div>
+    <div class="stats"><div class="stat"><span class="v" style="color:${r.td.col}">${r.td.t}</span><span class="l">اليوم ${r.td.sub?'· '+esc(r.td.sub):''}</span></div><div class="stat"><span class="v">${r.rt.r==null?'—':N(pct(r.rt.r,0))}</span><span class="l">نسبة الحضور هذا الشهر (${N(r.rt.p)} من ${N(r.rt.n)} يوم عمل)</span></div><div class="stat"><span class="v">${r.last?fmtD(rDateC(r.last))+' '+hhmm(new Date(r.last).toISOString()):'—'}</span><span class="l">آخر ظهور</span></div></div>
+    ${attUserDetail(u,nowMs)}`}
+  return `<div class="ph"><div><h1>${u.role==='head'?'حضور الفريق':'الحضور وسجل النشاط'}<span class="scr">${code}</span></h1><p>يُسجَّل الحضور تلقائيًا في الخادم عند الدخول، ويصل تنبيه إذا مضت ${N(c.hours)} ساعة عمل دون دخول (لا تُحتسب ${c.weekend.map(w=>ATT_DAYS[w]).join(' و')} والعطل والإجازات)</p></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${mgr?'<button class="btn" data-act="att-leave">+ إجازة</button>':''}${u.role==='admin'?'<button class="btn" data-act="att-settings">إعدادات الحضور</button>':''}</div></div>
+  <div class="stats"><div class="stat"><span class="v">${N(rows.length)}</span><span class="l">مشمولون بالمتابعة</span></div><div class="stat"><span class="v" style="color:var(--ok)">${N(cnt('in'))}</span><span class="l">حاضرون اليوم</span></div><div class="stat"><span class="v" style="color:var(--orange)">${N(cnt('out'))}</span><span class="l">لم يدخلوا بعد</span></div><div class="stat"><span class="v" style="color:var(--cyan)">${N(cnt('leave'))}</span><span class="l">في إجازة</span></div><div class="stat"><span class="v" style="color:var(--over)">${N(rows.filter(r=>r.alert).length)}</span><span class="l">بلا دخول ${N(c.hours)} ساعة عمل فأكثر</span></div></div>
+  <div class="card"><div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1">الموظفون</h2><div class="field"><label for="attM">الشهر</label><select id="attM">${months.map(m=>`<option value="${m}" ${m===attMonth?'selected':''}>${fmtG(dOf(m+'-01'),{month:'long',year:'numeric'})}</option>`).join('')}</select></div></div>
+   <div class="tbl-wrap"><table><thead><tr><th>الموظف</th><th>الإدارة</th><th>اليوم</th><th>آخر ظهور</th><th>منذ آخر دخول</th><th style="min-width:150px">الحضور في الشهر</th><th></th></tr></thead><tbody>
+   ${rows.map(r=>`<tr ${r.alert?'style="background:color-mix(in srgb,var(--over) 7%,transparent)"':''}><td><b>${esc(r.x.name)}</b><span class="sub">${esc(r.x.title||ROLE7_NAME[r.x.role]||'')}</span></td><td>${r.x.dept?deptName(r.x.dept):'—'}</td>
+     <td><span style="color:${r.td.col};font-weight:700">${r.td.t}</span>${r.td.sub?`<span class="sub">${esc(r.td.sub)}</span>`:''}</td>
+     <td>${r.last?fmtD(rDateC(r.last))+' · <span class="num">'+hhmm(new Date(r.last).toISOString())+'</span>':'<span class="muted">لم يدخل بعد</span>'}</td>
+     <td>${r.wh==null?'—':r.alert?`<b style="color:var(--over)">${fmtWh(r.wh)} ⚠</b>`:fmtWh(r.wh)}</td>
+     <td>${r.rt.r==null?'<span class="muted">—</span>':`${achBar(r.rt.r)}<span class="sub">${N(r.rt.p)} من ${N(r.rt.n)} يوم عمل</span>`}</td>
+     <td><button class="btn" data-act="att-user" data-id="${r.x.id}">السجل</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">لا موظفين مشمولين.</td></tr>'}
+   </tbody></table></div></div>
+  ${attLeavesCard(list,mgr)}
+  <p class="note">الحضور يسجله الخادم من دخول الموظف الفعلي، ولا يمكن تعديله من المتصفح. يُنبَّه ${c.alertTo.map(r=>({exec:'الإدارة التنفيذية',admin:'مدير النظام',head:'مسؤول الإدارة',sup:'المشرف'}[r]||r)).join(' و')} داخل المنصة وبالبريد${c.email?'، ويصل الموظف بريد تذكير':''}، مرة واحدة لكل غياب.</p>`;
+};
+function attLeavesCard(list,mgr){
+  const ids=new Set(list.map(x=>x.id)),today=rDateC(attNow()),lv=(S.leaves||[]).filter(l=>ids.has(l.uid)&&l.to>=addD(today,-30)).sort((a,b)=>b.from.localeCompare(a.from));
+  return `<div class="card"><h2>الإجازات <small>الحالية والقادمة وآخر 30 يومًا</small></h2><div class="list">${lv.map(l=>`<div class="it"><span><b>${esc(uName(l.uid))}</b> · ${esc(l.type||'إجازة')}<span class="sub">${fmtD(l.from)} – ${fmtD(l.to)}${l.from<=today&&today<=l.to?' · جارية':l.from>today?' · قادمة':''}${l.note?' · '+esc(l.note):''}</span></span>${mgr?`<button class="btn" data-act="att-leave-del" data-id="${l.id}" style="color:var(--bad)">حذف</button>`:''}</div>`).join('')||'<span class="muted">لا إجازات مسجلة.</span>'}</div>
+   ${mgr?'':'<p class="muted" style="font-size:12px;margin:8px 0 0">تسجّل الإدارة التنفيذية الإجازات، فلا تُحتسب أيامها في التنبيه.</p>'}</div>`}
+function attUserDetail(x,nowMs){
+  const month=attMonth||rDateC(nowMs).slice(0,7),[y,m]=month.split('-').map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate(),first=dOf(month+'-01').getUTCDay(),today=rDateC(nowMs);
+  const recs=new Map(attRecs(x.id).map(a=>[a.d,a]));
+  const cells=[...Array(first).fill('<div></div>')].concat([...Array(n)].map((_,i)=>{const d=month+'-'+String(i+1).padStart(2,'0'),r=recs.get(d),lv=onLeaveC(x.id,d),off=isOffDay(d),fut=d>today;
+    const cls=r?'in':lv?'leave':off?'off':fut?'fut':'out';return `<div class="att-d ${cls}" title="${fmtD(d)}${r?' · '+hhmm(r.first)+'–'+hhmm(r.last):lv?' · '+esc(lv.type||'إجازة'):off?' · عطلة':''}"><b>${i+1}</b>${r?`<span>${hhmm(r.first)}</span>`:''}</div>`}));
+  const acts=(S.activity||[]).filter(a=>a.uid===x.id).map(a=>({at:a.at,t:'حفظ تعديلات على: '+a.k.map(k=>ATT_KEYS_AR[k]||k).join('، ')+(a.n?' ('+a.n+' عنصر)':'')}));
+  const aud=(S.audit||[]).filter(a=>String(a.actor||'').startsWith(x.name+' ·')).map(a=>({at:a.at,t:[a.action,a.entity,a.detail].filter(Boolean).join(' · ')}));
+  const logins=attRecs(x.id).map(a=>({at:a.first,t:'دخول المنصة'+(a.n>1?' · '+a.n+' مزامنة · آخر ظهور '+hhmm(a.last):'')}));
+  const tl=[...acts,...aud,...logins].filter(e=>e.at).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,60);
+  return `<div class="split"><div class="card"><h2>تقويم الحضور <small>${fmtG(dOf(month+'-01'),{month:'long',year:'numeric'})}</small></h2>
+     <div class="att-cal">${ATT_DAYS.map(d=>`<div class="att-h">${d}</div>`).join('')}${cells.join('')}</div>
+     <div class="legend" style="margin-top:8px;font-size:12px;flex-wrap:wrap"><span><i style="background:var(--ok)"></i>حاضر</span><span><i style="background:var(--orange)"></i>غائب</span><span><i style="background:var(--cyan)"></i>إجازة</span><span><i style="background:var(--idle)"></i>عطلة</span></div></div>
+    <div class="card"><h2>سجل النشاط <small>آخر ${N(tl.length)} حدث</small></h2><div class="list" style="max-height:420px;overflow:auto;font-size:13px">${tl.map(e=>`<div class="it"><span>${esc(e.t)}</span><span class="muted num" style="white-space:nowrap">${fmtD(rDateC(Date.parse(e.at)))} ${hhmm(e.at)}</span></div>`).join('')||'<span class="muted">لا نشاط مسجل.</span>'}</div></div></div>`;
+}
+function attUserModal(id){const x=uById(id); if(!x) return;
+  modal(`<header><h3>${esc(x.name)} · ${esc(x.title||ROLE7_NAME[x.role]||'')}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">${attUserDetail(x,attNow())}</div>`,true)}
+function attLeaveModal(){const list=attScope();
+  modal(`<header><h3>تسجيل إجازة</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body"><div class="field"><label for="lvU">الموظف</label><select id="lvU">${list.map(x=>`<option value="${x.id}">${esc(x.name)} · ${x.dept?deptName(x.dept):ROLE7_NAME[x.role]}</option>`).join('')}</select></div>
+   <div class="grid g3"><div class="field"><label for="lvF">من</label><input id="lvF" type="date" value="${rDateC(attNow())}"></div><div class="field"><label for="lvT">إلى</label><input id="lvT" type="date" value="${rDateC(attNow())}"></div>
+    <div class="field"><label for="lvType">النوع</label><select id="lvType">${['إجازة سنوية','إجازة مرضية','إجازة اضطرارية','مهمة رسمية خارج المقر','عمل عن بعد'].map(t=>`<option>${t}</option>`).join('')}</select></div></div>
+   <div class="field"><label for="lvNote">ملاحظة (اختياري)</label><input id="lvNote"></div></div>
+  <footer><button class="btn pri" data-act="att-leave-save">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`)}
+function attSettingsModal(){const c=attCfg(),roles=[['member','الموظفون'],['head','مسؤولو الإدارات'],['sup','المشرف'],['exec','الإدارة التنفيذية'],['auditor','المراجع']],to=[['exec','الإدارة التنفيذية'],['admin','مدير النظام'],['head','مسؤول إدارة الموظف'],['sup','المشرف']];
+  modal(`<header><h3>إعدادات الحضور والتنبيه</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body"><div class="field"><label>الأدوار المشمولة بالمتابعة</label><div class="chk" id="asRoles">${roles.map(([k,v])=>`<label><input type="checkbox" value="${k}" ${c.roles.includes(k)?'checked':''}>${v}</label>`).join('')}</div></div>
+   <div class="field"><label>من يُنبَّه عند الغياب</label><div class="chk" id="asTo">${to.map(([k,v])=>`<label><input type="checkbox" value="${k}" ${c.alertTo.includes(k)?'checked':''}>${v}</label>`).join('')}</div></div>
+   <div class="grid g2"><div class="field"><label for="asH">مدة الغياب قبل التنبيه (ساعة عمل)</label><input id="asH" type="number" min="8" max="240" step="8" value="${c.hours}"></div>
+    <div class="field"><label for="asMail">بريد تذكير للموظف</label><select id="asMail"><option value="1" ${c.email?'selected':''}>نعم</option><option value="0" ${c.email?'':'selected'}>لا</option></select></div></div>
+   <div class="field"><label>العطلة الأسبوعية</label><div class="chk" id="asWk">${ATT_DAYS.map((d,i)=>`<label><input type="checkbox" value="${i}" ${c.weekend.includes(i)?'checked':''}>${d}</label>`).join('')}</div></div>
+   <div class="field"><label for="asHol">العطل الرسمية (تاريخ في كل سطر، YYYY-MM-DD)</label><textarea id="asHol" rows="4" dir="ltr">${(c.holidays||[]).join('\n')}</textarea></div>
+   <div class="field"><label for="asOff">تشغيل التنبيه</label><select id="asOff"><option value="0" ${c.off?'':'selected'}>مفعّل</option><option value="1" ${c.off?'selected':''}>موقوف</option></select></div></div>
+  <footer><button class="btn pri" data-act="att-settings-save">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`)}
+document.addEventListener('change',ev=>{if(ev.target.id==='attM'){attMonth=ev.target.value;render(true)}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act; if(!/^att-/.test(a)) return; ev.preventDefault();
+  const mgr=['admin','exec'].includes(curU().role);
+  switch(a){
+   case 'att-user': attUserModal(t.dataset.id); break;
+   case 'att-leave': if(mgr) attLeaveModal(); break;
+   case 'att-leave-save': {if(!mgr) return; const uid=document.getElementById('lvU').value,from=document.getElementById('lvF').value,to=document.getElementById('lvT').value;
+     if(!from||!to||to<from){toast('حدد فترة صحيحة.');return}
+     S.leaves=S.leaves||[]; const id='LV'+(Math.max(0,...S.leaves.map(l=>+(/^LV(\d+)$/.exec(l.id)||[])[1]||0))+1);
+     S.leaves.push({id,uid,from,to,type:document.getElementById('lvType').value,note:document.getElementById('lvNote').value.trim(),by:S.uid,at:TODAY_S});
+     notify('u:'+uid,`سُجّلت لك ${document.getElementById('lvType').value} من ${fmtD(from)} إلى ${fmtD(to)}.`,{hash:'attendance'}); log('تسجيل إجازة',uName(uid),from+' – '+to);
+     save(); closeModal(); render(true); toast('سُجّلت الإجازة.'); break;}
+   case 'att-leave-del': {if(!mgr) return; S.leaves=(S.leaves||[]).filter(l=>l.id!==t.dataset.id); save(); render(true); break;}
+   case 'att-settings': if(curU().role==='admin') attSettingsModal(); break;
+   case 'att-settings-save': {if(curU().role!=='admin') return; const g=id=>[...document.querySelectorAll('#'+id+' input:checked')].map(i=>i.value);
+     const hol=document.getElementById('asHol').value.split(/\s+/).map(x=>x.trim()).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));
+     S.settings.att={...((S.settings||{}).att||{}),roles:g('asRoles'),alertTo:g('asTo'),hours:Math.min(240,Math.max(8,+document.getElementById('asH').value||24)),email:document.getElementById('asMail').value==='1',weekend:g('asWk').map(Number),holidays:hol,off:document.getElementById('asOff').value==='1',since:((S.settings||{}).att||{}).since||new Date().toISOString()};
+     save(); closeModal(); render(true); toast('حُفظت إعدادات الحضور.'); break;}
+  }
+});
+// تنبيه الغياب في النسخة المحلية والتجريبية (في التشغيل الفعلي يتولاه الخادم كل 30 دقيقة)
+function attScanLocal(){
+  if(FB.on) return 0; const c=attCfg(); if(c.off) return 0; const nowMs=attNow(); let n=0; S.attendance=S.attendance||[];
+  attTracked().forEach(u=>{const last=attLast(u.id); if(!last) return; const aid='alert|'+u.id,ar=S.attendance.find(x=>x.id===aid),li=new Date(last).toISOString(); if(ar&&ar.last===li) return;
+    if(whSince(u.id,last,nowMs)<c.hours) return; if(ar) ar.last=li; else S.attendance.push({id:aid,uid:u.id,last:li,at:new Date().toISOString()});
+    const t=`لم يدخل ${u.name} إلى المنصة منذ ${c.hours} ساعة عمل (آخر دخول ${rDateC(last)}).`;
+    c.alertTo.forEach(r=>{const to=r==='head'?(u.dept&&u.role!=='head'?'dept:'+u.dept:null):r; if(to) notify(to,t,{hash:'attendance'})}); n++});
+  return n;
+}
+{const _rs=typeof runScans==='function'?runScans:null; if(_rs) runScans=function(){const r=_rs.apply(this,arguments); try{if(attScanLocal())save()}catch(e){} return r}}
+
+/* --- الصلاحيات والقوائم --- */
+{const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
+ add('att.view','الحضور وسجل النشاط','YY-PP--Y','مسؤول الإدارة: فريقه · الموظف: حضوره فقط');
+ add('att.manage','تسجيل الإجازات وضبط تنبيه الغياب','YY------','الإعدادات لمدير النظام');}
+{const put=(arr,item,before)=>{if(!arr||arr.some(x=>x[0]==='attendance'))return;const i=before?arr.findIndex(x=>x[0]===before):-1;arr.splice(i>=0?i:arr.length,0,item)};
+ put(NAV.exec,['attendance','الحضور وسجل النشاط','E-13'],'decisions'); put(NAV.admin,['attendance','الحضور وسجل النشاط','E-13'],'decisions');
+ put(NAV.aud,['attendance','الحضور وسجل النشاط','R-08'],'audit'); put(NAV.dept,['attendance','حضور الفريق','D-12'],'decisions'); put(NAV.member,['attendance','حضوري','M-07'],'training');}
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>

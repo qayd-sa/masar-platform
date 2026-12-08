@@ -124,7 +124,9 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves'];
+// يكتبها الخادم وحده: الحضور عند الدخول، وسجل النشاط عند كل حفظ
+const SERVER_ONLY = ['attendance', 'activity'];
 // بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
 const PERSONAL = ['planner'];
 const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
@@ -180,6 +182,12 @@ function readView(me, data) {
   for (const k of KEYS) if (data && data[k] !== undefined && !hide.includes(k)) out[k] = data[k];
   for (const k of PERSONAL) if (Array.isArray(out[k])) out[k] = out[k].filter(x => x && x.id === me.uid);
   if (Array.isArray(out.tickets) && !isSupport(me, data)) out.tickets = out.tickets.filter(t => t && t.by === me.uid);   // طلب الدعم لصاحبه وفريق الدعم فقط
+  // الحضور والنشاط والإجازات: الإدارة التنفيذية ومدير النظام والمراجع للكل، ومسؤول الإدارة لفريقه، وغيرهم لأنفسهم
+  if (!['admin', 'exec', 'auditor'].includes(me.role)) {
+    const users = (data && data.users) || [], u = users.find(x => x && x.id === me.uid);
+    const team = me.role === 'head' ? new Set([me.uid, ...users.filter(x => x && (uDepts(u).includes(x.dept) || subTree(users, me.uid).includes(x.id))).map(x => x.id)]) : new Set([me.uid]);
+    for (const k of ['attendance', 'activity', 'leaves']) if (Array.isArray(out[k])) out[k] = out[k].filter(x => x && team.has(x.uid));
+  }
   if (hide.length && Array.isArray(out.users))
     out.users = out.users.map(u => u && u.id === me.uid ? u : { id: u.id, name: u.name, title: u.title, role: u.role, dept: u.dept, depts: u.depts, manager: u.manager, active: u.active });
   return out;
@@ -215,6 +223,7 @@ function canItem(me, users, k, old, it, data) {
     if (!(it.thread || []).slice((old.thread || []).length).every(m => m && m.by === me.uid)) return false;
     return it.status === old.status || (it.status === 'cancelled' && !['done', 'rejected'].includes(old.status)) || (it.status === 'review' && ['done', 'rejected'].includes(old.status));
   }
+  if (del && k === 'leaves') return r === 'exec';
   if (del) return ['exec'].includes(r) && !['decisions', 'surveys', 'budgets', 'fin'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
   switch (k) {
     case 'tasks':
@@ -281,6 +290,7 @@ function canItem(me, users, k, old, it, data) {
       if (same(without(old, ['files']), without(it, ['files']))) return true;                    // إرفاق فاتورة لطلبه
       return old.status === 'pending' && ['pending', 'cancelled'].includes(it.status) && it.by === me.uid && it.kind === 'out' && it.bg === old.bg && mine;
     }
+    case 'leaves': return r === 'exec';
     case 'kpiVals': {
       const k = ((data && data.kpis) || []).find(x => x && x.id === (it || old).kpi), u = users.find(x => x.id === me.uid);
       const owner = !!k && ((r === 'head' && (uDepts(u).includes(k.dept) || k.owner === me.uid)) || (r === 'member' && k.owner === me.uid));
@@ -317,7 +327,7 @@ function applyOps(me, data, ops) {
   const list = (Array.isArray(ops) ? ops : []).filter(o => o && KEYS.includes(o.k)).sort((a, b) => KEYS.indexOf(a.k) - KEYS.indexOf(b.k));
   for (const op of list) {
     const k = op.k;
-    if (!W.includes(k)) { ignored.push(k); continue; }
+    if (SERVER_ONLY.includes(k) || !W.includes(k)) { ignored.push(k); continue; }
     if ('set' in op) {
       const cur = out[k];
       if (typeof op.set === 'number' && (typeof cur === 'number' || cur === undefined)) out[k] = Math.max(+cur || 0, op.set);
@@ -400,6 +410,88 @@ function recipients(key, users) {
   return act.filter(u => u.role === key);
 }
 
+/* ---------- الحضور وسجل النشاط ---------- */
+const RIYADH = 3 * 36e5;
+const rDate = ms => new Date(ms + RIYADH).toISOString().slice(0, 10);
+const attCfg = data => ({ roles: ['member', 'head'], hours: 24, weekend: [5, 6], holidays: [], alertTo: ['exec', 'admin', 'head'], email: true, ...(((data && data.settings) || {}).att || {}) });
+// يسجّل الدخول اليومي وآخر ظهور (مرة كل 10 دقائق على الأكثر) داخل البيانات نفسها
+function touch(data, me, ms) {
+  if (!me || !me.uid || !data) return false;
+  const d = rDate(ms), id = me.uid + '|' + d, at = new Date(ms).toISOString();
+  const att = Array.isArray(data.attendance) ? data.attendance : (data.attendance = []);
+  const r = att.find(x => x && x.id === id);
+  if (r && ms - Date.parse(r.last) < 10 * 60000) return false;
+  if (r) { r.last = at; r.n = (r.n || 1) + 1; } else att.push({ id, uid: me.uid, d, first: at, last: at, n: 1 });
+  const cut = rDate(ms - 120 * 864e5); data.attendance = att.filter(x => x && (x.d || '9') >= cut || String(x.id).startsWith('alert|'));
+  return true;
+}
+function logActivity(data, me, ops, ms) {
+  const keys = [...new Set((ops || []).map(o => o && o.k).filter(k => KEYS.includes(k) && !SERVER_ONLY.includes(k) && !['notifs', 'audit', 'nextId', 'tId', 'rId', 'qId', 'dId'].includes(k)))];
+  if (!keys.length) return;
+  const n = (ops || []).reduce((a, o) => a + ((o && (o.up || []).length) || 0) + ((o && (o.del || []).length) || 0) + ((o && o.set) ? 1 : 0), 0);
+  const act = Array.isArray(data.activity) ? data.activity : [];
+  act.push({ at: new Date(ms).toISOString(), uid: me.uid, k: keys, n });
+  const cut = new Date(ms - 90 * 864e5).toISOString(); data.activity = act.filter(x => x && x.at >= cut).slice(-4000);
+}
+const onLeave = (data, uid, d) => (data.leaves || []).some(l => l && l.uid === uid && l.from <= d && d <= l.to);
+// ساعات العمل منذ آخر دخول، دون أيام العطلة الأسبوعية والرسمية وإجازات الموظف
+function workHoursSince(data, uid, lastMs, nowMs, cfg) {
+  let h = 0; const lim = cfg.hours + 1;
+  for (let t = lastMs; t + 36e5 <= nowMs && h < lim; t += 36e5) {
+    const d = rDate(t), wd = new Date(t + RIYADH).getUTCDay();
+    if (cfg.weekend.includes(wd) || cfg.holidays.includes(d) || onLeave(data, uid, d)) continue;
+    h++;
+  }
+  return h;
+}
+async function attendanceScan(env) {
+  if (!env.MS_TENANT_ID || !env.SP_SITE_URL) return { sent: 0 };
+  for (let n = 0; n < 3; n++) {
+    const st = await loadState(env); if (!st.data) return { sent: 0 };
+    const d = JSON.parse(JSON.stringify(st.data)), cfg = attCfg(d), nowMs = Date.now(), now = new Date(nowMs).toISOString(), out = [], mails = [];
+    if (cfg.off) return { sent: 0 };
+    const att = d.attendance || (d.attendance = []);
+    const since = Date.parse(cfg.since || '') || null;
+    for (const u of d.users || []) {
+      if (!u || u.active === false || !cfg.roles.includes(u.role)) continue;
+      const recs = att.filter(x => x && x.uid === u.id && x.last && !String(x.id).startsWith('alert|'));
+      const lastMs = recs.length ? Math.max(...recs.map(x => Date.parse(x.last))) : since;
+      if (!lastMs) continue;
+      const aid = 'alert|' + u.id, ar = att.find(x => x && x.id === aid), lastIso = new Date(lastMs).toISOString();
+      if (ar && ar.last === lastIso) continue;                                        // نُبّه على هذا الغياب من قبل
+      if (workHoursSince(d, u.id, lastMs, nowMs, cfg) < cfg.hours) continue;
+      if (ar) { ar.last = lastIso; ar.at = now; } else att.push({ id: aid, uid: u.id, last: lastIso, at: now });
+      const t = `لم يدخل ${u.name} إلى المنصة منذ ${cfg.hours} ساعة عمل (آخر دخول ${rDate(lastMs)}).`;
+      for (const to of cfg.alertTo.map(r => r === 'head' ? (u.dept ? 'dept:' + u.dept : null) : r).filter(Boolean)) {
+        if (to === 'dept:' + u.dept && u.role === 'head') continue;
+        const nn = { to, t, at: now, readBy: [], link: { hash: 'attendance' }, by: 'system' }; (d.notifs = d.notifs || []).push(nn); out.push(nn);
+      }
+      if (cfg.email && u.email) mails.push(u);
+    }
+    if (!out.length && !mails.length) return { sent: 0 };
+    if (await storeState(env, d, st.etag)) {
+      if (env.MAIL_SENDER) {
+        const send = (to, subject, html) => graph(env, `/users/${encodeURIComponent(env.MAIL_SENDER)}/sendMail`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ saveToSentItems: false, message: { subject, body: { contentType: 'HTML', content: `<div dir="rtl" style="font-family:Tahoma,Arial;font-size:14px;line-height:1.8">${html}</div>` }, toRecipients: [{ emailAddress: { address: to } }] } }) }).catch(e => console.log('mail', e.message));
+        for (const u of mails) await send(u.email, 'مَسار: نفتقد دخولك إلى المنصة', `مرحبًا ${escH(u.name || '')}،<br><br>لم نسجّل دخولك إلى منصة مَسار منذ ${cfg.hours} ساعة عمل. نرجو الدخول لمتابعة مهامك وتذكيراتك.<br><br><a href="${escH(env.APP_URL || '')}">افتح منصة مَسار</a><br><span style="color:#888;font-size:12px">إن كنت في إجازة فأبلغ مسؤولك لتسجيلها في المنصة.</span>`);
+        for (const nn of out) for (const u of recipients(nn.to, d.users || [])) if (u.email) await send(u.email, 'مَسار: تنبيه حضور', `مرحبًا ${escH(u.name || '')}،<br><br>${escH(nn.t)}<br><br><a href="${escH(env.APP_URL || '')}#attendance">افتح صفحة الحضور</a>`);
+      }
+      return { sent: out.length, mails: mails.length };
+    }
+  }
+  return { sent: 0 };
+}
+
+// تسجيل الحضور عند فتح الجلسة وعند المزامنة (يكتب فقط إذا تغيّر شيء)
+async function presence(env, me) {
+  if (!me.st || !me.st.data) return false;
+  for (let n = 0; n < 3; n++) {
+    const st = n ? await loadState(env) : me.st, d = JSON.parse(JSON.stringify(st.data || {}));
+    if (!touch(d, me, Date.now())) return false;
+    if (await storeState(env, d, st.etag)) return true;
+  }
+  return false;
+}
+
 /* ---------- العمليات ---------- */
 const OPS = {
   // رفع مباشر حتى 4 ميغابايت: جسم الطلب هو الملف نفسه، والمسار في الرابط. لا يُعاد رابط الملف.
@@ -474,10 +566,12 @@ const OPS = {
   /* --- وضع Microsoft: الجلسة والبيانات --- */
   async session(req, env, me) {
     if (!me.ms) fail('failed-precondition', 'هذه العملية لوضع Microsoft.', 400);
+    await presence(env, me);
     return { email: me.email, role: me.role, uid: me.uid, name: me.name, empty: !me.st.data };
   },
   async state(req, env, me) {
     if (!me.ms) fail('failed-precondition', 'هذه العملية لوضع Microsoft.', 400);
+    if (await presence(env, me)) me.st = await loadState(env);
     const { etag } = await req.json().catch(() => ({}));
     if (etag && etag === me.st.etag) return { same: true, etag };
     return { etag: me.st.etag, data: me.st.data ? readView(me, me.st.data) : null };
@@ -488,7 +582,8 @@ const OPS = {
     for (let n = 0; n < 4; n++) {
       const st = n ? await loadState(env) : me.st;
       if (!st.data) fail('failed-precondition', 'لم تُهيّأ البيانات بعد. يدخل مدير النظام أولًا.', 409);
-      const r = applyOps(me, st.data, ops);
+      const r = applyOps(me, st.data, ops), ms = Date.now();
+      if (!same(r.data, st.data)) { logActivity(r.data, me, ops, ms); touch(r.data, me, ms); }
       if (same(r.data, st.data)) return { etag: st.etag, ignored: r.ignored, idMap: r.idMap, data: readView(me, st.data) };
       const etag = await storeState(env, r.data, st.etag);
       if (etag) return { etag, ignored: r.ignored, idMap: r.idMap, data: readView(me, r.data) };
@@ -591,8 +686,8 @@ async function escalate(env) {
 }
 
 export default {
-  _test: { applyOps, readView, canItem, WRITE, escalate, KEYS },
-  async scheduled(event, env, ctx) { ctx.waitUntil(escalate(env)); },
+  _test: { applyOps, readView, canItem, WRITE, escalate, KEYS, attendanceScan, workHoursSince, touch },
+  async scheduled(event, env, ctx) { ctx.waitUntil(escalate(env).then(() => attendanceScan(env))); },
   async fetch(req, env, ctx) {
     const h = cors(env, req); const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
