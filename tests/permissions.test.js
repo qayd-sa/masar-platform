@@ -70,8 +70,10 @@ const {chromium}=require('playwright');
  // board decision
  await as('u_b1'); await E(()=>location.hash='board'); await p.waitForTimeout(100);
  const db=await p.$('[data-act=dec-new]'); ok(!!db,'board sees decide btn');
- await db.click(); await p.fill('#dText','قرار اختبار'); await p.click('[data-act=dec-save]');
- ok(await E(()=>S.decisions.some(d=>d.text==='قرار اختبار')&&S.tasks.some(t=>t.src==='board'&&t.title.includes('قرار اختبار'))&&S.notifs.some(n=>n.to==='exec'&&/قرار جديد/.test(n.t))),'board decision routed');
+ await db.click(); await p.fill('#dText','قرار اختبار'); await p.click('[data-act=dec-issue]');
+ ok(await E(()=>S.decisions.some(d=>d.text==='قرار اختبار'&&d.status==='pending_exec')&&!S.tasks.some(t=>t.src==='board'&&t.title.includes('قرار اختبار'))&&S.notifs.some(n=>n.to==='exec'&&/قرار جديد/.test(n.t))),'board decision goes to exec first');
+ await as('u_exec1'); await E(()=>location.hash='decisions'); await p.waitForTimeout(100); await p.click('[data-act=dec-assign]'); await p.click('[data-act=dec-assign-save]');
+ ok(await E(()=>S.decisions.some(d=>d.text==='قرار اختبار'&&d.status==='assigned'&&d.assignedBy==='u_exec1')&&S.tasks.some(t=>t.src==='board'&&t.title.includes('قرار اختبار'))),'exec assigns the decision');
  await as('u_d1'); await E(()=>location.hash='board'); await p.waitForTimeout(100); ok(!(await p.$('[data-act=dec-new]')),'donor no decide');
  // donor survey
  await E(()=>location.hash='survey'); await p.waitForTimeout(100);
