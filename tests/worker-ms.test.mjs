@@ -337,4 +337,9 @@ r = await call('save', 'sara@org.sa', { ops: [up('gov', [GP({ officers: ['u_fin_
 r = await call('state', 'donor@org.sa', {}); ok(r.j.data.gov === undefined, 'donors do not see governance');
 r = await call('state', 'board@org.sa', {}); ok(r.j.data.gov.length === 2, 'board reads governance readiness');
 
+// المهمة المشتركة: مسؤول الإدارة القائدة يُشرك إدارة أخرى فقط من مهمة في نطاقه
+r = await call('save', 'finh@org.sa', { ops: [up('tasks', [{ id: 'TS1', title: 'مشاركة: مهمة', dept: 'vol', asg: '', due: '2026-12-20', status: 'open', src: 'shared', lead: 'T3' }], { new: ['TS1'] })] }); ok(!st().tasks.some(x => x.id === 'TS1'), 'head cannot share a task outside own scope');
+r = await call('save', 'finh@org.sa', { ops: [up('tasks', [{ id: 'TS2', title: 'مشاركة: مهمة سارة', dept: 'vol', asg: '', due: '2026-12-10', status: 'open', src: 'shared', lead: 'T1' }], { new: ['TS2'] })] }); ok(st().tasks.some(x => x.id === 'TS2' && x.dept === 'vol'), 'head shares own task with another department');
+r = await call('save', 'finh@org.sa', { ops: [up('tasks', [{ id: 'TS3', title: 'مشاركة', dept: 'vol', asg: 'u_fin_1', due: '2026-12-10', status: 'open', src: 'shared', lead: 'T1' }], { new: ['TS3'] })] }); ok(!st().tasks.some(x => x.id === 'TS3'), 'shared task cannot be assigned to own staff in the other department');
+
 console.log(`worker-ms: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

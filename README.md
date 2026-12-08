@@ -149,6 +149,30 @@
   - المجلس: يطّلع على الجاهزية دون تعديل.
   - المانحون: لا يرون الحوكمة.
 
+## شرح المبادرات والمهام المشتركة واستعراض الخطة
+- **قالب الخطة:** أُضيفت إلى ورقة «المبادرات» أعمدة تشرح كل مبادرة شرحًا متكاملًا يسهّل تنفيذها:
+  - قائد المبادرة
+  - المبررات والهدف
+  - الفئة المستهدفة
+  - النطاق
+  - مراحل التنفيذ (مرقمة)
+  - معايير النجاح
+  - المخاطر والمعالجة
+  - الموارد المطلوبة
+  - الإدارات الشريكة وأدوارها
+
+  وأُضيف عمودا «الإدارات المشاركة» و«دورها» إلى ورقتي الأنشطة والمهام. الأعمدة الجديدة كلها اختيارية، والملفات القديمة تُستورد كما هي.
+- **المهام المشتركة بين الإدارات:**
+  - الإدارة القائدة تملك مهمة رئيسية، وتُنشأ لكل إدارة شريكة مهمة «مشاركة» مرتبطة بها، يتولاها مسؤول تلك الإدارة.
+  - يرى الجميع حالة كل الإدارات داخل المهمة.
+  - مسؤول الإدارة يُشرك إدارات أخرى من داخل مهام إداراته، أو تُنشأ المشاركة تلقائيًا من عمود «الإدارات المشاركة» عند الاستيراد.
+- **استعراض الخطة:** يتضمن:
+  - الرؤية والرسالة والقيم.
+  - خريطة المنظورات والأهداف بمؤشراتها ومبادراتها.
+  - بطاقة لكل مبادرة بشرحها وأنشطتها وجدولها الزمني.
+  - دليل مؤشرات قابل للطباعة.
+  - مكتبة ملفات الخطة: يضيفها المشرف، ويطّلع عليها الموظفون والمجلس.
+
 ## مهلة التصعيد
 - تُضبط من «العتبات والمهل» بالساعات (افتراضيًا 72، من 12 إلى 240). إذا مضت المهلة على شاهد أو قيمة مؤشر دون مراجعة، يُنبَّه كلٌّ من الإدارة التنفيذية والمشرف والمراجع داخل المنصة وبالبريد.
 - الخادم يقرأ القيمة نفسها من `settings.slaHours` في المهمة الدورية (Cron) وفي صلاحية المراجع على الشواهد المتأخرة.
@@ -212,7 +236,7 @@
 
 ## الاختبارات
 ```bash
-npm i playwright && node tests/permissions.test.js && node tests/v4.test.js && node tests/org.test.js && node tests/sync.test.js && node tests/ms.test.js && node tests/stage1.test.js && npm i xlsx && node tests/stage2.test.js && node tests/stage3.test.js && node tests/stage4.test.js && node tests/stage5.test.js && node tests/stage6.test.js && node tests/stage7.test.js && node tests/stage8.test.js && node tests/stage9.test.js && node tests/stage10.test.js && node tests/stage11.test.js && node tests/worker.test.mjs && node tests/worker-ms.test.mjs
+npm i playwright && node tests/permissions.test.js && node tests/v4.test.js && node tests/org.test.js && node tests/sync.test.js && node tests/ms.test.js && node tests/stage1.test.js && npm i xlsx && node tests/stage2.test.js && node tests/stage3.test.js && node tests/stage4.test.js && node tests/stage5.test.js && node tests/stage6.test.js && node tests/stage7.test.js && node tests/stage8.test.js && node tests/stage9.test.js && node tests/stage10.test.js && node tests/stage11.test.js && node tests/stage12.test.js && node tests/worker.test.mjs && node tests/worker-ms.test.mjs
 ```
 اختبار قواعد Firestore على المحاكي (يحتاج Java):
 ```bash
