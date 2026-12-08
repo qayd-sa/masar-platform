@@ -529,6 +529,43 @@ td select[data-gov-dept]{max-width:190px;font-size:12.5px}
 .gv-ring b,.gv-ring span{position:relative}.gv-ring b{font-size:34px}.gv-ring span{font-size:13px;color:var(--muted)}
 .gv-off{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px;max-height:50vh;overflow:auto}
 @media (max-width:640px){.gv-res{grid-template-columns:1fr}.gv-std{grid-template-columns:1fr}.gv-q{grid-template-columns:100px 60px 1fr}.gv-sub{padding-inline-start:20px}}
+/* المرحلة 12: المهام المشتركة واستعراض الخطة */
+.sh-box{border:1px solid color-mix(in srgb,var(--brand) 30%,transparent);background:color-mix(in srgb,var(--brand) 6%,var(--surface));border-radius:10px;padding:10px 12px;display:grid;gap:8px;margin-bottom:12px}
+.sh-list{display:grid;gap:4px}.sh-it{display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line)}.sh-it.lead{font-weight:700}
+.sh-box>.btn{justify-self:start}
+.pv-hero{border-radius:18px;padding:22px 24px;color:#fff;background:radial-gradient(600px 300px at 90% -10%,rgba(1,183,203,.35),transparent 60%),linear-gradient(140deg,#025d7b,#013546);display:grid;gap:14px}
+.pv-hero h2{margin:2px 0;font-size:clamp(22px,3vw,30px)}.pv-org{font-size:13px;opacity:.8}
+.pv-vm{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.pv-vm div{background:rgba(255,255,255,.08);border-radius:12px;padding:10px 14px}.pv-vm small{opacity:.75}.pv-vm p{margin:4px 0 0;font-size:15px;font-weight:600;line-height:1.7}
+.pv-vals{display:flex;gap:6px;flex-wrap:wrap}.pv-vals span{background:rgba(255,255,255,.14);border-radius:99px;padding:3px 12px;font-size:13px}
+.pv-nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.pv-nums div{background:rgba(255,255,255,.1);border-radius:10px;padding:8px;text-align:center}.pv-nums b{display:block;font-size:22px}.pv-nums span{font-size:12px;opacity:.8}
+.pv-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+.pv-per{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:var(--r);padding:14px;display:grid;gap:8px;min-width:0}
+.pv-per h3{margin:0;color:var(--c);font-size:16px}.pv-per>p{margin:0;font-size:12.5px}
+.pv-goal>button{all:unset;cursor:pointer;display:grid;gap:3px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.pv-goal>button:focus-visible{outline:2px solid var(--brand)}.pv-goal.open>button{border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,var(--surface))}
+.pv-goal b{font-size:14px;line-height:1.6}.pv-goal .muted{font-size:12px}
+.pv-code{font-size:11px;font-weight:700;color:var(--c,var(--brand));letter-spacing:.3px}
+.pv-gd{padding:8px 4px;display:grid;gap:8px}.pv-gd>p{margin:0;font-size:13px}.pv-k{display:grid;gap:4px;font-size:12.5px}
+.pv-inits{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.pv-inits.sm{grid-template-columns:1fr}
+.pv-init{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:6px;align-content:start;background:var(--surface);border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:12px;padding:12px 14px;min-width:0}
+.pv-init:hover,.pv-init:focus-visible{box-shadow:var(--shadow);outline:none;border-color:var(--c)}
+.pv-init b{font-size:15px;line-height:1.6}.pv-init .muted{font-size:12px}.pv-init p{margin:0;font-size:13px;color:var(--muted);line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pv-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}.pv-meta span{background:var(--soft);border-radius:6px;padding:1px 7px}.pv-fill{margin-inline-start:auto}
+.pv-modal .pv-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.pv-lead{font-size:15px;line-height:1.8;margin:0 0 10px}
+.pv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.pv-sec{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.pv-sec.wide{grid-column:1/-1;margin-top:10px}
+.pv-sec h4{margin:0 0 4px;font-size:13.5px}.pv-sec p{margin:0;font-size:13.5px;line-height:1.8}
+.pv-steps{margin:0;padding-inline-start:20px;line-height:1.9;font-size:13.5px;counter-reset:s}
+.pv-kchips{display:flex;flex-wrap:wrap;gap:6px}.pv-kchip{font-size:12.5px;background:var(--soft);border-radius:8px;padding:4px 10px}
+.pv-acts{display:grid;gap:6px}.pv-act{display:grid;grid-template-columns:minmax(0,1.4fr) 1fr auto;gap:10px;align-items:center;font-size:13px}.pv-act>div:first-child{display:grid}.pv-act .muted{font-size:12px}
+.pv-tl{position:relative;height:10px;border-radius:99px;background:var(--soft)}.pv-tl i{position:absolute;top:0;bottom:0;border-radius:99px;background:var(--brand)}.pv-wk{font-size:11.5px}
+.pv-guide{padding:20px}.pv-guide>h2{margin:0 0 12px;color:var(--brand-deep)}
+.pv-kcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px;break-inside:avoid}.pv-kh{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.pv-kcard dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:4px 14px;margin:0}.pv-kcard dt{font-size:11.5px;color:var(--muted)}.pv-kcard dd{margin:0 0 4px;font-size:13px}
+.pv-docs{display:grid;gap:10px}.pv-doc{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.pv-dico{font-size:26px}.pv-doc>div{display:grid;gap:2px;min-width:0}.pv-doc .muted{font-size:12px}.pv-doc p{margin:2px 0 0;font-size:13px}.pv-dact{display:flex;gap:6px}
+@media (max-width:640px){.pv-nums{grid-template-columns:repeat(3,minmax(0,1fr))}.pv-act{grid-template-columns:1fr}.sh-it{grid-template-columns:1fr auto}.sh-it>span:nth-child(2){display:none}.pv-doc{grid-template-columns:auto 1fr}.pv-dact{grid-column:1/-1}}
+@media print{.pv-guide{border:0;padding:0}}
 /* شريط النسخة التجريبية */
 .demo-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);color:var(--fg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px}
 .demo-bar b{background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
@@ -3254,7 +3291,7 @@ function applyStrategy(){
     PERS.splice(0,PERS.length,...st.pers.map((p,i)=>({id:p.id,name:p.name,color:PERS_COLORS[i%PERS_COLORS.length],desc:p.desc||'',w:p.w})));
   }
   if(st&&Array.isArray(st.goals)&&st.goals.length) GOALS.splice(0,GOALS.length,...st.goals.map(g=>({id:g.id,p:g.p,t:g.t,desc:g.desc||'',d:g.d||''})));
-  if(st&&Array.isArray(st.inits)&&st.inits.length) INITS.splice(0,INITS.length,...st.inits.map(i=>({id:i.id,d:i.d,g:i.g,t:i.t,desc:i.desc||'',start:i.start||'',end:i.end||'',budget:i.budget,out:i.out||'',kpis:i.kpis||[]})));
+  if(st&&Array.isArray(st.inits)&&st.inits.length) INITS.splice(0,INITS.length,...st.inits.map(i=>({id:i.id,d:i.d,g:i.g,t:i.t,desc:i.desc||'',start:i.start||'',end:i.end||'',budget:i.budget,out:i.out||'',kpis:i.kpis||[],lead:i.lead||'',why:i.why||'',ben:i.ben||'',scope:i.scope||'',steps:i.steps||'',succ:i.succ||'',risks:i.risks||'',res:i.res||'',partners:i.partners||[],roles:i.roles||''})));
   if(Array.isArray(S.kpis)&&S.kpis.length) KPIS.splice(0,KPIS.length,...S.kpis.filter(k=>!k.archived).map(k=>({c:k.id,g:k.g,t:k.t,f:k.f,tool:k.src,base:k.base==null?null:String(k.base)})));
 }
 function ensureKpis(){ if(Array.isArray(S.kpis)) return false; S.kpis=seedKpisFromConst(); S.kpiVals=S.kpiVals||[]; return true; }
@@ -3478,8 +3515,8 @@ const PLAN_SHEETS={
  goals:{name:'الأهداف',cols:[['id','رمز الهدف',1],['p','رمز المنظور',1],['t','نص الهدف',1],['desc','الوصف'],['d','الإدارة المسؤولة']]},
  kpis:{name:'المؤشرات',cols:[['id','رمز المؤشر',1],['g','رمز الهدف',1],['t','اسم المؤشر',1],['def','التعريف'],['f','معادلة الاحتساب',1],['unit','وحدة القياس'],['dir','الاتجاه',1],['agg','نوع التجميع',1],['freq','دورية القياس',1],
    ['base','خط الأساس'],['baseYear','سنة خط الأساس'],['target','المستهدف السنوي',1],['q1','مستهدف الربع الأول'],['q2','مستهدف الربع الثاني'],['q3','مستهدف الربع الثالث'],['q4','مستهدف الربع الرابع'],['src','مصدر البيانات',1],['ev','الشاهد المطلوب'],['dept','الإدارة المسؤولة',1],['owner','مالك المؤشر'],['w','الوزن'],['note','ملاحظات']]},
- inits:{name:'المبادرات',cols:[['id','رمز المبادرة',1],['g','رمز الهدف',1],['t','اسم المبادرة',1],['desc','الوصف'],['d','الإدارة المسؤولة',1],['start','تاريخ البداية'],['end','تاريخ النهاية'],['budget','الميزانية'],['out','المخرج الرئيسي'],['kpis','المؤشرات المرتبطة']]},
- acts:{name:'الأنشطة',cols:[['id','رمز النشاط',1],['init','رمز المبادرة',1],['title','اسم النشاط',1],['output','المخرج',1],['ev','نوع الشاهد',1],['s','أسبوع البداية',1],['e','أسبوع النهاية',1],['q1','مستهدف الربع الأول',1],['q2','مستهدف الربع الثاني',1],['q3','مستهدف الربع الثالث',1],['q4','مستهدف الربع الرابع',1],['dept','الإدارة المسؤولة']]},
+ inits:{name:'المبادرات',cols:[['id','رمز المبادرة',1],['g','رمز الهدف',1],['t','اسم المبادرة',1],['desc','الوصف'],['d','الإدارة المسؤولة',1],['start','تاريخ البداية'],['end','تاريخ النهاية'],['budget','الميزانية'],['out','المخرج الرئيسي'],['kpis','المؤشرات المرتبطة'],['lead','قائد المبادرة'],['why','المبررات والهدف'],['ben','الفئة المستهدفة'],['scope','النطاق'],['steps','مراحل التنفيذ'],['succ','معايير النجاح'],['risks','المخاطر والمعالجة'],['res','الموارد المطلوبة'],['partners','الإدارات الشريكة'],['roles','أدوار الإدارات الشريكة']]},
+ acts:{name:'الأنشطة',cols:[['id','رمز النشاط',1],['init','رمز المبادرة',1],['title','اسم النشاط',1],['output','المخرج',1],['ev','نوع الشاهد',1],['s','أسبوع البداية',1],['e','أسبوع النهاية',1],['q1','مستهدف الربع الأول',1],['q2','مستهدف الربع الثاني',1],['q3','مستهدف الربع الثالث',1],['q4','مستهدف الربع الرابع',1],['dept','الإدارة المسؤولة'],['partners','الإدارات المشاركة'],['proles','دور الإدارات المشاركة']]},
  tasks:{name:'المهام'}};
 const hdrNorm=s=>normAr(String(s||'').replace(/[*()（）]/g,' ').replace(/\s+/g,' '));
 const isExample=r=>r.some(c=>/^\s*مثال/.test(String(c??'')));
@@ -3498,6 +3535,8 @@ const DIR_RE=[['down',/اقل|انخفاض|down/],['up',/اعلي|اكثر|ار�
 const AGG_RE=[['sum',/تراكم|مجموع|sum/],['last',/اخر|احدث|last/],['avg',/متوسط|avg/]];
 const FREQ_RE=[['semiannual',/نصف/],['quarterly',/ربع/],['monthly',/شهر/],['annual',/سنو|annual/]];
 const codeOf=v=>toEn(v).replace(/\s+/g,'').toUpperCase();
+// الإدارات الشريكة: أسماء مفصولة بفاصلة أو سطر، تُطابق الهيكل وتُستبعد الإدارة القائدة
+function planPartners(v,lead,warn){const out=[];String(v??'').split(/[،,؛;\n]+/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const d=findDept(x);if(!d){warn&&warn(`الإدارة الشريكة «${x}» غير موجودة في الهيكل`);return}if(d.id!==lead&&!out.includes(d.id))out.push(d.id)});return out}
 function parsePlanWB(X,wb){
   const R={errs:[],warns:[],counts:{},src:''}, E=(sh,n,m)=>R.errs.push({sh,n,m}), Wn=(sh,n,m)=>R.warns.push({sh,n,m});
   const T={}; ['pers','goals','kpis','inits','acts'].forEach(k=>{const t=sheetTable(X,wb,PLAN_SHEETS[k]);T[k]=t;if(t&&t.missing.length)E(t.name,'',`أعمدة إلزامية غير موجودة: ${t.missing.join('، ')}`)});
@@ -3533,7 +3572,8 @@ function parsePlanWB(X,wb){
     const gg=G.find(x=>codeOf(x.id)===g);if(!gg){E('المبادرات',r._n,`الهدف ${r.g||'(فارغ)'} غير معرّف`);return}
     const d=findDept(r.d);if(!d){E('المبادرات',r._n,r.d?`الإدارة «${r.d}» غير موجودة`:'الإدارة إلزامية');return}
     const ks=String(r.kpis||'').split(/[،,\s]+/).map(codeOf).filter(Boolean);
-    plan.inits.push({id,g:gg.id,t:String(r.t),desc:r.desc||'',d:d.id,start:normDate(r.start)||'',end:normDate(r.end)||'',budget:numOr(r.budget),out:r.out||'',kpis:ks})});
+    const pt=planPartners(r.partners,d.id,m=>Wn('المبادرات',r._n,m)),tx=k=>String(r[k]??'').trim();
+    plan.inits.push({id,g:gg.id,t:String(r.t),desc:r.desc||'',d:d.id,start:normDate(r.start)||'',end:normDate(r.end)||'',budget:numOr(r.budget),out:r.out||'',kpis:ks,lead:tx('lead'),why:tx('why'),ben:tx('ben'),scope:tx('scope'),steps:tx('steps'),succ:tx('succ'),risks:tx('risks'),res:tx('res'),partners:pt,roles:tx('roles')})});
   const I=plan.inits.length?plan.inits:INITS, Gp=id=>(G.find(g=>g.id===id)||{}).p;
   (T.acts?T.acts.rows:[]).forEach(r=>{const id=codeOf(r.id),i=codeOf(r.init);if(!id||!r.title){E('الأنشطة',r._n,'الرمز والاسم إلزاميان');return}if(!uniq('الأنشطة',plan.acts,id,r._n))return;
     const ii=I.find(x=>codeOf(x.id)===i);if(!ii){E('الأنشطة',r._n,`المبادرة ${r.init||'(فارغ)'} غير معرّفة`);return}
@@ -3542,7 +3582,7 @@ function parsePlanWB(X,wb){
     if(!sum(t))E('الأنشطة',r._n,'مستهدفات الأرباع كلها صفر');
     const d=r.dept?findDept(r.dept):null;if(r.dept&&!d)Wn('الأنشطة',r._n,`الإدارة «${r.dept}» غير موجودة: تُعتمد إدارة المبادرة`);
     if(R.errs.some(x=>x.sh==='الأنشطة'&&x.n===r._n))return;
-    plan.acts.push({id,init:ii.id,p:Gp(ii.g),dept:d?d.id:ii.d,title:String(r.title),output:String(r.output||''),ev:String(r.ev||''),s,e,t})});
+    plan.acts.push({id,init:ii.id,p:Gp(ii.g),dept:d?d.id:ii.d,title:String(r.title),output:String(r.output||''),ev:String(r.ev||''),s,e,t,partners:planPartners(r.partners,d?d.id:ii.d,m=>Wn('الأنشطة',r._n,m)),proles:String(r.proles??'').trim()})});
   // المهام من الورقة نفسها
   const tn=wb.SheetNames.find(n=>normAr(n)===normAr('المهام'));
   const tasks=tn?parseRows(X.utils.sheet_to_json(wb.Sheets[tn],{header:1,raw:true,defval:''}).filter(r=>!isExample(r)),'ورقة المهام'):null;
@@ -3613,9 +3653,9 @@ async function exportPlan(){
   add('الأهداف',[PLAN_SHEETS.goals.cols.map(c=>c[1])].concat(GOALS.map(g=>[g.id,g.p,g.t,g.desc||'',g.d?deptName(g.d):''])));
   const dn=k=>({up:'الأعلى أفضل',down:'الأقل أفضل'})[k.dir]||'', an=k=>({sum:'تراكمي',last:'آخر قيمة',avg:'متوسط'})[k.agg]||'';
   add('المؤشرات',[PLAN_SHEETS.kpis.cols.map(c=>c[1])].concat((S.kpis||[]).filter(k=>!k.archived).map(k=>[k.id,k.g,k.t,k.def,k.f,k.unit,dn(k),an(k),KFREQ[k.freq]||'',k.base??'',k.baseYear??'',k.target??'',...(k.tq||[null,null,null,null]).map(x=>x??''),k.src,k.ev,k.dept?deptName(k.dept):'',k.owner?uName(k.owner):'',k.w??1,k.note||''])));
-  add('المبادرات',[PLAN_SHEETS.inits.cols.map(c=>c[1])].concat(INITS.map(i=>[i.id,i.g,i.t,i.desc||'',deptName(i.d),i.start||'',i.end||'',i.budget??'',i.out||'',(i.kpis||[]).join('، ')])));
-  add('الأنشطة',[PLAN_SHEETS.acts.cols.map(c=>c[1])].concat(S.acts.map(a=>[a.id,a.init,a.title,a.output,a.ev,a.s,a.e,...a.t,deptName(a.dept)])));
-  add('المهام',[['اسم المهمة','الإدارة','مسؤول الإدارة','المكلف','تاريخ الاستحقاق','رمز النشاط','التكرار','ملاحظات']].concat(S.tasks.filter(t=>t.status!=='rejected').map(t=>[t.title,deptName(t.dept),(headOf(t.dept)||{}).name||'',uName(t.asg),t.due,t.act||'','لا يتكرر',t.note||''])));
+  add('المبادرات',[PLAN_SHEETS.inits.cols.map(c=>c[1])].concat(INITS.map(i=>[i.id,i.g,i.t,i.desc||'',deptName(i.d),i.start||'',i.end||'',i.budget??'',i.out||'',(i.kpis||[]).join('، '),i.lead||'',i.why||'',i.ben||'',i.scope||'',i.steps||'',i.succ||'',i.risks||'',i.res||'',(i.partners||[]).map(deptName).join('، '),i.roles||''])));
+  add('الأنشطة',[PLAN_SHEETS.acts.cols.map(c=>c[1])].concat(S.acts.map(a=>[a.id,a.init,a.title,a.output,a.ev,a.s,a.e,...a.t,deptName(a.dept),(a.partners||[]).map(deptName).join('، '),a.proles||''])));
+  add('المهام',[['اسم المهمة','الإدارة','مسؤول الإدارة','المكلف','تاريخ الاستحقاق','رمز النشاط','التكرار','ملاحظات','الإدارات المشاركة','دور الإدارات المشاركة']].concat(S.tasks.filter(t=>t.status!=='rejected'&&t.src!=='shared').map(t=>[t.title,deptName(t.dept),(headOf(t.dept)||{}).name||'',uName(t.asg),t.due,t.act||'','لا يتكرر',t.note||'',(t.partners||[]).map(deptName).join('، '),t.prole||''])));
   const out=X.write(wb,{bookType:'xlsx',type:'array'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})); a.download='masar-plan-'+TODAY_S+'.xlsx'; document.body.appendChild(a); a.click(); a.remove();
   toast('نُزّلت الخطة الحالية بأوراق القالب نفسه.');
@@ -5978,6 +6018,124 @@ function govSeedDemo(){if(!DEMO_MODE||(S.gov||[]).length)return;const y=+TODAY_S
   const s=govSAEnsure(y);let j=0;['comp','trans','forg'].forEach(k=>(GOV_STD[k]||[]).forEach(q=>{j++;s.ans[k+':'+q[0]]={a:j%9===0?'no':j%17===0?'na':j%11===0?'':'yes',by:off?off.id:'',at:new Date().toISOString()}}));
   s.fin={exp:'4200000',adm:'580000',sret:'420000',sexp:'90000',prog:'3150000',fund:'190000',don:'2600000',cash:'1900000',liab:'650000',rest:'1100000'}}
 {const _sd=seedDemoKpis; seedDemoKpis=function(){const r=_sd(); try{govSeedDemo()}catch(e){} return r}}
+
+/* ============ المرحلة 12: شرح المبادرات، المهام المشتركة بين الإدارات، واستعراض الخطة ============ */
+if(typeof TSRC==='object') TSRC.shared='مشاركة بين الإدارات';
+// المهام المشتركة: مهمة قائدة في إدارة، ومهمة «مشاركة» مرتبطة بها في كل إدارة شريكة يوزعها مسؤولها
+const shTasksOf=t=>t?S.tasks.filter(x=>x.src==='shared'&&x.lead===(t.src==='shared'?t.lead:t.id)):[];
+function shareTask(t,depts,role,silent){if(!t||t.src==='shared')return [];const out=[],now=new Date().toISOString();t.partners=t.partners||[];
+  depts.filter(d=>d&&d!==t.dept&&!t.partners.includes(d)).forEach(d=>{const ph=govHead(d),n={id:'T'+(S.tId++),title:'مشاركة: '+t.title,dept:d,owner:ph?ph.name:'مسؤول الإدارة',asg:ph?ph.id:'',act:t.act||'',due:t.due,start:t.start||'',status:'open',src:'shared',lead:t.id,role:role||'',note:`مهمة مشتركة تقودها ${deptName(t.dept)}.${role?'\nدور إدارتكم: '+role:''}`,dist:true,files:[],collab:[],sup:[],hist:[{at:now,by:curU()?curU().name:'النظام',t:'أُنشئت مشاركةً في مهمة '+deptName(t.dept)}]};
+    S.tasks.push(n);t.partners.push(d);out.push(n);if(!silent)notify('dept:'+d,`مهمة مشتركة من ${deptName(t.dept)}: «${t.title}»${role?' · دوركم: '+role:''} · ${fmtD(t.due)}`,{task:n.id})});
+  if(role)t.prole=role;if(out.length&&!silent){notify('dept:'+t.dept,`أُشركت ${out.map(x=>deptName(x.dept)).join('، ')} في «${t.title}»`,{task:t.id});log('مهمة مشتركة',t.title,out.map(x=>deptName(x.dept)).join('، '))}
+  return out}
+const canShare=t=>{const u=curU();return t&&t.src!=='shared'&&t.status!=='done'&&(['admin','exec','sup'].includes(u.role)||(u.role==='head'&&uDepts(u).includes(t.dept)))};
+function sharedHTML(t){const lead=t.src==='shared'?taskById(t.lead):t,parts=shTasksOf(t);if(!lead||(!parts.length&&!canShare(t)))return '';
+  const st=x=>x.status==='done'?'<span class="pill e-accepted">منجزة</span>':x.due<TODAY_S?'<span class="pill" style="color:var(--over)">متأخرة</span>':'<span class="pill">مفتوحة</span>';
+  return `<div class="sh-box"><b>${parts.length?'مهمة مشتركة بين الإدارات':'العمل المشترك'}</b>${parts.length?`<div class="sh-list">
+    <div class="sh-it lead"><span>القائدة: ${deptName(lead.dept)}</span><span>${esc(uName(lead.asg)||'—')}</span>${st(lead)}</div>
+    ${parts.map(x=>`<div class="sh-it"><span>${deptName(x.dept)}${x.role?` <small class="muted">· ${esc(x.role)}</small>`:''}</span><span>${esc(uName(x.asg)||'بانتظار التوزيع')}</span>${st(x)}</div>`).join('')}</div>`:''}
+    ${canShare(t)?`<button class="btn" data-act="sh-open" data-id="${t.id}">＋ إشراك إدارة أخرى</button>`:''}</div>`}
+{const _ot=openTask; openTask=function(id,pane){const r=_ot.apply(this,arguments);try{const t=taskById(id),b=document.querySelector('#layer .dlg .body');if(t&&b){const h=sharedHTML(t);if(h)b.insertAdjacentHTML('afterbegin',h)}}catch(e){}return r}}
+function shModal(t){modal(`<header><h3>إشراك إدارات في «${esc(t.title)}»</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+  <p class="muted" style="margin:0 0 8px">تُنشأ لكل إدارة مهمة «مشاركة» مرتبطة بهذه المهمة، يوزعها مسؤولها على فريقه، وتظهر حالة الجميع هنا.</p>
+  <div class="gv-off">${DEPTS.filter(d=>d.id!==t.dept&&!(t.partners||[]).includes(d.id)).map(d=>`<label class="qr-chk"><input type="checkbox" value="${d.id}"> ${d.name}</label>`).join('')}</div>
+  <div class="field" style="margin-top:10px"><label for="shRole">دور الإدارات المشاركة</label><input id="shRole" placeholder="مثال: إعداد المحتوى الإعلامي وتغطية الفعالية"></div></div>
+  <footer><button class="btn pri" data-act="sh-save" data-id="${t.id}">إشراك</button><button class="btn" data-act="close">إلغاء</button></footer>`)}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;if(!/^sh-/.test(a))return;ev.preventDefault();
+  const tk=taskById(t.dataset.id);if(!tk||!canShare(tk))return;
+  if(a==='sh-open'){closeModal();shModal(tk)}
+  if(a==='sh-save'){const ds=[...document.querySelectorAll('.gv-off input:checked')].map(i=>i.value);if(!ds.length){toast('اختر إدارة واحدة على الأقل.');return}
+    const n=shareTask(tk,ds,document.getElementById('shRole').value.trim());save();closeModal();openTask(tk.id);toast(`أُشركت ${n.length} إدارة في المهمة.`)}});
+// الاستيراد: عمودا «الإدارات المشاركة» و«دور الإدارات المشاركة» في ورقة المهام
+IMP_COLS.push(['partners',/المشاركة|الشريكة/],['prole',/^دور/]);
+{const _pr=parseRows; parseRows=function(rows,src){const R=_pr.apply(this,arguments);if(!R||!R.hdr)return R;
+  const body=(rows||[]).filter(r=>r&&r.some(c=>String(c??'').trim())),h=body[0].map(c=>String(c??'')),pi=h.findIndex(x=>/المشاركة|الشريكة/.test(x)&&!/^دور/.test(x)),ri=h.findIndex(x=>/^دور/.test(x));
+  if(pi<0)return R;R.rows.forEach((r,i)=>{const row=body[i+1]||[];r.partners=planPartners(row[pi],r.dept,m=>r.warns.push(m));r.prole=ri>=0?String(row[ri]??'').trim():'';if(r.partners.length)r.warns.push('مشتركة مع: '+r.partners.map(deptName).join('، '))});return R}}
+{const _ci=commitImport; commitImport=function(){const rows=(impPreview&&impPreview.rows||[]).filter(r=>!r.errs.length&&r.freq==='none'&&(r.partners||[]).length),n0=S.tasks.length;const res=_ci.apply(this,arguments);
+  rows.forEach(r=>{const t=S.tasks.slice(n0).find(x=>x.title===r.title&&x.dept===r.dept&&x.due===r.due&&x.src==='import');if(t)shareTask(t,r.partners,r.prole)});if(rows.length)save();return res}}
+
+// استعراض الخطة: محتوى منظم وجذاب من بيانات الخطة نفسها، ومكتبة ملفاتها
+const PV_F=[['why','المبررات والهدف','🎯'],['ben','الفئة المستهدفة','👥'],['scope','النطاق','🧭'],['out','المخرج الرئيسي','📦'],['steps','مراحل التنفيذ','🪜'],['succ','معايير النجاح','✅'],['risks','المخاطر والمعالجة','⚠️'],['res','الموارد المطلوبة','🧰']];
+let pvSel={tab:'map',goal:null,q:''};
+const pvActs=i=>(S.acts||[]).filter(a=>a.init===i.id);
+const pvKpis=g=>(S.kpis||[]).filter(k=>k.g===g&&!k.archived);
+function pvInitCard(i){const g=goalById(i.g)||{},p=PERS.find(x=>x.id===g.p)||{},acts=pvActs(i),filled=PV_F.filter(([k])=>i[k]).length;
+  return `<button class="pv-init" data-act="pv-init" data-id="${i.id}" style="--c:${p.color||'var(--brand)'}"><span class="pv-code">${esc(i.id)}</span><b>${esc(i.t)}</b><span class="muted">${deptName(i.d)}${(i.partners||[]).length?' · بالشراكة مع '+i.partners.map(deptName).join('، '):''}</span>
+   ${i.why?`<p>${esc(i.why)}</p>`:i.desc?`<p>${esc(i.desc)}</p>`:''}<span class="pv-meta"><span>${N(acts.length)} أنشطة</span>${i.budget?`<span>${N(Number(i.budget).toLocaleString('en-US'))} ريال</span>`:''}<span class="pv-fill" title="اكتمال شرح المبادرة">${N(filled)}/${PV_F.length}</span></span></button>`}
+function pvInitModal(id){const i=INITS.find(x=>x.id===id);if(!i)return;const g=goalById(i.g)||{},acts=pvActs(i),ks=(i.kpis||[]).map(kpiById).filter(Boolean);
+  const steps=String(i.steps||'').split(/\n|(?=\s\d+[).-]\s)/).map(x=>x.trim().replace(/^\d+[).-]\s*/,'')).filter(Boolean);
+  const sec=PV_F.map(([k,l,ic])=>{if(!i[k])return '';if(k==='steps'&&steps.length>1)return `<div class="pv-sec wide"><h4>${ic} ${l}</h4><ol class="pv-steps">${steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`;return `<div class="pv-sec"><h4>${ic} ${l}</h4><p>${esc(i[k])}</p></div>`}).join('');
+  const W=52,bar=a=>`<div class="pv-tl"><i style="inset-inline-start:${(a.s-1)/W*100}%;width:${Math.max(2,(a.e-a.s+1)/W*100)}%"></i></div>`;
+  modal(`<header><h3>${esc(i.id)} · ${esc(i.t)}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body pv-modal">
+   <div class="pv-tags"><span class="tag">الهدف ${esc(g.id||'')}: ${esc(g.t||'')}</span><span class="tag">${deptName(i.d)}</span>${i.lead?`<span class="tag">القائد: ${esc(i.lead)}</span>`:''}${i.start?`<span class="tag">${fmtD(i.start)} – ${i.end?fmtD(i.end):''}</span>`:''}${i.budget?`<span class="tag">${Number(i.budget).toLocaleString('en-US')} ريال</span>`:''}</div>
+   ${i.desc?`<p class="pv-lead">${esc(i.desc)}</p>`:''}
+   ${sec?`<div class="pv-grid">${sec}</div>`:`<p class="note">لم يُستكمل شرح المبادرة بعد. أضف أعمدة الشرح في قالب الخطة (المبررات، الفئة، النطاق، المراحل، معايير النجاح، المخاطر، الموارد، الشركاء) ثم استورده.</p>`}
+   ${(i.partners||[]).length?`<div class="pv-sec wide"><h4>🤝 الإدارات الشريكة وأدوارها</h4><p><b>${i.partners.map(deptName).join('، ')}</b>${i.roles?'<br>'+esc(i.roles):''}</p></div>`:''}
+   ${ks.length?`<h4 style="margin:14px 0 6px">المؤشرات المرتبطة</h4><div class="pv-kchips">${ks.map(k=>{const c=kpiCalc(k);return `<span class="pv-kchip"><b>${esc(k.id)}</b> ${esc(k.t)} ${c.ach!=null?'· '+pct(Math.min(1.5,c.ach),0):''}</span>`}).join('')}</div>`:''}
+   ${acts.length?`<h4 style="margin:14px 0 6px">الأنشطة والجدول الزمني <small class="muted">(أسابيع السنة)</small></h4><div class="pv-acts">${acts.map(a=>`<div class="pv-act"><div><b>${esc(a.id)} · ${esc(a.title)}</b><span class="muted">${esc(a.output||'')}${(a.partners||[]).length?' · مشترك مع '+a.partners.map(deptName).join('، ')+(a.proles?' ('+esc(a.proles)+')':''):''}</span></div>${bar(a)}<span class="muted pv-wk">أ${N(a.s)}–${N(a.e)}</span></div>`).join('')}</div>`:''}
+  </div><footer><button class="btn" data-act="close">إغلاق</button></footer>`,true)}
+const pvCanDocs=()=>['admin','exec','sup'].includes(curU().role);
+VIEWS.planview=()=>{const st=S.strategy||{},tabs=[['map','خريطة الخطة'],['inits','المبادرات'],['kpis','دليل المؤشرات'],['docs','ملفات الخطة']];
+  const hero=`<div class="pv-hero"><div><span class="pv-org">${esc(st.org||'جمعية التنمية الإيجابية')}</span><h2>${esc(st.name||'الخطة الاستراتيجية')}</h2>${st.from?`<span>${N(st.from)} – ${N(st.to||'')}</span>`:''}</div>
+    ${st.vision||st.mission?`<div class="pv-vm">${st.vision?`<div><small>الرؤية</small><p>${esc(st.vision)}</p></div>`:''}${st.mission?`<div><small>الرسالة</small><p>${esc(st.mission)}</p></div>`:''}</div>`:''}
+    ${(st.values||[]).length?`<div class="pv-vals">${st.values.map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}
+    <div class="pv-nums"><div><b>${N(PERS.length)}</b><span>منظورات</span></div><div><b>${N(GOALS.length)}</b><span>أهداف</span></div><div><b>${N((S.kpis||[]).filter(k=>!k.archived).length)}</b><span>مؤشرات</span></div><div><b>${N(INITS.length)}</b><span>مبادرات</span></div><div><b>${N((S.acts||[]).length)}</b><span>أنشطة</span></div></div></div>`;
+  let body='';
+  if(pvSel.tab==='map') body=`<div class="pv-map">${PERS.map(p=>{const gs=GOALS.filter(g=>g.p===p.id);return `<div class="pv-per" style="--c:${p.color}"><h3>${esc(p.name)}</h3>${p.desc?`<p class="muted">${esc(p.desc)}</p>`:''}
+     ${gs.map(g=>{const ks=pvKpis(g.id),is=INITS.filter(i=>i.g===g.id),open=pvSel.goal===g.id;return `<div class="pv-goal ${open?'open':''}"><button data-act="pv-goal" data-id="${g.id}" aria-expanded="${open}"><span class="pv-code">${esc(g.id)}</span><b>${esc(g.t)}</b><span class="muted">${N(ks.length)} مؤشرات · ${N(is.length)} مبادرات</span></button>
+       ${open?`<div class="pv-gd">${g.desc?`<p>${esc(g.desc)}</p>`:''}${ks.map(k=>{const c=kpiCalc(k);return `<div class="pv-k"><span>${esc(k.id)} · ${esc(k.t)}</span>${achBar(c.ach==null?null:Math.min(1.5,c.ach))}</div>`}).join('')}<div class="pv-inits sm">${is.map(pvInitCard).join('')}</div></div>`:''}</div>`}).join('')}</div>`}).join('')}</div>`;
+  else if(pvSel.tab==='inits'){const q=normAr(pvSel.q||''),list=INITS.filter(i=>!q||normAr(i.t+' '+(i.desc||'')+' '+deptName(i.d)).includes(q));
+    body=`<div class="card no-print"><div class="field" style="margin:0"><label for="pvQ">بحث في المبادرات</label><input id="pvQ" value="${esc(pvSel.q||'')}" placeholder="اسم المبادرة أو الإدارة"></div></div><div class="pv-inits">${list.map(pvInitCard).join('')||'<p class="muted">لا نتائج.</p>'}</div>`}
+  else if(pvSel.tab==='kpis') body=`<div class="qr-acts no-print"><button class="btn" data-act="pv-print">طباعة دليل المؤشرات</button></div><article class="report pv-guide" id="pvGuide"><h2>دليل المؤشرات</h2>${GOALS.map(g=>{const ks=pvKpis(g.id);if(!ks.length)return '';return `<section class="qr-sec"><h3>${esc(g.id)} · ${esc(g.t)}</h3>${ks.map(k=>{const c=kpiCalc(k);
+     return `<div class="pv-kcard"><div class="pv-kh"><b>${esc(k.id)} · ${esc(k.t)}</b>${kpill(c.st)}</div><dl>
+      ${[['التعريف',k.def],['معادلة الاحتساب',k.f],['وحدة القياس',k.unit],['الاتجاه',{up:'الأعلى أفضل',down:'الأقل أفضل'}[k.dir]],['التجميع',{sum:'تراكمي',last:'آخر قيمة',avg:'متوسط'}[k.agg]],['الدورية',(typeof KFREQ==='object'&&KFREQ[k.freq])||k.freq],['خط الأساس',k.base!=null?k.base+(k.baseYear?' ('+k.baseYear+')':''):''],['المستهدف السنوي',k.target],['مستهدفات الأرباع',(k.tq||[]).some(x=>x!=null)?(k.tq||[]).map(x=>x??'—').join(' · '):''],['مصدر البيانات',k.src],['الشاهد المطلوب',k.ev],['المسؤول',(k.dept?deptName(k.dept):'')+(k.owner?' · '+uName(k.owner):'')],['الإنجاز الحالي',c.ach!=null?pct(Math.min(1.5,c.ach),0):'']].filter(x=>x[1]!=null&&x[1]!=='').map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(String(b))}</dd></div>`).join('')}</dl></div>`}).join('')}</section>`}).join('')}</article>`;
+  else {const docs=(st.docs||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0));
+    body=`${pvCanDocs()?`<div class="qr-acts"><button class="btn pri" data-act="pv-doc-add">＋ إضافة ملف أو رابط</button></div>`:''}<div class="pv-docs">${docs.map(d=>`<div class="pv-doc"><span class="pv-dico">${{plan:'📘',kpi:'📊',ops:'🗂️',gov:'🏛️',other:'📄'}[d.kind]||'📄'}</span><div><b>${esc(d.title)}</b><span class="muted">${esc(PV_DK[d.kind]||'ملف')}${d.size?' · '+Math.max(1,Math.round(d.size/1024)).toLocaleString('en-US')+' ك.ب':''}${d.at?' · '+fmtD(d.at):''}</span>${d.note?`<p>${esc(d.note)}</p>`:''}</div>
+      <span class="pv-dact">${d.url?`<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">فتح</a>`:d.sp?`<button class="btn" data-act="pv-doc-open" data-path="${esc(d.sp)}">فتح</button>`:'<span class="tag">محفوظ محليًا</span>'}${pvCanDocs()?`<button class="btn" data-act="pv-doc-del" data-id="${d.id}" aria-label="حذف">×</button>`:''}</span></div>`).join('')||'<div class="card empty">لا ملفات بعد. يضيف المشرف وثيقة الخطة الاستراتيجية ودليل المؤشرات والخطة التشغيلية هنا ليطّلع عليها الجميع.</div>'}</div>`}
+  return `<div class="ph"><div><h1>استعراض الخطة<span class="scr">PV-01</span></h1><p>الخطة الاستراتيجية بمحتوى منظم: المنظورات والأهداف ومؤشراتها، والمبادرات بشرح متكامل، ودليل المؤشرات، وملفات الخطة</p></div></div>
+   ${hero}<div class="qr-tabs no-print" role="tablist">${tabs.map(([k,l])=>`<button class="btn ${pvSel.tab===k?'pri':''}" role="tab" aria-selected="${pvSel.tab===k}" data-act="pv-tab" data-t="${k}">${l}</button>`).join('')}</div>${body}`};
+const PV_DK={plan:'وثيقة الخطة الاستراتيجية',kpi:'دليل المؤشرات',ops:'الخطة التشغيلية',gov:'الحوكمة واللوائح',other:'ملف آخر'};
+function pvDocModal(){modal(`<header><h3>إضافة ملف للخطة</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+  <div class="grid g2"><div class="field"><label for="pvDT">العنوان</label><input id="pvDT" placeholder="وثيقة الخطة الاستراتيجية 2026–2028"></div><div class="field"><label for="pvDK">النوع</label><select id="pvDK">${Object.entries(PV_DK).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div></div>
+  <div class="field"><label for="pvDF">الملف</label><input id="pvDF" type="file"></div><div class="field"><label for="pvDU">أو رابط</label><input id="pvDU" type="url" placeholder="https://"></div>
+  <div class="field"><label for="pvDN">نبذة (اختياري)</label><input id="pvDN"></div></div>
+  <footer><button class="btn pri" data-act="pv-doc-save">إضافة</button><button class="btn" data-act="close">إلغاء</button></footer>`)}
+document.addEventListener('input',ev=>{if(ev.target.id==='pvQ'){pvSel.q=ev.target.value;clearTimeout(window._pvq);window._pvq=setTimeout(()=>{render(true);const i=document.getElementById('pvQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}});
+document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;if(!/^pv-/.test(a))return;ev.preventDefault();
+  switch(a){
+   case 'pv-tab': pvSel.tab=t.dataset.t;render(true);break;
+   case 'pv-goal': pvSel.goal=pvSel.goal===t.dataset.id?null:t.dataset.id;render(true);break;
+   case 'pv-init': pvInitModal(t.dataset.id);break;
+   case 'pv-print': window.print();break;
+   case 'pv-doc-add': if(pvCanDocs())pvDocModal();break;
+   case 'pv-doc-open': openEvidence(t.dataset.path);break;
+   case 'pv-doc-save': {if(!pvCanDocs())return;const title=document.getElementById('pvDT').value.trim(),f=document.getElementById('pvDF').files[0],url=document.getElementById('pvDU').value.trim();
+     if(!title||(!f&&!url)){toast('اكتب العنوان واختر ملفًا أو رابطًا.');return}if(url&&!/^https:\/\//.test(url)){toast('الرابط يجب أن يبدأ بـ https://');return}
+     const st=Object.assign({},S.strategy||{}),docs=(st.docs||[]).slice(),d={id:'PD'+Date.now().toString(36),title,kind:document.getElementById('pvDK').value,note:document.getElementById('pvDN').value.trim(),by:S.uid,at:new Date().toISOString(),order:docs.length};
+     if(f){const name=Date.now().toString(36)+'_'+f.name.replace(/[\\/:*?"<>|#%]+/g,'_'),r=await storeFile(f,[(S.settings.storage||{}).root||'شواهد مَسار','ملفات الخطة'],name);d.name=f.name;d.size=f.size;d.sp=r.real?r.path:''}else d.url=url;
+     docs.push(d);st.docs=docs;S.strategy=st;log('إضافة ملف للخطة',title,PV_DK[d.kind]);save();closeModal();render(true);toast('أُضيف الملف إلى مكتبة الخطة.');break}
+   case 'pv-doc-del': {if(!pvCanDocs())return;const st=Object.assign({},S.strategy||{});st.docs=(st.docs||[]).filter(x=>x.id!==t.dataset.id);S.strategy=st;save();render(true);break}
+  }});
+// القوائم: لكل الأدوار عدا المانحين
+{const it=['planview','استعراض الخطة','PV-01'],put=(arr,after)=>{if(!arr||arr.some(x=>x[0]==='planview'))return;const i=arr.findIndex(x=>x[0]===after);arr.splice(i>=0?i+1:Math.min(2,arr.length),0,it)};
+ put(NAV.exec,'strategy');put(NAV.admin,'exec');put(NAV.sup,'depts');put(NAV.aud,'');put(NAV.dept,'planner');put(NAV.member,'planner');
+ const _ni=navItems; navItems=function(){const l=_ni(); if(S.role==='stk'&&(curU()||{}).role==='board'&&!l.some(x=>x[0]==='planview'))l.push(it); return l}}
+{const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};add('plan.view','استعراض الخطة ودليل المؤشرات وملفاتها','YYYYYY-Y','المجلس: اطلاع');add('plan.docs','إدارة مكتبة ملفات الخطة','YYY-----');add('task.share','إشراك إدارات أخرى في مهمة (مهمة مشتركة)','YYYP----','مسؤول الإدارة: لمهام إداراته');}
+if(typeof GUIDE==='object') GUIDE.planview={p:'استعراض الخطة: كل ما في الخطة بمحتوى منظم وسهل التصفح.',s:['«خريطة الخطة»: المنظورات وأهدافها، وانقر الهدف لترى مؤشراته ومبادراته.','«المبادرات»: بطاقة لكل مبادرة، وانقرها لتقرأ شرحها المتكامل وأنشطتها وجدولها الزمني.','«دليل المؤشرات»: بطاقة تعريف كاملة لكل مؤشر، قابلة للطباعة.','«ملفات الخطة»: وثائق الخطة يضيفها المشرف.'],tip:'تُستكمل شروح المبادرات من أعمدة قالب الخطة الجديدة، ويُكتب فيها الشركاء وأدوارهم.'};
+{const _su=setUser; setUser=function(){pvSel={tab:'map',goal:null,q:''}; return _su.apply(this,arguments)}}
+// بيانات توضيحية: شرح متكامل للمبادرات ومهمة مشتركة
+const PV_DEMO={
+ I1:['بناء منظومة تطوع مستدامة تسد احتياج البرامج من الكفاءات بتكلفة منخفضة','الشباب والطلاب والمتقاعدون من ذوي المهارات','استقطاب المتطوعين وتدريبهم وتشغيلهم في برامج الجمعية خلال العام','1) إعداد دليل التطوع واعتماده 2) حملات الاستقطاب 3) التدريب والتهيئة 4) التشغيل وتتبع الساعات 5) التكريم','10,000 ساعة تطوع، ورضا المتطوعين 85% فأعلى','ضعف الاستمرارية: برنامج تحفيز وتكريم ربعي','منسق تطوع، منصة تسجيل، ميزانية تكريم',['prj','com'],'إدارة المشاريع: تحديد الاحتياج وتشغيل المتطوعين · الاتصال: حملات الاستقطاب'],
+ I2:['تنمية الإيرادات عبر شراكات طويلة الأمد مع المانحين','المؤسسات المانحة والشركات (المسؤولية الاجتماعية)','بناء قاعدة مانحين وإعداد مقترحات المنح وإدارة العلاقة','1) تحليل المانحين المحتملين 2) إعداد ملف التعريف 3) تقديم المقترحات 4) التقارير الدورية للمانحين','توقيع 4 منح جديدة، ونسبة تجديد 70%','تأخر قرارات المنح: تنويع المانحين والمواعيد','أخصائي منح، نماذج مقترحات، نظام متابعة',['prj','fin'],'المشاريع: الجانب الفني للمقترح · المالية: الموازنات والتقارير المالية'],
+ I3:['تقليل الاعتماد على مصدر دخل واحد بفتح قنوات تبرع رقمية','الأفراد والمتبرعون الدوريون','المتجر الإلكتروني والاستقطاع الشهري وحملات المواسم','1) تفعيل بوابات الدفع 2) برنامج الاستقطاع 3) حملات رمضان والأعياد 4) التحليل الشهري','نمو المتبرعين الدوريين 20%','ضعف الثقة الرقمية: نشر الأثر والشفافية','مصمم، بوابة دفع، ميزانية تسويق',['com'],'الاتصال: المحتوى والحملات'],
+ I10:['تمكين النشء من الممارسات الإيجابية عبر برنامج تدريبي متكامل','الطلاب من 12 إلى 18 سنة','خمس محافظات، بالشراكة مع المدارس','1) تحديث الحقيبة 2) تأهيل المدربين 3) التنفيذ في المدارس 4) القياس القبلي والبعدي','تخريج 300 مستفيد، وتحسن الأثر 15%','تأخر موافقات المدارس: جدولة مبكرة وخطة بديلة','مدربون معتمدون، حقائب، نقل وضيافة',['vol','com','exc'],'التطوع: دعم التنفيذ · الاتصال: التغطية · التميز: قياس الأثر'],
+ I12:['ترسيخ صورة الجمعية وزيادة الوعي بأثرها','المجتمع والمانحون والشركاء','الهوية البصرية والمنصات الرقمية والتغطيات','1) تحديث الهوية 2) خطة المحتوى 3) التغطيات 4) تقرير الأثر الإعلامي','نمو المتابعين 25%، و40 تغطية','تذبذب المحتوى: تقويم تحريري معتمد','مصمم، مصور، أدوات نشر',['prj'],'المشاريع: تزويد المحتوى من الميدان']};
+function pvSeedDemo(){if(!DEMO_MODE)return;INITS.forEach(i=>{const d=PV_DEMO[i.id];if(!d||i.why)return;[i.why,i.ben,i.scope,i.steps,i.succ,i.risks,i.res]=d.slice(0,7);i.partners=d[7];i.roles=d[8];i.lead=i.lead||(govHead(i.d)||{}).name||''});
+  (S.acts||[]).filter(a=>a.init==='I10'&&!a.partners).slice(0,2).forEach(a=>{a.partners=['vol'];a.proles='تشغيل المتطوعين في الجلسات'});
+  const st=S.strategy=Object.assign({},S.strategy||{});if(!st.vision){st.vision='مجتمع إيجابي ممكَّن';st.mission='نمكّن الأفراد والأسر من الممارسات الإيجابية عبر برامج نوعية وشراكات فاعلة';st.values=['الإيجابية','الإتقان','الشفافية','الشراكة']}
+  if(!st.docs)st.docs=[{id:'PD1',title:'وثيقة الخطة الاستراتيجية 2026–2028',kind:'plan',name:'الخطة-الاستراتيجية.pdf',size:2400000,at:'2026-01-10T08:00:00Z',order:0,note:'الوثيقة المعتمدة من مجلس الإدارة'},{id:'PD2',title:'دليل المؤشرات',kind:'kpi',name:'دليل-المؤشرات.pdf',size:880000,at:'2026-01-12T08:00:00Z',order:1},{id:'PD3',title:'الخطة التشغيلية 2026',kind:'ops',name:'الخطة-التشغيلية.xlsx',size:310000,at:'2026-01-15T08:00:00Z',order:2}];
+  if(!S.tasks.some(t=>t.src==='shared')){const t=S.tasks.find(x=>x.dept==='prj'&&x.status==='open'&&x.due>=TODAY_S&&x.src!=='gov');if(t)shareTask(t,['com','vol'],'التغطية الإعلامية وتشغيل المتطوعين',true)}}
+{const _sd=seedDemoKpis; seedDemoKpis=function(){const r=_sd(); try{pvSeedDemo()}catch(e){} return r}}
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
