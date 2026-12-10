@@ -596,6 +596,28 @@ td select[data-gov-dept]{max-width:190px;font-size:12.5px}
 .ml-sugs{display:flex;gap:6px;flex-wrap:wrap}.ml-reply textarea{width:100%;line-height:1.8}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:860px){.ml-wrap{grid-template-columns:1fr}.ml-wrap.has-sel .ml-list{display:none}.ml-wrap:not(.has-sel) .ml-read{display:none}.ml-back{display:inline-flex}}
+/* المرحلة 14: التنقل المجمّع والبحث الشامل والبدء السريع */
+.nav-g[data-g]{padding:8px 6px 2px}
+.nav-gb{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;font-weight:700;opacity:.72;padding:4px 6px;border-radius:6px}
+.nav-gb:hover,.nav-gb:focus-visible{opacity:1;background:rgba(255,255,255,.08)}.nav-gb:focus-visible{outline:2px solid rgba(255,255,255,.6)}
+.nav-chev{font-size:12px;transition:transform .15s}.nav-g.closed .nav-chev{font-size:11px}
+.cmdk-btn{display:inline-flex;align-items:center;gap:6px;width:auto!important;padding:0 10px}.cmdk-k{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px;direction:ltr}
+.cmdk-dlg{max-width:640px!important;width:calc(100% - 24px)!important;padding:0!important;overflow:hidden;align-self:flex-start;margin-top:10vh}
+.cmdk-in{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.cmdk-in input{flex:1;border:0!important;outline:none;font-size:16px;background:transparent;box-shadow:none!important;padding:6px 0}
+kbd{font-family:inherit;font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--surface-2);direction:ltr;display:inline-block}
+.cmdk-res{max-height:55vh;overflow:auto;padding:6px}
+.cmdk-it{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:28px 1fr;gap:0 8px;padding:8px 10px;border-radius:8px}
+.cmdk-it.on,.cmdk-it:hover{background:color-mix(in srgb,var(--brand) 10%,transparent)}
+.cmdk-ic{grid-row:span 2;align-self:center;text-align:center;color:var(--brand);font-size:15px}.cmdk-t{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmdk-s{font-size:12px;color:var(--muted)}
+.cmdk-ft{font-size:11.5px;padding:8px 16px;border-top:1px solid var(--line)}
+.start-card{border:1px solid color-mix(in srgb,var(--brand) 35%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 7%,var(--surface)),var(--surface))}
+.start-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.start-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.start-step{display:grid;gap:4px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.start-step:hover,.start-step:focus-visible{border-color:var(--brand);box-shadow:var(--shadow)}.start-step .muted{font-size:12.5px;line-height:1.7}
+.start-n{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+@media (max-width:640px){.cmdk-k{display:none}.cmdk-dlg{margin-top:4vh}}
 /* شريط النسخة التجريبية */
 .demo-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);color:var(--fg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px}
 .demo-bar b{background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
@@ -5866,7 +5888,7 @@ const GOV_STD={"comp":[[1,"هل توجد لدى الجمعية لائحة أسا
 const GOV_PER={pre:'قبل بداية السنة',Q1:'الربع الأول',Q2:'الربع الثاني',Q3:'الربع الثالث',Q4:'الربع الرابع'};
 const GOV_STDS=[['comp','الامتثال والالتزام'],['trans','الشفافية والإفصاح'],['forg','التنظيم المالي'],['fperf','الأداء المالي']];
 const GOV_RULES=[[/أعضاء الجمعية العمومية/,'frd'],[/الميثاق الأخلاقي/,'hr'],[/الرضا|الرفع للمركز|جمعية عمومية|الجمعية العمومية|مجلس الإدارة/,'exc'],[/الموقع الال?كتروني|على موقع الجمعية/,'com'],[/الموارد البشرية|الوصف الوظيفي|سلم الرواتب|ملف المدير التنفيذي/,'hr'],[/التطوع/,'vol'],
-  [/الصرف|مال|موازنة|محاسب|مراجع حسابات|غسل|غسيل|الاستثمار|المقبوضات|المشتريات/,'fin'],[/المستفيدين|البرامج والأنشطة|المنح وتقديم الخدمات|الجهة المشرفة فنياً/,'prj'],[/الخطة التشغيلية|التقرير الربعي|تقرير الربع/,'pmo']];
+  [/الصرف|المالي|المالية|الأموال|موازنة|محاسب|مراجع حسابات|غسل|غسيل|الاستثمار|المقبوضات|المشتريات/,'fin'],[/المستفيدين|البرامج والأنشطة|المنح وتقديم الخدمات|الجهة المشرفة فنياً/,'prj'],[/الخطة التشغيلية|التقرير الربعي|تقرير الربع/,'pmo']];
 const govDept=t=>{const r=GOV_RULES.find(x=>x[0].test(t));const d=r?r[1]:'exc';return DEPTS.some(x=>x.id===d)?d:DEPTS[0].id};
 const govPin=t=>/اجتماع مجلس الإدارة لمناقشة/.test(t)?'meet':/التقرير الربعي|تقرير الربع|تقرير المراجع الداخلي/.test(t)?'rep':/^تحديث سجل|مراجعة وتحديث الموقع|^متابعة زيادة/.test(t)?'reg':'';
 const govWd=d=>{const w=dOf(d).getUTCDay();return w===5?addD(d,-1):w===6?addD(d,-2):d};   // الجمعة والسبت إلى الخميس
@@ -6306,6 +6328,86 @@ function mlDemo(){const h=k=>new Date(new Date(TODAY_S+'T12:00:00+03:00').getTim
    ['m6','Ahmed Ali','ahmed@consult.com','Question about the volunteer policy','Could you confirm whether the volunteer policy covers remote volunteering hours?',20,false],
    ['m7','عبدالله الشهري','exec@org.sa','متابعة مؤشرات الشهر','شكرًا، اطلعت على المؤشرات وسأعود إليكم بالملاحظات.',70,false,false,true]];
   return L.map(([id,fromName,from,subject,body,hrs,unread,imp,replied])=>({id,fromName,from,subject,preview:body.slice(0,110),body,at:h(hrs),unread:!!unread,imp:!!imp,toMe:true,cc:false,replied:!!replied,web:''}))}
+
+/* ============ المرحلة 14: تحسينات المراجعة المهنية (التنقل، البحث الشامل، البدء السريع) ============ */
+// 1) قائمة جانبية مجمّعة في أقسام قابلة للطي، بدل قائمة مسطحة تصل إلى 33 عنصرًا
+const NAV_GROUPS=[['day','عملي اليوم'],['boards','اللوحات والمتابعة'],['strat','الاستراتيجية والأداء'],['ops','التشغيل'],['gov','الحوكمة والتقارير'],['admin','الإعداد والإدارة'],['help','التحفيز والمساعدة']];
+const NAV_OF={myday:'day',planner:'day',mail:'day',mywork:'day',inbox:'day',myev:'day',
+ dash:'boards',exec:'boards',dept:'boards',depts:'boards',pers:'boards',critical:'boards',board:'boards',boardarch:'boards',
+ planview:'strat',strategy:'strat',kpis:'strat',inits:'strat',gantt:'strat',plan:'strat',import:'strat',changes:'strat',surveys:'strat',survey:'strat',
+ tasks:'ops',mytasks:'ops',review:'ops',archive:'ops',expenses:'ops',team:'ops',attendance:'ops',snaps:'ops',
+ decisions:'gov',gov:'gov',qrep:'gov',reports:'gov',revnotes:'gov',audit:'gov',
+ org:'admin',users:'admin',accounts:'admin',recurring:'admin',storage:'admin',config:'admin',
+ awards:'help',training:'help',support:'help'};
+let NAV_GROUPING=false;
+{const _ni=navItems; navItems=function(){if(!NAV_GROUPING)return _ni();const l=_ni().filter(x=>x[0]);if(l.length<=14)return _ni();const by={};l.forEach(x=>{const g=NAV_OF[x[0]]||'ops';(by[g]=by[g]||[]).push(x)});
+  const out=[];NAV_GROUPS.forEach(([g,t])=>{if(by[g]&&by[g].length){out.push(['','§'+g+'|'+t,'']);out.push(...by[g])}});return out}}
+const navFold=()=>{try{return JSON.parse(localStorage.getItem('masar-navfold-'+(curU()||{}).role)||'{}')}catch(e){return {}}};
+function navApplyFold(){const nav=document.getElementById('nav');if(!nav)return;const f=navFold();let cur=null;
+  [...nav.children].forEach(el=>{if(el.classList.contains('nav-g')){const m=/^§([a-z]+)\|(.*)$/.exec(el.textContent);if(!m)return;cur=m[1];el.dataset.g=cur;
+      el.innerHTML=`<button type="button" class="nav-gb" data-act="nav-fold" data-g="${cur}" aria-expanded="true"><span>${m[2]}</span><span class="nav-chev" aria-hidden="true">⌄</span></button>`;}
+    else if(cur&&el.tagName==='A')el.dataset.g=cur});
+  nav.querySelectorAll('.nav-g[data-g]').forEach(h=>{const g=h.dataset.g,items=[...nav.querySelectorAll(`a[data-g="${g}"]`)],act=items.some(a=>a.classList.contains('on')),closed=!!f[g]&&!act;
+    items.forEach(a=>a.hidden=closed);const b=h.querySelector('button');b.setAttribute('aria-expanded',String(!closed));h.classList.toggle('closed',closed);
+    if(closed){const n=items.length;b.querySelector('.nav-chev').textContent='‹ '+n}})}
+{const _rc=renderChrome; renderChrome=function(){NAV_GROUPING=true;let r;try{r=_rc.apply(this,arguments)}finally{NAV_GROUPING=false}try{navApplyFold();cmdkBtn()}catch(e){}return r}}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="nav-fold"]');if(!t)return;ev.preventDefault();const f=navFold(),g=t.dataset.g;f[g]=!(t.getAttribute('aria-expanded')==='false');
+  try{localStorage.setItem('masar-navfold-'+curU().role,JSON.stringify(f))}catch(e){}navApplyFold()});
+
+// 2) البحث الشامل (Ctrl+K): الصفحات والمهام والمؤشرات والمبادرات والأنشطة، كل مستخدم في حدود صلاحياته
+function cmdkBtn(){const help=document.getElementById('helpBtn');if(!help||document.getElementById('cmdkBtn'))return;const b=document.createElement('button');b.className='iconbtn cmdk-btn';b.id='cmdkBtn';b.dataset.act='cmdk';
+  b.setAttribute('aria-label','البحث الشامل (Ctrl+K)');b.title='البحث الشامل (Ctrl+K)';b.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="cmdk-k">Ctrl K</span>';
+  help.parentNode.insertBefore(b,help)}
+function cmdkScopeTasks(){const u=curU();if(!u||['board','donor'].includes(u.role))return [];
+  if(u.role==='member')return S.tasks.filter(t=>t.asg===u.id||(t.collab||[]).includes(u.id)||(t.sup||[]).includes(u.id));
+  if(u.role==='head'){const ds=uDepts(u);return S.tasks.filter(t=>ds.includes(t.dept)||t.asg===u.id)}return S.tasks}
+function cmdkIndex(){const u=curU(),ext=['board','donor'].includes(u.role),I=[];
+  navItems().filter(x=>x[0]).forEach(([k,t,c])=>I.push({k:'page',t,s:'صفحة · '+c,go:()=>{location.hash=k}}));
+  cmdkScopeTasks().filter(t=>t.status!=='rejected').forEach(t=>I.push({k:'task',t:t.title,s:'مهمة · '+deptName(t.dept)+' · '+fmtD(t.due)+(t.status==='done'?' · منجزة':''),go:()=>openTask(t.id)}));
+  if(u.role!=='donor'){(S.kpis||[]).filter(k=>!k.archived&&(u.role!=='head'||uDepts(u).includes(k.dept))).forEach(k=>I.push({k:'kpi',t:k.t,s:'مؤشر · '+k.id+(k.dept?' · '+deptName(k.dept):''),go:()=>{if(ext){location.hash='dash'}else openKpi(k.id)}}));
+   INITS.forEach(i=>I.push({k:'init',t:i.t,s:'مبادرة · '+i.id+' · '+deptName(i.d),go:()=>{location.hash='planview';setTimeout(()=>pvInitModal(i.id),120)}}));
+   if(!ext)(S.acts||[]).forEach(a=>I.push({k:'act',t:a.title,s:'نشاط · '+a.id+' · '+deptName(a.dept),go:()=>{location.hash='planview';setTimeout(()=>pvInitModal(a.init),120)}}))}
+  return I}
+const CMDK_IC={page:'↗',task:'☐',kpi:'◎',init:'◆',act:'•'};
+let CMDK={q:'',i:0,res:[]};
+function cmdkSearch(q){const n=normAr(q.trim());const I=cmdkIndex();if(!n)return I.filter(x=>x.k==='page').slice(0,8);
+  const words=n.split(/\s+/);return I.map(x=>{const h=normAr(x.t+' '+x.s);if(!words.every(w=>h.includes(w)))return null;const st=normAr(x.t).startsWith(words[0])?0:1;return {x,sc:st*10+(x.k==='page'?0:x.k==='task'?1:2)}}).filter(Boolean).sort((a,b)=>a.sc-b.sc).slice(0,30).map(r=>r.x)}
+function cmdkDraw(){const box=document.getElementById('cmdkRes');if(!box)return;CMDK.res=cmdkSearch(CMDK.q);if(CMDK.i>=CMDK.res.length)CMDK.i=0;
+  box.innerHTML=CMDK.res.map((r,i)=>`<button type="button" role="option" id="cmdk-${i}" aria-selected="${i===CMDK.i}" class="cmdk-it ${i===CMDK.i?'on':''}" data-act="cmdk-go" data-i="${i}"><span class="cmdk-ic" aria-hidden="true">${CMDK_IC[r.k]}</span><span class="cmdk-t">${esc(r.t)}</span><span class="cmdk-s">${esc(r.s)}</span></button>`).join('')||'<p class="muted" style="padding:14px;margin:0">لا نتائج. جرّب كلمة أخرى.</p>';
+  const inp=document.getElementById('cmdkQ');if(inp)inp.setAttribute('aria-activedescendant',CMDK.res.length?'cmdk-'+CMDK.i:'');const on=box.querySelector('.on');on&&on.scrollIntoView({block:'nearest'})}
+function cmdkOpen(){if(!curU())return;CMDK={q:'',i:0,res:[]};modal(`<div class="cmdk"><div class="cmdk-in"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  <input id="cmdkQ" placeholder="ابحث عن صفحة أو مهمة أو مؤشر أو مبادرة…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="cmdkRes" aria-label="البحث الشامل"><kbd>Esc</kbd></div>
+  <div id="cmdkRes" class="cmdk-res" role="listbox" aria-label="النتائج"></div><div class="cmdk-ft muted">↑ ↓ للتنقل · Enter للفتح · تبحث في حدود صلاحياتك</div></div>`);
+  const d=document.querySelector('#layer .dlg');d&&d.classList.add('cmdk-dlg');cmdkDraw();setTimeout(()=>{const i=document.getElementById('cmdkQ');i&&i.focus()},20)}
+function cmdkGo(i){const r=CMDK.res[i];if(!r)return;closeModal();setTimeout(()=>r.go(),30)}
+document.addEventListener('keydown',ev=>{const k=ev.key;
+  if((ev.ctrlKey||ev.metaKey)&&(k==='k'||k==='K'||k==='ك')){ev.preventDefault();cmdkOpen();return}
+  if(k==='/'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')&&!document.querySelector('#layer .dlg')){ev.preventDefault();cmdkOpen();return}
+  if(ev.target&&ev.target.id==='cmdkQ'){if(k==='ArrowDown'){ev.preventDefault();CMDK.i=Math.min(CMDK.res.length-1,CMDK.i+1);cmdkDraw()}else if(k==='ArrowUp'){ev.preventDefault();CMDK.i=Math.max(0,CMDK.i-1);cmdkDraw()}else if(k==='Enter'){ev.preventDefault();cmdkGo(CMDK.i)}}});
+document.addEventListener('input',ev=>{if(ev.target.id==='cmdkQ'){CMDK.q=ev.target.value;CMDK.i=0;cmdkDraw()}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t)return;if(t.dataset.act==='cmdk'){ev.preventDefault();cmdkOpen()}else if(t.dataset.act==='cmdk-go'){ev.preventDefault();cmdkGo(+t.dataset.i)}});
+
+// 3) «ابدأ من هنا»: ثلاث خطوات لكل دور في أول زيارة، تُخفى بنقرة
+const START={admin:[['اربط حسابات الدخول','accounts','اربط بريد كل مستخدم في Microsoft 365 ليصل إلى دوره وإشعاراته.'],['راجع الهيكل والأدوار','org','تأكد من الإدارات ومسؤوليها قبل استيراد الخطة.'],['استورد الخطة والمهام','import','نزّل القالب، املأه، ثم استورده لتبدأ المتابعة.']],
+ exec:[['اطّلع على اللوحة التنفيذية','exec','مؤشر الأداء والالتزام والمخاطر في شاشة واحدة.'],['اعتمد ما ينتظر قرارك','inbox','الطلبات والاعتمادات وقرارات المجلس الموجهة إليك.'],['أنشئ خطة الحوكمة','gov','تتحول أنشطة الحوكمة إلى مهام أسبوعية موزعة.']],
+ sup:[['راجع الشواهد','review','اقبل الشاهد أو أعده بملاحظة، فتتحدث المؤشرات.'],['تابع الإدارات','depts','من تأخر ومن تقدم هذا الأسبوع.'],['جهّز التقرير الربعي','qrep','حدد متطلبات كل إدارة، وتابع المتبقي.']],
+ head:[['خطط أسبوعك','planner','اسحب المهام إلى أيام الأسبوع وحدد أوقاتها.'],['وزّع مهام الإدارة','mytasks','أسند المهام لفريقك وتابع تقدمها.'],['ارفع الشواهد','myev','الشاهد المقبول يحرّك مؤشرات إدارتك.']],
+ member:[['ابدأ يومك من «يومي»','myday','مهام اليوم والاجتماعات والتذكيرات.'],['أنجز مهامك','mywork','حدّث الحالة وأرفق الشاهد عند الإنجاز.'],['تعلّم المنصة','training','دليل مختصر بحسب دورك.']],
+ board:[['اقرأ التقرير الشهري','board','أداء الجمعية وأبرز المخاطر.'],['تابع قراراتك','decisions','حالة تنفيذ كل قرار وموعده.'],['اطّلع على الحوكمة','gov','جاهزية الجمعية للمعايير.']],
+ donor:[['اقرأ التقرير الشهري','board','أداء البرامج التي تدعمها.'],['قيّم التنفيذ','survey','رأيك يصل للإدارة التنفيذية.'],['التقارير الربعية','qrep','ما يُنشر لكم من تقارير معتمدة.']],
+ auditor:[['ملاحظات المراجعة','revnotes','سجّل ملاحظاتك وتابع معالجتها.'],['سجل التدقيق','audit','كل تعديل مسجل باسم صاحبه ووقته.'],['جاهزية الحوكمة','gov','التقييم الذاتي وأولويات التحسين.']]};
+const startKey=()=>'masar-start-'+(S.uid||'');
+function startCard(){const u=curU();if(!u)return '';try{if(localStorage.getItem(startKey()))return ''}catch(e){return ''}const st=START[u.role];if(!st)return '';const navK=new Set(navItems().map(x=>x[0]));
+  const steps=st.filter(s=>navK.has(s[1]));if(!steps.length)return '';
+  return `<div class="card start-card" role="region" aria-label="ابدأ من هنا"><div class="start-h"><h2 style="margin:0">ابدأ من هنا، ${esc(String(u.name||'').split(' ')[0])} <small>ثلاث خطوات لتستفيد من المنصة بحسب دورك: ${ROLE7_NAME[u.role]}</small></h2><button class="btn" data-act="start-hide">إخفاء</button></div>
+   <div class="start-steps">${steps.map((s,i)=>`<a class="start-step" href="#${s[1]}"><span class="start-n">${N(i+1)}</span><b>${s[0]}</b><span class="muted">${s[2]}</span></a>`).join('')}</div>
+   <p class="muted" style="margin:8px 0 0;font-size:12.5px">للبحث السريع عن أي صفحة أو مهمة اضغط <kbd>Ctrl</kbd> + <kbd>K</kbd>، وللدليل الكامل افتح <a href="#training">مركز التدريب</a>.</p></div>`}
+// يُدرج بعد ترويسة الصفحة: نهاية العنصر .ph بعدّ الوسوم المتداخلة
+function afterPh(h,c){const i=h.indexOf('<div class="ph"');if(i<0)return c+h;let d=0,re=/<\/?div\b/g;re.lastIndex=i;let m;while((m=re.exec(h))){d+=m[0]==='<div'?1:-1;if(d===0){const e=h.indexOf('>',m.index)+1;return h.slice(0,e)+c+h.slice(e)}}return c+h}
+{const wrap=k=>{if(!VIEWS[k])return;const _v=VIEWS[k];VIEWS[k]=function(){const h=_v.apply(this,arguments),c=startCard();return c?afterPh(h,c):h}};['myday','dash'].forEach(wrap)}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="start-hide"]');if(!t)return;ev.preventDefault();try{localStorage.setItem(startKey(),'1')}catch(e){}render(true)});
+
+if(typeof GUIDE==='object'&&GUIDE.myday){GUIDE.myday.tip=(GUIDE.myday.tip?GUIDE.myday.tip+' ':'')+'اضغط Ctrl + K للبحث السريع عن أي صفحة أو مهمة.'}
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
