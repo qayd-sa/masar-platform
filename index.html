@@ -753,6 +753,46 @@ body{margin:0;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibili
 }
 @media (max-width:560px){.demo-bar span{display:none}}
 @media print{.scr,.nav .code{display:none!important}}
+/* المرحلة 15: سجل المخاطر واجتماعات المجلس وتعارض المصالح */
+.rk-heat{display:grid;grid-template-columns:auto repeat(5,minmax(34px,1fr));gap:4px;align-items:center;position:relative;padding-inline-start:18px}
+.rk-cell{aspect-ratio:1.6;border:0;border-radius:8px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;color:#fff;min-height:34px}
+.rk-cell.rk-low{background:color-mix(in srgb,var(--ok) 55%,var(--surface))}.rk-cell.rk-mid{background:color-mix(in srgb,var(--warn) 70%,var(--surface))}
+.rk-cell.rk-high{background:color-mix(in srgb,var(--bad) 80%,var(--surface))}.rk-cell.rk-crit{background:var(--over)}
+.rk-cell.on{outline:3px solid var(--fg);outline-offset:1px}.rk-cell:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.rk-lab{font-size:11px;color:var(--muted);text-align:end;white-space:nowrap}.rk-lx{text-align:center}
+.rk-ax{font-size:11px;font-weight:700;color:var(--muted)}.rk-ay{position:absolute;inset-inline-start:-6px;top:50%;transform:translateY(-50%) rotate(-90deg)}.rk-axx{grid-column:1/-1;text-align:center}
+.mt-list{display:flex;flex-direction:column;gap:8px}
+.mt-card{display:flex;gap:12px;align-items:center;text-align:start;width:100%;font:inherit;color:inherit;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.mt-card:hover{border-color:var(--brand)}.mt-card .pill{margin-inline-start:auto;white-space:nowrap}
+.mt-date{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;height:52px;border-radius:12px;background:var(--brand-deep);color:#fff;line-height:1.1}
+.mt-date b{font-size:20px}.mt-date small{font-size:11px;opacity:.85}.mt-b{display:flex;flex-direction:column;min-width:0}
+.mt-ag{margin:0 0 10px;padding-inline-start:22px}.mt-ag li{margin:6px 0}.mt-min h4{margin:12px 0 4px;font-size:14px}.mt-min textarea{width:100%}.mt-min p{margin:0;color:var(--muted)}
+.gv-auto{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0 0;padding:8px 12px;border-radius:8px;font-size:12.5px;background:var(--soft)}
+.gv-auto.ok{border-inline-start:3px solid var(--ok)}.gv-auto.no{border-inline-start:3px solid var(--warn)}.gv-auto a{font-weight:700;white-space:nowrap}
+@media (max-width:820px){.rk-heat{grid-template-columns:auto repeat(5,1fr)}.rk-lab{font-size:10px;white-space:normal}.mt-card{flex-wrap:wrap}.mt-card .pill{margin-inline-start:64px}}
+/* المرحلة 16: المنح والأثر والتقرير السنوي */
+.gr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.gr-card{display:flex;flex-direction:column;gap:6px;text-align:start;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;box-shadow:var(--shadow)}
+.gr-card:hover{border-color:var(--brand)}.gr-h{display:flex;justify-content:space-between;gap:8px;align-items:center}.gr-h b{font-size:15px}
+.gr-m{display:grid;gap:6px;margin-top:4px}.gr-m small{display:block;color:var(--muted);font-size:11.5px;margin-bottom:2px}
+.gr-al{font-size:12px;font-weight:700;color:var(--warn);background:color-mix(in srgb,var(--warn) 10%,transparent);border-radius:8px;padding:4px 8px}.gr-al.bad{color:var(--over);background:color-mix(in srgb,var(--over) 10%,transparent)}
+.gr-kchk{max-height:180px;overflow:auto}
+.im-stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.im-story{border-top:4px solid var(--pink)}.im-story h3{margin:6px 0}.im-story p{line-height:1.8;margin:0 0 10px}
+.im-story footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.im-story footer .muted{margin-inline-end:auto}.im-q{font-size:12px;color:var(--brand);font-weight:700}
+.qr-story{border-inline-start:3px solid var(--pink);padding:4px 12px;margin:10px 0}.qr-story h4{margin:0 0 4px}
+/* المرحلة 17: المهام الفرعية والترشيح ومراجعة الخطة */
+.ck-box{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface-2)}
+.ck-h{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.ck-it{display:flex;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px dashed var(--line);font-size:13.5px}
+.ck-it:last-of-type{border-bottom:0}.ck-it.done span{text-decoration:line-through;color:var(--muted)}.ck-it small{margin-inline-start:auto}
+.ck-rm{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0 6px;line-height:1}.ck-it small+.ck-rm{margin-inline-start:0}.ck-it>span+.ck-rm{margin-inline-start:auto}
+.ck-add{display:flex;gap:8px;margin-top:8px}.ck-add input{flex:1}
+.ck-tag{display:inline-block;font-size:11px;font-weight:700;color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);border-radius:999px;padding:1px 8px;vertical-align:middle}
+.nm-card{border-top:4px solid var(--orange)}
+.mr-row{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:13px}.mr-bars{display:grid;gap:3px}
+tr.mr-on td{background:var(--soft)}
+.ml-smart{border-color:var(--cyan)}
 </style>
 </head><body>
 <div class="app">
@@ -5241,7 +5281,7 @@ function attScope(){const u=curU();
   if(u.role==='head'){const team=new Set([u.id,...S.users.filter(x=>uDepts(u).includes(x.dept)||subTree(u.id).includes(x.id)).map(x=>x.id)]);return S.users.filter(x=>x.active!==false&&team.has(x.id)&&(attCfg().roles.includes(x.role)||x.id===u.id))}
   return [u]}
 function attToday(u,nowMs){const d=rDateC(nowMs),lv=onLeaveC(u.id,d),rec=attRecs(u.id).find(a=>a.d===d),c=attCfg();
-  if(rec) return {k:'in',t:'حاضر',sub:new Date(Date.parse(rec.first)+3*36e5).toISOString().slice(11,16),col:'var(--ok)'};
+  if(rec) return {k:'in',t:'دخل المنصة',sub:new Date(Date.parse(rec.first)+3*36e5).toISOString().slice(11,16),col:'var(--ok)'};
   if(lv) return {k:'leave',t:'إجازة',sub:lv.type||'',col:'var(--cyan)'};
   if(c.weekend.includes(dOf(d).getUTCDay())) return {k:'off',t:'عطلة أسبوعية',col:'var(--idle)'};
   if(c.holidays.includes(d)) return {k:'off',t:'عطلة رسمية',col:'var(--idle)'};
@@ -5280,14 +5320,14 @@ VIEWS.attendance=()=>{
   const cnt=k=>rows.filter(r=>r.td.k===k).length;
   const months=[...new Set((S.attendance||[]).map(a=>a.d&&a.d.slice(0,7)).filter(Boolean))].sort().reverse(); if(!months.includes(attMonth)) months.unshift(attMonth);
   const code=self?'M-07':u.role==='head'?'D-12':'E-13';
-  if(self){const r=rows[0]; return `<div class="ph"><div><h1>حضوري<span class="scr">${code}</span></h1><p>يُسجَّل حضورك تلقائيًا عند دخولك المنصة، وآخر ظهور لك أثناء العمل</p></div></div>
-    <div class="stats"><div class="stat"><span class="v" style="color:${r.td.col}">${r.td.t}</span><span class="l">اليوم ${r.td.sub?'· '+esc(r.td.sub):''}</span></div><div class="stat"><span class="v">${r.rt.r==null?'—':N(pct(r.rt.r,0))}</span><span class="l">نسبة الحضور هذا الشهر (${N(r.rt.p)} من ${N(r.rt.n)} يوم عمل)</span></div><div class="stat"><span class="v">${r.last?fmtD(rDateC(r.last))+' '+hhmm(new Date(r.last).toISOString()):'—'}</span><span class="l">آخر ظهور</span></div></div>
+  if(self){const r=rows[0]; return `<div class="ph"><div><h1>نشاطي على المنصة<span class="scr">${code}</span></h1><p>يُسجَّل نشاطك تلقائيًا عند دخولك المنصة، وآخر ظهور لك أثناء العمل (مؤشر على الاستخدام لا بديل عن نظام الحضور الرسمي)</p></div></div>
+    <div class="stats"><div class="stat"><span class="v" style="color:${r.td.col}">${r.td.t}</span><span class="l">اليوم ${r.td.sub?'· '+esc(r.td.sub):''}</span></div><div class="stat"><span class="v">${r.rt.r==null?'—':N(pct(r.rt.r,0))}</span><span class="l">نسبة أيام النشاط هذا الشهر (${N(r.rt.p)} من ${N(r.rt.n)} يوم عمل)</span></div><div class="stat"><span class="v">${r.last?fmtD(rDateC(r.last))+' '+hhmm(new Date(r.last).toISOString()):'—'}</span><span class="l">آخر ظهور</span></div></div>
     ${attUserDetail(u,nowMs)}`}
-  return `<div class="ph"><div><h1>${u.role==='head'?'حضور الفريق':'الحضور وسجل النشاط'}<span class="scr">${code}</span></h1><p>يُسجَّل الحضور تلقائيًا في الخادم عند الدخول، ويصل تنبيه إذا مضت ${N(c.hours)} ساعة عمل دون دخول (لا تُحتسب ${c.weekend.map(w=>ATT_DAYS[w]).join(' و')} والعطل والإجازات)</p></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">${mgr?'<button class="btn" data-act="att-leave">+ إجازة</button>':''}${u.role==='admin'?'<button class="btn" data-act="att-settings">إعدادات الحضور</button>':''}</div></div>
+  return `<div class="ph"><div><h1>${u.role==='head'?'نشاط الفريق على المنصة':'النشاط على المنصة'}<span class="scr">${code}</span></h1><p>يُسجَّل النشاط تلقائيًا في الخادم عند الدخول للمنصة (مؤشر على الاستخدام، لا بديل عن نظام الحضور الرسمي)، ويصل تنبيه إذا مضت ${N(c.hours)} ساعة عمل دون دخول (لا تُحتسب ${c.weekend.map(w=>ATT_DAYS[w]).join(' و')} والعطل والإجازات)</p></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${mgr?'<button class="btn" data-act="att-leave">+ إجازة</button>':''}${u.role==='admin'?'<button class="btn" data-act="att-settings">إعدادات النشاط</button>':''}</div></div>
   <div class="stats"><div class="stat"><span class="v">${N(rows.length)}</span><span class="l">مشمولون بالمتابعة</span></div><div class="stat"><span class="v" style="color:var(--ok)">${N(cnt('in'))}</span><span class="l">حاضرون اليوم</span></div><div class="stat"><span class="v" style="color:var(--orange)">${N(cnt('out'))}</span><span class="l">لم يدخلوا بعد</span></div><div class="stat"><span class="v" style="color:var(--cyan)">${N(cnt('leave'))}</span><span class="l">في إجازة</span></div><div class="stat"><span class="v" style="color:var(--over)">${N(rows.filter(r=>r.alert).length)}</span><span class="l">بلا دخول ${N(c.hours)} ساعة عمل فأكثر</span></div></div>
   <div class="card"><div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-bottom:8px"><h2 style="margin:0;flex:1">الموظفون</h2><div class="field"><label for="attM">الشهر</label><select id="attM">${months.map(m=>`<option value="${m}" ${m===attMonth?'selected':''}>${fmtG(dOf(m+'-01'),{month:'long',year:'numeric'})}</option>`).join('')}</select></div></div>
-   <div class="tbl-wrap"><table><thead><tr><th>الموظف</th><th>الإدارة</th><th>اليوم</th><th>آخر ظهور</th><th>منذ آخر دخول</th><th style="min-width:150px">الحضور في الشهر</th><th></th></tr></thead><tbody>
+   <div class="tbl-wrap"><table><thead><tr><th>الموظف</th><th>الإدارة</th><th>اليوم</th><th>آخر ظهور</th><th>منذ آخر دخول</th><th style="min-width:150px">أيام النشاط في الشهر</th><th></th></tr></thead><tbody>
    ${rows.map(r=>`<tr ${r.alert?'style="background:color-mix(in srgb,var(--over) 7%,transparent)"':''}><td><b>${esc(r.x.name)}</b><span class="sub">${esc(r.x.title||ROLE7_NAME[r.x.role]||'')}</span></td><td>${r.x.dept?deptName(r.x.dept):'—'}</td>
      <td><span style="color:${r.td.col};font-weight:700">${r.td.t}</span>${r.td.sub?`<span class="sub">${esc(r.td.sub)}</span>`:''}</td>
      <td>${r.last?fmtD(rDateC(r.last))+' · <span class="num">'+hhmm(new Date(r.last).toISOString())+'</span>':'<span class="muted">لم يدخل بعد</span>'}</td>
@@ -5296,7 +5336,7 @@ VIEWS.attendance=()=>{
      <td><button class="btn" data-act="att-user" data-id="${r.x.id}">السجل</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">لا موظفين مشمولين.</td></tr>'}
    </tbody></table></div></div>
   ${attLeavesCard(list,mgr)}
-  <p class="note">الحضور يسجله الخادم من دخول الموظف الفعلي، ولا يمكن تعديله من المتصفح. يُنبَّه ${c.alertTo.map(r=>({exec:'الإدارة التنفيذية',admin:'مدير النظام',head:'مسؤول الإدارة',sup:'المشرف'}[r]||r)).join(' و')} داخل المنصة وبالبريد${c.email?'، ويصل الموظف بريد تذكير':''}، مرة واحدة لكل غياب.</p>`;
+  <p class="note">النشاط يسجله الخادم من دخول الموظف الفعلي للمنصة، ولا يمكن تعديله من المتصفح. يُنبَّه ${c.alertTo.map(r=>({exec:'الإدارة التنفيذية',admin:'مدير النظام',head:'مسؤول الإدارة',sup:'المشرف'}[r]||r)).join(' و')} داخل المنصة وبالبريد${c.email?'، ويصل الموظف بريد تذكير':''}، مرة واحدة لكل غياب.</p>`;
 };
 function attLeavesCard(list,mgr){
   const ids=new Set(list.map(x=>x.id)),today=rDateC(attNow()),lv=(S.leaves||[]).filter(l=>ids.has(l.uid)&&l.to>=addD(today,-30)).sort((a,b)=>b.from.localeCompare(a.from));
@@ -5311,9 +5351,9 @@ function attUserDetail(x,nowMs){
   const aud=(S.audit||[]).filter(a=>String(a.actor||'').startsWith(x.name+' ·')).map(a=>({at:a.at,t:[a.action,a.entity,a.detail].filter(Boolean).join(' · ')}));
   const logins=attRecs(x.id).map(a=>({at:a.first,t:'دخول المنصة'+(a.n>1?' · '+a.n+' مزامنة · آخر ظهور '+hhmm(a.last):'')}));
   const tl=[...acts,...aud,...logins].filter(e=>e.at).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,60);
-  return `<div class="split"><div class="card"><h2>تقويم الحضور <small>${fmtG(dOf(month+'-01'),{month:'long',year:'numeric'})}</small></h2>
+  return `<div class="split"><div class="card"><h2>تقويم النشاط <small>${fmtG(dOf(month+'-01'),{month:'long',year:'numeric'})}</small></h2>
      <div class="att-cal">${ATT_DAYS.map(d=>`<div class="att-h">${d}</div>`).join('')}${cells.join('')}</div>
-     <div class="legend" style="margin-top:8px;font-size:12px;flex-wrap:wrap"><span><i style="background:var(--ok)"></i>حاضر</span><span><i style="background:var(--orange)"></i>غائب</span><span><i style="background:var(--cyan)"></i>إجازة</span><span><i style="background:var(--idle)"></i>عطلة</span></div></div>
+     <div class="legend" style="margin-top:8px;font-size:12px;flex-wrap:wrap"><span><i style="background:var(--ok)"></i>دخل المنصة</span><span><i style="background:var(--orange)"></i>لم يدخل</span><span><i style="background:var(--cyan)"></i>إجازة</span><span><i style="background:var(--idle)"></i>عطلة</span></div></div>
     <div class="card"><h2>سجل النشاط <small>آخر ${N(tl.length)} حدث</small></h2><div class="list" style="max-height:420px;overflow:auto;font-size:13px">${tl.map(e=>`<div class="it"><span>${esc(e.t)}</span><span class="muted num" style="white-space:nowrap">${fmtD(rDateC(Date.parse(e.at)))} ${hhmm(e.at)}</span></div>`).join('')||'<span class="muted">لا نشاط مسجل.</span>'}</div></div></div>`;
 }
 function attUserModal(id){const x=uById(id); if(!x) return;
@@ -5326,7 +5366,7 @@ function attLeaveModal(){const list=attScope();
    <div class="field"><label for="lvNote">ملاحظة (اختياري)</label><input id="lvNote"></div></div>
   <footer><button class="btn pri" data-act="att-leave-save">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`)}
 function attSettingsModal(){const c=attCfg(),roles=[['member','الموظفون'],['head','مسؤولو الإدارات'],['sup','المشرف'],['exec','الإدارة التنفيذية'],['auditor','المراجع']],to=[['exec','الإدارة التنفيذية'],['admin','مدير النظام'],['head','مسؤول إدارة الموظف'],['sup','المشرف']];
-  modal(`<header><h3>إعدادات الحضور والتنبيه</h3><button class="btn" data-act="close">إغلاق</button></header>
+  modal(`<header><h3>إعدادات النشاط والتنبيه</h3><button class="btn" data-act="close">إغلاق</button></header>
   <div class="body"><div class="field"><label>الأدوار المشمولة بالمتابعة</label><div class="chk" id="asRoles">${roles.map(([k,v])=>`<label><input type="checkbox" value="${k}" ${c.roles.includes(k)?'checked':''}>${v}</label>`).join('')}</div></div>
    <div class="field"><label>من يُنبَّه عند الغياب</label><div class="chk" id="asTo">${to.map(([k,v])=>`<label><input type="checkbox" value="${k}" ${c.alertTo.includes(k)?'checked':''}>${v}</label>`).join('')}</div></div>
    <div class="grid g2"><div class="field"><label for="asH">مدة الغياب قبل التنبيه (ساعة عمل)</label><input id="asH" type="number" min="8" max="240" step="8" value="${c.hours}"></div>
@@ -5352,7 +5392,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); 
    case 'att-settings-save': {if(curU().role!=='admin') return; const g=id=>[...document.querySelectorAll('#'+id+' input:checked')].map(i=>i.value);
      const hol=document.getElementById('asHol').value.split(/\s+/).map(x=>x.trim()).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x));
      S.settings.att={...((S.settings||{}).att||{}),roles:g('asRoles'),alertTo:g('asTo'),hours:Math.min(240,Math.max(8,+document.getElementById('asH').value||24)),email:document.getElementById('asMail').value==='1',weekend:g('asWk').map(Number),holidays:hol,off:document.getElementById('asOff').value==='1',since:((S.settings||{}).att||{}).since||new Date().toISOString()};
-     save(); closeModal(); render(true); toast('حُفظت إعدادات الحضور.'); break;}
+     save(); closeModal(); render(true); toast('حُفظت إعدادات النشاط.'); break;}
   }
 });
 // تنبيه الغياب في النسخة المحلية والتجريبية (في التشغيل الفعلي يتولاه الخادم كل 30 دقيقة)
@@ -5368,16 +5408,16 @@ function attScanLocal(){
 
 /* --- الصلاحيات والقوائم --- */
 {const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
- add('att.view','الحضور وسجل النشاط','YY-PP--Y','مسؤول الإدارة: فريقه · الموظف: حضوره فقط');
+ add('att.view','النشاط على المنصة','YY-PP--Y','مسؤول الإدارة: فريقه · الموظف: حضوره فقط');
  add('att.manage','تسجيل الإجازات وضبط تنبيه الغياب','YY------','الإعدادات لمدير النظام');}
 {const put=(arr,item,before)=>{if(!arr||arr.some(x=>x[0]==='attendance'))return;const i=before?arr.findIndex(x=>x[0]===before):-1;arr.splice(i>=0?i:arr.length,0,item)};
- put(NAV.exec,['attendance','الحضور وسجل النشاط','E-13'],'decisions'); put(NAV.admin,['attendance','الحضور وسجل النشاط','E-13'],'decisions');
- put(NAV.aud,['attendance','الحضور وسجل النشاط','R-08'],'audit'); put(NAV.dept,['attendance','حضور الفريق','D-12'],'decisions'); put(NAV.member,['attendance','حضوري','M-07'],'training');}
+ put(NAV.exec,['attendance','النشاط على المنصة','E-13'],'decisions'); put(NAV.admin,['attendance','النشاط على المنصة','E-13'],'decisions');
+ put(NAV.aud,['attendance','النشاط على المنصة','R-08'],'audit'); put(NAV.dept,['attendance','نشاط الفريق على المنصة','D-12'],'decisions'); put(NAV.member,['attendance','نشاطي على المنصة','M-07'],'training');}
 
 /* ============ المرحلة 9: الموظف المثالي والإدارة المثالية (شهر، ربع، سنة) ============ */
 if(!FB_KEYS.includes('awards')) FB_KEYS.push('awards');
 const AW_EMP_W={ontime:35,done:15,quality:20,kpi:15,att:15}, AW_DEPT_W={ontime:30,quality:20,kpi:25,att:10,ops:15};
-const AW_LBL={ontime:'الإنجاز في الموعد',done:'نسبة الإنجاز',quality:'جودة الشواهد',kpi:'إنجاز المؤشرات',att:'الانضباط والحضور',ops:'الالتزام التشغيلي'};
+const AW_LBL={ontime:'الإنجاز في الموعد',done:'نسبة الإنجاز',quality:'جودة الشواهد',kpi:'إنجاز المؤشرات',att:'الانتظام على المنصة',ops:'الالتزام التشغيلي'};
 const AW_MIN={m:3,q:6,y:12};
 const awW=t=>Object.assign({},t==='dept'?AW_DEPT_W:AW_EMP_W,(((S.settings||{}).award||{})[t]||{}));
 const awType=p=>/^\d{4}-Q\d$/.test(p)?'q':/^\d{4}$/.test(p)?'y':'m';
@@ -5452,7 +5492,7 @@ VIEWS.awards=()=>{
   }
   return `<div class="ph"><div><h1>التكريم<span class="scr">AW-01</span></h1><p>الموظف المثالي والإدارة المثالية للشهر والربع والسنة، بمعادلة شفافة من الأداء والالتزام التشغيلي، تعتمدها الإدارة التنفيذية</p></div>${tabs}</div>
    <div class="grid g2">${winCard(ae,'emp')}${winCard(ad,'dept')}</div>${body}${wallSec}
-   ${ext?'':`<p class="note">المعادلة: ${Object.entries(awW('emp')).map(([k,v])=>AW_LBL[k]+' '+v+'%').join('، ')} للموظف؛ و${Object.entries(awW('dept')).map(([k,v])=>AW_LBL[k]+' '+v+'%').join('، ')} للإدارة. المكوّن الذي لا تتوفر بياناته لا يُحتسب وتُوزّع أوزانه على البقية. الإنجاز في الموعد من المهام المستحقة في الفترة، وجودة الشواهد من قبولها من أول مرة وإرفاقها، والحضور من سجل الدخول بعد استبعاد العطل والإجازات.</p>`}`;
+   ${ext?'':`<p class="note">المعادلة: ${Object.entries(awW('emp')).map(([k,v])=>AW_LBL[k]+' '+v+'%').join('، ')} للموظف؛ و${Object.entries(awW('dept')).map(([k,v])=>AW_LBL[k]+' '+v+'%').join('، ')} للإدارة. المكوّن الذي لا تتوفر بياناته لا يُحتسب وتُوزّع أوزانه على البقية. الإنجاز في الموعد من المهام المستحقة في الفترة، وجودة الشواهد من قبولها من أول مرة وإرفاقها، والانتظام من سجل الدخول للمنصة بعد استبعاد العطل والإجازات.</p>`}`;
 };
 function awPickModal(type,id){const p=awSel.p,r=type==='emp'?awEmp(uById(id),p):awDept(id,p),prev=awFind(type,p);
   modal(`<header><h3>اعتماد ${type==='emp'?'الموظف المثالي':'الإدارة المثالية'} · ${awLabel(p)}</h3><button class="btn" data-act="close">إغلاق</button></header>
@@ -6409,6 +6449,666 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="sta
 
 if(typeof GUIDE==='object'&&GUIDE.myday){GUIDE.myday.tip=(GUIDE.myday.tip?GUIDE.myday.tip+' ':'')+'اضغط Ctrl + K للبحث السريع عن أي صفحة أو مهمة.'}
 
+/* ============ المرحلة 15: استكمال الحوكمة (سجل المخاطر، اجتماعات المجلس، إقرارات تعارض المصالح) ============ */
+['risks','meetings','coi'].forEach(k=>{if(!FB_KEYS.includes(k))FB_KEYS.push(k)});
+const g15Now=()=>new Date().toISOString();
+const g15Id=(arr,p)=>p+(1+Math.max(0,...(arr||[]).map(x=>+((new RegExp('^'+p+'(\\d+)$').exec((x&&x.id)||'')||[])[1]||0))));
+const g15Arr=k=>{if(!Array.isArray(S[k]))S[k]=[];return S[k]};
+const g15Role=(...r)=>{const u=curU();return !!u&&r.includes(u.role)};
+const g15Pill=(t,c)=>`<span class="pill" style="color:${c};background:color-mix(in srgb,${c} 13%,transparent)">${t}</span>`;
+const g15Opts=(o,sel)=>Object.entries(o).map(([k,v])=>`<option value="${k}" ${k===sel?'selected':''}>${v}</option>`).join('');
+const g15Val=id=>{const e=document.getElementById(id);return e?e.value.trim():''};
+const g15Nav=(arr,item,after)=>{if(arr)navAdd(arr,item,after)};
+if(typeof NAV_OF==='object')Object.assign(NAV_OF,{risks:'gov',meetings:'gov',coi:'gov'});
+
+/* --- 1) سجل المخاطر: احتمالية × أثر، مالك وخطة معالجة، مرتبط بالمبادرات، ويغذي التقييم الذاتي --- */
+const RK_CAT={str:'استراتيجية',ops:'تشغيلية',fin:'مالية',cmp:'امتثال ونظامية',rep:'سمعة',aml:'غسل الأموال وتمويل الإرهاب',it:'تقنية وأمن معلومات',hr:'موارد بشرية'};
+const RK_RESP={reduce:'تخفيف',accept:'قبول',transfer:'نقل',avoid:'تجنّب'};
+const RK_ST={open:'مفتوح',treating:'قيد المعالجة',closed:'مغلق'};
+const RK_P=['','نادر','غير مرجّح','محتمل','مرجّح','شبه مؤكد'], RK_I=['','طفيف','محدود','متوسط','كبير','جسيم'];
+const rkScore=(p,i)=>(+p||0)*(+i||0);
+const rkLevel=s=>s>=15?['حرج','var(--over)','crit']:s>=10?['عالٍ','var(--bad)','high']:s>=5?['متوسط','var(--warn)','mid']:['منخفض','var(--ok)','low'];
+const rkLvPill=s=>{const l=rkLevel(s);return g15Pill(l[0]+' · '+s,l[1])};
+const rkStale=r=>r.status!=='closed'&&(!r.rev||r.rev<addD(TODAY_S,-90));
+const rkLate=r=>r.status!=='closed'&&r.due&&r.due<TODAY_S;
+const rkManager=u=>['admin','exec','sup'].includes((u||curU()).role);
+function rkCanEdit(r,u){u=u||curU();if(rkManager(u))return true;if(u.role==='head')return !r||uDepts(u).includes(r.dept);return false}
+const rkIsOwner=(r,u)=>!!r&&r.owner===(u||curU()).id;
+function rkScope(u){u=u||curU();const L=(S.risks||[]).filter(Boolean);
+  if(['admin','exec','sup','auditor','board'].includes(u.role))return L;
+  if(u.role==='head')return L.filter(r=>uDepts(u).includes(r.dept)||r.owner===u.id);
+  if(u.role==='member')return L.filter(r=>r.owner===u.id||r.dept===u.dept);
+  return []}
+let rkF={dept:'',cat:'',lv:'',st:'',cell:''};
+VIEWS.risks=()=>{const u=curU(),all=rkScope(u),edit=rkManager(u)||u.role==='head',ext=u.role==='board';
+  const f=rkF,L=all.filter(r=>(!f.dept||r.dept===f.dept)&&(!f.cat||r.cat===f.cat)&&(!f.st||r.status===f.st)&&(!f.lv||rkLevel(rkScore(r.p,r.i))[2]===f.lv)&&(!f.cell||f.cell===r.p+'-'+r.i))
+    .sort((a,b)=>(a.status==='closed')-(b.status==='closed')||rkScore(b.p,b.i)-rkScore(a.p,a.i));
+  const open=all.filter(r=>r.status!=='closed'),hi=open.filter(r=>rkScore(r.p,r.i)>=10),late=open.filter(rkLate),stale=open.filter(rkStale);
+  const cnt={};open.forEach(r=>{const k=r.p+'-'+r.i;cnt[k]=(cnt[k]||0)+1});
+  let heat='<div class="rk-heat" role="grid" aria-label="خريطة المخاطر: الاحتمالية مقابل الأثر"><span class="rk-ax rk-ay">الاحتمالية</span>';
+  for(let p=5;p>=1;p--){heat+=`<span class="rk-lab">${RK_P[p]}</span>`;for(let i=1;i<=5;i++){const k=p+'-'+i,n=cnt[k]||0,l=rkLevel(p*i);
+    heat+=`<button type="button" class="rk-cell rk-${l[2]} ${f.cell===k?'on':''}" data-act="rk-cell" data-k="${k}" aria-label="احتمالية ${RK_P[p]} وأثر ${RK_I[i]}: ${n} خطر">${n?N(n):''}</button>`}}
+  heat+='<span></span>'+[1,2,3,4,5].map(i=>`<span class="rk-lab rk-lx">${RK_I[i]}</span>`).join('')+'<span class="rk-ax rk-axx">الأثر</span></div>';
+  const row=r=>{const s=rkScore(r.p,r.i),rs=r.rp&&r.ri?rkScore(r.rp,r.ri):null,ini=INITS.find(x=>x.id===r.init);
+    return `<tr class="click" data-act="rk-open" data-id="${r.id}"><td class="muted">${r.id}</td><td><b>${esc(r.t)}</b><span class="sub">${RK_CAT[r.cat]||''}${ini?' · '+esc(ini.t):''}</span></td><td>${deptName(r.dept)}<span class="sub">${esc(uName(r.owner))}</span></td>
+     <td>${rkLvPill(s)}</td><td>${rs==null?'<span class="muted">—</span>':rkLvPill(rs)}</td><td>${RK_RESP[r.resp]||'—'}<span class="sub">${r.due?'حتى '+fmtD(r.due):''}${rkLate(r)?' · <b style="color:var(--over)">متأخرة</b>':''}</span></td>
+     <td>${g15Pill(RK_ST[r.status]||r.status,r.status==='closed'?'var(--idle)':r.status==='treating'?'var(--brand)':'var(--warn)')}${rkStale(r)?'<span class="sub" style="color:var(--warn)">تحتاج مراجعة</span>':''}</td></tr>`};
+  return `<div class="ph"><div><h1>سجل المخاطر<span class="scr">GV-02</span></h1><p>لكل خطر احتمالية وأثر ومالك وخطة معالجة، مرتبط بالمبادرات، ويغذي سؤال تقييم المخاطر في التقييم الذاتي للحوكمة${ext?'. للاطلاع فقط.':''}</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${edit?'<button class="btn pri" data-act="rk-new">+ خطر جديد</button>':''}<button class="btn" data-act="rk-print">طباعة السجل</button></div></div>
+   <div class="stats"><div class="stat"><span class="v">${N(open.length)}</span><span class="l">خطر قائم</span></div><div class="stat"><span class="v" style="color:var(--over)">${N(hi.length)}</span><span class="l">حرج أو عالٍ</span></div>
+    <div class="stat"><span class="v" style="color:${late.length?'var(--over)':'var(--ok)'}">${N(late.length)}</span><span class="l">خطط معالجة متأخرة</span></div><div class="stat"><span class="v" style="color:${stale.length?'var(--warn)':'var(--ok)'}">${N(stale.length)}</span><span class="l">لم تُراجع منذ 90 يومًا</span></div></div>
+   <div class="grid g2 rk-top"><div class="card"><h2>خريطة المخاطر <small>المخاطر القائمة · انقر خانة للتصفية</small></h2>${heat}</div>
+    <div class="card"><h2>حسب الفئة</h2>${Object.entries(RK_CAT).map(([k,l])=>{const a=open.filter(r=>r.cat===k);if(!a.length)return '';const h=a.filter(r=>rkScore(r.p,r.i)>=10).length;
+      return `<div class="gv-std"><span>${l} <small class="muted">${N(a.length)}${h?' · '+N(h)+' عالٍ':''}</small></span><div class="bar" style="flex:1"><i style="width:${a.length/Math.max(1,open.length)*100}%;background:${h?'var(--bad)':'var(--brand)'}"></i></div></div>`}).join('')||'<p class="muted">لا مخاطر مسجلة.</p>'}
+     <p class="note" style="margin:10px 0 0">المستوى = الاحتمالية × الأثر (1–25): منخفض حتى 4، متوسط 5–9، عالٍ 10–14، حرج 15 فأكثر. يُراجع كل خطر قائم مرة كل 90 يومًا على الأقل.</p></div></div>
+   <div class="card"><div class="gv-flt"><div class="field"><label for="rkFD">الإدارة</label><select id="rkFD"><option value="">الكل</option>${DEPTS.map(d=>`<option value="${d.id}" ${f.dept===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>
+     <div class="field"><label for="rkFC">الفئة</label><select id="rkFC"><option value="">الكل</option>${g15Opts(RK_CAT,f.cat)}</select></div>
+     <div class="field"><label for="rkFL">المستوى</label><select id="rkFL"><option value="">الكل</option>${g15Opts({crit:'حرج',high:'عالٍ',mid:'متوسط',low:'منخفض'},f.lv)}</select></div>
+     <div class="field"><label for="rkFS">الحالة</label><select id="rkFS"><option value="">الكل</option>${g15Opts(RK_ST,f.st)}</select></div>
+     ${Object.values(f).some(Boolean)?'<button class="btn" data-act="rk-clear">مسح التصفية</button>':''}<span class="muted" style="font-size:12.5px">${N(L.length)} خطر</span></div>
+    <div class="tbl-wrap"><table><thead><tr><th>#</th><th>الخطر</th><th>الإدارة والمالك</th><th>المستوى</th><th>بعد المعالجة</th><th>الاستجابة</th><th>الحالة</th></tr></thead><tbody>${L.map(row).join('')||'<tr><td colspan="7" class="muted">لا مخاطر مطابقة.</td></tr>'}</tbody></table></div></div>`};
+function rkForm(r){const u=curU(),nw=!r;r=r||{p:3,i:3,cat:'ops',resp:'reduce',status:'open',dept:u.role==='head'?uDepts(u)[0]:(u.dept||DEPTS[0].id),owner:'',due:addD(TODAY_S,60)};
+  const depts=rkManager(u)?DEPTS:DEPTS.filter(d=>uDepts(u).includes(d.id));
+  const owners=S.users.filter(x=>x.active!==false&&['head','member','sup','exec'].includes(x.role));
+  modal(`<header><h3>${nw?'خطر جديد':'تعديل الخطر '+r.id}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+   <div class="field"><label for="rkT">الخطر (إلزامي)</label><input id="rkT" value="${esc(r.t||'')}" placeholder="مثال: تأخر صرف دفعات المنحة الرئيسية"></div>
+   <div class="field"><label for="rkD">الوصف والأسباب</label><textarea id="rkD" rows="2">${esc(r.desc||'')}</textarea></div>
+   <div class="grid g3"><div class="field"><label for="rkC">الفئة</label><select id="rkC">${g15Opts(RK_CAT,r.cat)}</select></div>
+    <div class="field"><label for="rkDp">الإدارة</label><select id="rkDp">${depts.map(d=>`<option value="${d.id}" ${d.id===r.dept?'selected':''}>${d.name}</option>`).join('')}</select></div>
+    <div class="field"><label for="rkO">المالك</label><select id="rkO"><option value="">— اختر —</option>${owners.map(x=>`<option value="${x.id}" ${x.id===r.owner?'selected':''}>${esc(x.name)} · ${x.dept?deptName(x.dept):ROLE7_NAME[x.role]}</option>`).join('')}</select></div></div>
+   <div class="field"><label for="rkI0">المبادرة المرتبطة</label><select id="rkI0"><option value="">— لا يوجد —</option>${INITS.map(i=>`<option value="${i.id}" ${i.id===r.init?'selected':''}>${i.id} · ${esc(i.t)}</option>`).join('')}</select></div>
+   <div class="grid g2"><div class="field"><label for="rkP">الاحتمالية</label><select id="rkP">${[1,2,3,4,5].map(n=>`<option value="${n}" ${+r.p===n?'selected':''}>${n} · ${RK_P[n]}</option>`).join('')}</select></div>
+    <div class="field"><label for="rkIm">الأثر</label><select id="rkIm">${[1,2,3,4,5].map(n=>`<option value="${n}" ${+r.i===n?'selected':''}>${n} · ${RK_I[n]}</option>`).join('')}</select></div></div>
+   <div class="grid g3"><div class="field"><label for="rkR">الاستجابة</label><select id="rkR">${g15Opts(RK_RESP,r.resp)}</select></div>
+    <div class="field"><label for="rkDue">موعد إنجاز المعالجة</label><input id="rkDue" type="date" value="${r.due||''}"></div>
+    <div class="field"><label for="rkS">الحالة</label><select id="rkS">${g15Opts(RK_ST,r.status)}</select></div></div>
+   <div class="field"><label for="rkPl">خطة المعالجة</label><textarea id="rkPl" rows="3" placeholder="الإجراءات، ومن ينفذها، ومؤشر نجاحها">${esc(r.plan||'')}</textarea></div>
+   <div class="grid g2"><div class="field"><label for="rkRP">الاحتمالية بعد المعالجة</label><select id="rkRP"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${+r.rp===n?'selected':''}>${n} · ${RK_P[n]}</option>`).join('')}</select></div>
+    <div class="field"><label for="rkRI">الأثر بعد المعالجة</label><select id="rkRI"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${+r.ri===n?'selected':''}>${n} · ${RK_I[n]}</option>`).join('')}</select></div></div></div>
+   <footer><button class="btn pri" data-act="rk-save" data-id="${r.id||''}">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`,true)}
+function rkView(id){const r=(S.risks||[]).find(x=>x.id===id);if(!r)return;const u=curU(),edit=rkCanEdit(r,u)&&u.role!=='auditor',own=rkIsOwner(r,u),s=rkScore(r.p,r.i),ini=INITS.find(x=>x.id===r.init);
+  modal(`<header><h3>${esc(r.t)}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${rkLvPill(s)}<span class="tag">${RK_CAT[r.cat]}</span><span class="tag">${deptName(r.dept)}</span>${ini?`<span class="tag">${ini.id} · ${esc(ini.t)}</span>`:''}${g15Pill(RK_ST[r.status],'var(--brand)')}</div>
+   ${r.desc?`<p style="margin:10px 0">${esc(r.desc)}</p>`:''}
+   <div class="grid g3" style="font-size:13px;margin:10px 0"><div><span class="muted">المالك</span><br><b>${esc(uName(r.owner))}</b></div><div><span class="muted">الاحتمالية × الأثر</span><br><b>${RK_P[r.p]} × ${RK_I[r.i]}</b></div><div><span class="muted">آخر مراجعة</span><br><b>${r.rev?fmtD(r.rev):'لم يُراجع'}</b></div></div>
+   <div class="note"><b>خطة المعالجة (${RK_RESP[r.resp]}${r.due?' · حتى '+fmtD(r.due):''}):</b><br>${esc(r.plan||'لم تُكتب بعد.')}${r.rp&&r.ri?`<br><span class="muted">المستوى المتوقع بعد المعالجة: ${rkLevel(rkScore(r.rp,r.ri))[0]} (${rkScore(r.rp,r.ri)})</span>`:''}</div>
+   ${(edit||own)&&r.status!=='closed'?`<div class="field" style="margin-top:10px"><label for="rkUp">تحديث المالك (ما الذي نُفذ؟)</label><textarea id="rkUp" rows="2"></textarea></div>`:''}
+   ${(r.hist||[]).length?`<details open><summary style="cursor:pointer;font-weight:700;font-size:13px">سجل الخطر</summary><div class="list" style="font-size:12.5px">${r.hist.slice().reverse().map(h=>`<div class="it"><span>${esc(h.t)}</span><span class="muted">${esc(h.by)} · ${fmtD(h.at)}</span></div>`).join('')}</div></details>`:''}</div>
+   <footer>${(edit||own)&&r.status!=='closed'?`<button class="btn pri" data-act="rk-review" data-id="${r.id}">تسجيل مراجعة</button>`:''}${edit?`<button class="btn" data-act="rk-edit" data-id="${r.id}">تعديل</button>`:''}${edit&&r.status!=='closed'?`<button class="btn" data-act="rk-close" data-id="${r.id}">إغلاق الخطر</button>`:''}<button class="btn" data-act="close">إغلاق</button></footer>`,true)}
+function rkHist(r,t){(r.hist=r.hist||[]).push({at:g15Now(),by:curU().name,t})}
+document.addEventListener('change',ev=>{const t=ev.target,m={rkFD:'dept',rkFC:'cat',rkFL:'lv',rkFS:'st'}[t.id];if(m){rkF[m]=t.value;render(true)}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^rk-/.test(t.dataset.act))return;ev.preventDefault();const a=t.dataset.act,u=curU();
+  const r=t.dataset.id&&(S.risks||[]).find(x=>x.id===t.dataset.id);
+  switch(a){
+   case 'rk-cell':rkF.cell=rkF.cell===t.dataset.k?'':t.dataset.k;render(true);break;
+   case 'rk-clear':rkF={dept:'',cat:'',lv:'',st:'',cell:''};render(true);break;
+   case 'rk-new':if(rkCanEdit(null,u))rkForm(null);break;
+   case 'rk-open':rkView(t.dataset.id);break;
+   case 'rk-edit':if(r&&rkCanEdit(r,u))rkForm(r);break;
+   case 'rk-print':window.print();break;
+   case 'rk-save':{const ti=g15Val('rkT'),dept=g15Val('rkDp');if(!ti){toast('اكتب الخطر.');return}
+     if(!rkCanEdit({dept},u)){toast('لا تملك صلاحية تسجيل خطر لهذه الإدارة.');return}
+     const o=r||{id:g15Id(S.risks,'RK'),by:S.uid,at:g15Now(),hist:[]},was=r?JSON.stringify([r.p,r.i,r.status,r.owner]):'';
+     Object.assign(o,{t:ti,desc:g15Val('rkD'),cat:g15Val('rkC'),dept,owner:g15Val('rkO'),init:g15Val('rkI0'),p:+g15Val('rkP'),i:+g15Val('rkIm'),resp:g15Val('rkR'),due:g15Val('rkDue'),status:g15Val('rkS'),plan:g15Val('rkPl'),rp:+g15Val('rkRP')||null,ri:+g15Val('rkRI')||null,rev:TODAY_S});
+     if(!r){g15Arr('risks').push(o);rkHist(o,'سُجّل الخطر بمستوى '+rkLevel(rkScore(o.p,o.i))[0])}else if(was!==JSON.stringify([o.p,o.i,o.status,o.owner]))rkHist(o,'عُدّل التقييم: '+RK_P[o.p]+' × '+RK_I[o.i]+' · '+RK_ST[o.status]);
+     if(o.owner&&(!r||r.owner!==o.owner))notify('u:'+o.owner,`أصبحت مالكًا للخطر «${o.t}» (${rkLevel(rkScore(o.p,o.i))[0]}). راجع خطة المعالجة.`,{hash:'risks'});
+     if(rkScore(o.p,o.i)>=15&&(!r||rkScore(r.p,r.i)<15))notify('exec',`خطر حرج في ${deptName(o.dept)}: «${o.t}»`,{hash:'risks'});
+     log(r?'تعديل خطر':'تسجيل خطر',o.t,deptName(o.dept)+' · '+rkScore(o.p,o.i));save();closeModal();render(true);toast('حُفظ الخطر.');break}
+   case 'rk-review':{if(!r||!(rkCanEdit(r,u)||rkIsOwner(r,u)))return;const up=g15Val('rkUp');r.rev=TODAY_S;if(r.status==='open'&&up)r.status='treating';rkHist(r,'مراجعة'+(up?': '+up:' دون تغيير'));
+     log('مراجعة خطر',r.t,up);save();closeModal();render(true);toast('سُجّلت المراجعة.');break}
+   case 'rk-close':{if(!r||!rkCanEdit(r,u))return;r.status='closed';r.rev=TODAY_S;rkHist(r,'أُغلق الخطر');log('إغلاق خطر',r.t,'');save();closeModal();render(true);break}
+  }});
+
+/* --- 2) اجتماعات المجلس: جدول أعمال، حضور ونصاب، محضر يعتمده الأعضاء، وتتولد منه القرارات --- */
+const MT_ST={scheduled:'مجدول',held:'عُقد · المحضر قيد الإعداد',minutes:'المحضر بانتظار اعتماد الأعضاء',approved:'المحضر معتمد',noquorum:'لم يكتمل النصاب',cancelled:'ملغى'};
+const MT_COL={scheduled:'var(--brand)',held:'var(--warn)',minutes:'var(--orange)',approved:'var(--ok)',noquorum:'var(--over)',cancelled:'var(--idle)'};
+const MT_ATT={present:'حاضر',absent:'غائب',excused:'معتذر'};
+const mtBoard=()=>S.users.filter(u=>u.active!==false&&u.role==='board');
+const mtNeed=m=>Math.floor((m.members||[]).length/2)+1;
+const mtPresent=m=>(m.members||[]).filter(id=>(m.att||{})[id]==='present').length;
+const mtQuorum=m=>mtPresent(m)>=mtNeed(m);
+const mtSigns=m=>(m.members||[]).filter(id=>(m.sign||{})[id]).length;
+const mtSec=u=>['admin','exec','sup'].includes((u||curU()).role);
+const mtList=()=>(S.meetings||[]).filter(Boolean).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+const mtYearCount=y=>(S.meetings||[]).filter(m=>m&&m.date&&m.date.startsWith(String(y))&&['approved','minutes','held'].includes(m.status)).length;
+let mtSel={id:null,tab:'agenda'};
+VIEWS.meetings=()=>{const u=curU(),sec=mtSec(u),L=mtList(),y=+TODAY_S.slice(0,4),up=L.filter(m=>m.status==='scheduled'&&m.date>=TODAY_S).reverse(),past=L.filter(m=>!(m.status==='scheduled'&&m.date>=TODAY_S));
+  const held=L.filter(m=>m.date.startsWith(String(y))&&['held','minutes','approved','noquorum'].includes(m.status)),qr=held.length?held.filter(mtQuorum).length/held.length:null;
+  const decs=(S.decisions||[]).filter(d=>d&&d.mtg).length,toSign=u.role==='board'?L.filter(m=>m.status==='minutes'&&(m.members||[]).includes(u.id)&&!(m.sign||{})[u.id]):[];
+  const card=m=>{const n=(m.agenda||[]).length;return `<button type="button" class="mt-card" data-act="mt-open" data-id="${m.id}"><span class="mt-date"><b>${N(+m.date.slice(8,10))}</b><small>${fmtG(dOf(m.date),{month:'short'})}</small></span>
+    <span class="mt-b"><b>${esc(m.title)}</b><span class="sub">${m.kind==='extra'?'اجتماع استثنائي':'اجتماع عادي'} · ${esc(m.time||'')}${m.place?' · '+esc(m.place):''} · ${N(n)} بند</span></span>${g15Pill(MT_ST[m.status],MT_COL[m.status])}</button>`};
+  return `<div class="ph"><div><h1>اجتماعات مجلس الإدارة<span class="scr">GV-03</span></h1><p>جدول أعمال، وحضور ونصاب، ومحضر يعتمده الأعضاء، وتتحول قراراته مباشرة إلى «قرارات المجلس» لتسندها الإدارة التنفيذية</p></div>
+   ${sec?'<button class="btn pri" data-act="mt-new">+ جدولة اجتماع</button>':''}</div>
+   ${toSign.length?`<div class="card" style="border-color:var(--orange)"><h2>محاضر بانتظار اعتمادك <small>${N(toSign.length)}</small></h2><div class="list">${toSign.map(m=>`<div class="it"><span><b>${esc(m.title)}</b><span class="sub">${fmtD(m.date)} · ${N(mtSigns(m))} من ${N(mtNeed(m))} توقيعات لازمة</span></span><button class="btn pri" data-act="mt-open" data-id="${m.id}" data-tab="sign">مراجعة واعتماد</button></div>`).join('')}</div></div>`:''}
+   <div class="stats"><div class="stat"><span class="v" style="color:${mtYearCount(y)>=4?'var(--ok)':'var(--warn)'}">${N(mtYearCount(y)+' / 4')}</span><span class="l">اجتماعات ${y} (الحد الأدنى في المعايير 4)</span></div>
+    <div class="stat"><span class="v">${N(pct(qr,0))}</span><span class="l">اكتمال النصاب</span></div><div class="stat"><span class="v">${N(decs)}</span><span class="l">قرارًا تولّد من المحاضر</span></div>
+    <div class="stat"><span class="v">${N(L.filter(m=>m.status==='approved').length)}</span><span class="l">محضرًا معتمدًا</span></div></div>
+   <div class="grid g2"><div class="card"><h2>القادمة <small>${N(up.length)}</small></h2><div class="mt-list">${up.map(card).join('')||'<p class="muted">لا اجتماعات مجدولة.</p>'}</div></div>
+    <div class="card"><h2>السابقة <small>${N(past.length)}</small></h2><div class="mt-list">${past.map(card).join('')||'<p class="muted">لا اجتماعات سابقة.</p>'}</div></div></div>`};
+function mtForm(m){const nw=!m,b=mtBoard();m=m||{title:'الاجتماع '+['الأول','الثاني','الثالث','الرابع','الخامس','السادس'][Math.min(5,mtYearCount(+TODAY_S.slice(0,4)))]+' لمجلس الإدارة '+TODAY_S.slice(0,4),kind:'regular',date:addD(TODAY_S,14),time:'19:00',place:'مقر الجمعية',members:b.map(x=>x.id),agenda:[]};
+  modal(`<header><h3>${nw?'جدولة اجتماع':'تعديل الاجتماع'}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+   <div class="field"><label for="mtT">العنوان</label><input id="mtT" value="${esc(m.title)}"></div>
+   <div class="grid g3"><div class="field"><label for="mtK">النوع</label><select id="mtK">${g15Opts({regular:'عادي',extra:'استثنائي'},m.kind)}</select></div><div class="field"><label for="mtD">التاريخ</label><input id="mtD" type="date" value="${m.date}"></div><div class="field"><label for="mtTm">الوقت</label><input id="mtTm" type="time" value="${m.time||''}"></div></div>
+   <div class="field"><label for="mtPl">المكان أو رابط الاجتماع</label><input id="mtPl" value="${esc(m.place||'')}"></div>
+   <div class="field"><label>الأعضاء (يُحسب النصاب من عددهم)</label><div class="chk" id="mtM">${b.map(x=>`<label class="qr-chk"><input type="checkbox" value="${x.id}" ${(m.members||[]).includes(x.id)?'checked':''}> ${esc(x.name)}</label>`).join('')||'<span class="muted">لا يوجد أعضاء مجلس في الهيكل بعد.</span>'}</div></div>
+   ${nw?`<div class="field"><label for="mtA">جدول الأعمال (بند في كل سطر)</label><textarea id="mtA" rows="4">اعتماد محضر الاجتماع السابق\nعرض التقرير الربعي ومؤشرات الأداء\nمتابعة تنفيذ القرارات السابقة\nما يستجد من أعمال</textarea></div>`:''}</div>
+   <footer><button class="btn pri" data-act="mt-save" data-id="${m.id||''}">${nw?'جدولة وإرسال الدعوة':'حفظ'}</button><button class="btn" data-act="close">إلغاء</button></footer>`,true)}
+function mtView(id,tab){const m=(S.meetings||[]).find(x=>x.id===id);if(!m)return;mtSel={id,tab:tab||mtSel.tab||'agenda'};const u=curU(),sec=mtSec(u),mem=(m.members||[]).includes(u.id);
+  const tabs=[['agenda','جدول الأعمال'],['att','الحضور والنصاب'],['min','المحضر والقرارات'],['sign','الاعتماد']];
+  let body='';const T=mtSel.tab;
+  if(T==='agenda'){const canAdd=m.status==='scheduled'&&(sec||mem);
+    body=`<ol class="mt-ag">${(m.agenda||[]).map(a=>`<li><b>${esc(a.t)}</b>${a.by&&uById(a.by)&&uById(a.by).role==='board'?`<span class="sub">مقترح من ${esc(uName(a.by))}</span>`:''}${sec&&m.status==='scheduled'?` <button class="btn" data-act="mt-ag-del" data-a="${a.id}" aria-label="حذف البند">حذف</button>`:''}</li>`).join('')}</ol>
+     ${canAdd?`<div class="gv-flt"><div class="field" style="flex:1"><label for="mtAgN">${sec?'إضافة بند':'اقتراح بند على جدول الأعمال'}</label><input id="mtAgN" placeholder="نص البند"></div><button class="btn pri" data-act="mt-ag-add">إضافة</button></div>`:''}`}
+  else if(T==='att'){const ed=sec&&['scheduled','held','noquorum'].includes(m.status)&&m.date<=TODAY_S,q=mtQuorum(m);
+    body=`<div class="note" style="margin:0 0 10px"><b>النصاب:</b> حضور ${N(mtNeed(m))} من ${N((m.members||[]).length)} أعضاء على الأقل (الأغلبية). الحاضرون الآن ${N(mtPresent(m))} · ${q?'<b style="color:var(--ok)">النصاب مكتمل</b>':'<b style="color:var(--over)">النصاب غير مكتمل</b>'}</div>
+     <div class="tbl-wrap"><table><thead><tr><th>العضو</th><th>الحضور</th></tr></thead><tbody>${(m.members||[]).map(id=>`<tr><td>${esc(uName(id))}</td><td>${ed?`<div class="seg">${Object.entries(MT_ATT).map(([k,l])=>`<button class="btn ${(m.att||{})[id]===k?'pri':''}" data-act="mt-att" data-u="${id}" data-v="${k}">${l}</button>`).join('')}</div>`:(MT_ATT[(m.att||{})[id]]||'—')}</td></tr>`).join('')}</tbody></table></div>
+     ${sec&&m.date>TODAY_S?'<p class="muted">يُسجَّل الحضور يوم الاجتماع.</p>':''}
+     ${ed?`<div style="display:flex;gap:8px;margin-top:10px"><button class="btn pri" data-act="mt-held" ${q?'':'disabled'}>عُقد الاجتماع بنصاب مكتمل</button><button class="btn" data-act="mt-noq">لم يكتمل النصاب</button></div>`:''}`}
+  else if(T==='min'){const ed=sec&&m.status==='held',mn=m.minutes||{};
+    body=`${['scheduled','noquorum','cancelled'].includes(m.status)?'<p class="muted">يُكتب المحضر بعد انعقاد الاجتماع بنصاب مكتمل.</p>':''}
+     ${(m.agenda||[]).map((a,i)=>`<div class="mt-min"><h4>${N(i+1)}. ${esc(a.t)}</h4>${ed?`<textarea rows="2" data-mt-min="${a.id}" aria-label="ما دار في البند ${i+1}">${esc((mn.items||{})[a.id]||'')}</textarea>`:`<p>${esc((mn.items||{})[a.id]||'—')}</p>`}</div>`).join('')}
+     <h3 style="margin:14px 0 6px">القرارات <small class="muted">تتحول بعد اعتماد المحضر إلى قرارات بانتظار إسناد الإدارة التنفيذية</small></h3>
+     <div class="list">${(m.decs||[]).map(d=>{const bd=d.dec&&(S.decisions||[]).find(x=>x.id===d.dec);return `<div class="it"><span><b>${esc(d.text)}</b><span class="sub">${d.dept?deptName(d.dept)+' · ':''}الانتهاء المقترح ${fmtD(d.due)}${bd?' · <a href="#decisions">'+bd.id+'</a>':''}</span></span>${ed?`<button class="btn" data-act="mt-dec-del" data-d="${d.id}">حذف</button>`:''}</div>`}).join('')||'<p class="muted">لا قرارات.</p>'}</div>
+     ${ed?`<div class="grid g3" style="margin-top:8px"><div class="field" style="grid-column:1/-1"><label for="mtDT">نص القرار</label><input id="mtDT"></div><div class="field"><label for="mtDD">الإدارة المقترحة</label><select id="mtDD"><option value="">تحددها التنفيذية</option>${DEPTS.map(d=>`<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
+       <div class="field"><label for="mtDU">الانتهاء المقترح</label><input id="mtDU" type="date" value="${addD(TODAY_S,30)}"></div><div class="field" style="align-self:end"><button class="btn" data-act="mt-dec-add">+ إضافة القرار</button></div></div>
+       <div style="margin-top:12px"><button class="btn pri" data-act="mt-send">إرسال المحضر لاعتماد الأعضاء</button></div>`:''}`}
+  else {const need=mtNeed(m),n=mtSigns(m),me=mem&&m.status==='minutes'&&!(m.sign||{})[u.id];
+    body=`<div class="note" style="margin:0 0 10px">يُعتمد المحضر بتوقيع ${N(need)} من الأعضاء (الأغلبية). عند اكتمال التوقيعات تتولد القرارات تلقائيًا في «قرارات المجلس».</div>
+     <div class="tbl-wrap"><table><thead><tr><th>العضو</th><th>الاعتماد</th></tr></thead><tbody>${(m.members||[]).map(id=>`<tr><td>${esc(uName(id))}</td><td>${(m.sign||{})[id]?'✓ '+fmtD((m.sign||{})[id]):'<span class="muted">لم يوقّع</span>'}</td></tr>`).join('')}</tbody></table></div>
+     <p><b>${N(n+' / '+need)}</b> توقيع · ${g15Pill(MT_ST[m.status],MT_COL[m.status])}</p>${me?`<button class="btn pri" data-act="mt-sign">أعتمد المحضر</button>`:''}`}
+  modal(`<header><h3>${esc(m.title)}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">${g15Pill(MT_ST[m.status],MT_COL[m.status])}<span class="tag">${fmtG(dOf(m.date),{weekday:'long',day:'numeric',month:'long',year:'numeric'})} · ${esc(m.time||'')}</span>${m.place?`<span class="tag">${esc(m.place)}</span>`:''}</div>
+   <div class="qr-tabs" role="tablist">${tabs.map(([k,l])=>`<button class="btn ${T===k?'pri':''}" role="tab" aria-selected="${T===k}" data-act="mt-tab" data-t="${k}">${l}</button>`).join('')}</div>${body}</div>
+   <footer>${sec&&m.status==='scheduled'?`<button class="btn" data-act="mt-edit">تعديل</button><button class="btn" data-act="mt-cancel">إلغاء الاجتماع</button>`:''}<button class="btn" data-act="close">إغلاق</button></footer>`,true)}
+// يُصدر القرارات من المحضر المعتمد إلى مسار «قرارات المجلس» (بانتظار الإسناد من التنفيذية)
+function mtIssue(m){(m.decs||[]).forEach(d=>{if(d.dec)return;const id='BD'+(S.dId++);
+  S.decisions.push({id,act:'',mtg:m.id,text:d.text,by:S.uid,at:TODAY_S,due:d.due,dept:d.dept||'',prio:d.prio||'normal',emps:[],status:'pending_exec'});d.dec=id});
+  if((m.decs||[]).length){notify('exec',`اعتُمد محضر «${m.title}»: ${(m.decs||[]).length} قرار بانتظار الإسناد والتزمين`,{hash:'decisions'});notify('sup',`اعتُمد محضر «${m.title}»`,{hash:'meetings'})}}
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.mtMin)return;const m=(S.meetings||[]).find(x=>x.id===mtSel.id);if(!m||!mtSec()||m.status!=='held')return;
+  m.minutes=m.minutes||{items:{}};m.minutes.items=m.minutes.items||{};m.minutes.items[t.dataset.mtMin]=t.value;clearTimeout(window._mts);window._mts=setTimeout(save,600)});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^mt-/.test(t.dataset.act))return;ev.preventDefault();const a=t.dataset.act,u=curU(),sec=mtSec(u);
+  const m=(S.meetings||[]).find(x=>x.id===(t.dataset.id||mtSel.id)),re=()=>{save();mtView(m.id);render(true)};
+  switch(a){
+   case 'mt-new':if(sec)mtForm(null);break;
+   case 'mt-edit':if(sec&&m)mtForm(m);break;
+   case 'mt-open':mtView(t.dataset.id,t.dataset.tab||'agenda');break;
+   case 'mt-tab':mtSel.tab=t.dataset.t;mtView(mtSel.id,t.dataset.t);break;
+   case 'mt-save':{if(!sec)return;const ti=g15Val('mtT'),date=g15Val('mtD'),members=[...document.querySelectorAll('#mtM input:checked')].map(i=>i.value);
+     if(!ti||!date){toast('اكتب العنوان والتاريخ.');return}if(!members.length){toast('اختر أعضاء المجلس.');return}
+     const ex=t.dataset.id&&(S.meetings||[]).find(x=>x.id===t.dataset.id),o=ex||{id:g15Id(S.meetings,'MT'),status:'scheduled',att:{},sign:{},decs:[],minutes:{items:{}},by:S.uid,at:g15Now(),
+       agenda:g15Val('mtA').split('\n').map(x=>x.trim()).filter(Boolean).map((x,i)=>({id:'a'+(i+1),t:x,by:S.uid}))};
+     Object.assign(o,{title:ti,kind:g15Val('mtK'),date,time:g15Val('mtTm'),place:g15Val('mtPl'),members});if(!ex)g15Arr('meetings').push(o);
+     members.forEach(id=>notify('u:'+id,`${ex?'تحديث':'دعوة'}: «${ti}» يوم ${fmtD(date)} ${o.time||''}${o.place?' · '+o.place:''}. جدول الأعمال ${o.agenda.length} بنود، ويمكنكم اقتراح بنود.`,{hash:'meetings'}));
+     log(ex?'تعديل اجتماع المجلس':'جدولة اجتماع المجلس',ti,fmtD(date));save();closeModal();render(true);toast(ex?'حُفظ الاجتماع.':'جُدول الاجتماع وأُرسلت الدعوة للأعضاء.');break}
+   case 'mt-cancel':if(!sec||!m)return;m.status='cancelled';(m.members||[]).forEach(id=>notify('u:'+id,`أُلغي «${m.title}» (${fmtD(m.date)})`,{hash:'meetings'}));log('إلغاء اجتماع المجلس',m.title,'');re();break;
+   case 'mt-ag-add':{if(!m||m.status!=='scheduled'||!(sec||(m.members||[]).includes(u.id)))return;const v=g15Val('mtAgN');if(!v)return;
+     m.agenda=m.agenda||[];m.agenda.push({id:'a'+(1+Math.max(0,...m.agenda.map(x=>+String(x.id).slice(1)||0))),t:v,by:u.id,at:g15Now()});
+     if(!sec)notify('exec',`اقترح ${u.name} بندًا على جدول «${m.title}»: ${v}`,{hash:'meetings'});re();break}
+   case 'mt-ag-del':if(!sec||!m)return;m.agenda=(m.agenda||[]).filter(x=>x.id!==t.dataset.a);re();break;
+   case 'mt-att':if(!sec||!m)return;m.att=m.att||{};m.att[t.dataset.u]=t.dataset.v;re();break;
+   case 'mt-held':if(!sec||!m||!mtQuorum(m))return;m.status='held';m.heldAt=g15Now();log('انعقاد اجتماع المجلس',m.title,'الحضور '+mtPresent(m)+' من '+(m.members||[]).length);mtSel.tab='min';re();break;
+   case 'mt-noq':if(!sec||!m)return;m.status='noquorum';log('عدم اكتمال نصاب اجتماع المجلس',m.title,'');re();break;
+   case 'mt-dec-add':{if(!sec||!m||m.status!=='held')return;const v=g15Val('mtDT');if(!v){toast('اكتب نص القرار.');return}m.decs=m.decs||[];
+     m.decs.push({id:'d'+(1+Math.max(0,...m.decs.map(x=>+String(x.id).slice(1)||0))),text:v,dept:g15Val('mtDD'),due:g15Val('mtDU')||addD(TODAY_S,30),prio:'normal'});re();break}
+   case 'mt-dec-del':if(!sec||!m||m.status!=='held')return;m.decs=(m.decs||[]).filter(x=>x.id!==t.dataset.d);re();break;
+   case 'mt-send':{if(!sec||!m||m.status!=='held')return;const empty=(m.agenda||[]).filter(x=>!String(((m.minutes||{}).items||{})[x.id]||'').trim());if(empty.length){toast(`اكتب ما دار في ${empty.length} بند قبل الإرسال.`);return}
+     m.status='minutes';m.sentAt=g15Now();(m.members||[]).forEach(id=>notify('u:'+id,`محضر «${m.title}» بانتظار اعتمادك`,{hash:'meetings'}));log('إرسال محضر المجلس للاعتماد',m.title,(m.decs||[]).length+' قرار');mtSel.tab='sign';re();break}
+   case 'mt-sign':{if(!m||m.status!=='minutes'||!(m.members||[]).includes(u.id))return;m.sign=m.sign||{};m.sign[u.id]=TODAY_S;
+     if(mtSigns(m)>=mtNeed(m)){m.status='approved';m.approvedAt=g15Now();mtIssue(m);toast('اعتُمد المحضر، وتحولت قراراته إلى «قرارات المجلس».')}else toast('سُجّل اعتمادك للمحضر.');
+     log('اعتماد محضر المجلس',m.title,u.name);re();break}
+  }});
+// القرار المتولد من محضر يظهر بمصدره بدل النشاط
+{const _dv=VIEWS.decisions;VIEWS.decisions=function(){let h=_dv.apply(this,arguments);(S.decisions||[]).filter(d=>d&&d.mtg).forEach(d=>{const m=(S.meetings||[]).find(x=>x.id===d.mtg);if(!m)return;
+  h=h.split('على «»').join('من محضر «'+esc(m.title)+'»').split(`<td>${esc(d.act)} · </td>`).join(`<td>محضر «${esc(m.title)}»</td>`)});return h}}
+
+/* --- 3) إقرارات تعارض المصالح: نموذج سنوي يوقّعه أعضاء المجلس والموظفون، مع نسبة الاكتمال --- */
+const COI_ROLES=['board','exec','sup','head','member','auditor'];
+const coiCamp=y=>(S.coi||[]).find(x=>x&&x.id==='CC-'+y);
+const coiDecl=(y,uid)=>(S.coi||[]).find(x=>x&&x.id==='CI-'+y+'-'+uid);
+const coiTrack=u=>['admin','exec','sup','auditor'].includes((u||curU()).role);
+const coiScope=y=>{const c=coiCamp(y);return c?S.users.filter(u=>u.active!==false&&(c.roles||COI_ROLES).includes(u.role)):[]};
+function coiStats(y){const sc=coiScope(y),s=sc.filter(u=>coiDecl(y,u.id));return {n:sc.length,s:s.length,has:s.filter(u=>coiDecl(y,u.id).has).length,rate:sc.length?s.length/sc.length:null,missing:sc.filter(u=>!coiDecl(y,u.id))}}
+let coiY=null,coiDraft=null;
+VIEWS.coi=()=>{const u=curU(),y=coiY||+TODAY_S.slice(0,4),c=coiCamp(y),mine=coiDecl(y,u.id),inScope=c&&(c.roles||COI_ROLES).includes(u.role),track=coiTrack(u),st=coiStats(y);
+  const years=[...new Set([+TODAY_S.slice(0,4),...(S.coi||[]).filter(x=>x&&x.year).map(x=>x.year)])].sort((a,b)=>b-a);
+  const d=coiDraft&&coiDraft.y===y?coiDraft:{y,has:mine?mine.has:false,items:mine?JSON.parse(JSON.stringify(mine.items||[])):[]};coiDraft=d;
+  const form=!inScope?'':`<div class="card"><h2>إقراري لسنة ${y} ${mine?g15Pill('موقّع '+fmtD(mine.at),'var(--ok)'):g15Pill('لم يوقّع','var(--warn)')}</h2>
+    ${c.policy?`<p class="muted" style="margin:0 0 8px">${esc(c.policy)}</p>`:''}
+    <div class="seg" role="radiogroup" aria-label="هل لديك تعارض مصالح؟"><button class="btn ${!d.has?'pri':''}" data-act="coi-has" data-v="0" aria-pressed="${!d.has}">لا يوجد لديّ تعارض مصالح</button><button class="btn ${d.has?'pri':''}" data-act="coi-has" data-v="1" aria-pressed="${!!d.has}">لديّ مصلحة أفصح عنها</button></div>
+    ${d.has?`<div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>الجهة أو الشخص</th><th>صلة القرابة أو العلاقة</th><th>طبيعة المصلحة</th><th></th></tr></thead><tbody>${d.items.map((x,i)=>`<tr><td><input data-coi="${i}" data-f="party" value="${esc(x.party||'')}" aria-label="الجهة"></td><td><input data-coi="${i}" data-f="rel" value="${esc(x.rel||'')}" aria-label="العلاقة"></td><td><input data-coi="${i}" data-f="nature" value="${esc(x.nature||'')}" aria-label="طبيعة المصلحة"></td><td><button class="btn" data-act="coi-rm" data-i="${i}">حذف</button></td></tr>`).join('')}</tbody></table></div><button class="btn" data-act="coi-add" style="margin-top:6px">+ إضافة مصلحة</button>`:''}
+    <label class="qr-chk" style="margin-top:10px"><input type="checkbox" id="coiAck" ${mine?'checked':''}> اطلعت على سياسة تعارض المصالح المعتمدة، وأتعهد بالإفصاح عن أي تعارض يطرأ خلال السنة.</label>
+    <div style="margin-top:10px"><button class="btn pri" data-act="coi-sign">${mine?'تحديث الإقرار':'توقيع الإقرار'}</button>${c.due?` <span class="muted" style="font-size:12.5px">آخر موعد ${fmtD(c.due)}</span>`:''}</div></div>`;
+  const grp=[['مجلس الإدارة',x=>x.role==='board'],['الإدارة التنفيذية والمشرف والمراجع',x=>['exec','sup','auditor'].includes(x.role)],...DEPTS.map(dp=>[dp.name,x=>['head','member'].includes(x.role)&&x.dept===dp.id])];
+  const trackHtml=!track||!c?'':`<div class="stats"><div class="stat"><span class="v" style="color:${st.rate>=1?'var(--ok)':'var(--warn)'}">${N(pct(st.rate,0))}</span><span class="l">نسبة الاكتمال (${N(st.s)} من ${N(st.n)})</span></div>
+     <div class="stat"><span class="v">${N(st.missing.length)}</span><span class="l">لم يوقّعوا بعد</span></div><div class="stat"><span class="v" style="color:${st.has?'var(--orange)':'var(--ok)'}">${N(st.has)}</span><span class="l">إفصاحًا عن مصلحة</span></div></div>
+    <div class="grid g2"><div class="card"><h2>الاكتمال حسب الفئة</h2>${grp.map(([l,f])=>{const sc=coiScope(y).filter(f);if(!sc.length)return '';const s=sc.filter(x=>coiDecl(y,x.id)).length;return `<div class="gv-std"><span>${l} <small class="muted">${N(s+' / '+sc.length)}</small></span>${achBar(s/sc.length)}</div>`}).join('')}</div>
+     <div class="card"><h2>الإفصاحات <small>${N(st.has)}</small></h2><div class="list">${coiScope(y).filter(x=>(coiDecl(y,x.id)||{}).has).map(x=>{const dc=coiDecl(y,x.id);return `<div class="it"><span><b>${esc(x.name)}</b><span class="sub">${(dc.items||[]).map(i=>esc(i.party)+(i.nature?' ('+esc(i.nature)+')':'')).join(' · ')}</span></span><span class="muted">${fmtD(dc.at)}</span></div>`}).join('')||'<p class="muted">لا إفصاحات.</p>'}</div></div></div>
+    ${st.missing.length?`<div class="card"><h2>لم يوقّعوا بعد <small>${N(st.missing.length)}</small></h2><p class="muted" style="margin:0 0 8px">${st.missing.map(x=>esc(x.name)).join('، ')}</p>${u.role!=='auditor'?'<button class="btn" data-act="coi-remind">تذكيرهم الآن</button>':''}</div>`:''}`;
+  return `<div class="ph"><div><h1>إقرارات تعارض المصالح<span class="scr">GV-04</span></h1><p>إقرار سنوي يوقّعه أعضاء المجلس والموظفون، يُفصح فيه كل منهم عن أي مصلحة قد تتعارض مع عمله في الجمعية</p></div>
+   <div class="qr-tools no-print"><div class="field"><label for="coiYr">السنة</label><select id="coiYr">${years.map(x=>`<option value="${x}" ${x===y?'selected':''}>${x}</option>`).join('')}</select></div>
+    ${['admin','exec','sup'].includes(u.role)?`<button class="btn ${c?'':'pri'}" data-act="coi-camp">${c?'إعدادات الإقرار':'فتح إقرارات '+y}</button>`:''}</div></div>
+   ${!c?`<div class="card empty"><p style="margin:0"><b>لم تُفتح إقرارات ${y} بعد.</b> ${['admin','exec','sup'].includes(u.role)?'افتحها ليصل كل عضو وموظف تذكير بالتوقيع.':'تفتحها الإدارة التنفيذية.'}</p></div>`:''}
+   ${form}${trackHtml}`};
+function coiCampModal(y){const c=coiCamp(y)||{due:y+'-03-31',roles:COI_ROLES,policy:'يلتزم كل عضو وموظف بالإفصاح عن أي مصلحة شخصية أو عائلية أو مالية قد تتعارض مع مصلحة الجمعية، وفق سياسة تعارض المصالح المعتمدة من مجلس الإدارة.'};
+  modal(`<header><h3>إقرارات تعارض المصالح ${y}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+   <div class="field"><label for="coiDue">آخر موعد للتوقيع</label><input id="coiDue" type="date" value="${c.due}"></div>
+   <div class="field"><label>المشمولون</label><div class="chk" id="coiR">${COI_ROLES.map(r=>`<label class="qr-chk"><input type="checkbox" value="${r}" ${(c.roles||[]).includes(r)?'checked':''}> ${ROLE7_NAME[r]}</label>`).join('')}</div></div>
+   <div class="field"><label for="coiPol">نص التعهد المختصر</label><textarea id="coiPol" rows="3">${esc(c.policy||'')}</textarea></div></div>
+   <footer><button class="btn pri" data-act="coi-camp-save" data-y="${y}">${coiCamp(y)?'حفظ':'فتح الإقرارات وإرسال التذكير'}</button><button class="btn" data-act="close">إلغاء</button></footer>`)}
+document.addEventListener('change',ev=>{if(ev.target.id==='coiYr'){coiY=+ev.target.value;coiDraft=null;render(true)}});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset&&t.dataset.coi!=null&&coiDraft){const it=coiDraft.items[+t.dataset.coi];if(it)it[t.dataset.f]=t.value}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^coi-/.test(t.dataset.act))return;ev.preventDefault();const a=t.dataset.act,u=curU(),y=coiY||+TODAY_S.slice(0,4);
+  switch(a){
+   case 'coi-has':coiDraft.has=t.dataset.v==='1';if(coiDraft.has&&!coiDraft.items.length)coiDraft.items.push({party:'',rel:'',nature:''});render(true);break;
+   case 'coi-add':coiDraft.items.push({party:'',rel:'',nature:''});render(true);break;
+   case 'coi-rm':coiDraft.items.splice(+t.dataset.i,1);render(true);break;
+   case 'coi-sign':{const c=coiCamp(y);if(!c||!(c.roles||COI_ROLES).includes(u.role))return;if(!document.getElementById('coiAck').checked){toast('أكّد اطلاعك على السياسة وتعهدك بالإفصاح.');return}
+     const items=coiDraft.has?coiDraft.items.filter(x=>String(x.party||'').trim()):[];if(coiDraft.has&&!items.length){toast('اكتب المصلحة التي تفصح عنها، أو اختر «لا يوجد».');return}
+     const id='CI-'+y+'-'+u.id,ex=coiDecl(y,u.id),o=ex||{id,kind:'decl',year:y,uid:u.id};Object.assign(o,{has:!!items.length,items,ack:true,name:u.name,at:g15Now()});if(!ex)g15Arr('coi').push(o);
+     if(o.has)notify('exec',`إفصاح عن تعارض مصالح من ${u.name} (${items.length})`,{hash:'coi'});log('توقيع إقرار تعارض المصالح',String(y),o.has?'مع إفصاح':'لا يوجد تعارض');save();render(true);toast('وُقّع الإقرار. شكرًا لك.');break}
+   case 'coi-camp':if(['admin','exec','sup'].includes(u.role))coiCampModal(y);break;
+   case 'coi-camp-save':{if(!['admin','exec','sup'].includes(u.role))return;const yy=+t.dataset.y,ex=coiCamp(yy),o=ex||{id:'CC-'+yy,kind:'camp',year:yy,by:u.id,at:g15Now()};
+     Object.assign(o,{due:g15Val('coiDue'),roles:[...document.querySelectorAll('#coiR input:checked')].map(i=>i.value),policy:g15Val('coiPol')});if(!ex)g15Arr('coi').push(o);
+     if(!ex)coiScope(yy).forEach(x=>notify('u:'+x.id,`فُتحت إقرارات تعارض المصالح لسنة ${yy}. وقّع إقرارك قبل ${fmtD(o.due)}.`,{hash:'coi'}));log(ex?'تعديل إقرارات تعارض المصالح':'فتح إقرارات تعارض المصالح',String(yy),'');save();closeModal();render(true);break}
+   case 'coi-remind':{if(!['admin','exec','sup'].includes(u.role))return;const m=coiStats(y).missing;m.forEach(x=>notify('u:'+x.id,`تذكير: لم توقّع إقرار تعارض المصالح لسنة ${y} بعد.`,{hash:'coi'}));log('تذكير بإقرارات تعارض المصالح',String(y),m.length+' شخص');save();toast(`أُرسل التذكير إلى ${m.length}.`);break}
+  }});
+
+/* --- ربط الوحدات بالتقييم الذاتي للحوكمة: شاهد آلي من المنصة بجانب الأسئلة ذات الصلة --- */
+const GOV_AUTO={
+ 'comp:53':y=>{const L=(S.risks||[]).filter(r=>r&&r.cat==='aml');const rv=L.filter(r=>!rkStale(r)||r.status==='closed');return L.length?{ok:rv.length===L.length,t:`سجل المخاطر يضم ${L.length} خطرًا من فئة غسل الأموال وتمويل الإرهاب، ${rv.length} منها مُراجع خلال 90 يومًا.`,go:'risks'}:{ok:false,t:'لا مخاطر مسجلة من فئة غسل الأموال وتمويل الإرهاب في سجل المخاطر.',go:'risks'}},
+ 'comp:32':y=>{const n=mtYearCount(y);return {ok:n>=4,t:`عقد المجلس ${n} اجتماع${n===1?'':'ات'} مسجلة في المنصة خلال ${y}.`,go:'meetings'}},
+ 'comp:31':y=>{const L=(S.meetings||[]).filter(m=>m&&m.date&&m.date.startsWith(String(y))&&['held','minutes','approved'].includes(m.status)),a=L.filter(m=>m.status==='approved').length;return L.length?{ok:a===L.length,t:`${a} من ${L.length} محاضر اجتماعات ${y} معتمدة ومحفوظة في المنصة.`,go:'meetings'}:null},
+ 'comp:41':y=>{const s=coiStats(y);return coiCamp(y)?{ok:s.rate>=1,t:`اكتمال إقرارات تعارض المصالح ${pct(s.rate,0)} (${s.s} من ${s.n}).`,go:'coi'}:{ok:false,t:`لم تُفتح إقرارات تعارض المصالح لسنة ${y}.`,go:'coi'}}};
+{const _sv=govSAView;govSAView=function(y){let h=_sv.apply(this,arguments);Object.entries(GOV_AUTO).forEach(([id,f])=>{let r=null;try{r=f(y)}catch(e){}if(!r)return;const i=h.indexOf(`data-gq="${id}"`);if(i<0)return;
+  const j=h.indexOf('</div>',h.indexOf('class="gv-qh"',i));if(j<0)return;const ins=`<div class="gv-auto ${r.ok?'ok':'no'}"><span>من المنصة: ${esc(r.t)}</span><a href="#${r.go}">فتح</a></div>`;h=h.slice(0,j+6)+ins+h.slice(j+6)});return h}}
+
+/* --- القوائم والصلاحيات والدليل --- */
+g15Nav(NAV.exec,['risks','سجل المخاطر','GV-02'],'gov');g15Nav(NAV.exec,['meetings','اجتماعات المجلس','GV-03'],'risks');g15Nav(NAV.exec,['coi','إقرارات تعارض المصالح','GV-04'],'meetings');
+g15Nav(NAV.sup,['risks','سجل المخاطر','GV-02'],'gov');g15Nav(NAV.sup,['meetings','اجتماعات المجلس','GV-03'],'risks');g15Nav(NAV.sup,['coi','إقرارات تعارض المصالح','GV-04'],'meetings');
+g15Nav(NAV.admin,['risks','سجل المخاطر','GV-02'],'gov');g15Nav(NAV.admin,['meetings','اجتماعات المجلس','GV-03'],'risks');g15Nav(NAV.admin,['coi','إقرارات تعارض المصالح','GV-04'],'meetings');
+g15Nav(NAV.aud,['risks','سجل المخاطر','GV-02'],'gov');g15Nav(NAV.aud,['meetings','اجتماعات المجلس','GV-03'],'risks');g15Nav(NAV.aud,['coi','إقرارات تعارض المصالح','GV-04'],'meetings');
+g15Nav(NAV.dept,['risks','مخاطر الإدارة','GV-02'],'gov');g15Nav(NAV.dept,['coi','إقرار تعارض المصالح','GV-04'],'risks');
+g15Nav(NAV.member,['coi','إقرار تعارض المصالح','GV-04'],'qrep');
+{const _ni=navItems;navItems=function(){const l=_ni(),u=curU();if(!u)return l;
+  if(S.role==='stk'&&u.role==='board'){[['meetings','اجتماعات المجلس','GV-03'],['risks','سجل المخاطر','GV-02'],['coi','إقرار تعارض المصالح','GV-04']].forEach(it=>{if(!l.some(x=>x[0]===it[0])){const i=l.findIndex(x=>x[0]==='decisions');l.splice(i>=0?i+1:l.length,0,it)}})}
+  if(S.role==='member'&&(S.risks||[]).some(r=>r&&r.owner===u.id)&&!l.some(x=>x[0]==='risks')){const i=l.findIndex(x=>x[0]==='coi');l.splice(i>=0?i:l.length,0,['risks','مخاطري','GV-02'])}
+  return l}}
+{const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
+ add('risk.view','عرض سجل المخاطر','YYYPPY-Y','مسؤول الإدارة: مخاطر إداراته · الموظف: ما يملكه ومخاطر إدارته');
+ add('risk.manage','تسجيل المخاطر وتقييمها ومراجعتها','YYYP----','مسؤول الإدارة: لإداراته · مالك الخطر يسجّل المراجعة');
+ add('board.meet','جدولة اجتماعات المجلس وتسجيل الحضور وكتابة المحضر','YYY-----');
+ add('board.minutes','اعتماد محضر اجتماع المجلس واقتراح بنود جدول الأعمال','Y----Y--');
+ add('coi.sign','توقيع إقرار تعارض المصالح السنوي','YYYYYY-Y');
+ add('coi.track','متابعة اكتمال الإقرارات والإفصاحات','YYY----Y');}
+if(typeof GUIDE==='object'){
+ GUIDE.risks={p:'سجل المخاطر: لكل خطر احتمالية وأثر ومالك وخطة معالجة.',s:['سجّل الخطر بفئته وإدارته ومالكه والمبادرة المرتبطة به.','قيّم الاحتمالية والأثر من 1 إلى 5، فيُحسب المستوى تلقائيًا ويظهر في الخريطة.','اكتب خطة المعالجة وموعدها، ويسجّل المالك مراجعة كل 90 يومًا على الأقل.','مخاطر غسل الأموال وتمويل الإرهاب تظهر شاهدًا آليًا في التقييم الذاتي للحوكمة.']};
+ GUIDE.meetings={p:'اجتماعات المجلس: من الدعوة إلى المحضر المعتمد والقرارات.',s:['تجدول الإدارة التنفيذية الاجتماع وجدول أعماله، فتصل الدعوة للأعضاء ويمكنهم اقتراح بنود.','يوم الاجتماع يُسجّل الحضور، ويُحسب النصاب (أغلبية الأعضاء).','يُكتب ما دار في كل بند والقرارات، ثم يُرسل المحضر للأعضاء.','باعتماد الأغلبية تتحول القرارات إلى «قرارات المجلس» بانتظار الإسناد.']};
+ GUIDE.coi={p:'إقرار تعارض المصالح السنوي.',s:['افتح الصفحة ووقّع إقرارك: «لا يوجد» أو أفصح عن المصلحة.','يمكنك تحديث إقرارك متى طرأ تعارض جديد.','تتابع الإدارة التنفيذية نسبة الاكتمال وتذكّر من لم يوقّع.']}}
+{const _su=setUser;setUser=function(){rkF={dept:'',cat:'',lv:'',st:'',cell:''};coiY=null;coiDraft=null;mtSel={id:null,tab:'agenda'};return _su.apply(this,arguments)}}
+
+// بيانات توضيحية
+function g15SeedDemo(){if(!DEMO_MODE)return;const y=+TODAY_S.slice(0,4),H=d=>(govHead(d)||{}).id||'',ex=(S.users.find(u=>u.role==='exec')||{}).id,b=mtBoard().map(x=>x.id);
+  if(!(S.risks||[]).length){S.risks=[
+   ['تأخر صرف دفعات المنحة الرئيسية','fin','frd','I2',4,4,'reduce','تنويع المانحين وجدولة التقارير قبل مواعيد الصرف بأسبوعين','treating',2,3],
+   ['ضعف استمرارية المتطوعين بعد التدريب','ops','vol','I1',3,3,'reduce','برنامج تحفيز وتكريم ربعي ومتابعة شهرية للساعات','treating',2,2],
+   ['قبول تبرع من جهة مجهولة المصدر','aml','fin','',2,5,'avoid','تطبيق إجراءات «اعرف عميلك» والتحقق قبل القبول','open',1,4],
+   ['تسرب بيانات المستفيدين','it','pmo','',2,4,'reduce','صلاحيات حسب الدور وتشفير الملفات ومراجعة الوصول ربعيًا','treating',1,3],
+   ['انتقاد إعلامي لبرنامج منفذ','rep','com','',2,3,'accept','خطة تواصل للأزمات ومتحدث رسمي','open',null,null],
+   ['عدم الالتزام بموعد رفع القوائم المالية للمركز الوطني','cmp','fin','',3,4,'reduce','جدولة الإقفال المبكر والتعاقد المسبق مع المراجع','treating',1,3],
+   ['تسرب الكفاءات في الإدارات التشغيلية','hr','hr','',3,3,'reduce','مسار وظيفي وتكريم ربعي','open',2,2],
+   ['انخفاض عدد المستفيدين عن المستهدف','str','prj','',4,3,'reduce','حملات استقطاب مع الشركاء وتوسيع البرامج الرقمية','treating',2,3]
+  ].map((r,i)=>({id:'RK'+(i+1),t:r[0],cat:r[1],dept:r[2],init:r[3],p:r[4],i:r[5],resp:r[6],plan:r[7],status:r[8],rp:r[9],ri:r[10],owner:H(r[2]),due:addD(TODAY_S,i%3===0?-6:20+i*9),rev:addD(TODAY_S,i===4?-120:-10-i*5),by:ex,at:addD(TODAY_S,-60)+'T08:00:00Z',hist:[{at:addD(TODAY_S,-60)+'T08:00:00Z',by:'الإدارة التنفيذية',t:'سُجّل الخطر'}]}))}
+  if(!(S.meetings||[]).length&&b.length){const mk=(n,date,st,decs)=>{const m={id:'MT'+n,title:'الاجتماع '+['الأول','الثاني','الثالث','الرابع'][n-1]+' لمجلس الإدارة '+y,kind:'regular',date,time:'19:00',place:'مقر الجمعية',members:b,status:st,by:ex,at:addD(date,-14)+'T08:00:00Z',
+     agenda:['اعتماد محضر الاجتماع السابق','عرض التقرير الربعي ومؤشرات الأداء','متابعة تنفيذ القرارات السابقة','ما يستجد من أعمال'].map((t,i)=>({id:'a'+(i+1),t,by:ex})),att:{},sign:{},decs:[],minutes:{items:{}}};
+     if(st!=='scheduled'){b.forEach(id=>m.att[id]='present');m.agenda.forEach(a=>m.minutes.items[a.id]='نوقش البند، وأُخذ العلم بما عُرض، ووُجّهت الإدارة التنفيذية بالمتابعة.');m.decs=decs.map((t,i)=>({id:'d'+(i+1),text:t,dept:['prj','frd','com'][i%3],due:addD(date,45),prio:'normal'}))}
+     if(st==='approved'){b.forEach(id=>m.sign[id]=addD(date,5));m.approvedAt=addD(date,5)+'T10:00:00Z'}return m};
+    S.meetings=[mk(1,y+'-03-15','approved',['اعتماد الخطة التشغيلية المحدثة','رفع مستهدف المستفيدين في البرامج الرقمية']),mk(2,y+'-06-20','approved',['اعتماد سياسة تعارض المصالح المحدثة']),mk(3,y+'-09-22','minutes',['تشكيل لجنة للمراجعة الداخلية']),mk(4,addD(TODAY_S,18),'scheduled',[])];
+    S.meetings.filter(m=>m.status==='approved').forEach(m=>{m.decs.forEach(d=>{const id='BD'+(S.dId++);S.decisions.push({id,act:'',mtg:m.id,text:d.text,by:b[0],at:m.approvedAt.slice(0,10),due:d.due,dept:d.dept,prio:'normal',emps:[],status:'pending_exec'});d.dec=id})})}
+  if(!(S.coi||[]).length){S.coi=[{id:'CC-'+y,kind:'camp',year:y,due:y+'-03-31',roles:COI_ROLES,policy:'يلتزم كل عضو وموظف بالإفصاح عن أي مصلحة شخصية أو عائلية أو مالية قد تتعارض مع مصلحة الجمعية، وفق سياسة تعارض المصالح المعتمدة من مجلس الإدارة.',by:ex,at:y+'-01-10T08:00:00Z'}];
+    coiScope(y).forEach((u,i)=>{if(i%4===3)return;S.coi.push({id:'CI-'+y+'-'+u.id,kind:'decl',year:y,uid:u.id,name:u.name,ack:true,has:i===5,items:i===5?[{party:'مؤسسة تدريب أهلية',rel:'شريك في الملكية',nature:'مورد محتمل لخدمات التدريب'}]:[],at:y+'-0'+(1+i%3)+'-1'+(i%9)+'T09:00:00Z'})})}}
+{const _sd=seedDemoKpis;seedDemoKpis=function(){const r=_sd();try{g15SeedDemo()}catch(e){console.error(e)}return r}}
+/* ============ المرحلة 16: الأثر والمانحون (إدارة المنح، مؤشرات الأثر وقصص النجاح، التقرير السنوي) ============ */
+['grants','impact','annual'].forEach(k=>{if(!FB_KEYS.includes(k))FB_KEYS.push(k)});
+if(typeof NAV_OF==='object')Object.assign(NAV_OF,{grants:'ops',impact:'strat',annual:'gov'});
+const sar=v=>v==null||v===''?'—':(+v).toLocaleString('en',{maximumFractionDigits:0})+' ريال';
+const qOf=d=>d.slice(0,4)+'-Q'+Math.ceil(+d.slice(5,7)/3);
+
+/* --- 1) إدارة المنح: الاتفاقية ومؤشراتها ومواعيد تقاريرها ودفعاتها، ولوحة خاصة بكل مانح --- */
+const GR_DEPT='frd';
+const GR_ST={draft:'قيد التفاوض',active:'سارية',closed:'منتهية'};
+const GRR_ST={due:'مستحق',submitted:'مُرسل للمانح',accepted:'مقبول من المانح'};
+const grTeam=u=>{u=u||curU();return ['head','member'].includes(u.role)&&uDepts(u).includes(GR_DEPT)};
+const grCan=u=>{u=u||curU();return ['admin','exec','sup'].includes(u.role)||grTeam(u)};
+const grSee=u=>{u=u||curU();return grCan(u)||['auditor','board'].includes(u.role)};
+const grList=u=>{u=u||curU();const L=(S.grants||[]).filter(Boolean);return u.role==='donor'?L.filter(g=>g.donor===u.id):grSee(u)?L:[]};
+const grRecv=g=>(g.tranches||[]).filter(t=>t.recv).reduce((s,t)=>s+(+t.amt||0),0);
+const grTime=g=>{if(!g.start||!g.end)return null;const a=dOf(g.start),b=dOf(g.end),n=dOf(TODAY_S);return Math.max(0,Math.min(1,(n-a)/Math.max(1,b-a)))};
+const grKpiAch=g=>{const c=(g.kpis||[]).map(id=>(S.kpis||[]).find(k=>k.id===id)).filter(Boolean).map(kpiCalc).filter(c=>c.ach!=null);return c.length?avg(c.map(c=>Math.min(1,c.ach))):null};
+const grLateR=g=>(g.reports||[]).filter(r=>r.status==='due'&&r.due<TODAY_S);
+const grSoonR=(g,days)=>(g.reports||[]).filter(r=>r.status==='due'&&r.due>=TODAY_S&&r.due<=addD(TODAY_S,days||30));
+const grDonorName=g=>g.donor?uName(g.donor):(g.donorName||'—');
+function grCard(g){const t=grTime(g),k=grKpiAch(g),late=grLateR(g),soon=grSoonR(g,30),rv=grRecv(g);
+  return `<button type="button" class="gr-card" data-act="gr-open" data-id="${g.id}"><span class="gr-h"><b>${esc(g.name)}</b>${g15Pill(GR_ST[g.status]||g.status,g.status==='active'?'var(--ok)':g.status==='closed'?'var(--idle)':'var(--warn)')}</span>
+   <span class="sub">${esc(grDonorName(g))} · ${sar(g.amount)} · ${g.start?fmtD(g.start):''} – ${g.end?fmtD(g.end):''}</span>
+   <span class="gr-m"><span><small>المدة المنقضية</small>${achBar(t,'var(--idle)')}</span><span><small>مؤشرات المنحة</small>${achBar(k)}</span><span><small>المستلم من المبلغ</small>${achBar(g.amount?rv/g.amount:null,'var(--cyan)')}</span></span>
+   ${late.length?`<span class="gr-al bad">${N(late.length)} تقرير متأخر عن موعده</span>`:soon.length?`<span class="gr-al">التقرير القادم: ${esc(soon[0].t)} · ${fmtD(soon[0].due)}</span>`:''}</button>`}
+VIEWS.grants=()=>{const u=curU(),L=grList(u),ed=grCan(u)&&u.role!=='auditor',act=L.filter(g=>g.status==='active');
+  const tot=act.reduce((s,g)=>s+(+g.amount||0),0),rv=act.reduce((s,g)=>s+grRecv(g),0),late=L.flatMap(g=>grLateR(g).map(r=>({g,r}))),soon=L.flatMap(g=>grSoonR(g,30).map(r=>({g,r}))).sort((a,b)=>a.r.due.localeCompare(b.r.due));
+  return `<div class="ph"><div><h1>إدارة المنح<span class="scr">GR-01</span></h1><p>اتفاقية كل منحة ومؤشراتها ومواعيد تقاريرها ودفعاتها في مكان واحد، ولكل مانح لوحة يرى فيها منحته فقط</p></div>${ed?'<button class="btn pri" data-act="gr-new">+ منحة جديدة</button>':''}</div>
+   <div class="stats"><div class="stat"><span class="v">${N(act.length)}</span><span class="l">منحة سارية</span></div><div class="stat"><span class="v">${N(sar(tot))}</span><span class="l">قيمة المنح السارية</span></div>
+    <div class="stat"><span class="v">${N(pct(tot?rv/tot:null,0))}</span><span class="l">المستلم منها</span></div><div class="stat"><span class="v" style="color:${late.length?'var(--over)':'var(--ok)'}">${N(late.length)}</span><span class="l">تقارير متأخرة للمانحين</span></div></div>
+   ${soon.length||late.length?`<div class="card"><h2>تقارير المانحين القادمة <small>خلال 30 يومًا</small></h2><div class="list">${[...late,...soon].map(({g,r})=>`<div class="it"><span><b>${esc(r.t)}</b><span class="sub">${esc(g.name)} · ${esc(grDonorName(g))}</span></span><span>${r.due<TODAY_S?'<b style="color:var(--over)">متأخر · </b>':''}${fmtD(r.due)}</span></div>`).join('')}</div></div>`:''}
+   <div class="gr-grid">${L.map(grCard).join('')||'<div class="card empty"><p class="muted" style="margin:0">لا منح مسجلة بعد.</p></div>'}</div>`};
+VIEWS.mygrant=()=>{const u=curU(),L=grList(u);
+  return `<div class="ph"><div><h1>منحتي<span class="scr">GR-02</span></h1><p>ما تحقق من مؤشرات منحتكم، ومواعيد التقارير، والدفعات</p></div></div>
+   ${L.map(g=>{const k=(g.kpis||[]).map(id=>(S.kpis||[]).find(x=>x.id===id)).filter(Boolean);return `<div class="card"><h2>${esc(g.name)} <small>${sar(g.amount)} · ${g.start?fmtD(g.start):''} – ${g.end?fmtD(g.end):''}</small></h2>
+     <div class="grid g3"><div class="gv-k"><span>المدة المنقضية</span>${achBar(grTime(g),'var(--idle)')}</div><div class="gv-k"><span>تحقق مؤشرات المنحة</span>${achBar(grKpiAch(g))}</div><div class="gv-k"><span>الدفعات المستلمة</span>${achBar(g.amount?grRecv(g)/g.amount:null,'var(--cyan)')}</div></div>
+     ${k.length?`<h3 style="margin:14px 0 6px">المؤشرات</h3><div class="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>المستهدف</th><th>المتحقق</th><th>الإنجاز</th></tr></thead><tbody>${k.map(x=>{const c=kpiCalc(x);return `<tr><td>${esc(x.t)}</td><td>${kfmtN(x.target,x)}</td><td>${kfmtN(c.actual,x)}</td><td style="min-width:140px">${achBar(c.ach)}</td></tr>`}).join('')}</tbody></table></div>`:''}
+     <h3 style="margin:14px 0 6px">التقارير</h3><div class="list">${(g.reports||[]).map(r=>`<div class="it"><span><b>${esc(r.t)}</b><span class="sub">${fmtD(r.due)}</span></span>${g15Pill(GRR_ST[r.status],r.status==='accepted'?'var(--ok)':r.status==='submitted'?'var(--brand)':r.due<TODAY_S?'var(--over)':'var(--idle)')}</div>`).join('')||'<p class="muted">—</p>'}</div></div>`}).join('')||'<div class="card empty"><p class="muted" style="margin:0">لا منح مرتبطة بحسابكم بعد. تتواصل معكم الجمعية لربطها.</p></div>'}
+   <p class="note">التقارير الربعية المعتمدة والمنشورة لكم في <a href="#qrep">التقارير الربعية</a>.</p>`};
+function grForm(g){const nw=!g,donors=S.users.filter(x=>x.active!==false&&x.role==='donor'),mgrs=S.users.filter(x=>x.active!==false&&(grTeam(x)||['exec','sup'].includes(x.role)));
+  g=g||{status:'active',start:TODAY_S,end:addD(TODAY_S,365),kpis:[],inits:[],reports:[],tranches:[],manager:(mgrs.find(x=>grTeam(x))||{}).id||''};
+  modal(`<header><h3>${nw?'منحة جديدة':'تعديل المنحة'}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+   <div class="grid g2"><div class="field"><label for="grN">اسم المنحة أو المشروع</label><input id="grN" value="${esc(g.name||'')}"></div><div class="field"><label for="grRef">رقم الاتفاقية</label><input id="grRef" value="${esc(g.ref||'')}"></div></div>
+   <div class="grid g3"><div class="field"><label for="grDn">المانح (حساب في المنصة)</label><select id="grDn"><option value="">— غير مرتبط بحساب —</option>${donors.map(x=>`<option value="${x.id}" ${x.id===g.donor?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+    <div class="field"><label for="grDN">أو اسم المانح</label><input id="grDN" value="${esc(g.donorName||'')}"></div><div class="field"><label for="grSt">الحالة</label><select id="grSt">${g15Opts(GR_ST,g.status)}</select></div></div>
+   <div class="grid g3"><div class="field"><label for="grA">قيمة المنحة (ريال)</label><input id="grA" type="number" min="0" value="${g.amount||''}"></div><div class="field"><label for="grS">البداية</label><input id="grS" type="date" value="${g.start||''}"></div><div class="field"><label for="grE">النهاية</label><input id="grE" type="date" value="${g.end||''}"></div></div>
+   <div class="field"><label for="grM">مدير المنحة</label><select id="grM">${mgrs.map(x=>`<option value="${x.id}" ${x.id===g.manager?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+   <div class="field"><label>المبادرات الممولة</label><div class="chk" id="grI">${INITS.map(i=>`<label class="qr-chk"><input type="checkbox" value="${i.id}" ${(g.inits||[]).includes(i.id)?'checked':''}> ${i.id} · ${esc(i.t)}</label>`).join('')}</div></div>
+   <div class="field"><label>مؤشرات المنحة (من مؤشرات الخطة)</label><div class="chk gr-kchk" id="grK">${(S.kpis||[]).filter(k=>!k.archived).map(k=>`<label class="qr-chk"><input type="checkbox" value="${k.id}" ${(g.kpis||[]).includes(k.id)?'checked':''}> ${k.id} · ${esc(k.t)}</label>`).join('')}</div></div>
+   <div class="field"><label for="grRp">مواعيد التقارير (سطر لكل تقرير: التاريخ ثم العنوان)</label><textarea id="grRp" rows="3" placeholder="2026-12-31 التقرير الختامي">${(g.reports||[]).map(r=>r.due+' '+r.t).join('\n')}</textarea></div>
+   <div class="field"><label for="grTr">الدفعات (سطر لكل دفعة: التاريخ ثم المبلغ)</label><textarea id="grTr" rows="3" placeholder="2026-03-01 250000">${(g.tranches||[]).map(t=>t.due+' '+t.amt).join('\n')}</textarea></div></div>
+   <footer><button class="btn pri" data-act="gr-save" data-id="${g.id||''}">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`,true)}
+function grView(id){const g=(S.grants||[]).find(x=>x.id===id);if(!g)return;const u=curU(),ed=grCan(u)&&u.role!=='auditor',k=(g.kpis||[]).map(x=>(S.kpis||[]).find(y=>y.id===x)).filter(Boolean);
+  modal(`<header><h3>${esc(g.name)}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${g15Pill(GR_ST[g.status],'var(--brand)')}<span class="tag">${esc(grDonorName(g))}</span>${g.ref?`<span class="tag">اتفاقية ${esc(g.ref)}</span>`:''}<span class="tag">${sar(g.amount)}</span><span class="tag">مدير المنحة: ${esc(uName(g.manager))}</span></div>
+   <div class="grid g3" style="margin:12px 0"><div class="gv-k"><span>المدة المنقضية</span>${achBar(grTime(g),'var(--idle)')}</div><div class="gv-k"><span>تحقق المؤشرات</span>${achBar(grKpiAch(g))}</div><div class="gv-k"><span>المستلم ${sar(grRecv(g))}</span>${achBar(g.amount?grRecv(g)/g.amount:null,'var(--cyan)')}</div></div>
+   ${(g.inits||[]).length?`<p style="margin:0 0 8px"><b>المبادرات الممولة:</b> ${(g.inits||[]).map(i=>esc((INITS.find(x=>x.id===i)||{t:i}).t)).join('، ')}</p>`:''}
+   ${k.length?`<div class="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>المستهدف</th><th>المتحقق</th><th>الإنجاز</th></tr></thead><tbody>${k.map(x=>{const c=kpiCalc(x);return `<tr><td>${esc(x.t)}</td><td>${kfmtN(x.target,x)}</td><td>${kfmtN(c.actual,x)}</td><td style="min-width:140px">${achBar(c.ach)}</td></tr>`}).join('')}</tbody></table></div>`:''}
+   <h3 style="margin:14px 0 6px">تقارير المانح</h3><div class="tbl-wrap"><table><thead><tr><th>التقرير</th><th>الموعد</th><th>الحالة</th></tr></thead><tbody>${(g.reports||[]).map(r=>`<tr><td>${esc(r.t)}</td><td>${fmtD(r.due)}${r.status==='due'&&r.due<TODAY_S?' <b style="color:var(--over)">متأخر</b>':''}</td><td>${ed?`<select data-gr-r="${r.id}" aria-label="حالة ${esc(r.t)}">${g15Opts(GRR_ST,r.status)}</select>`:GRR_ST[r.status]}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">لا مواعيد.</td></tr>'}</tbody></table></div>
+   <h3 style="margin:14px 0 6px">الدفعات</h3><div class="tbl-wrap"><table><thead><tr><th>الموعد</th><th>المبلغ</th><th>الاستلام</th></tr></thead><tbody>${(g.tranches||[]).map(t=>`<tr><td>${fmtD(t.due)}</td><td>${sar(t.amt)}</td><td>${t.recv?'✓ '+fmtD(t.recv):ed?`<button class="btn" data-act="gr-recv" data-t="${t.id}">تسجيل الاستلام</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">لا دفعات.</td></tr>'}</tbody></table></div></div>
+   <footer>${ed?`<button class="btn" data-act="gr-edit" data-id="${g.id}">تعديل</button>`:''}<button class="btn" data-act="close">إغلاق</button></footer>`,true)}
+const grLines=(v,f)=>v.split('\n').map(x=>x.trim()).filter(Boolean).map((x,i)=>{const m=/^(\d{4}-\d{2}-\d{2})\s+(.+)$/.exec(toEn?toEn(x):x);return m?f(m[1],m[2].trim(),i):null}).filter(Boolean);
+let grCur=null;
+document.addEventListener('change',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.grR)return;const g=(S.grants||[]).find(x=>x.id===grCur);if(!g||!grCan())return;const r=(g.reports||[]).find(x=>x.id===t.dataset.grR);if(!r)return;
+  r.status=t.value;r.at=g15Now();log('تحديث تقرير منحة',g.name,r.t+' · '+GRR_ST[r.status]);if(g.donor&&r.status==='submitted')notify('u:'+g.donor,`أرسلت الجمعية «${r.t}» لمنحة «${g.name}»`,{hash:'mygrant'});save();render(true)});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^gr-/.test(t.dataset.act))return;ev.preventDefault();const a=t.dataset.act,u=curU();
+  const g=(S.grants||[]).find(x=>x.id===(t.dataset.id||grCur));
+  switch(a){
+   case 'gr-new':if(grCan(u))grForm(null);break;
+   case 'gr-open':grCur=t.dataset.id;grView(t.dataset.id);break;
+   case 'gr-edit':if(grCan(u)&&g)grForm(g);break;
+   case 'gr-recv':{if(!grCan(u)||!g)return;const tr=(g.tranches||[]).find(x=>x.id===t.dataset.t);if(!tr)return;tr.recv=TODAY_S;log('استلام دفعة منحة',g.name,sar(tr.amt));save();grView(g.id);render(true);break}
+   case 'gr-save':{if(!grCan(u))return;const name=g15Val('grN');if(!name){toast('اكتب اسم المنحة.');return}const ex=t.dataset.id&&(S.grants||[]).find(x=>x.id===t.dataset.id);
+     const o=ex||{id:g15Id(S.grants,'GR'),by:u.id,at:g15Now(),dept:GR_DEPT};const oldR=(o.reports||[]),oldT=(o.tranches||[]);
+     Object.assign(o,{name,ref:g15Val('grRef'),donor:g15Val('grDn'),donorName:g15Val('grDN'),status:g15Val('grSt'),amount:+g15Val('grA')||0,start:g15Val('grS'),end:g15Val('grE'),manager:g15Val('grM'),
+      inits:[...document.querySelectorAll('#grI input:checked')].map(i=>i.value),kpis:[...document.querySelectorAll('#grK input:checked')].map(i=>i.value),
+      reports:grLines(g15Val('grRp'),(d,x,i)=>{const p=oldR.find(r=>r.due===d&&r.t===x);return p||{id:'r'+(i+1)+'_'+d.replace(/-/g,''),t:x,due:d,status:'due'}}),
+      tranches:grLines(g15Val('grTr'),(d,x,i)=>{const p=oldT.find(r=>r.due===d);const amt=+String(x).replace(/[^\d.]/g,'')||0;return p?Object.assign(p,{amt}):{id:'t'+(i+1)+'_'+d.replace(/-/g,''),due:d,amt,recv:null}})});
+     if(!ex)g15Arr('grants').push(o);if(o.donor&&(!ex||ex.donor!==o.donor))notify('u:'+o.donor,`أُضيفت منحة «${o.name}» إلى لوحتكم في مَسار`,{hash:'mygrant'});
+     log(ex?'تعديل منحة':'تسجيل منحة',name,sar(o.amount));save();closeModal();render(true);toast('حُفظت المنحة.');break}
+  }});
+// تذكير بتقارير المانحين قبل موعدها بأسبوعين (مرة واحدة لكل تقرير)
+function grScan(){const u=curU();if(!u||!grCan(u)||u.role==='auditor')return 0;let n=0;(S.grants||[]).filter(g=>g&&g.status==='active').forEach(g=>(g.reports||[]).forEach(r=>{if(r.status!=='due'||r.nt||r.due>addD(TODAY_S,14))return;
+  r.nt=TODAY_S;n++;const t=`موعد «${r.t}» لمنحة «${g.name}» ${r.due<TODAY_S?'مضى في':'في'} ${fmtD(r.due)}`;notify('dept:'+GR_DEPT,t,{hash:'grants'});if(g.manager)notify('u:'+g.manager,t,{hash:'grants'})}));if(n)save();return n}
+
+/* --- 2) مؤشرات الأثر وقصص النجاح: قياس قبلي وبعدي، وقصص تدخل التقرير الربعي تلقائيًا --- */
+const IM_ST={draft:'مسودة',approved:'معتمدة للنشر'};
+const imMgr=u=>['admin','exec','sup'].includes((u||curU()).role);
+const imCanDept=(d,u)=>{u=u||curU();return imMgr(u)||(['head','member'].includes(u.role)&&uDepts(u).includes(d))};
+const imInds=()=>(S.impact||[]).filter(x=>x&&x.kind==='ind');
+const imStories=()=>(S.impact||[]).filter(x=>x&&x.kind==='story');
+const imChange=x=>{const a=numOr(x.pre),b=numOr(x.post);return a==null||b==null?null:b-a};
+const imAch=x=>{const a=numOr(x.pre),b=numOr(x.post),t=numOr(x.target);if(a==null||b==null||t==null||t===a)return null;return (b-a)/(t-a)};
+const imFmt=(v,x)=>v==null?'—':(Math.round(v*10)/10).toLocaleString('en')+(x.unit?(x.unit==='%'?'%':' '+x.unit):'');
+let imTab='ind';
+VIEWS.impact=()=>{const u=curU(),ed=imMgr(u)||['head','member'].includes(u.role),ext=['board','donor'].includes(u.role);const I=imInds().filter(x=>!['head','member'].includes(u.role)||uDepts(u).includes(x.dept)||imMgr(u)),St=imStories().filter(s=>!ext||s.status==='approved');
+  const meas=I.filter(x=>imChange(x)!=null),ach=meas.map(imAch).filter(x=>x!=null);
+  const tabs=`<div class="qr-tabs" role="tablist">${[['ind','مؤشرات الأثر'],['story','قصص النجاح']].map(([k,l])=>`<button class="btn ${imTab===k?'pri':''}" role="tab" aria-selected="${imTab===k}" data-act="im-tab" data-t="${k}">${l}</button>`).join('')}</div>`;
+  const ind=`<div class="card"><div class="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>الفئة المستفيدة</th><th>قبل</th><th>بعد</th><th>التغير</th><th>تحقق المستهدف</th></tr></thead><tbody>${I.map(x=>{const c=imChange(x),ini=INITS.find(i=>i.id===x.init);
+     return `<tr ${!ext&&imCanDept(x.dept,u)?`class="click" data-act="im-edit" data-id="${x.id}"`:''}><td><b>${esc(x.t)}</b><span class="sub">${deptName(x.dept)}${ini?' · '+esc(ini.t):''}${x.method?' · '+esc(x.method):''}</span></td><td>${esc(x.pop||'—')}${x.n?`<span class="sub">العينة ${N(x.n)}</span>`:''}</td>
+      <td>${imFmt(numOr(x.pre),x)}</td><td>${imFmt(numOr(x.post),x)}</td><td>${c==null?'<span class="muted">لم يُقس بعد</span>':`<b style="color:${(c>0)===(x.dir!=='down')?'var(--ok)':'var(--bad)'}">${c>0?'+':''}${imFmt(c,x)}</b>`}</td><td style="min-width:140px">${achBar(imAch(x))}</td></tr>`}).join('')||'<tr><td colspan="6" class="muted">لا مؤشرات أثر بعد.</td></tr>'}</tbody></table></div>
+    <p class="note" style="margin:10px 0 0">مؤشر الأثر يقيس التغير على المستفيد نفسه: قياس قبل البرنامج وقياس بعده بالأداة نفسها. تحقق المستهدف = (بعد − قبل) ÷ (المستهدف − قبل).</p></div>`;
+  const story=`<div class="im-stories">${St.map(s=>`<article class="card im-story"><span class="im-q">${awLabel(s.q)} · ${deptName(s.dept)}</span><h3>${esc(s.t)}</h3><p>${esc(s.body)}</p>
+     <footer><span class="muted">${esc(s.who||'مستفيد')}</span>${g15Pill(IM_ST[s.status],s.status==='approved'?'var(--ok)':'var(--warn)')}${!ext&&imMgr(u)&&s.status!=='approved'?`<button class="btn pri" data-act="im-app" data-id="${s.id}">اعتماد للنشر</button>`:''}${!ext&&imCanDept(s.dept,u)&&(s.status!=='approved'||imMgr(u))?`<button class="btn" data-act="im-sedit" data-id="${s.id}">تعديل</button>`:''}</footer></article>`).join('')||'<div class="card empty"><p class="muted" style="margin:0">لا قصص بعد.</p></div>'}</div>
+    <p class="note">القصص المعتمدة تدخل تلقائيًا في التقرير الربعي لربعها، وفي التقرير السنوي. لا تُنشر قصة دون موافقة المستفيد، ويُستخدم اسم مستعار عند الحاجة.</p>`;
+  return `<div class="ph"><div><h1>قياس الأثر<span class="scr">IM-01</span></h1><p>ما تغيّر فعلًا لدى المستفيدين: قياس قبلي وبعدي لكل برنامج، وقصص نجاح موثقة بموافقة أصحابها</p></div>
+    ${ed&&!ext?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ${imTab==='ind'?'pri':''}" data-act="im-new">+ مؤشر أثر</button><button class="btn ${imTab==='story'?'pri':''}" data-act="im-snew">+ قصة نجاح</button></div>`:''}</div>
+   <div class="stats"><div class="stat"><span class="v">${N(I.length)}</span><span class="l">مؤشر أثر</span></div><div class="stat"><span class="v">${N(meas.length)}</span><span class="l">قِيس قبلي وبعدي</span></div>
+    <div class="stat"><span class="v">${N(pct(ach.length?avg(ach.map(x=>Math.min(1,x))):null,0))}</span><span class="l">متوسط تحقق المستهدف</span></div><div class="stat"><span class="v">${N(St.filter(s=>s.status==='approved').length)}</span><span class="l">قصة نجاح معتمدة</span></div></div>
+   ${tabs}${imTab==='story'?story:ind}`};
+function imForm(x){const u=curU(),nw=!x,deps=imMgr(u)?DEPTS:DEPTS.filter(d=>uDepts(u).includes(d.id));x=x||{dept:deps[0]&&deps[0].id,dir:'up',unit:'%',period:qOf(TODAY_S)};
+  modal(`<header><h3>${nw?'مؤشر أثر جديد':'مؤشر الأثر'}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+   <div class="field"><label for="imT">المؤشر</label><input id="imT" value="${esc(x.t||'')}" placeholder="مثال: نسبة المستفيدين الذين تحسنت مهاراتهم الحياتية"></div>
+   <div class="grid g3"><div class="field"><label for="imD">الإدارة</label><select id="imD">${deps.map(d=>`<option value="${d.id}" ${d.id===x.dept?'selected':''}>${d.name}</option>`).join('')}</select></div>
+    <div class="field"><label for="imI">المبادرة</label><select id="imI"><option value="">—</option>${INITS.map(i=>`<option value="${i.id}" ${i.id===x.init?'selected':''}>${i.id} · ${esc(i.t)}</option>`).join('')}</select></div>
+    <div class="field"><label for="imPop">الفئة المستفيدة</label><input id="imPop" value="${esc(x.pop||'')}"></div></div>
+   <div class="grid g3"><div class="field"><label for="imU">الوحدة</label><input id="imU" value="${esc(x.unit||'')}" placeholder="% أو درجة"></div><div class="field"><label for="imDir">الاتجاه</label><select id="imDir">${g15Opts({up:'الأعلى أفضل',down:'الأقل أفضل'},x.dir)}</select></div>
+    <div class="field"><label for="imN">حجم العينة</label><input id="imN" type="number" min="0" value="${x.n||''}"></div></div>
+   <div class="grid g3"><div class="field"><label for="imPre">القياس القبلي</label><input id="imPre" inputmode="decimal" value="${x.pre??''}"></div><div class="field"><label for="imPost">القياس البعدي</label><input id="imPost" inputmode="decimal" value="${x.post??''}"></div><div class="field"><label for="imTg">المستهدف بعد البرنامج</label><input id="imTg" inputmode="decimal" value="${x.target??''}"></div></div>
+   <div class="grid g2"><div class="field"><label for="imM">أداة القياس</label><input id="imM" value="${esc(x.method||'')}" placeholder="استبيان معياري قبل وبعد"></div><div class="field"><label for="imQ">ربع القياس البعدي</label><select id="imQ">${[0,1,2,3,4,5,6,7].map(i=>{const d=addD(TODAY_S,-i*91),q=qOf(d);return `<option value="${q}" ${q===x.period?'selected':''}>${awLabel(q)}</option>`}).join('')}</select></div></div></div>
+   <footer><button class="btn pri" data-act="im-save" data-id="${x.id||''}">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`,true)}
+function imStoryForm(s){const u=curU(),nw=!s,deps=imMgr(u)?DEPTS:DEPTS.filter(d=>uDepts(u).includes(d.id));s=s||{dept:deps[0]&&deps[0].id,q:qOf(TODAY_S)};
+  modal(`<header><h3>${nw?'قصة نجاح':'تعديل القصة'}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+   <div class="field"><label for="stT">العنوان</label><input id="stT" value="${esc(s.t||'')}"></div>
+   <div class="field"><label for="stB">القصة: الحال قبل، وما قدمه البرنامج، وما تغيّر بعده</label><textarea id="stB" rows="5">${esc(s.body||'')}</textarea></div>
+   <div class="grid g3"><div class="field"><label for="stD">الإدارة</label><select id="stD">${deps.map(d=>`<option value="${d.id}" ${d.id===s.dept?'selected':''}>${d.name}</option>`).join('')}</select></div>
+    <div class="field"><label for="stQ">الربع</label><select id="stQ">${[0,1,2,3,4,5].map(i=>{const q=qOf(addD(TODAY_S,-i*91));return `<option value="${q}" ${q===s.q?'selected':''}>${awLabel(q)}</option>`}).join('')}</select></div>
+    <div class="field"><label for="stW">صاحب القصة (اسم مستعار)</label><input id="stW" value="${esc(s.who||'')}"></div></div>
+   <label class="qr-chk"><input type="checkbox" id="stC" ${s.consent?'checked':''}> حصلنا على موافقة المستفيد على النشر</label></div>
+   <footer><button class="btn pri" data-act="im-ssave" data-id="${s.id||''}">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`,true)}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^im-/.test(t.dataset.act))return;ev.preventDefault();const a=t.dataset.act,u=curU(),x=t.dataset.id&&(S.impact||[]).find(y=>y.id===t.dataset.id);
+  switch(a){
+   case 'im-tab':imTab=t.dataset.t;render(true);break;
+   case 'im-new':imTab='ind';imForm(null);break;
+   case 'im-snew':imTab='story';imStoryForm(null);break;
+   case 'im-edit':if(x&&imCanDept(x.dept,u))imForm(x);break;
+   case 'im-sedit':if(x&&imCanDept(x.dept,u))imStoryForm(x);break;
+   case 'im-save':{const ti=g15Val('imT'),dept=g15Val('imD');if(!ti){toast('اكتب المؤشر.');return}if(!imCanDept(dept,u))return;const o=x||{id:g15Id(S.impact,'IM'),kind:'ind',by:u.id,at:g15Now()};
+     Object.assign(o,{t:ti,dept,init:g15Val('imI'),pop:g15Val('imPop'),unit:g15Val('imU'),dir:g15Val('imDir'),n:+g15Val('imN')||null,pre:numOr(g15Val('imPre')),post:numOr(g15Val('imPost')),target:numOr(g15Val('imTg')),method:g15Val('imM'),period:g15Val('imQ'),up:g15Now()});
+     if(!x)g15Arr('impact').push(o);log(x?'تحديث مؤشر أثر':'إضافة مؤشر أثر',ti,deptName(dept));save();closeModal();render(true);break}
+   case 'im-ssave':{const ti=g15Val('stT'),body=g15Val('stB'),dept=g15Val('stD');if(!ti||body.length<30){toast('اكتب العنوان وقصة لا تقل عن 30 حرفًا.');return}if(!document.getElementById('stC').checked){toast('لا تُحفظ القصة دون موافقة المستفيد على النشر.');return}if(!imCanDept(dept,u))return;
+     const o=x||{id:g15Id(S.impact,'ST'),kind:'story',by:u.id,at:g15Now(),status:'draft'};Object.assign(o,{t:ti,body,dept,q:g15Val('stQ'),who:g15Val('stW'),consent:true});if(!imMgr(u))o.status='draft';
+     if(!x){g15Arr('impact').push(o);notify('sup',`قصة نجاح جديدة من ${deptName(dept)} بانتظار الاعتماد: «${ti}»`,{hash:'impact'})}log('قصة نجاح',ti,deptName(dept));save();closeModal();render(true);break}
+   case 'im-app':if(!x||!imMgr(u))return;x.status='approved';x.appBy=u.id;x.appAt=g15Now();log('اعتماد قصة نجاح',x.t,'');save();render(true);toast('اعتُمدت القصة، وستظهر في التقرير الربعي.');break;
+  }});
+// تدخل القصص المعتمدة ومؤشرات الأثر المقيسة في التقرير الربعي لربعها
+function imQuarterHtml(q){const st=imStories().filter(s=>s.status==='approved'&&s.q===q),ind=imInds().filter(x=>x.period===q&&imChange(x)!=null);if(!st.length&&!ind.length)return '';
+  return `<section class="qr-sec"><h3>الأثر وقصص النجاح</h3>${ind.length?`<div class="tbl-wrap"><table><thead><tr><th>مؤشر الأثر</th><th>قبل</th><th>بعد</th><th>التغير</th></tr></thead><tbody>${ind.map(x=>`<tr><td>${esc(x.t)}<span class="sub">${deptName(x.dept)}${x.n?' · العينة '+x.n:''}</span></td><td>${imFmt(numOr(x.pre),x)}</td><td>${imFmt(numOr(x.post),x)}</td><td><b>${imChange(x)>0?'+':''}${imFmt(imChange(x),x)}</b></td></tr>`).join('')}</tbody></table></div>`:''}
+   ${st.map(s=>`<div class="qr-story"><h4>${esc(s.t)}</h4><p class="qr-txt">${esc(s.body)}</p><small class="muted">${esc(s.who||'')} · ${deptName(s.dept)}</small></div>`).join('')}</section>`}
+{const _qr=qrReport;qrReport=function(r){const h=_qr.apply(this,arguments),ins=imQuarterHtml(r.q),k='<section class="qr-sec"><h3>التوصيات والخطوات القادمة</h3>';return ins&&h.includes(k)?h.replace(k,ins+k):h}}
+
+/* --- 3) التقرير السنوي: يجمع الأرباع الأربعة والتقييم الذاتي والأثر والمنح في تقرير واحد للجمعية العمومية --- */
+const arRec=y=>(S.annual||[]).find(x=>x&&x.id==='AR-'+y);
+const arEdit=u=>['admin','exec','sup'].includes((u||curU()).role);
+let arY=null;
+VIEWS.annual=()=>{const u=curU(),y=arY||+TODAY_S.slice(0,4)-(+TODAY_S.slice(5,7)<3?1:0),rec=arRec(y)||{},ext=u.role==='board',ed=arEdit(u)&&rec.status!=='approved';
+  if(ext&&rec.status!=='approved')return `<div class="ph"><div><h1>التقرير السنوي<span class="scr">AR-01</span></h1></div></div><div class="card empty"><p class="muted" style="margin:0">يُنشر التقرير السنوي لسنة ${y} هنا بعد اعتماده من الإدارة التنفيذية.</p></div>`;
+  const qs=[1,2,3,4].map(i=>(S.qreps||[]).find(r=>r&&r.id==='QR-'+y+'-Q'+i));
+  const nums={};qs.filter(Boolean).forEach(r=>(r.depts||[]).forEach(d=>{const s=(S.qsubs||[]).find(x=>x&&x.id===r.id+'|'+d);if(!s||!['accepted','submitted'].includes(s.status))return;
+    qrReqs(r,d).filter(x=>x.kind==='number').forEach(x=>{const v=numOr((s.ans||{})[x.id]);if(v==null)return;const k=x.title+'|'+(x.unit||'');(nums[k]=nums[k]||{t:x.title,u:x.unit||'',q:[0,0,0,0]}).q[+r.q.slice(-1)-1]+=v})}));
+  const tasks=S.tasks.filter(t=>t.due&&t.due.startsWith(String(y))&&!['proposed','rejected'].includes(t.status)),done=tasks.filter(t=>t.status==='done');
+  const ks=(S.kpis||[]).filter(k=>!k.archived).map(k=>({k,c:kpiCalc(k)})).filter(x=>x.c.ach!=null);
+  const go=govOverall(y),mt=mtYearCount(y),cs=coiStats(y),rk=(S.risks||[]).filter(r=>r&&r.status!=='closed');
+  const inds=imInds().filter(x=>String(x.period||'').startsWith(String(y))&&imChange(x)!=null),sts=imStories().filter(s=>s.status==='approved'&&String(s.q).startsWith(String(y)));
+  const grs=(S.grants||[]).filter(g=>g&&g.start<=y+'-12-31'&&(!g.end||g.end>=y+'-01-01'));
+  const ta=(f,ph)=>ed?`<textarea class="qr-ta no-print" rows="4" data-ar="${f}" placeholder="${ph}" aria-label="${ph}">${esc(rec[f]||'')}</textarea><p class="qr-txt qr-po">${esc(rec[f]||'')}</p>`:`<p class="qr-txt">${esc(rec[f]||'—')}</p>`;
+  return `<div class="ph no-print"><div><h1>التقرير السنوي<span class="scr">AR-01</span></h1><p>يجمع الأرباع الأربعة والتقييم الذاتي للحوكمة ومؤشرات الأثر والمنح في تقرير واحد يُعرض على الجمعية العمومية</p></div>
+    <div class="qr-tools"><div class="field"><label for="arYr">السنة</label><select id="arYr">${[+TODAY_S.slice(0,4),+TODAY_S.slice(0,4)-1].map(x=>`<option value="${x}" ${x===y?'selected':''}>${x}</option>`).join('')}</select></div>
+     <button class="btn" data-act="ar-print">طباعة / حفظ PDF</button>${['admin','exec'].includes(u.role)&&rec.status!=='approved'?'<button class="btn pri" data-act="ar-approve">اعتماد ونشر للمجلس</button>':''}${rec.status==='approved'?g15Pill('معتمد '+fmtD(rec.appAt||TODAY_S),'var(--ok)'):''}</div></div>
+   <article class="qr-doc report" id="arDoc"><header class="qr-cover"><span class="qr-org">جمعية التنمية الإيجابية</span><h2>التقرير السنوي</h2><b>سنة ${y}</b><span>مقدم إلى الجمعية العمومية</span><span class="qr-stamp">${rec.status==='approved'?'معتمد':'مسودة'}</span></header>
+    <section class="qr-sec"><h3>الملخص التنفيذي</h3><div class="qr-auto">
+     <div class="qr-stat"><b>${N(done.length+' / '+tasks.length)}</b><span>مهام منجزة</span></div><div class="qr-stat"><b>${N(pct(ks.length?avg(ks.map(x=>Math.min(1,x.c.ach))):null,0))}</b><span>متوسط تحقق المؤشرات</span></div>
+     <div class="qr-stat"><b>${N(pct(go.all,0))}</b><span>جاهزية الحوكمة</span></div><div class="qr-stat"><b>${N(mt)}</b><span>اجتماعات المجلس</span></div><div class="qr-stat"><b>${N(qs.filter(r=>r&&['approved','published'].includes(r.status)).length+' / 4')}</b><span>تقارير ربعية معتمدة</span></div></div>
+     ${ta('summary','الملخص التنفيذي: رسالة الجمعية للجمعية العمومية عن السنة')}</section>
+    <section class="qr-sec"><h3>الأرباع الأربعة</h3><div class="tbl-wrap"><table><thead><tr><th>الربع</th><th>حالة التقرير</th><th>أبرز ما ورد في الملخص</th></tr></thead><tbody>${qs.map((r,i)=>`<tr><td><b>${awLabel(y+'-Q'+(i+1))}</b></td><td>${r?QR_STATUS_AR(r):'<span class="muted">لم يُنشأ</span>'}</td><td>${r&&r.summary?esc(String(r.summary).slice(0,220))+(String(r.summary).length>220?'…':''):'<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table></div></section>
+    ${Object.keys(nums).length?`<section class="qr-sec"><h3>أرقام السنة</h3><div class="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>ر1</th><th>ر2</th><th>ر3</th><th>ر4</th><th>المجموع</th></tr></thead><tbody>${Object.values(nums).map(n=>`<tr><td><b>${esc(n.t)}</b>${n.u?` <small class="muted">(${esc(n.u)})</small>`:''}</td>${n.q.map(v=>`<td>${v?N(qrNum(v)):'—'}</td>`).join('')}<td><b>${N(qrNum(n.q.reduce((s,v)=>s+v,0)))}</b></td></tr>`).join('')}</tbody></table></div></section>`:''}
+    <section class="qr-sec"><h3>المؤشرات الاستراتيجية</h3><div class="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>المستهدف</th><th>المتحقق</th><th>الإنجاز</th></tr></thead><tbody>${ks.slice(0,30).map(({k,c})=>`<tr><td>${esc(k.t)}</td><td>${kfmtN(k.target,k)}</td><td>${kfmtN(c.actual,k)}</td><td style="min-width:130px">${achBar(c.ach)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">لا قياسات.</td></tr>'}</tbody></table></div></section>
+    ${inds.length||sts.length?`<section class="qr-sec"><h3>الأثر على المستفيدين</h3>${inds.length?`<div class="tbl-wrap"><table><thead><tr><th>مؤشر الأثر</th><th>قبل</th><th>بعد</th><th>التغير</th></tr></thead><tbody>${inds.map(x=>`<tr><td>${esc(x.t)}</td><td>${imFmt(numOr(x.pre),x)}</td><td>${imFmt(numOr(x.post),x)}</td><td><b>${imChange(x)>0?'+':''}${imFmt(imChange(x),x)}</b></td></tr>`).join('')}</tbody></table></div>`:''}${sts.slice(0,4).map(s=>`<div class="qr-story"><h4>${esc(s.t)}</h4><p class="qr-txt">${esc(s.body)}</p></div>`).join('')}</section>`:''}
+    <section class="qr-sec"><h3>الحوكمة والامتثال</h3><div class="qr-auto"><div class="qr-stat"><b>${N(pct(go.c,0))}</b><span>الامتثال والالتزام</span></div><div class="qr-stat"><b>${N(pct(go.t,0))}</b><span>الشفافية والإفصاح</span></div><div class="qr-stat"><b>${N(pct(go.fin,0))}</b><span>السلامة المالية</span></div>
+      <div class="qr-stat"><b>${N(pct(cs.rate,0))}</b><span>اكتمال إقرارات تعارض المصالح</span></div><div class="qr-stat"><b>${N(rk.length)}</b><span>خطر قائم (${N(rk.filter(r=>rkScore(r.p,r.i)>=10).length)} عالٍ أو حرج)</span></div></div></section>
+    ${grs.length?`<section class="qr-sec"><h3>المنح</h3><div class="tbl-wrap"><table><thead><tr><th>المنحة</th><th>المانح</th><th>القيمة</th><th>المستلم</th><th>تحقق المؤشرات</th></tr></thead><tbody>${grs.map(g=>`<tr><td>${esc(g.name)}</td><td>${esc(grDonorName(g))}</td><td>${sar(g.amount)}</td><td>${sar(grRecv(g))}</td><td style="min-width:130px">${achBar(grKpiAch(g))}</td></tr>`).join('')}</tbody></table></div></section>`:''}
+    <section class="qr-sec"><h3>التوصيات للسنة القادمة</h3>${ta('recs','التوصيات والقرارات المطلوبة من الجمعية العمومية')}</section>
+    <footer class="qr-sign"><div><span>إعداد</span><b>${esc(uName(rec.by)||'المشرف')}</b></div><div><span>اعتماد</span><b>${rec.appBy?esc(uName(rec.appBy)):'—'}</b><small>${rec.appAt?fmtD(rec.appAt):''}</small></div></footer></article>`};
+const QR_STATUS_AR=r=>g15Pill(QR_ST[r.status]||r.status,['approved','published'].includes(r.status)?'var(--ok)':'var(--warn)');
+const arEnsure=y=>{let r=arRec(y);if(!r){r={id:'AR-'+y,year:y,status:'draft',by:S.uid,at:g15Now()};g15Arr('annual').push(r)}return r};
+document.addEventListener('change',ev=>{if(ev.target.id==='arYr'){arY=+ev.target.value;render(true)}});
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.ar||!arEdit())return;const y=arY||+TODAY_S.slice(0,4)-(+TODAY_S.slice(5,7)<3?1:0),r=arEnsure(y);if(r.status==='approved')return;r[t.dataset.ar]=t.value;r.by=r.by||S.uid;
+  const po=t.nextElementSibling;if(po)po.textContent=t.value;clearTimeout(window._ars);window._ars=setTimeout(save,600)});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^ar-/.test(t.dataset.act))return;ev.preventDefault();const u=curU(),y=arY||+TODAY_S.slice(0,4)-(+TODAY_S.slice(5,7)<3?1:0);
+  if(t.dataset.act==='ar-print')window.print();
+  if(t.dataset.act==='ar-approve'&&['admin','exec'].includes(u.role)){const r=arEnsure(y);if(!String(r.summary||'').trim()){toast('اكتب الملخص التنفيذي قبل الاعتماد.');return}r.status='approved';r.appBy=u.id;r.appAt=g15Now();
+    notify('stk:board',`اعتُمد التقرير السنوي لسنة ${y}`,{hash:'annual'});log('اعتماد التقرير السنوي',String(y),'');save();render(true);toast('اعتُمد التقرير السنوي ونُشر لمجلس الإدارة.')}});
+
+/* --- القوائم والصلاحيات والدليل --- */
+['exec','sup','admin','aud'].forEach(r=>{g15Nav(NAV[r],['grants','إدارة المنح','GR-01'],'expenses');g15Nav(NAV[r],['impact','قياس الأثر','IM-01'],'kpis');g15Nav(NAV[r],['annual','التقرير السنوي','AR-01'],'qrep')});
+g15Nav(NAV.dept,['impact','قياس الأثر','IM-01'],'kpis');
+{const _ni=navItems;navItems=function(){const l=_ni(),u=curU();if(!u)return l;
+  if(S.role==='stk'&&u.role==='donor'&&!l.some(x=>x[0]==='mygrant')){const i=l.findIndex(x=>x[0]==='board');l.splice(i>=0?i+1:1,0,['mygrant','منحتي','GR-02'])}
+  if(S.role==='stk'&&u.role==='board'){[['impact','قياس الأثر','IM-01'],['annual','التقرير السنوي','AR-01']].forEach(it=>{if(!l.some(x=>x[0]===it[0])){const i=l.findIndex(x=>x[0]==='qrep');l.splice(i>=0?i+1:l.length,0,it)}})}
+  if(S.role==='dept'&&grTeam(u)&&!l.some(x=>x[0]==='grants')){const i=l.findIndex(x=>x[0]==='expenses');l.splice(i>=0?i+1:l.length,0,['grants','إدارة المنح','GR-01'])}
+  if(S.role==='member'&&grTeam(u)&&!l.some(x=>x[0]==='grants'))l.splice(Math.max(0,l.findIndex(x=>x[0]==='qrep')),0,['grants','إدارة المنح','GR-01']);
+  return l}}
+{const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
+ add('grant.manage','تسجيل المنح ومواعيد تقاريرها ودفعاتها','YYYPP---','فريق تنمية الموارد المالية');
+ add('grant.view','عرض المنح','YYYPPYPY','المانح: منحته فقط');
+ add('impact.edit','تسجيل مؤشرات الأثر وقصص النجاح','YYYPP---','لإدارته');
+ add('impact.approve','اعتماد قصص النجاح للنشر','YYY-----');
+ add('annual.view','عرض التقرير السنوي','YYY--Y-Y','المجلس: بعد الاعتماد');
+ add('annual.approve','اعتماد التقرير السنوي','YY------');}
+if(typeof GUIDE==='object'){
+ GUIDE.grants={p:'إدارة المنح: الاتفاقية ومؤشراتها ومواعيد تقاريرها ودفعاتها.',s:['سجّل المنحة واربطها بحساب المانح في المنصة إن وُجد.','اختر مؤشرات الخطة التي تموّلها المنحة، فيُحسب تحققها تلقائيًا.','اكتب مواعيد التقارير والدفعات، ويصلك تذكير قبل كل تقرير بأسبوعين.','يرى المانح منحته فقط في صفحة «منحتي».']};
+ GUIDE.mygrant={p:'لوحة منحتكم: المؤشرات والتقارير والدفعات.',s:['تابعوا تحقق مؤشرات المنحة مقابل المدة المنقضية.','مواعيد التقارير وحالة كل تقرير.']};
+ GUIDE.impact={p:'قياس الأثر على المستفيدين.',s:['أضف مؤشر الأثر بالقياس القبلي قبل البرنامج.','بعد البرنامج أدخل القياس البعدي بالأداة نفسها، فيظهر التغير وتحقق المستهدف.','اكتب قصص النجاح بموافقة أصحابها، ويعتمدها المشرف أو التنفيذية فتدخل التقرير الربعي.']};
+ GUIDE.annual={p:'التقرير السنوي للجمعية العمومية.',s:['يجمع التقرير الأرباع الأربعة وأرقامها والمؤشرات والحوكمة والأثر والمنح تلقائيًا.','يكتب المشرف الملخص والتوصيات، وتعتمده الإدارة التنفيذية فيُنشر للمجلس.']}}
+{const _su=setUser;setUser=function(){imTab='ind';arY=null;grCur=null;return _su.apply(this,arguments)}}
+{const _rd=render;let last='';render=function(){const r=_rd.apply(this,arguments);try{const k=TODAY_S+'|'+S.uid;if(k!==last&&(!FB.on||FB.ready)){last=k;grScan()}}catch(e){}return r}}
+
+function g16SeedDemo(){if(!DEMO_MODE)return;const y=+TODAY_S.slice(0,4),d=S.users.filter(u=>u.role==='donor'),fh=(govHead(GR_DEPT)||{}).id||'',ex=(S.users.find(u=>u.role==='exec')||{}).id,K=(S.kpis||[]).map(k=>k.id);
+  if(!(S.grants||[]).length){S.grants=[
+   {id:'GR1',name:'برنامج تمكين الشباب الرقمي',ref:'AT-2026-14',donor:d[0]&&d[0].id,amount:850000,start:y+'-01-15',end:y+'-12-31',status:'active',manager:fh,dept:GR_DEPT,inits:['I1'],kpis:K.slice(0,3),
+    reports:[{id:'r1',t:'التقرير الربعي الأول',due:y+'-04-15',status:'accepted'},{id:'r2',t:'تقرير منتصف المنحة',due:y+'-07-15',status:'accepted'},{id:'r3',t:'التقرير الربعي الثالث',due:addD(TODAY_S,9),status:'due'},{id:'r4',t:'التقرير الختامي',due:(y+1)+'-01-31',status:'due'}],
+    tranches:[{id:'t1',due:y+'-01-20',amt:340000,recv:y+'-01-28'},{id:'t2',due:y+'-07-01',amt:340000,recv:y+'-07-09'},{id:'t3',due:(y+1)+'-01-31',amt:170000,recv:null}],by:ex,at:y+'-01-10T08:00:00Z'},
+   {id:'GR2',name:'مبادرة الأسرة الإيجابية',ref:'SDS-77',donor:d[1]&&d[1].id,amount:420000,start:y+'-03-01',end:(y+1)+'-02-28',status:'active',manager:fh,dept:GR_DEPT,inits:['I2'],kpis:K.slice(3,5),
+    reports:[{id:'r1',t:'تقرير الأشهر الستة الأولى',due:y+'-09-30',status:'due'},{id:'r2',t:'التقرير الختامي',due:(y+1)+'-03-31',status:'due'}],
+    tranches:[{id:'t1',due:y+'-03-05',amt:210000,recv:y+'-03-12'},{id:'t2',due:y+'-09-01',amt:210000,recv:null}],by:ex,at:y+'-02-20T08:00:00Z'},
+   {id:'GR3',name:'دعم مركز التطوع',ref:'',donorName:'شركة محلية (مسؤولية اجتماعية)',amount:120000,start:y+'-05-01',end:y+'-11-30',status:'active',manager:fh,dept:GR_DEPT,inits:['I1'],kpis:K.slice(5,6),
+    reports:[{id:'r1',t:'التقرير الختامي',due:y+'-12-15',status:'due'}],tranches:[{id:'t1',due:y+'-05-01',amt:120000,recv:y+'-05-04'}],by:ex,at:y+'-04-20T08:00:00Z'}]}
+  if(!(S.impact||[]).length){const q=qOf(TODAY_S),pq=qOf(addD(TODAY_S,-91));S.impact=[
+   {id:'IM1',kind:'ind',t:'نسبة الشباب ذوي المهارات الحياتية المرتفعة',dept:'prj',init:'I1',pop:'المشاركون في برنامج تمكين الشباب',unit:'%',dir:'up',n:120,pre:42,post:68,target:70,method:'مقياس المهارات الحياتية (قبل/بعد)',period:pq},
+   {id:'IM2',kind:'ind',t:'مستوى التواصل الأسري',dept:'prj',init:'I2',pop:'الأسر المشاركة',unit:'درجة',dir:'up',n:60,pre:3.1,post:3.9,target:4.2,method:'استبيان من 5 درجات',period:pq},
+   {id:'IM3',kind:'ind',t:'نسبة المتطوعين المستمرين بعد 6 أشهر',dept:'vol',init:'I1',pop:'المتطوعون الجدد',unit:'%',dir:'up',n:200,pre:35,post:null,target:60,method:'سجل الساعات',period:q},
+   {id:'ST1',kind:'story',t:'من متدرب إلى مدرّب',body:'التحق سعد ببرنامج تمكين الشباب وهو لا يعرف من أين يبدأ. بعد ستة أشهر من الورش والإرشاد أصبح يقدّم ورشة أسبوعية لأقرانه في الحي، وانضم إلى فريق المتطوعين الدائمين.',dept:'prj',q:pq,who:'سعد (اسم مستعار)',consent:true,status:'approved',by:'',at:addD(TODAY_S,-80)+'T08:00:00Z'},
+   {id:'ST2',kind:'story',t:'أسرة وجدت لغة مشتركة',body:'حضرت أسرة أم خالد لقاءات «الأسرة الإيجابية» بعد خلافات متكررة. تقول إن جلسة الحوار الأسبوعي التي تعلموها صارت عادة ثابتة، وانخفضت الخلافات بشكل واضح.',dept:'prj',q:q,who:'أم خالد',consent:true,status:'draft',by:'',at:addD(TODAY_S,-3)+'T08:00:00Z'}]}}
+{const _sd=seedDemoKpis;seedDemoKpis=function(){const r=_sd();try{g16SeedDemo()}catch(e){console.error(e)}return r}}
+/* ============ المرحلة 17: الذكاء والتكامل (مهام فرعية، ترشيح الزملاء، مراجعة الخطة منتصف المدة، صياغة ردود البريد) ============ */
+['noms','planVers'].forEach(k=>{if(!FB_KEYS.includes(k))FB_KEYS.push(k)});
+if(typeof NAV_OF==='object')Object.assign(NAV_OF,{midreview:'strat'});
+
+/* --- 1) مهام فرعية: قائمة تحقق داخل المهمة تظهر نسبة إنجازها في المهمة الأم --- */
+const ckProg=t=>{const L=(t&&t.checks)||[];return L.length?{n:L.length,d:L.filter(x=>x.done).length}:null};
+const ckCan=t=>{try{return canWork(t)||canReassign(t)}catch(e){return false}};
+function ckHtml(t){const L=t.checks||[],p=ckProg(t),ed=ckCan(t)&&t.status!=='done';
+  return `<div class="ck-box" id="ckBox"><div class="ck-h"><b style="font-size:13px">المهام الفرعية ${p?`<span class="muted">(${N(p.d+' / '+p.n)})</span>`:''}</b>${p?`<div class="bar" style="flex:1;max-width:220px"><i style="width:${p.d/p.n*100}%;background:var(--ok)"></i></div>`:''}</div>
+   ${L.map(x=>`<label class="ck-it ${x.done?'done':''}"><input type="checkbox" data-ck="${x.id}" data-task="${t.id}" ${x.done?'checked':''} ${ed?'':'disabled'}><span>${esc(x.t)}</span>${x.done&&x.by?`<small class="muted">${esc(uName(x.by))}</small>`:''}${ed?`<button type="button" class="ck-rm" data-act="ck-rm" data-task="${t.id}" data-id="${x.id}" aria-label="حذف «${esc(x.t)}»">×</button>`:''}</label>`).join('')}
+   ${ed?`<div class="ck-add"><input id="ckNew" placeholder="أضف مهمة فرعية ثم Enter" aria-label="مهمة فرعية جديدة" data-task="${t.id}"><button class="btn" data-act="ck-add" data-task="${t.id}">إضافة</button></div>`:L.length?'':'<p class="muted" style="margin:4px 0 0;font-size:12.5px">لا مهام فرعية.</p>'}
+   ${p&&p.d===p.n&&t.status!=='done'?'<p class="note" style="margin:6px 0 0">أُنجزت كل المهام الفرعية. أرفق الشاهد واضغط «تم الإنجاز».</p>':''}</div>`}
+{const _ot=openTask;openTask=function(id){const r=_ot.apply(this,arguments);try{const t=taskById(id),pane=document.getElementById('taskPane');if(t&&pane&&canSeeTask(t))pane.insertAdjacentHTML('beforebegin',ckHtml(t))}catch(e){}return r}}
+function ckRedraw(t){const b=document.getElementById('ckBox');if(b)b.outerHTML=ckHtml(t);const i=document.getElementById('ckNew');i&&i.focus()}
+function ckAdd(t){const i=document.getElementById('ckNew'),v=i&&i.value.trim();if(!v||!ckCan(t))return;t.checks=t.checks||[];t.checks.push({id:'c'+(1+Math.max(0,...t.checks.map(x=>+String(x.id).slice(1)||0))),t:v,done:false,at:g15Now()});save();ckRedraw(t)}
+document.addEventListener('keydown',ev=>{if(ev.target.id==='ckNew'&&ev.key==='Enter'){ev.preventDefault();const t=taskById(ev.target.dataset.task);t&&ckAdd(t)}});
+document.addEventListener('change',ev=>{const c=ev.target;if(!c.dataset||!c.dataset.ck)return;const t=taskById(c.dataset.task);if(!t||!ckCan(t))return;const x=(t.checks||[]).find(y=>y.id===c.dataset.ck);if(!x)return;
+  x.done=c.checked;x.by=c.checked?S.uid:'';x.at=g15Now();const p=ckProg(t);if(c.checked)(t.hist=t.hist||[]).push({at:g15Now(),by:curU().name,t:`أُنجزت مهمة فرعية: ${x.t} (${p.d}/${p.n})`});save();ckRedraw(t)});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act="ck-add"],[data-act="ck-rm"]');if(!b)return;ev.preventDefault();const t=taskById(b.dataset.task);if(!t||!ckCan(t))return;
+  if(b.dataset.act==='ck-add')ckAdd(t);else{t.checks=(t.checks||[]).filter(x=>x.id!==b.dataset.id);save();ckRedraw(t)}});
+// تظهر نسبة المهام الفرعية بجانب عنوان المهمة في قوائم «مهامي» و«مهام الإدارة»
+{const tag=h=>{(S.tasks||[]).forEach(t=>{const p=ckProg(t);if(!p)return;const k=`data-id="${t.id}"`;if(!h.includes(k))return;h=h.replace(new RegExp(`(<b>${esc(t.title).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}</b>)`),`$1 <span class="ck-tag" title="المهام الفرعية">☑ ${p.d}/${p.n}</span>`)});return h};
+ ['mywork','mytasks','tasks'].forEach(k=>{if(!VIEWS[k])return;const _v=VIEWS[k];VIEWS[k]=function(){return tag(_v.apply(this,arguments))}})}
+
+/* --- 2) ترشيح نوعي في التكريم: تصويت الزملاء بوزن 10% بجانب المعايير الكمية --- */
+Object.assign(AW_EMP_W,{ontime:32,done:13,quality:18,kpi:14,att:13,peer:10});AW_LBL.peer='ترشيح الزملاء';
+const nmPeriod=()=>TODAY_S.slice(0,7);
+const nmMine=(u,p)=>(S.noms||[]).find(x=>x&&x.id==='NM-'+(p||nmPeriod())+'-'+u.id);
+const nmCanVote=u=>['member','head'].includes((u||curU()).role);
+function nmCounts(p){const {from,to}=awRange(p),c={};(S.noms||[]).filter(x=>x&&x.period&&x.period+'-01'>=from.slice(0,8)+'01'&&x.period+'-01'<=to).forEach(x=>c[x.to]=(c[x.to]||0)+1);return c}
+{const _ae=awEmp;awEmp=function(u,p){const r=_ae.apply(this,arguments);const c=nmCounts(p),mx=Math.max(0,...Object.values(c));r.c.peer=mx?awClamp((c[u.id]||0)/mx):null;r.peerN=c[u.id]||0;r.total=awTotal(r.c,awW('emp'));return r}}
+function nmCard(){const u=curU();if(!nmCanVote(u))return '';const p=nmPeriod(),m=nmMine(u,p),peers=S.users.filter(x=>x.active!==false&&x.id!==u.id&&['member','head'].includes(x.role));
+  return `<div class="card nm-card"><h2>رشّح زميلًا لهذا الشهر <small>${fmtG(dOf(p+'-01'),{month:'long',year:'numeric'})} · ترشيح واحد، ويمكنك تغييره حتى نهاية الشهر</small></h2>
+   <div class="grid g2"><div class="field"><label for="nmTo">الزميل</label><select id="nmTo"><option value="">— اختر —</option>${staffOptions(peers,m&&m.to)}</select></div>
+    <div class="field"><label for="nmWhy">لماذا؟ (موقف أو عمل محدد)</label><input id="nmWhy" value="${esc((m&&m.why)||'')}" placeholder="مثال: ساعد فريقنا في إنهاء التقرير قبل موعده"></div></div>
+   <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn pri" data-act="nm-save">${m?'تحديث الترشيح':'إرسال الترشيح'}</button>${m?`<span class="muted" style="font-size:12.5px">رشّحت ${esc(uName(m.to))}</span>`:''}</div>
+   <p class="note" style="margin:8px 0 0">الترشيح سري: لا يرى أحد من رشّح غير الإدارة التنفيذية. يُحسب «ترشيح الزملاء» بوزن 10% من نتيجة الموظف المثالي، بنسبة ترشيحاته إلى أعلى عدد ترشيحات في الفترة.</p></div>`}
+{const _aw=VIEWS.awards;VIEWS.awards=function(){const h=_aw.apply(this,arguments),c=nmCard();return c?afterPh(h,c):h}}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="nm-save"]');if(!t)return;ev.preventDefault();const u=curU();if(!nmCanVote(u))return;const to=g15Val('nmTo'),why=g15Val('nmWhy');
+  if(!to||to===u.id){toast('اختر زميلًا.');return}if(why.length<10){toast('اكتب سبب الترشيح في جملة.');return}const p=nmPeriod(),ex=nmMine(u,p),o=ex||{id:'NM-'+p+'-'+u.id,period:p,by:u.id};
+  Object.assign(o,{to,why,at:g15Now()});if(!ex)g15Arr('noms').push(o);save();render(true);toast('وصل ترشيحك. شكرًا لأنك لاحظت جهد زميلك.')});
+
+/* --- 3) مراجعة الخطة منتصف المدة: نسخ مؤرّخة من الخطة، ومقارنة المخطط بالمنجز قبل التعديل --- */
+const mrMgr=u=>['admin','exec','sup'].includes((u||curU()).role);
+const mrList=()=>(S.planVers||[]).filter(Boolean).sort((a,b)=>b.at.localeCompare(a.at));
+function mrSnap(label,note){const c=compute();return {id:g15Id(S.planVers,'PV'),label,note,at:g15Now(),by:S.uid,year:planYear(),
+  kpis:(S.kpis||[]).filter(k=>!k.archived).map(k=>{const r=kpiCalc(k);return {id:k.id,t:k.t,target:k.target,tq:k.tq,base:k.base,unit:k.unit,dept:k.dept,actual:r.actual,ach:r.ach}}),
+  inits:INITS.map(i=>({id:i.id,t:i.t,d:i.d})),acts:(S.acts||[]).length,org:c.org,pers:(c.pers||[]).map(p=>({id:p.id,A:p.A,P:p.P}))}}
+let mrSel='';
+VIEWS.midreview=()=>{const u=curU(),mgr=mrMgr(u),L=mrList(),y=planYear(),c=compute(),el=Math.max(0,Math.min(1,(dOf(TODAY_S)-dOf(y+'-01-01'))/(dOf(y+'-12-31')-dOf(y+'-01-01'))));
+  const v=L.find(x=>x.id===mrSel)||L[0],K=(S.kpis||[]).filter(k=>!k.archived).map(k=>({k,r:kpiCalc(k)}));
+  const behind=K.filter(x=>x.r.ach!=null&&x.r.ach<.6).sort((a,b)=>a.r.ach-b.r.ach),nom=K.filter(x=>x.r.ach==null);
+  const cmp=v?K.map(({k,r})=>{const o=v.kpis.find(z=>z.id===k.id);return {k,r,o,chg:!o?'new':JSON.stringify([o.target,o.tq])!==JSON.stringify([k.target,k.tq])?'chg':''}}):[];
+  const gone=v?v.kpis.filter(o=>!K.some(x=>x.k.id===o.id)):[],iAdd=v?INITS.filter(i=>!v.inits.some(z=>z.id===i.id)):[],iGone=v?v.inits.filter(z=>!INITS.some(i=>i.id===z.id)):[];
+  return `<div class="ph"><div><h1>مراجعة الخطة منتصف المدة<span class="scr">MR-01</span></h1><p>احفظ نسخة مؤرّخة من الخطة قبل أي تعديل، وقارن المخطط بالمنجز، وتابع ما تغيّر بين النسخ</p></div>${mgr?'<button class="btn pri" data-act="mr-snap">حفظ نسخة مؤرّخة الآن</button>':''}</div>
+   <div class="stats"><div class="stat"><span class="v">${N(pct(el,0))}</span><span class="l">من سنة الخطة ${y} انقضت</span></div><div class="stat"><span class="v">${N(pct(c.org.P,0))}</span><span class="l">المخطط له حتى اليوم</span></div>
+    <div class="stat"><span class="v" style="color:${c.org.A>=c.org.P*.9?'var(--ok)':'var(--warn)'}">${N(pct(c.org.A,0))}</span><span class="l">المنجز الفعلي</span></div><div class="stat"><span class="v" style="color:${behind.length?'var(--over)':'var(--ok)'}">${N(behind.length)}</span><span class="l">مؤشر دون 60% من مستهدفه</span></div></div>
+   <div class="grid g2"><div class="card"><h2>المخطط مقابل المنجز حسب المنظور</h2>${(c.pers||[]).map(p=>{const pp=PERS.find(x=>x.id===p.id)||{name:p.id};return `<div class="mr-row"><span>${esc(pp.name)}</span><div class="mr-bars"><div class="bar"><i style="width:${(p.P||0)*100}%;background:var(--idle)"></i></div><div class="bar"><i style="width:${(p.A||0)*100}%"></i></div></div><small class="muted">${N(pct(p.A,0))} / ${N(pct(p.P,0))}</small></div>`}).join('')}
+     <p class="note" style="margin:8px 0 0">الشريط الرمادي المخطط له حتى اليوم، والملون المنجز الفعلي.</p></div>
+    <div class="card"><h2>مرشحة للمراجعة <small>المؤشرات الأبعد عن مستهدفها${nom.length?' · و'+N(nom.length)+' لم تُقس بعد':''}</small></h2><div class="list">${behind.slice(0,8).map(({k,r})=>`<div class="it"><span><b>${esc(k.t)}</b><span class="sub">${deptName(k.dept)} · المستهدف ${kfmtN(k.target,k)} · المتحقق ${kfmtN(r.actual,k)}</span></span>${achBar(r.ach)}</div>`).join('')||'<p class="muted">كل المؤشرات المقيسة فوق 60%.</p>'}</div></div></div>
+   <div class="card"><h2>النسخ المؤرّخة <small>${N(L.length)}</small></h2>${L.length?`<div class="tbl-wrap"><table><thead><tr><th>النسخة</th><th>التاريخ</th><th>بواسطة</th><th>المنجز وقتها</th><th></th></tr></thead><tbody>${L.map(x=>`<tr class="${v&&v.id===x.id?'mr-on':''}"><td><b>${esc(x.label)}</b>${x.note?`<span class="sub">${esc(x.note)}</span>`:''}</td><td>${fmtD(x.at)}</td><td>${esc(uName(x.by))}</td><td>${N(pct(x.org&&x.org.A,0))} من ${N(pct(x.org&&x.org.P,0))}</td><td><button class="btn ${v&&v.id===x.id?'pri':''}" data-act="mr-sel" data-id="${x.id}">مقارنة بالحالية</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted" style="margin:0">لا نسخ بعد. ${mgr?'احفظ نسخة قبل أول تعديل على المستهدفات.':''}</p>`}</div>
+   ${v?`<div class="card"><h2>المقارنة: «${esc(v.label)}» والخطة الحالية <small>${N(cmp.filter(x=>x.chg==='chg').length)} مستهدف تغيّر · ${N(cmp.filter(x=>x.chg==='new').length)} مؤشر جديد · ${N(gone.length)} حُذف · المبادرات +${N(iAdd.length)} / −${N(iGone.length)}</small></h2>
+     <div class="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>المستهدف في النسخة</th><th>المستهدف الآن</th><th>المتحقق وقتها</th><th>المتحقق الآن</th><th>التغيير</th></tr></thead><tbody>
+     ${cmp.filter(x=>x.chg||mrAll).concat([]).map(({k,r,o,chg})=>`<tr><td>${esc(k.t)}<span class="sub">${k.id}</span></td><td>${o?kfmtN(o.target,k):'—'}</td><td><b>${kfmtN(k.target,k)}</b></td><td>${o?kfmtN(o.actual,k):'—'}</td><td>${kfmtN(r.actual,k)}</td><td>${chg==='new'?g15Pill('جديد','var(--brand)'):chg==='chg'?g15Pill('عُدّل','var(--orange)'):'<span class="muted">—</span>'}</td></tr>`).join('')||`<tr><td colspan="6" class="muted">لم يتغير أي مستهدف منذ هذه النسخة.</td></tr>`}
+     ${gone.map(o=>`<tr><td>${esc(o.t)}<span class="sub">${o.id}</span></td><td>${o.target??'—'}</td><td>—</td><td>${o.actual??'—'}</td><td>—</td><td>${g15Pill('حُذف','var(--over)')}</td></tr>`).join('')}</tbody></table></div>
+     <label class="qr-chk" style="margin-top:8px"><input type="checkbox" data-act="mr-all" ${mrAll?'checked':''}> عرض كل المؤشرات لا المتغير فقط</label></div>`:''}`};
+let mrAll=false;
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^mr-/.test(t.dataset.act))return;const a=t.dataset.act,u=curU();if(a!=='mr-all')ev.preventDefault();
+  if(a==='mr-sel'){mrSel=t.dataset.id;render(true)}
+  else if(a==='mr-all'){mrAll=t.checked;render(true)}
+  else if(a==='mr-snap'&&mrMgr(u))modal(`<header><h3>حفظ نسخة مؤرّخة من الخطة</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+    <div class="field"><label for="pvL">اسم النسخة</label><input id="pvL" value="مراجعة منتصف المدة ${fmtG(TODAY,{month:'long',year:'numeric'})}"></div><div class="field"><label for="pvN">ملاحظة (سبب المراجعة)</label><textarea id="pvN" rows="2"></textarea></div>
+    <p class="note" style="margin:0">تُحفظ المستهدفات والمتحقق والمبادرات كما هي اليوم، لتقارن بها أي تعديل لاحق.</p></div><footer><button class="btn pri" data-act="mr-snap-ok">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`);
+  else if(a==='mr-snap-ok'&&mrMgr(u)){const v=mrSnap(g15Val('pvL')||'نسخة '+TODAY_S,g15Val('pvN'));g15Arr('planVers').push(v);mrSel=v.id;notify('exec',`حُفظت نسخة مؤرّخة من الخطة: «${v.label}»`,{hash:'midreview'});log('حفظ نسخة من الخطة',v.label,'');save();closeModal();render(true);toast('حُفظت النسخة.')}});
+
+/* --- 4) صياغة رد البريد بفهم المحتوى: عبر الخادم إن فُعّل مفتاح الذكاء الاصطناعي، وإلا صياغة محلية تجيب عن كل سؤال في الرسالة --- */
+function mlSmartLocal(m,body){const u=curU()||{},txt=String(body||m.preview||''),nm=String(m.fromName||m.from.split('@')[0]).split(/\s+/)[0];
+  const sents=txt.replace(/\r/g,'').split(/(?<=[؟?!.])\s+|\n+/).map(s=>s.trim()).filter(s=>s.length>6);
+  const qs=sents.filter(s=>/[؟?]\s*$|^(هل|متى|كيف|ماذا|لماذا|أين|كم|من فضلك|نرجو|نأمل|الرجاء|يرجى|أرجو)/.test(s)).slice(0,4);
+  const dates=[...new Set((txt.match(/\b\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?\b|(?:الأحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الخميس)(?:\s+القادم)?/g)||[]))].slice(0,2);
+  const att=/مرفق|مرفقة|المرفق|attached/i.test(txt);
+  let b=`أهلًا ${nm}،\n\nشكرًا على رسالتك بخصوص «${m.subject}».`;
+  if(att)b+=' اطلعت على المرفق.';
+  if(qs.length){b+='\n';qs.forEach((q,i)=>{b+=`\n${qs.length>1?(i+1)+') ':''}بخصوص: «${q.replace(/[؟?]\s*$/,'').slice(0,90)}»: `+(/^هل/.test(q)?'نعم، ':'')+'[اكتب الإجابة هنا].'})}
+  if(dates.length)b+=`\n\nبالنسبة للموعد (${dates.join('، ')})، ${/اجتماع|لقاء|موعد/.test(txt)?'مناسب لي وسأكون حاضرًا بإذن الله.':'سألتزم به.'}`;
+  if(!qs.length&&!dates.length)b+=' سأراجع ما ورد فيها وأعود إليك بالتفاصيل خلال يومي عمل.';
+  b+=`\n\nمع التحية،\n${u.name||''}${u.title?'\n'+u.title:''}`;return b}
+async function mlSmart(id){const m=ML.list.find(x=>x.id===id);if(!m)return;const body=ML.body[id];ML.smart=id;render(true);let text='',ai=false;
+  try{if(typeof apiOn==='function'&&apiOn()){const r=await fnCall('draftReply',{subject:m.subject,from:m.fromName||'',body:String(body||m.preview||'').slice(0,6000)});if(r&&r.text){text=r.text;ai=true}}}catch(e){}
+  if(!text)text=mlSmartLocal(m,body);ML.smart=null;ML.draft={id,i:-1,text,ai};render(true);toast(ai?'صاغ الذكاء الاصطناعي ردًا من محتوى الرسالة. راجعه قبل الإرسال.':'صيغ رد يجيب عن أسئلة الرسالة. أكمل الإجابات قبل الإرسال.')}
+{const _mr=mlReader;mlReader=function(m){const h=_mr.apply(this,arguments),k='<div class="ml-sugs">';if(!h.includes(k))return h;const busy=ML.smart===m.id,on=ML.draft&&ML.draft.id===m.id&&ML.draft.i===-1;
+  return h.replace(k,k+`<button class="btn ${on?'pri':''} ml-smart" data-act="ml-smart" data-id="${esc(m.id)}" ${busy?'disabled':''}>${busy?'جارٍ الصياغة…':'✦ صياغة ذكية من محتوى الرسالة'}</button>`)}}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="ml-smart"]');if(!t)return;ev.preventDefault();mlSmart(t.dataset.id)});
+
+/* --- القوائم والصلاحيات والدليل --- */
+['exec','sup','admin','aud'].forEach(r=>g15Nav(NAV[r],['midreview','مراجعة الخطة','MR-01'],'strategy'));
+{const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
+ add('plan.review','حفظ نسخ مؤرّخة من الخطة ومقارنتها','YYY----Y','المراجع: عرض فقط');
+ add('award.nominate','ترشيح زميل شهريًا (وزن 10% في التكريم)','Y--YY---');}
+if(typeof GUIDE==='object'){GUIDE.midreview={p:'مراجعة الخطة منتصف المدة.',s:['احفظ نسخة مؤرّخة قبل تعديل أي مستهدف.','راجع المؤشرات الأبعد عن مستهدفها، والمخطط مقابل المنجز لكل منظور.','بعد التعديل قارن النسخة بالخطة الحالية لترى ما تغيّر.']};
+ if(GUIDE.awards&&GUIDE.awards.s)GUIDE.awards.s.push('رشّح زميلًا واحدًا كل شهر بسبب محدد؛ الترشيح سري ويحتسب بوزن 10%.')}
+{const _su=setUser;setUser=function(){mrSel='';mrAll=false;return _su.apply(this,arguments)}}
+function g17SeedDemo(){if(!DEMO_MODE)return;
+  if(!(S.noms||[]).length){const st=S.users.filter(u=>u.active!==false&&['member','head'].includes(u.role)),p=nmPeriod(),pp=addD(p+'-01',-5).slice(0,7);S.noms=[];
+    st.forEach((u,i)=>{if(i%3===2)return;const to=st[(i*5+3)%st.length];if(to.id===u.id)return;S.noms.push({id:'NM-'+pp+'-'+u.id,period:pp,by:u.id,to:to.id,why:'تعاون مميز مع الفريق وإنجاز قبل الموعد',at:pp+'-20T09:00:00Z'})})}
+  if(!(S.planVers||[]).length){const v=mrSnap('الخطة المعتمدة في بداية السنة','النسخة الأساسية قبل أي تعديل');v.at=TODAY_S.slice(0,4)+'-01-05T08:00:00Z';v.org={A:0,P:0,C:null};v.kpis.forEach((k,i)=>{k.actual=null;k.ach=null;if(i%7===2&&k.target!=null)k.target=Math.round(k.target*.8)});S.planVers=[v]}
+  const t=(S.tasks||[]).find(x=>x.status!=='done'&&x.src!=='gov'&&x.asg);if(t&&!t.checks)t.checks=[{id:'c1',t:'جمع البيانات من الإدارات',done:true,by:t.asg,at:g15Now()},{id:'c2',t:'إعداد المسودة الأولى',done:true,by:t.asg,at:g15Now()},{id:'c3',t:'مراجعة مسؤول الإدارة',done:false},{id:'c4',t:'رفع الشاهد',done:false}]}
+{const _sd=seedDemoKpis;seedDemoKpis=function(){const r=_sd();try{g17SeedDemo()}catch(e){console.error(e)}return r}}
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
 </body></html>

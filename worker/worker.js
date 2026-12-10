@@ -124,13 +124,13 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov', 'risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms', 'planVers'];
 // يكتبها الخادم وحده: الحضور عند الدخول، وسجل النشاط عند كل حفظ
 const SERVER_ONLY = ['attendance', 'activity'];
 // بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
 const PERSONAL = ['planner'];
 // معرّفات ثابتة يحددها المحتوى (دورة الربع وإدارتها): الإنشاء المتزامن يُدمج ولا يُكرّر
-const FIXED_ID = ['qreps', 'qsubs'];
+const FIXED_ID = ['qreps', 'qsubs', 'coi', 'noms', 'annual'];
 const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
 let stCache = { etag: null, data: null };
 async function loadState(env) {
@@ -172,13 +172,13 @@ const WRITE = {
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
   head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'gov', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
-  board: ['decisions', 'tasks', 'tickets', 'notifs', 'audit', 'nextId', 'tId', 'dId', ...PERSONAL],
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'gov', 'risks', 'coi', 'noms', 'impact', 'grants', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
+  board: ['decisions', 'tasks', 'tickets', 'meetings', 'coi', 'notifs', 'audit', 'nextId', 'tId', 'dId', ...PERSONAL],
   donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', ...PERSONAL],
-  auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'notifs', 'audit', ...PERSONAL],
+  auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'coi', 'notifs', 'audit', ...PERSONAL],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
-const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'gov'] };
+const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'noms'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'gov', 'risks', 'meetings', 'coi', 'noms', 'planVers', 'annual'] };
 function readView(me, data) {
   const out = {}; const hide = HIDE[me.role] || [];
   for (const k of KEYS) if (data && data[k] !== undefined && !hide.includes(k)) out[k] = data[k];
@@ -195,6 +195,15 @@ function readView(me, data) {
     out.qreps = (out.qreps || []).filter(x => x && x.status === 'published' && (x.shared || {})[sh]);
     const ok = new Set(out.qreps.map(x => x.id)); out.qsubs = (out.qsubs || []).filter(x => x && ok.has(x.q) && ['submitted', 'accepted'].includes(x.status));
   }
+  // إقرارات تعارض المصالح: كل شخص يرى إقراره، والمتابعون يرون الكل
+  if (Array.isArray(out.coi) && !['admin', 'exec', 'sup', 'auditor'].includes(me.role)) out.coi = out.coi.filter(x => x && (x.kind === 'camp' || x.uid === me.uid));
+  // ترشيح الزملاء سري: لا يظهر المرشِّح وسببه إلا لصاحبه والإدارة التنفيذية
+  if (Array.isArray(out.noms) && !['admin', 'exec'].includes(me.role)) out.noms = out.noms.map((x, i) => x && x.by === me.uid ? x : { id: 'NM-hidden-' + i, period: x && x.period, to: x && x.to });
+  if (me.role === 'donor') {   // المانح: منحته فقط، والقصص المعتمدة ومؤشرات الأثر
+    out.grants = (out.grants || []).filter(g => g && g.donor === me.uid);
+    out.impact = (out.impact || []).filter(x => x && (x.kind === 'ind' || x.status === 'approved'));
+  }
+  if (me.role === 'board') out.annual = (out.annual || []).filter(x => x && x.status === 'approved');
   if (hide.length && Array.isArray(out.users))
     out.users = out.users.map(u => u && u.id === me.uid ? u : { id: u.id, name: u.name, title: u.title, role: u.role, dept: u.dept, depts: u.depts, manager: u.manager, active: u.active });
   return out;
@@ -238,6 +247,7 @@ function canItem(me, users, k, old, it, data) {
     if (!pl || !(pl.officers || []).includes(me.uid)) return false;
     const F = ['ans', 'fin', 'at', 'by']; return !old || same(without(old, F), without(it, F));
   }
+  if (['risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms'].includes(k)) return govCan(me, users, k, old, it, data);
   if (del && k === 'leaves') return r === 'exec';
   if (del) return ['exec'].includes(r) && !['decisions', 'surveys', 'budgets', 'fin'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
   switch (k) {
@@ -321,6 +331,60 @@ function canItem(me, users, k, old, it, data) {
     }
     default: return ['exec', 'sup'].includes(r);
   }
+}
+// المرحلة 15–17: سجل المخاطر، اجتماعات المجلس، تعارض المصالح، المنح، الأثر، التقرير السنوي، ترشيح الزملاء
+const GR_DEPT = 'frd';
+const riyadhMonth = () => new Date(Date.now() + 3 * 36e5).toISOString().slice(0, 7);
+function govCan(me, users, k, old, it, data) {
+  const r = me.role, del = !it, x = it || old, u = users.find(y => y && y.id === me.uid);
+  const live = !!u && u.active !== false, mine = d => live && uDepts(u).includes(d);
+  if (k === 'noms') {
+    if (del) return r === 'exec';
+    const to = users.find(y => y && y.id === it.to);
+    return ['head', 'member'].includes(r) && live && it.by === me.uid && it.id === 'NM-' + it.period + '-' + me.uid && it.period === riyadhMonth()
+      && !!to && to.id !== me.uid && to.active !== false && ['head', 'member'].includes(to.role) && (!old || old.by === me.uid);
+  }
+  if (k === 'coi') {
+    if (del) return false;
+    if (it.kind === 'camp') return ['exec', 'sup'].includes(r) && it.id === 'CC-' + it.year && (!old || old.kind === 'camp');
+    const camp = (data.coi || []).find(c => c && c.id === 'CC-' + it.year && c.kind === 'camp');
+    return it.kind === 'decl' && it.uid === me.uid && it.id === 'CI-' + it.year + '-' + me.uid && (!old || old.uid === me.uid) && !!camp && (camp.roles || []).includes(r);
+  }
+  if (['exec', 'sup'].includes(r) && k !== 'annual') return !del || r === 'exec';
+  switch (k) {
+    case 'risks': {
+      if (del) return false;
+      if (r === 'head' && mine(it.dept) && (!old || mine(old.dept))) return true;
+      // مالك الخطر يسجّل المراجعة والتحديث فقط
+      const F = ['rev', 'status', 'hist'];
+      return !!old && old.owner === me.uid && same(without(old, F), without(it, F)) && it.status !== 'closed'
+        && same((it.hist || []).slice(0, (old.hist || []).length), old.hist || []);
+    }
+    case 'meetings': {
+      if (r !== 'board' || !old || del || !(old.members || []).includes(me.uid)) return false;
+      const F = ['agenda', 'sign', 'status', 'approvedAt'];
+      if (!same(without(old, F), without(it, F))) return false;
+      const oa = old.agenda || [], na = it.agenda || [];
+      if (!same(na.slice(0, oa.length), oa) || (na.length > oa.length && (old.status !== 'scheduled' || !na.slice(oa.length).every(a => a && a.by === me.uid)))) return false;
+      const os = old.sign || {}, ns = it.sign || {};
+      if (Object.keys(os).some(id => os[id] !== ns[id])) return false;
+      const added = Object.keys(ns).filter(id => !(id in os));
+      if (added.length && (old.status !== 'minutes' || added.some(id => id !== me.uid))) return false;
+      if (it.status === old.status) return same(old.approvedAt, it.approvedAt);
+      const need = Math.floor((old.members || []).length / 2) + 1, n = (old.members || []).filter(id => ns[id]).length;
+      return old.status === 'minutes' && it.status === 'approved' && n >= need;
+    }
+    case 'grants':
+      return !del && ['head', 'member'].includes(r) && mine(GR_DEPT);
+    case 'impact':
+      if (del || !['head', 'member'].includes(r) || !mine(it.dept) || (old && !mine(old.dept))) return false;
+      return it.kind === 'ind' || (it.status === 'draft' && same(old && old.appBy, it.appBy));
+    case 'annual':
+      if (del) return false;
+      if (r === 'exec') return true;
+      return r === 'sup' && it.status !== 'approved' && (!old || old.status !== 'approved') && !it.appBy;
+  }
+  return false;
 }
 // تكرار المهام الآلية (المتكررة وتوزيع السنة) من أكثر من جهاز
 // التقرير الربعي: المشرف والتنفيذية يديرون الدورة، والتنفيذية وحدها تعتمد وتنشر.
@@ -598,6 +662,24 @@ const OPS = {
     const s = await spDrive(env); const sess = await session(env, s, spPath(parts, name));
     return { uploadUrl: sess.uploadUrl };
   },
+  // صياغة رد بريد بفهم محتوى الرسالة (اختياري): يعمل فقط إذا أضاف مدير النظام السر ANTHROPIC_API_KEY في Cloudflare.
+  // لا يُخزَّن نص الرسالة في المنصة؛ يُرسل إلى Claude لصياغة المسودة فقط، ويراجعها الموظف قبل الإرسال.
+  async draftReply(req, env, me) {
+    if (!STAFF.includes(me.role) && me.role !== 'board' && me.role !== 'auditor') fail('permission-denied', 'غير مسموح.', 403);
+    if (!env.ANTHROPIC_API_KEY) return { text: '', off: true };
+    const j = await req.json(), cut = (v, n) => String(v || '').slice(0, n);
+    const prompt = `اكتب مسودة رد بريد إلكتروني بالعربية الفصحى السهلة باسم ${cut(me.name, 80) || 'الموظف'} في جمعية التنمية الإيجابية.\n`
+      + 'أجب عن كل سؤال أو طلب ورد في الرسالة بجملة قصيرة، وإن احتاجت الإجابة معلومة لا تعرفها فاكتب مكانها [ ... ] ليكملها الموظف. '
+      + 'لا تعد بشيء لم يُطلب، ولا تضف معلومات من عندك. ابدأ بالتحية باسم المرسل، واختم بـ«مع التحية» واسم الموظف. أعد نص الرد فقط.\n\n'
+      + `المرسل: ${cut(j.from, 120)}\nالموضوع: ${cut(j.subject, 300)}\n\nنص الرسالة:\n${cut(j.body, 6000)}`;
+    const r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
+      headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'anthropic-beta': 'server-side-fallback-2026-07-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: env.ANTHROPIC_MODEL || 'claude-opus-5-5', max_tokens: 2000, output_config: { effort: 'low' }, fallbacks: 'default', messages: [{ role: 'user', content: prompt }] }) });
+    if (!r.ok) return { text: '', err: r.status };
+    const d = await r.json();
+    if (d.stop_reason === 'refusal') return { text: '' };
+    return { text: (d.content || []).filter(c => c && c.type === 'text').map(c => c.text).join('').trim() };
+  },
   async evidenceLink(req, env, me) {
     if (me.role !== 'admin') fail('permission-denied', 'فتح الملفات من صلاحية مدير النظام.', 403);
     const p = String((await req.json()).path || '').split('/').filter(Boolean); const name = p.pop();
@@ -777,7 +859,7 @@ async function escalate(env) {
 }
 
 export default {
-  _test: { applyOps, readView, canItem, WRITE, escalate, KEYS, attendanceScan, workHoursSince, touch, qrepScan, qrCan },
+  _test: { applyOps, readView, canItem, WRITE, escalate, KEYS, attendanceScan, workHoursSince, touch, qrepScan, qrCan, OPS },
   async scheduled(event, env, ctx) { ctx.waitUntil(escalate(env).then(() => attendanceScan(env)).then(() => qrepScan(env))); },
   async fetch(req, env, ctx) {
     const h = cors(env, req); const url = new URL(req.url);
