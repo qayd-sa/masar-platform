@@ -21,13 +21,13 @@ const path = require('path');
   ok(await E(() => { S.leaves = [{ id: 'LVt', uid: 'x', from: '2026-10-04', to: '2026-10-04' }]; const r = whSince('x', Date.parse('2026-10-01T09:00:00+03:00'), Date.parse('2026-10-05T09:00:00+03:00')); S.leaves = []; return r === 24 }), 'leave days not counted');
 
   // صلاحيات العرض
-  await go('attendance'); ok((await txt()).includes('حضوري') && !(await txt()).includes('مشمولون بالمتابعة'), 'member sees own attendance only');
-  ok(await E(() => navItems().some(x => x[0] === 'attendance' && x[1] === 'حضوري')), 'member nav: حضوري');
+  await go('attendance'); ok((await txt()).includes('نشاطي على المنصة') && !(await txt()).includes('مشمولون بالمتابعة'), 'member sees own attendance only');
+  ok(await E(() => navItems().some(x => x[0] === 'attendance' && x[1] === 'نشاطي على المنصة')), 'member nav: نشاطي على المنصة');
   await as('head'); await go('attendance');
   const headRows = await E(() => attScope().map(u => u.dept)); const hd = await E(() => uDepts(curU()));
-  ok((await txt()).includes('حضور الفريق') && headRows.every(d => hd.includes(d)), 'head sees own team only');
+  ok((await txt()).includes('نشاط الفريق على المنصة') && headRows.every(d => hd.includes(d)), 'head sees own team only');
   ok(!(await p.$('[data-act=att-leave]')), 'head cannot record leaves');
-  await as('exec'); await go('attendance'); ok((await txt()).includes('الحضور وسجل النشاط') && (await E(() => attScope().length)) > 10, 'exec sees all tracked staff');
+  await as('exec'); await go('attendance'); ok((await txt()).includes('النشاط على المنصة') && (await E(() => attScope().length)) > 10, 'exec sees all tracked staff');
   await as('auditor'); ok(await E(() => navItems().some(x => x[0] === 'attendance')), 'auditor has attendance');
   await as('sup'); ok(await E(() => !navItems().some(x => x[0] === 'attendance')), 'supervisor has no attendance page');
   await as('board'); ok(await E(() => !navItems().some(x => x[0] === 'attendance')), 'board has no attendance page');
@@ -49,7 +49,7 @@ const path = require('path');
 
   // سجل الموظف: التقويم والنشاط
   await p.click(`[data-act=att-user][data-id="${mid}"]`); const mt = await E(() => document.querySelector('.dlg').innerText);
-  ok(mt.includes('تقويم الحضور') && mt.includes('سجل النشاط') && mt.includes('دخول المنصة'), 'user detail shows calendar and activity');
+  ok(mt.includes('تقويم النشاط') && mt.includes('سجل النشاط') && mt.includes('دخول المنصة'), 'user detail shows calendar and activity');
   await E(() => closeModal());
 
   // الإعدادات لمدير النظام
