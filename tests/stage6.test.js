@@ -72,6 +72,7 @@ const path = require('path');
   // مؤقت التركيز
   await p.click('[data-act="md-tm-mode"][data-m="5"]'); await p.click('[data-act="md-tm-go"]'); await p.waitForTimeout(1200);
   ok(await p.evaluate(() => plTm.run && plTm.left < 300), 'focus timer runs');
+  ok(await p.$("#pzBox") !== null, "break opens the puzzle"); await p.evaluate(() => closeModal());
   await p.click('[data-act="md-tm-reset"]');
 
   // مهام الأسبوع الحالي في لوحة التنفيذية ومسؤول الإدارة

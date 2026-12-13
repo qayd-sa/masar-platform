@@ -904,6 +904,39 @@ table{font-size:14px}
 }
 @media print{.card,.stat{box-shadow:none}}
 .md-hero{background:radial-gradient(700px 400px at 90% -20%,rgba(1,183,203,.30),transparent 60%),linear-gradient(140deg,#027c9f 0%,#045d7c 45%,#013546 100%);box-shadow:var(--shadow-card)}
+/* المرحلة 18: حاسبة المؤشر، الملف الشخصي، لعبة الاستراحة */
+.kf-box{border:1px solid color-mix(in srgb,var(--brand) 35%,var(--line));background:color-mix(in srgb,var(--brand) 5%,var(--surface));border-radius:var(--r-md,12px);padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
+.kf-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.kf-h b{color:var(--brand)}
+.kf-fx{font-size:12.5px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--fg)}
+.kf-tip{margin:0;font-size:12px}
+.kf-res{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:10px}
+.kf-res b{font-size:24px;color:var(--brand);font-variant-numeric:tabular-nums}
+.kf-man{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer}.kf-res .kf-man{margin-inline-start:auto}
+input.kf-auto{background:var(--soft);font-weight:700}
+.kf-prev{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin-top:6px}
+.kf-edit{border-top:1px solid var(--line);padding-top:10px}
+.avatar{cursor:pointer;overflow:hidden;transition:box-shadow .2s}.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.pf-av{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:inline-grid;place-items:center;font-weight:700;overflow:hidden;flex:none}
+.pf-av img{width:100%;height:100%;object-fit:cover}.pf-av.sm{width:30px;height:30px;font-size:13px}.pf-av.xl{width:96px;height:96px;font-size:38px;box-shadow:0 0 0 4px var(--surface),0 0 0 6px color-mix(in srgb,var(--brand) 40%,transparent)}
+.pf-hero{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.pf-hd{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.pf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--gap,16px);align-items:start}
+.pf-col{display:flex;flex-direction:column;gap:var(--gap,16px)}
+.pf-card{display:flex;flex-direction:column;gap:12px}.pf-card h2{margin:0}
+.pf-ck{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pf-ck>div{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md,12px);padding:10px;display:flex;flex-direction:column;gap:2px;text-align:center}
+.pf-ck b{font-size:22px}
+.pf-row{display:inline-flex;gap:8px;align-items:center}
+.pz-stats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.pz-stats b{color:var(--fg);margin-inline-start:4px}
+.pz-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:8px}
+.pz-tag{font-size:12px;font-weight:700;color:var(--green);width:min(420px,100%);direction:ltr}.pz-start{text-align:right}.pz-end{text-align:left}
+.pz-grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:4px;width:min(420px,100%);aspect-ratio:1;background:var(--line);padding:4px;border-radius:var(--r-md,12px)}
+.pz-c{border:0;padding:0;background:var(--surface);border-radius:8px;cursor:pointer;display:grid;transition:background .15s}
+.pz-c svg{width:100%;height:100%;display:block}.pz-c{min-width:0;min-height:0;overflow:hidden}.pz-c:hover{background:var(--soft)}.pz-c:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.pz-c.on{background:color-mix(in srgb,var(--green) 9%,var(--surface))}
+.pz-grid.won{background:var(--green)}.pz-grid.won .pz-c{cursor:default}
+.md-tmc>div{flex-wrap:wrap}
+.pz-win{background:color-mix(in srgb,var(--green) 14%,var(--surface));color:var(--green);font-weight:700;border-radius:var(--r-md,12px);padding:10px 14px;margin-top:8px}
+@media (max-width:640px){.pf-grid{grid-template-columns:minmax(0,1fr)}.pf-ck b{font-size:18px}}
 </style>
 </head><body>
 <div class="app">
@@ -7220,6 +7253,292 @@ function g17SeedDemo(){if(!DEMO_MODE)return;
   if(!(S.planVers||[]).length){const v=mrSnap('الخطة المعتمدة في بداية السنة','النسخة الأساسية قبل أي تعديل');v.at=TODAY_S.slice(0,4)+'-01-05T08:00:00Z';v.org={A:0,P:0,C:null};v.kpis.forEach((k,i)=>{k.actual=null;k.ach=null;if(i%7===2&&k.target!=null)k.target=Math.round(k.target*.8)});S.planVers=[v]}
   const t=(S.tasks||[]).find(x=>x.status!=='done'&&x.src!=='gov'&&x.asg);if(t&&!t.checks)t.checks=[{id:'c1',t:'جمع البيانات من الإدارات',done:true,by:t.asg,at:g15Now()},{id:'c2',t:'إعداد المسودة الأولى',done:true,by:t.asg,at:g15Now()},{id:'c3',t:'مراجعة مسؤول الإدارة',done:false},{id:'c4',t:'رفع الشاهد',done:false}]}
 {const _sd=seedDemoKpis;seedDemoKpis=function(){const r=_sd();try{g17SeedDemo()}catch(e){console.error(e)}return r}}
+/* ============ المرحلة 18: حاسبة المؤشرات، الملف الشخصي والإعدادات والتحضير، لعبة الاستراحة ============ */
+['profiles','checkins'].forEach(k=>{if(!FB_KEYS.includes(k))FB_KEYS.push(k)});
+
+/* --- 1) حاسبة المؤشر: تُقرأ معادلة الاحتساب نفسها، فيُدخل المستخدم أرقامها وتُحسب القيمة تلقائيًا ---
+   الصيغة: أسماء المتغيرات بالعربية مع ÷ × − + والأقواس. «Σ» أو «مجموع» قبل المتغير تجمع عدة أرقام، و«متوسط» تحسب متوسطها. */
+const KF_OP={'÷':'/','/':'/','×':'*','*':'*','−':'-','-':'-','–':'-','+':'+','(':'(',')':')'};
+function kfParse(f){
+  const s=String(f||'').replace(/[%٪]/g,'').replace(/(Σ|مجموع|متوسط)\s*\(([^()]*)\)/g,'$1 $2').replace(/\s+/g,' ').trim();
+  if(!s) return null;
+  const toks=[]; let buf='';
+  const flush=()=>{const t=buf.trim();buf='';if(!t)return;
+    const m=/^(Σ|مجموع|متوسط)\s*(.*)$/.exec(t), agg=m?(m[1]==='متوسط'?'avg':'sum'):null, name=(m?m[2]:t).trim();
+    if(!agg&&/^[\d٠-٩.,٬]+$/.test(name)){toks.push({t:'n',v:+toEn(name).replace(/[,٬]/g,'')});return}
+    toks.push({t:'v',name:name||'القيم',agg})};
+  for(const ch of s){if(KF_OP[ch]){flush();toks.push({t:'o',v:KF_OP[ch]})}else buf+=ch}
+  flush();
+  const vars=[];
+  toks.forEach(x=>{if(x.t!=='v')return;const key=(x.agg||'')+'|'+x.name;let v=vars.find(y=>y.key===key);if(!v){v={key,id:'v'+vars.length,name:x.name,agg:x.agg};vars.push(v)}x.id=v.id});
+  let i=0; const pk=()=>toks[i];
+  const E=()=>{let a=T();while(pk()&&pk().t==='o'&&'+-'.includes(pk().v)){const o=toks[i++].v;a={o,a,b:T()}}return a};
+  const T=()=>{let a=F();while(pk()&&pk().t==='o'&&'*/'.includes(pk().v)){const o=toks[i++].v;a={o,a,b:F()}}return a};
+  const F=()=>{const x=toks[i++];if(!x)throw 0;if(x.t==='n')return {n:x.v};if(x.t==='v')return {v:x.id};
+    if(x.v==='('){const e=E(),c=toks[i++];if(!c||c.v!==')')throw 0;return e}
+    if(x.v==='-')return {o:'-',a:{n:0},b:F()}; throw 0};
+  let ast; try{ast=E();if(i!==toks.length)return null}catch(e){return null}
+  return {vars,ast,hasDiv:toks.some(x=>x.t==='o'&&x.v==='/'),has100:toks.some(x=>x.t==='n'&&x.v===100),calc:vars.length>1||vars.some(v=>v.agg)};
+}
+const kfList=s=>String(toEn(s||'')).replace(/٬/g,'').split(/[\s,،؛;+]+/).filter(x=>x!==''&&!isNaN(+x)).map(Number);
+function kfEval(P,vals){
+  const V={};
+  for(const v of P.vars){const x=vals[v.id];
+    if(v.agg){const l=Array.isArray(x)?x:kfList(x);if(!l.length)return null;const s=l.reduce((a,b)=>a+b,0);V[v.id]=v.agg==='avg'?s/l.length:s}
+    else{if(x==null||x===''||isNaN(+x))return null;V[v.id]=+x}}
+  const ev=n=>{if('n' in n)return n.n;if('v' in n)return V[n.v];const a=ev(n.a),b=ev(n.b);if(a==null||b==null)return null;
+    return n.o==='+'?a+b:n.o==='-'?a-b:n.o==='*'?a*b:(b===0?null:a/b)};
+  const r=ev(P.ast); return r==null||!isFinite(r)?null:r;
+}
+const kfPct=(k,P)=>k.pct!=null?!!k.pct:(k.unit==='%'&&!!P&&P.hasDiv&&!P.has100);
+function kfCompute(k,vals){const P=kfParse(k&&k.f);if(!P)return null;let r=kfEval(P,vals);if(r==null)return null;if(kfPct(k,P))r*=100;return Math.round(r*1e4)/1e4}
+const kfAggL=a=>a==='avg'?'متوسط':'مجموع';
+function kfBoxHTML(k,P){
+  return `<div class="kf-box" id="kfBox" data-id="${esc(k.id)}"><div class="kf-h"><b>حاسبة المؤشر</b><span class="kf-fx" dir="rtl">${esc(k.f)}${kfPct(k,P)?' × ١٠٠':''}</span></div>
+   <p class="muted kf-tip">أدخل أرقام المعادلة، وتُحسب القيمة الفعلية تلقائيًا وتُحفظ الأرقام مع القيمة ليراها المعتمِد.</p>
+   <div class="grid g3">${P.vars.map(v=>`<div class="field"><label for="kf-${v.id}">${esc(v.name)}${v.agg?` <small class="muted">(${kfAggL(v.agg)} عدة أرقام)</small>`:''}</label>${v.agg
+     ?`<textarea id="kf-${v.id}" data-kf="${v.id}" rows="2" dir="ltr" placeholder="120, 85, 40"></textarea><span class="sub muted" id="kfs-${v.id}">افصل بين الأرقام بفاصلة أو سطر</span>`
+     :`<input id="kf-${v.id}" data-kf="${v.id}" type="number" step="any" inputmode="decimal" dir="ltr">`}</div>`).join('')}</div>
+   <div class="kf-res"><span>النتيجة المحسوبة</span><b id="kfR">—</b><label class="kf-man"><input type="checkbox" id="kfMan"> إدخال القيمة يدويًا</label></div></div>`;
+}
+function kfVals(P){const o={};P.vars.forEach(v=>{const e=document.getElementById('kf-'+v.id);o[v.id]=e?(v.agg?kfList(e.value):e.value):null});return o}
+function kfRecalc(){
+  const box=document.getElementById('kfBox'); if(!box) return; const k=kpiById(box.dataset.id), P=kfParse(k&&k.f); if(!P) return;
+  const vals=kfVals(P), man=document.getElementById('kfMan').checked, inp=document.getElementById('kvV');
+  P.vars.filter(v=>v.agg).forEach(v=>{const l=vals[v.id],s=document.getElementById('kfs-'+v.id);if(s)s.textContent=l.length?`${l.length} أرقام · ${kfAggL(v.agg)}: ${(+(v.agg==='avg'?l.reduce((a,b)=>a+b,0)/l.length:l.reduce((a,b)=>a+b,0)).toFixed(2)).toLocaleString('en')}`:'افصل بين الأرقام بفاصلة أو سطر'});
+  const r=kfCompute(k,vals); document.getElementById('kfR').textContent=r==null?'—':kfmtN(r,k).replace(/<[^>]+>/g,'');
+  if(inp){inp.readOnly=!man; inp.classList.toggle('kf-auto',!man); if(!man) inp.value=r==null?'':r}
+}
+// تعبئة الحاسبة بأرقام آخر نسخة للفترة المختارة (عند تصحيح قيمة مُرجعة مثلًا)
+function kfPrefill(){
+  const box=document.getElementById('kfBox'),per=document.getElementById('kvP'); if(!box||!per) return; const k=kpiById(box.dataset.id),P=kfParse(k&&k.f); if(!P) return;
+  const prev=(S.kpiVals||[]).filter(v=>v.kpi===k.id&&v.period===per.value&&v.raw).sort((a,b)=>b.at.localeCompare(a.at))[0];
+  P.vars.forEach(v=>{const e=document.getElementById('kf-'+v.id);if(!e)return;const x=prev&&prev.raw[v.name+'|'+(v.agg||'')];e.value=x==null?'':Array.isArray(x)?x.join(', '):x});
+  document.getElementById('kfMan').checked=!!(prev&&prev.manual); kfRecalc();
+}
+function kfRawText(v){return Object.entries(v.raw||{}).map(([key,x])=>{const [n,a]=key.split('|');return `${esc(n)}${a?' ('+kfAggL(a)+')':''}: <b class="num">${Array.isArray(x)?esc(x.join('، ')):esc(x??'—')}</b>`}).join(' · ')}
+function kfDecorate(id){
+  const k=kpiById(id), dlg=document.querySelector('#layer .dlg'); if(!k||!dlg) return; const P=kfParse(k.f);
+  const kv=document.getElementById('kvV');
+  if(kv&&P&&P.calc&&!document.getElementById('kfBox')){
+    kv.closest('.grid').insertAdjacentHTML('beforebegin',kfBoxHTML(k,P)); kv.readOnly=true; kv.classList.add('kf-auto'); kv.placeholder='تُحسب من الحاسبة';
+    const lb=dlg.querySelector('label[for="kvV"]'); if(lb) lb.textContent='القيمة الفعلية (محسوبة)'+(k.unit?' ('+k.unit+')':''); kfPrefill();
+  }
+  // أرقام الحاسبة في بطاقة الاعتماد
+  dlg.querySelectorAll('[data-act="kv-ok"]').forEach(b=>{const v=(S.kpiVals||[]).find(x=>x.id===b.dataset.id); if(!v||!v.raw) return; const l=b.closest('.card').querySelector('.list');
+    if(l&&!l.querySelector('.kf-raw')) l.insertAdjacentHTML('beforeend',`<div class="it kf-raw"><span class="muted">مدخلات الحاسبة</span><span>${kfRawText(v)}${v.manual?' <span class="pill s-slight">عُدّلت القيمة يدويًا</span>':''}</span></div>`)});
+  // إعداد المعادلة لمن يعدّل الخطة
+  if(canEditPlan()&&!dlg.querySelector('.kf-edit')){
+    const det=[...dlg.querySelectorAll('details')].find(d=>/بطاقة تعريف المؤشر/.test(d.textContent));
+    const html=`<details class="kf-edit"><summary style="cursor:pointer;font-weight:700">إعداد حاسبة المؤشر</summary>
+      <div class="field" style="margin-top:8px"><label for="kfF">معادلة الاحتساب</label><input id="kfF" value="${esc(k.f||'')}"></div>
+      <p class="note" style="margin:6px 0">اكتب أسماء المتغيرات كما يفهمها المستخدم مع ÷ × − + والأقواس. ضع «Σ» قبل المتغير لجمع عدة أرقام، أو «متوسط» لحساب متوسطها. أمثلة: <span dir="rtl">(بعدي − قبلي) ÷ قبلي</span> · <span dir="rtl">Σ الساعات ÷ عدد الموظفين</span></p>
+      <label class="kf-man"><input type="checkbox" id="kfPct" ${kfPct(k,P)?'checked':''}> النتيجة نسبة مئوية (تُضرب في ١٠٠)</label>
+      <div id="kfPrev" class="kf-prev"></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn pri" data-act="kf-save" data-id="${esc(k.id)}">حفظ المعادلة</button></div></details>`;
+    if(det) det.insertAdjacentHTML('afterend',html); else dlg.querySelector('.body').insertAdjacentHTML('beforeend',html); kfPreview();
+  }
+}
+function kfPreview(){const e=document.getElementById('kfF'),o=document.getElementById('kfPrev'); if(!e||!o) return; const P=kfParse(e.value);
+  o.innerHTML=!e.value.trim()?'':!P?'<span style="color:var(--bad)">لم تُفهم المعادلة. تأكد من الأقواس والعمليات.</span>':!P.calc?'<span class="muted">متغير واحد: يُدخل المستخدم القيمة مباشرة دون حاسبة.</span>'
+   :`<span class="muted">المتغيرات التي سيُدخلها المستخدم:</span> ${P.vars.map(v=>`<span class="tag">${esc(v.name)}${v.agg?' · '+kfAggL(v.agg):''}</span>`).join(' ')}`}
+{const _o=openKpi; openKpi=function(id){const r=_o.apply(this,arguments); try{kfDecorate(id)}catch(e){console.error(e)} return r}}
+{const _s=sendKpiValue; sendKpiValue=async function(k){
+  const box=document.getElementById('kfBox'); let raw=null, manual=false;
+  if(box&&k){const P=kfParse(k.f); if(P){manual=document.getElementById('kfMan').checked; const vals=kfVals(P);
+    if(!manual&&kfCompute(k,vals)==null){toast('أكمل أرقام الحاسبة (ولا تقسم على صفر)، أو اختر «إدخال القيمة يدويًا».');return}
+    raw={}; P.vars.forEach(v=>{const x=vals[v.id]; raw[v.name+'|'+(v.agg||'')]=v.agg?x:(x===''?null:+x)}); kfRecalc()}}
+  const n0=(S.kpiVals||[]).length; const r=await _s.apply(this,arguments);
+  const v=(S.kpiVals||[])[(S.kpiVals||[]).length-1];
+  if(raw&&(S.kpiVals||[]).length>n0&&v&&v.kpi===k.id){v.raw=raw; v.fx=k.f; if(manual)v.manual=true; save(); openKpi(k.id)}
+  return r}}
+document.addEventListener('input',ev=>{const t=ev.target; if(t.dataset&&t.dataset.kf!=null) kfRecalc(); if(t.id==='kfF') kfPreview()});
+document.addEventListener('change',ev=>{const t=ev.target; if(t.id==='kfMan') kfRecalc(); if(t.id==='kvP') kfPrefill()});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="kf-save"]'); if(!t) return; ev.preventDefault();
+  const k=kpiById(t.dataset.id), f=(document.getElementById('kfF').value||'').trim(); if(!k||!canEditPlan()) return;
+  if(!f){toast('اكتب المعادلة.');return} if(!kfParse(f)){toast('لم تُفهم المعادلة. راجع الأقواس والعمليات.');return}
+  const old=k.f; k.f=f; k.pct=document.getElementById('kfPct').checked;
+  if(typeof applyStrategy==='function') try{applyStrategy()}catch(e){}
+  log('تعديل معادلة مؤشر',k.id+' · '+k.t,(old||'—')+' ← '+f); save(); openKpi(k.id); render(true); toast('حُفظت المعادلة، وستظهر الحاسبة عند إدخال القيمة.')});
+
+/* --- 2) الملف الشخصي: البيانات التعريفية والصورة، حالة التوفر، التحضير، الأمان، التفضيلات --- */
+const PF_ST={available:['متاح','var(--ok)'],meeting:['في اجتماع','var(--orange)'],busy:['مشغول (تركيز)','var(--bad)'],remote:['عمل عن بُعد','var(--cyan)'],out:['خارج المكتب أو في إجازة','var(--idle)']};
+const pfRec=uid=>(Array.isArray(S.profiles)?S.profiles:[]).find(p=>p&&p.id===(uid||(curU()||{}).id))||null;
+function pfEdit(fn){const u=curU(); if(!u) return; if(!Array.isArray(S.profiles)) S.profiles=[];
+  let r=S.profiles.find(p=>p&&p.id===u.id); if(!r){r={id:u.id};S.profiles.push(r)} fn(r); r.at=new Date().toISOString(); save(); pfAvatarTop()}
+function pfAv(uid,cls){const u=uById(uid)||{},p=pfRec(uid);
+  return p&&p.photo?`<span class="pf-av ${cls||''}"><img src="${esc(p.photo)}" alt=""></span>`:`<span class="pf-av ${cls||''}">${esc((u.name||'م').trim()[0]||'م')}</span>`}
+function pfAvatarTop(){const a=document.getElementById('avatar'),u=curU(); if(!a||!u) return; const p=pfRec(u.id);
+  a.innerHTML=p&&p.photo?`<img src="${esc(p.photo)}" alt="">`:esc((u.name||'م').trim()[0]||'م'); a.classList.toggle('has-img',!!(p&&p.photo));
+  a.title='ملفي الشخصي'; a.setAttribute('role','link'); a.tabIndex=0; a.setAttribute('aria-label','ملفي الشخصي');
+  const st=p&&PF_ST[p.status]; a.style.boxShadow=st?`0 0 0 2px var(--surface),0 0 0 4px ${st[1]}`:''}
+{const _rc=renderChrome; renderChrome=function(){const r=_rc.apply(this,arguments); try{pfAvatarTop()}catch(e){} return r}}
+document.addEventListener('click',ev=>{if(ev.target.closest('#avatar')) location.hash='profile'});
+document.addEventListener('keydown',ev=>{if(ev.target.id==='avatar'&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();location.hash='profile'}});
+// الصورة الشخصية تُصغَّر في المتصفح إلى 192 بكسل (JPEG) قبل الحفظ
+function pfShrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=()=>rej(new Error('read'));fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error('img'));im.onload=()=>{
+  const S2=192,c=document.createElement('canvas');c.width=c.height=S2;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.fillStyle='#fff';x.fillRect(0,0,S2,S2);
+  x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S2,S2);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>55000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};im.src=fr.result};fr.readAsDataURL(file)})}
+
+// التحضير: يسجّل الموظف حضوره وانصرافه بنقرة، ويُختم بالوقت الفعلي (يتحقق منه الخادم)
+const ckNowIso=()=>new Date(attNow()).toISOString();
+const ckRec=(uid,d)=>(Array.isArray(S.checkins)?S.checkins:[]).find(c=>c&&c.id===uid+'|'+d)||null;
+const ckDur=c=>c&&c.in&&c.out?Math.max(0,Math.round((Date.parse(c.out)-Date.parse(c.in))/60000)):null;
+const ckFmt=m=>m==null?'—':`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
+function ckIn(){const u=curU(),d=rDateC(attNow()); if(ckRec(u.id,d)){toast('سجّلت حضورك اليوم مسبقًا.');return}
+  if(!Array.isArray(S.checkins)) S.checkins=[]; const c={id:u.id+'|'+d,uid:u.id,d,in:ckNowIso()}; S.checkins.push(c);
+  log('تسجيل حضور',u.name,hhmm(c.in)); save(); render(true); toast('سُجّل حضورك الساعة '+hhmm(c.in)+'. يومًا موفقًا!')}
+function ckOut(){const u=curU(),d=rDateC(attNow()),c=ckRec(u.id,d); if(!c){toast('سجّل حضورك أولًا.');return} if(c.out){toast('سجّلت انصرافك مسبقًا.');return}
+  c.out=ckNowIso(); log('تسجيل انصراف',u.name,hhmm(c.out)+' · المدة '+ckFmt(ckDur(c))); save(); render(true); toast('سُجّل انصرافك الساعة '+hhmm(c.out)+'. شكرًا على يومك!')}
+function ckCard(u){const d=rDateC(attNow()),c=ckRec(u.id,d),days=[];for(let i=0;i<14;i++)days.push(addD(d,-i));
+  const rows=days.map(x=>({x,c:ckRec(u.id,x)})).filter(r=>r.c||!isOffDay(r.x)), m=d.slice(0,7), mon=(S.checkins||[]).filter(x=>x&&x.uid===u.id&&x.d.startsWith(m));
+  const tot=mon.reduce((a,x)=>a+(ckDur(x)||0),0);
+  return `<div class="card pf-card"><h2>التحضير اليومي <small>${PL_DAYS[dOf(d).getUTCDay()]} ${fmtD(d)}</small></h2>
+   <div class="pf-ck"><div><span class="muted">الحضور</span><b class="num">${c?hhmm(c.in):'—'}</b></div><div><span class="muted">الانصراف</span><b class="num">${c&&c.out?hhmm(c.out):'—'}</b></div><div><span class="muted">المدة</span><b class="num">${c?ckFmt(c.out?ckDur(c):Math.round((attNow()-Date.parse(c.in))/60000)):'—'}</b></div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${!c?'<button class="btn pri" data-act="ck-in">تسجيل الحضور</button>':!c.out?'<button class="btn pri" data-act="ck-out">تسجيل الانصراف</button>':'<span class="pill s-ontrack">اكتمل تحضير اليوم</span>'}
+    <span class="muted" style="font-size:12px;align-self:center">هذا الشهر: ${N(mon.length)} يوم · ${N(ckFmt(tot))} ساعة</span></div>
+   <details><summary style="cursor:pointer;font-weight:700">سجل آخر أسبوعين</summary><div class="tbl-wrap"><table><thead><tr><th>اليوم</th><th>الحضور</th><th>الانصراف</th><th>المدة</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr><td>${PL_DAYS[dOf(r.x).getUTCDay()]} <span class="sub">${fmtD(r.x)}</span></td><td class="num">${r.c?hhmm(r.c.in):'—'}</td><td class="num">${r.c&&r.c.out?hhmm(r.c.out):'—'}</td><td class="num">${r.c?ckFmt(ckDur(r.c)):(onLeaveC(u.id,r.x)?'إجازة':'<span class="muted">لا تحضير</span>')}</td></tr>`).join('')}</tbody></table></div></details>
+   <p class="note" style="margin:0">يُختم الحضور والانصراف بوقت الخادم، ولا يمكن تعديلهما بعد التسجيل. يطّلع عليه مسؤولك والإدارة التنفيذية في صفحة «النشاط على المنصة».</p></div>`}
+
+const pfTheme=()=>{try{return localStorage.getItem('masar-theme')||'auto'}catch(e){return 'auto'}};
+function pfApplyTheme(){const t=pfTheme(); if(t==='auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',t)}
+pfApplyTheme();
+const pzPrefs=()=>Object.assign({on:true,n:5},((plRec()||{}).prefs||{}).pz||{});
+
+VIEWS.profile=()=>{
+  const u=curU(), p=pfRec(u.id)||{}, st=PF_ST[p.status]||null, ms=FB.on&&FB.mode==='ms', mgr=u.manager&&uById(u.manager), pp=plPrefs(), pz=pzPrefs();
+  const notif='Notification' in window?Notification.permission:'na';
+  const info=[['البريد',u.email?`<span dir="ltr">${esc(u.email)}</span>`:'—'],['الإدارة',u.dept?deptName(u.dept):'—'],['المسمى',esc(u.title||ROLE7_NAME[u.role]||'—')],['الدور في المنصة',ROLE7_NAME[u.role]||'—'],['المدير المباشر',mgr?esc(mgr.name):'—']];
+  const pw=ms?`<p style="margin:0">تدخل المنصة بحسابك في Microsoft 365، فكلمة المرور والتحقق بخطوتين تُدار من Microsoft.</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="https://mysignins.microsoft.com/security-info/password/change" target="_blank" rel="noopener">تغيير كلمة المرور</a><a class="btn" href="https://mysignins.microsoft.com/security-info" target="_blank" rel="noopener">طرق التحقق والأمان</a></div>`
+    :FB.on&&FB.user?`<p style="margin:0">غيّر كلمة المرور دوريًا، واستخدم 8 أحرف على الأقل تجمع حروفًا وأرقامًا.</p><div><button class="btn pri" data-act="pw-change">تغيير كلمة المرور</button></div>`
+    :`<p class="muted" style="margin:0">في النسخة التجريبية لا توجد كلمة مرور. في التشغيل الفعلي يُغيّرها المستخدم من هنا (أو من Microsoft 365 عند الدخول بحساب الجمعية).</p>`;
+  return `<div class="ph"><div><h1>ملفي الشخصي<span class="scr">PF-01</span></h1><p>بياناتك التعريفية وصورتك، وحالة توفرك، وتحضيرك اليومي، وإعدادات حسابك</p></div></div>
+  <div class="card pf-hero">${pfAv(u.id,'xl')}
+   <div class="pf-hd"><h2 style="margin:0">${esc(u.name)}</h2><span class="muted">${esc(u.title||ROLE7_NAME[u.role]||'')}${u.dept?' · '+deptName(u.dept):''}</span>
+    ${st?`<span class="pill" style="color:${st[1]};background:color-mix(in srgb,${st[1]} 14%,transparent)">${st[0]}${p.statusNote?' · '+esc(p.statusNote):''}</span>`:''}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><label class="btn" for="pfPhoto" style="cursor:pointer">${p.photo?'تغيير الصورة':'إضافة صورة شخصية'}</label><input id="pfPhoto" type="file" accept="image/*" hidden>${p.photo?'<button class="btn" data-act="pf-photo-rm">إزالة الصورة</button>':''}</div></div></div>
+  <div class="pf-grid">
+   <div class="card pf-card"><h2>البيانات التعريفية</h2>
+    <div class="list" style="font-size:13px">${info.map(([a,b])=>`<div class="it"><span class="muted">${a}</span><span>${b}</span></div>`).join('')}</div>
+    <div class="field"><label for="pfBio">نبذة تعريفية</label><textarea id="pfBio" rows="4" maxlength="700" placeholder="خبراتك ومجالات عملك في سطور">${esc(p.bio||'')}</textarea></div>
+    <div class="grid g2"><div class="field"><label for="pfPhone">الجوال</label><input id="pfPhone" dir="ltr" inputmode="tel" value="${esc(p.phone||'')}" placeholder="05xxxxxxxx"></div>
+     <div class="field"><label for="pfExt">التحويلة</label><input id="pfExt" dir="ltr" inputmode="numeric" value="${esc(p.ext||'')}"></div></div>
+    <div class="field"><label for="pfSkills">المهارات والتخصصات (افصل بفاصلة)</label><input id="pfSkills" value="${esc((p.skills||[]).join('، '))}" placeholder="إدارة المشاريع، تحليل البيانات"></div>
+    <div class="field"><label for="pfLink">رابط LinkedIn أو الملف المهني</label><input id="pfLink" dir="ltr" value="${esc(p.link||'')}" placeholder="https://"></div>
+    <div class="field"><label for="pfCv">الملف التعريفي (السيرة الذاتية) PDF أو Word</label><input id="pfCv" type="file" accept=".pdf,.doc,.docx">
+     ${p.cv?`<span class="sub muted">المرفوع: ${esc(p.cv.name)} · ${fmtD(p.cv.at)}</span>`:'<span class="sub muted">يُحفظ في أرشيف الجمعية على SharePoint.</span>'}</div>
+    <div><button class="btn pri" data-act="pf-save">حفظ البيانات</button></div></div>
+   <div class="pf-col">
+    <div class="card pf-card"><h2>حالة التوفر</h2><div class="grid g2"><div class="field"><label for="pfSt">الحالة</label><select id="pfSt"><option value="">بدون</option>${Object.entries(PF_ST).map(([k,[t]])=>`<option value="${k}" ${p.status===k?'selected':''}>${t}</option>`).join('')}</select></div>
+     <div class="field"><label for="pfStN">ملاحظة (اختياري)</label><input id="pfStN" maxlength="80" value="${esc(p.statusNote||'')}" placeholder="أعود الساعة 1 ظهرًا"></div></div>
+     <div><button class="btn" data-act="pf-status">تحديث الحالة</button></div></div>
+    ${['admin','exec','sup','head','member','auditor'].includes(u.role)?ckCard(u):''}
+    <div class="card pf-card"><h2>الأمان وكلمة المرور</h2>${pw}</div>
+   </div>
+   <div class="card pf-card"><h2>التفضيلات</h2>
+    <div class="grid g2">
+     <div class="field"><label for="pfTheme">المظهر</label><select id="pfTheme">${[['auto','تلقائي'],['light','فاتح'],['dark','داكن']].map(([v,t])=>`<option value="${v}" ${pfTheme()===v?'selected':''}>${t}</option>`).join('')}</select></div>
+     <div class="field"><label for="pfFmt">تنسيق الوقت</label><select id="pfFmt"><option value="12" ${pp.fmt!=='24'?'selected':''}>12 ساعة (ص/م)</option><option value="24" ${pp.fmt==='24'?'selected':''}>24 ساعة</option></select></div>
+     <div class="field"><label for="pfPz">لعبة الاستراحة</label><select id="pfPz"><option value="5" ${pz.on&&pz.n===5?'selected':''}>تظهر · متوسطة ٥×٥</option><option value="4" ${pz.on&&pz.n===4?'selected':''}>تظهر · سهلة ٤×٤</option><option value="0" ${!pz.on?'selected':''}>لا تظهر</option></select></div>
+     <div class="field"><label>صوت التنبيه</label><label class="kf-man"><input type="checkbox" id="pfSnd" ${pp.sound?'checked':''}> تشغيل صوت خافت مع التذكيرات</label></div></div>
+    <div class="list" style="font-size:13px"><div class="it"><span>تنبيهات المتصفح <span class="sub muted">تصلك التذكيرات وأنت في نافذة أخرى</span></span>${notif==='granted'?'<span class="pill s-ontrack">مفعّلة</span>':notif==='denied'?'<span class="pill s-late">محجوبة من إعدادات المتصفح</span>':notif==='na'?'<span class="muted">غير مدعومة</span>':'<button class="btn" data-act="pf-notif">تفعيل</button>'}</div>
+     <div class="it"><span>مدينة مواقيت الصلاة والمواقع المثبتة <span class="sub muted">${esc(pp.city||'')}</span></span><button class="btn" data-act="md-settings">إعدادات يومي</button></div>
+     ${FB.on&&FB.user?'<div class="it"><span>الخروج من المنصة على هذا الجهاز</span><button class="btn" data-act="fb-out">خروج</button></div>':''}</div>
+    <div><button class="btn pri" data-act="pf-prefs">حفظ التفضيلات</button></div></div>
+  </div>`;
+};
+async function pfSave(){
+  const g=id=>(document.getElementById(id)||{}).value||'', cvF=(document.getElementById('pfCv')||{}).files, u=curU();
+  const link=g('pfLink').trim(); if(link&&!/^https?:\/\//i.test(link)){toast('رابط الملف المهني يبدأ بـ https://');return}
+  let cv=null; if(cvF&&cvF[0]){const f=cvF[0]; if(f.size>10*1048576){toast('الملف التعريفي أكبر من 10 ميغابايت.');return}
+    const r=await storeFile(f,[S.settings.storage.root,'الملفات التعريفية'],`${u.id}_${f.name}`); cv={name:f.name,size:f.size,at:new Date().toISOString(),sp:r.real?r.path:''}}
+  pfEdit(p=>{p.bio=g('pfBio').trim().slice(0,700);p.phone=g('pfPhone').trim().slice(0,20);p.ext=g('pfExt').trim().slice(0,8);
+    p.skills=g('pfSkills').split(/[,،]/).map(x=>x.trim()).filter(Boolean).slice(0,15);p.link=link.slice(0,200); if(cv)p.cv=cv});
+  log('تحديث الملف الشخصي',u.name,cv?'مع ملف تعريفي':''); save(); render(true); toast('حُفظت بياناتك.')}
+document.addEventListener('change',async ev=>{const t=ev.target; if(t.id!=='pfPhoto'||!t.files||!t.files[0]) return; const f=t.files[0];
+  if(!/^image\//.test(f.type)){toast('اختر صورة.');return} if(f.size>15*1048576){toast('الصورة كبيرة جدًا.');return}
+  try{const d=await pfShrink(f); pfEdit(p=>{p.photo=d}); render(true); toast('حُدّثت صورتك الشخصية.')}catch(e){toast('تعذّر قراءة الصورة. جرّب صيغة JPG أو PNG.')}});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act; if(!/^(pf-|ck-)/.test(a)) return; ev.preventDefault();
+  if(a==='pf-save') pfSave();
+  if(a==='pf-photo-rm'){pfEdit(p=>{p.photo=''}); render(true); toast('أُزيلت الصورة.')}
+  if(a==='pf-status'){const s=document.getElementById('pfSt').value,n=document.getElementById('pfStN').value.trim().slice(0,80); pfEdit(p=>{p.status=s;p.statusNote=s?n:''}); render(true); toast(s?'حالتك الآن: '+PF_ST[s][0]:'أُزيلت الحالة.')}
+  if(a==='pf-prefs'){const th=document.getElementById('pfTheme').value; try{localStorage.setItem('masar-theme',th)}catch(e){} pfApplyTheme();
+    const pz=+document.getElementById('pfPz').value, fmt=document.getElementById('pfFmt').value, snd=document.getElementById('pfSnd').checked;
+    plEdit(r=>{r.prefs=Object.assign({sound:true,fmt:'12',city:'الرياض'},r.prefs||{},{fmt,sound:snd,pz:{on:pz>0,n:pz||5}})},true); render(true); toast('حُفظت التفضيلات.')}
+  if(a==='pf-notif'&&'Notification' in window) Notification.requestPermission().then(()=>render(true));
+  if(a==='ck-in') ckIn();
+  if(a==='ck-out') ckOut();
+});
+// التحضير في صفحة «النشاط على المنصة» لمن يتابع الفريق
+{const _av=VIEWS.attendance; if(_av) VIEWS.attendance=function(){const h=_av.apply(this,arguments),u=curU();
+  if(!['admin','exec','auditor','head'].includes(u.role)) return h; const d=rDateC(attNow()), list=attScope().filter(x=>x.id!==u.id||u.role==='head');
+  const rows=list.map(x=>({x,c:ckRec(x.id,d),p:pfRec(x.id)})).sort((a,b)=>(!!b.c-!!a.c)||((a.c&&a.c.in)||'').localeCompare((b.c&&b.c.in)||''));
+  return h+`<div class="card"><h2>التحضير اليومي <small>${fmtD(d)} · ${N(rows.filter(r=>r.c).length)} من ${N(rows.length)} سجّلوا حضورهم</small></h2><div class="tbl-wrap"><table><thead><tr><th>الموظف</th><th>الحضور</th><th>الانصراف</th><th>المدة</th><th>الحالة</th></tr></thead><tbody>
+   ${rows.map(r=>{const s=r.p&&PF_ST[r.p.status];return `<tr><td><span class="pf-row">${pfAv(r.x.id,'sm')}<span><b>${esc(r.x.name)}</b><span class="sub">${esc(r.x.title||'')}</span></span></span></td><td class="num">${r.c?hhmm(r.c.in):'—'}</td><td class="num">${r.c&&r.c.out?hhmm(r.c.out):'—'}</td><td class="num">${r.c?ckFmt(ckDur(r.c)):'—'}</td><td>${s?`<span style="color:${s[1]}">● ${s[0]}</span>`:onLeaveC(r.x.id,d)?'إجازة':'<span class="muted">—</span>'}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">لا أحد ضمن نطاقك.</td></tr>'}</tbody></table></div></div>`}}
+// بيانات توضيحية للتحضير
+function ckSeedDemo(){if(!DEMO_MODE||(Array.isArray(S.checkins)&&S.checkins.length)) return; S.checkins=[]; const today=rDateC(attNow());
+  (S.attendance||[]).forEach(a=>{if(!a||!a.uid||!a.d||String(a.id).startsWith('alert|')||a.d<addD(today,-14)) return; const c={id:a.uid+'|'+a.d,uid:a.uid,d:a.d,in:a.first}; if(a.d<today) c.out=new Date(Math.max(Date.parse(a.last),Date.parse(a.first)+7*36e5)).toISOString(); if(a.uid!==S.uid||a.d<today) S.checkins.push(c)})}
+{const _sd=seedDemoKpis; seedDemoKpis=function(){const r=_sd(); try{ckSeedDemo()}catch(e){console.error(e)} return r}}
+
+/* --- القائمة والدليل --- */
+{const _ni=navItems; navItems=function(){const l=_ni(); if(curU()&&!l.some(x=>x[0]==='profile')) return l.concat([['profile','ملفي الشخصي','PF-01']]); return l}}
+if(typeof NAV_OF==='object') NAV_OF.profile='day';
+if(typeof GUIDE==='object') GUIDE.profile={p:'ملفك الشخصي وإعدادات حسابك.',s:['أضف صورتك الشخصية ونبذة عنك ومهاراتك، وارفع ملفك التعريفي.','حدّث حالة توفرك (متاح، في اجتماع، عن بُعد…) لتظهر لفريقك.','سجّل حضورك عند بداية اليوم وانصرافك عند نهايته.','غيّر كلمة المرور من «الأمان»، واضبط المظهر وتنسيق الوقت ولعبة الاستراحة من «التفضيلات».'],tip:'انقر صورتك أعلى الصفحة للوصول إلى ملفك في أي وقت.'};
+if(typeof GUIDE==='object'&&GUIDE.kpis&&GUIDE.kpis.s) GUIDE.kpis.s.push('إذا كان للمؤشر معادلة (مثل المنجز ÷ المخطط) تظهر «حاسبة المؤشر»: أدخل الأرقام فتُحسب القيمة تلقائيًا.');
+
+/* --- 3) لعبة الاستراحة «صِل المسار»: أدر القطع حتى يتصل المسار من البداية إلى النهاية --- */
+const PZ_D=[[0,-1,1],[1,0,2],[0,1,4],[-1,0,8]]; // شمال، شرق، جنوب، غرب
+const pzRot=m=>((m<<1)|(m>>3))&15, pzOpp=b=>b===1?4:b===4?1:b===2?8:2;
+const PZ={n:5,cells:[],moves:0,t0:0,done:0,timer:null};
+function pzPath(n){const sx=n-1,sy=0,ex=0,ey=n-1,min=Math.floor(n*n*.55);
+  for(let t=0;t<50;t++){const seen=new Set([sx+','+sy]),path=[[sx,sy]];
+    const go=(x,y)=>{if(x===ex&&y===ey)return path.length>=min;const ds=PZ_D.slice().sort(()=>Math.random()-.5);
+      for(const [dx,dy] of ds){const nx=x+dx,ny=y+dy,k=nx+','+ny;if(nx<0||ny<0||nx>=n||ny>=n||seen.has(k))continue;seen.add(k);path.push([nx,ny]);if(go(nx,ny))return true;path.pop();seen.delete(k)}return false};
+    if(go(sx,sy))return path}
+  const p=[];for(let x=n-1;x>=0;x--)p.push([x,0]);for(let y=1;y<n;y++)p.push([0,y]);return p}
+function pzNew(n){
+  n=n||PZ.n; PZ.n=n; const path=pzPath(n), cells=[];
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const r=Math.floor(Math.random()*4);let m=[5,3,3,7][Math.floor(Math.random()*4)];for(let i=0;i<r;i++)m=pzRot(m);cells.push({m,r:0})}
+  path.forEach(([x,y],i)=>{let m=0;const nb=[path[i-1],path[i+1]];if(i===0)m|=1;if(i===path.length-1)m|=4;
+    nb.forEach(q=>{if(!q)return;const d=PZ_D.find(([dx,dy])=>x+dx===q[0]&&y+dy===q[1]);m|=d[2]});cells[y*n+x].m=m});
+  PZ.sol=cells.map(c=>c.m); cells.forEach(c=>{const r=Math.floor(Math.random()*4);for(let i=0;i<r;i++)c.m=pzRot(c.m)});
+  PZ.cells=cells; if(pzLit().solved) return pzNew(n); PZ.moves=0; PZ.t0=Date.now(); PZ.done=0;
+}
+function pzLit(){const n=PZ.n,C=PZ.cells,lit=new Set(),s=(n-1);if(!(C[s].m&1))return {lit,solved:false};
+  const q=[s];lit.add(s);while(q.length){const i=q.shift(),x=i%n,y=Math.floor(i/n);
+    for(const [dx,dy,b] of PZ_D){if(!(C[i].m&b))continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=n||ny>=n)continue;const j=ny*n+nx;if(lit.has(j)||!(C[j].m&pzOpp(b)))continue;lit.add(j);q.push(j)}}
+  const e=(n-1)*n;return {lit,solved:lit.has(e)&&!!(C[e].m&4)}}
+function pzTile(c,on){const seg={1:'M50 50V0',2:'M50 50H100',4:'M50 50V100',8:'M50 50H0'};
+  const d=[1,2,4,8].filter(b=>c.m&b).map(b=>seg[b]).join(' ');
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${d}" stroke="${on?'var(--green)':'var(--idle)'}" stroke-width="24" stroke-linecap="${on?'round':'butt'}" fill="none"/><circle cx="50" cy="50" r="${on?15:12}" fill="${on?'var(--green)':'var(--idle)'}"/></svg>`}
+const pzClock=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function pzBest(n){try{return +localStorage.getItem('masar-pz-best-'+n)||0}catch(e){return 0}}
+function pzGrid(){const n=PZ.n,L=pzLit();
+  return `<div class="pz-wrap"><div class="pz-tag pz-start">البداية ↓</div><div class="pz-grid ${L.solved?'won':''}" style="--n:${n}" dir="ltr">${PZ.cells.map((c,i)=>`<button class="pz-c ${L.lit.has(i)?'on':''}" data-act="pz-rot" data-i="${i}" aria-label="قطعة ${i+1}، انقر لتدويرها" ${L.solved?'disabled':''}>${pzTile(c,L.lit.has(i))}</button>`).join('')}</div><div class="pz-tag pz-end">النهاية ↓</div></div>`}
+function pzBody(){const L=pzLit(),left=plTm&&plTm.run?(plTm.end-Date.now()):null;
+  return `<div class="pz-stats"><span>الحركات <b class="num" id="pzM">${PZ.moves}</b></span><span>الوقت <b class="num" id="pzT">${pzClock((PZ.done||Date.now())-PZ.t0)}</b></span>${left!=null?`<span>متبقي من الاستراحة <b class="num" id="pzL">${pzClock(left)}</b></span>`:''}${pzBest(PZ.n)?`<span>أفضل وقت <b class="num">${pzClock(pzBest(PZ.n))}</b></span>`:''}</div>
+   ${L.solved?`<div class="pz-win" role="status">أحسنت! اكتمل المسار في ${pzClock(PZ.done-PZ.t0)} بـ ${PZ.moves} حركة. من الخطة إلى الأثر 🌿</div>`:''}
+   ${pzGrid()}`}
+function pzOpen(n){pzNew(n||pzPrefs().n); modal(`<header><h3>استراحة قصيرة · صِل المسار</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body" id="pzBox"><p class="muted" style="margin:0">انقر القطع لتدويرها حتى يتصل المسار الأخضر من البداية إلى النهاية. تُحل عادةً في دقيقتين إلى ثلاث.</p><div id="pzIn">${pzBody()}</div></div>
+  <footer><button class="btn pri" data-act="pz-new">لغز جديد</button><button class="btn" data-act="pz-lvl" data-n="${PZ.n===5?4:5}">${PZ.n===5?'مستوى أسهل (٤×٤)':'مستوى أصعب (٥×٥)'}</button></footer>`);
+  clearInterval(PZ.timer); PZ.timer=setInterval(()=>{if(!document.getElementById('pzBox')){clearInterval(PZ.timer);return}
+    const t=document.getElementById('pzT'); if(t&&!PZ.done) t.textContent=pzClock(Date.now()-PZ.t0); const l=document.getElementById('pzL'); if(l) l.textContent=pzClock(plTm.run?plTm.end-Date.now():0)},1000)}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act;
+  if(a==='pz-rot'){const c=PZ.cells[+t.dataset.i]; if(!c||PZ.done) return; c.m=pzRot(c.m); PZ.moves++;
+    if(pzLit().solved){PZ.done=Date.now(); const ms=PZ.done-PZ.t0,b=pzBest(PZ.n); if(!b||ms<b) try{localStorage.setItem('masar-pz-best-'+PZ.n,ms)}catch(e){} try{chime('done')}catch(e){}}
+    const box=document.getElementById('pzIn'); if(box){box.innerHTML=pzBody(); const f=box.querySelector(`[data-i="${t.dataset.i}"]`); if(f) f.focus()}}
+  if(a==='pz-new') pzOpen(PZ.n);
+  if(a==='pz-lvl') pzOpen(+t.dataset.n);
+  if(a==='md-pz') pzOpen();
+  // بدء استراحة الخمس دقائق في «يومي» يفتح اللعبة (بعد معالج المؤقت الأصلي)
+  if(a==='md-tm-go'&&plTm.mode==='5'&&plTm.run&&pzPrefs().on&&!document.getElementById('pzBox')) setTimeout(()=>pzOpen(),60);
+});
+{const _md=VIEWS.myday; VIEWS.myday=function(){const h=_md.apply(this,arguments); if(plTm.mode!=='5') return h;
+  return h.replace('<button class="btn" data-act="md-tm-reset">إعادة</button>','<button class="btn" data-act="md-tm-reset">إعادة</button><button class="btn" data-act="md-pz" title="لعبة الاستراحة">🧩 لعبة</button>')}}
+
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
 </body></html>
