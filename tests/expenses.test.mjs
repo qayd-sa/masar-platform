@@ -104,6 +104,10 @@ r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ ...fx('FX1'), status:
 r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ ...fx('FXB'), status: 'paid' }])] }); ok(fx('FXB').status === 'pending', 'cannot pay a pending request');
 r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ ...fx('FX1'), status: 'paid', ref: 'ص-1', paidBy: 'u_fin_1' }])] }); ok(fx('FX1').status === 'paid', 'finance pays approved');
 r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ id: 'FXF', bg: 'BG2', kind: 'in', amount: 70, src: 'r', status: 'rec', by: 'u_fin_1' }, { id: 'FXG', bg: 'BG2', kind: 'out', amount: 30, status: 'paid', by: 'u_fin_1' }], { new: ['FXF', 'FXG'] })] }); ok(fx('FXF') && fx('FXG'), 'finance records income and direct expense');
+// التغذية الشهرية: حركات مصروف مجمّعة لكل بند تُحدَّث في مكانها عند إعادة رفع الشهر
+r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ id: 'FXM', bg: 'BG2', kind: 'out', amount: 40, status: 'paid', by: 'u_fin_1', feed: '2026-09', feedTot: 40, cat: 'التغذية الشهرية' }], { new: ['FXM'] })] }); ok(fx('FXM') && fx('FXM').feed === '2026-09', 'finance saves monthly feed line');
+r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ ...fx('FXM'), amount: 55, feedTot: 55, feedHist: [{ old: 40, neu: 55 }] }])] }); ok(fx('FXM').amount === 55, 'finance updates feed line on re-upload');
+r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ ...fx('FXM'), amount: 1 }])] }); ok(fx('FXM').amount === 55, 'dept head cannot edit feed line');
 r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ id: 'FXH', bg: 'BG2', kind: 'out', amount: 30, status: 'approved', by: 'u_fin_1' }], { new: ['FXH'] })] }); ok(!fx('FXH'), 'finance cannot create pre-approved request');
 r = await call('save', 'prj1@org.sa', { ops: [up('fin', [{ ...fx('FX1'), files: [{ name: 'فاتورة.pdf', sp: 'p/FX1_f.pdf' }] }])] }); ok(fx('FX1').files.length === 1, 'requester attaches invoice to own request');
 r = await call('save', 'prj1@org.sa', { ops: [up('fin', [{ ...fx('FX1'), amount: 1 }])] }); ok(fx('FX1').amount === 200, 'requester cannot change a paid amount');
