@@ -640,6 +640,37 @@ async function presence(env, me) {
   return false;
 }
 
+// يتحقق من صلاحية الوصول إلى ملف مسجّل في المنصة ويعيد عنصر SharePoint (للتنزيل والمعاينة)
+async function evItem(env, me, path) {
+    let d;
+    if (me.ms) d = (await loadState(env)).data || {};
+    else { const st = await fsGet(env, me.tok, 'masar/state', ['tasks', 'ev', 'acts', 'users', 'qreps', 'qsubs', 'strategy']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
+      d = { tasks: jparse(st.tasks || '[]'), ev: jparse(st.ev || '[]'), acts: jparse(st.acts || '[]'), users: jparse(st.users || '[]'), qreps: jparse(st.qreps || '[]'), qsubs: jparse(st.qsubs || '[]'), strategy: jparse(st.strategy || '{}') }; }
+    const users = d.users || [], u = users.find(x => x && x.id === me.uid) || { role: me.role };
+    let task = null, dept = null;
+    for (const t of d.tasks || []) if ((t.files || []).some(f => f && f.sp === path)) { task = t; dept = t.dept; break; }
+    if (!task) { const e = (d.ev || []).find(x => x && x.sp === path); if (e) dept = evDept(e, d); }
+    let fx = null, bg = null;   // فواتير المصروفات
+    if (!task && !dept) { fx = (d.fin || []).find(x => x && (x.files || []).some(f => f && f.sp === path)); bg = fx && (d.budgets || []).find(b => b && b.id === fx.bg); if (bg) dept = bg.dept; }
+    const pdoc = !task && !dept && ((d.strategy || {}).docs || []).find(x => x && x.sp === path);   // مكتبة ملفات الخطة
+    if (pdoc) { if (!['admin', 'exec', 'sup', 'auditor', 'head', 'member', 'board'].includes(me.role)) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
+      const p = path.split('/').filter(Boolean); const name = p.pop(); const s = await spDrive(env); return graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`); }
+    let qs = null, qpub = false;   // صور التقرير الربعي ومرفقاته
+    if (!task && !dept) { qs = (d.qsubs || []).find(x => x && Object.values(x.ans || {}).some(v => Array.isArray(v) && v.some(f => f && f.sp === path)));
+      if (qs) { dept = qs.dept; const rp = (d.qreps || []).find(x => x && x.id === qs.q); qpub = !!rp && rp.status === 'published' && !!(rp.shared || {})[me.role === 'board' ? 'board' : 'donors'] && ['submitted', 'accepted'].includes(qs.status); } }
+    if (!task && !dept) fail('not-found', 'الملف غير مسجّل في المنصة.', 404);
+    const r = me.role;
+    const ok = ['admin', 'exec', 'sup', 'auditor'].includes(r)
+      || (fx && (finTeam(me, users) || fx.by === me.uid || (bg && bg.owner === me.uid)))
+      || (r === 'head' && (uDepts(u).includes(dept) || (task && [task.asg, ...(task.collab || [])].some(id => id === me.uid || subTree(users, me.uid).includes(id)))))
+      || (r === 'member' && task && [task.asg, ...(task.collab || []), ...(task.sup || [])].includes(me.uid))
+      || (qs && ((['head', 'member'].includes(r) && uDepts(u).includes(qs.dept)) || (['board', 'donor'].includes(r) && qpub)));
+    if (!ok) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
+    const p = path.split('/').filter(Boolean); const name = p.pop();
+    const s = await spDrive(env); const it = await graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`);
+    return it;
+}
+
 /* ---------- العمليات ---------- */
 const OPS = {
   // رفع مباشر حتى 4 ميغابايت: جسم الطلب هو الملف نفسه، والمسار في الرابط. لا يُعاد رابط الملف.
@@ -688,34 +719,17 @@ const OPS = {
   },
   // تنزيل شاهد لمن يملك الوصول إليه: الأدوار الرقابية كلها، ومسؤول الإدارة شواهد إداراته، والموظف شواهد مهامه
   async evidenceDownload(req, env, me) {
-    const path = String((await req.json()).path || '');
-    let d;
-    if (me.ms) d = (await loadState(env)).data || {};
-    else { const st = await fsGet(env, me.tok, 'masar/state', ['tasks', 'ev', 'acts', 'users', 'qreps', 'qsubs', 'strategy']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
-      d = { tasks: jparse(st.tasks || '[]'), ev: jparse(st.ev || '[]'), acts: jparse(st.acts || '[]'), users: jparse(st.users || '[]'), qreps: jparse(st.qreps || '[]'), qsubs: jparse(st.qsubs || '[]'), strategy: jparse(st.strategy || '{}') }; }
-    const users = d.users || [], u = users.find(x => x && x.id === me.uid) || { role: me.role };
-    let task = null, dept = null;
-    for (const t of d.tasks || []) if ((t.files || []).some(f => f && f.sp === path)) { task = t; dept = t.dept; break; }
-    if (!task) { const e = (d.ev || []).find(x => x && x.sp === path); if (e) dept = evDept(e, d); }
-    let fx = null, bg = null;   // فواتير المصروفات
-    if (!task && !dept) { fx = (d.fin || []).find(x => x && (x.files || []).some(f => f && f.sp === path)); bg = fx && (d.budgets || []).find(b => b && b.id === fx.bg); if (bg) dept = bg.dept; }
-    const pdoc = !task && !dept && ((d.strategy || {}).docs || []).find(x => x && x.sp === path);   // مكتبة ملفات الخطة
-    if (pdoc) { if (!['admin', 'exec', 'sup', 'auditor', 'head', 'member', 'board'].includes(me.role)) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
-      const p = path.split('/').filter(Boolean); const name = p.pop(); const s = await spDrive(env); const it = await graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`); return { url: it['@microsoft.graph.downloadUrl'] || it.webUrl }; }
-    let qs = null, qpub = false;   // صور التقرير الربعي ومرفقاته
-    if (!task && !dept) { qs = (d.qsubs || []).find(x => x && Object.values(x.ans || {}).some(v => Array.isArray(v) && v.some(f => f && f.sp === path)));
-      if (qs) { dept = qs.dept; const rp = (d.qreps || []).find(x => x && x.id === qs.q); qpub = !!rp && rp.status === 'published' && !!(rp.shared || {})[me.role === 'board' ? 'board' : 'donors'] && ['submitted', 'accepted'].includes(qs.status); } }
-    if (!task && !dept) fail('not-found', 'الملف غير مسجّل في المنصة.', 404);
-    const r = me.role;
-    const ok = ['admin', 'exec', 'sup', 'auditor'].includes(r)
-      || (fx && (finTeam(me, users) || fx.by === me.uid || (bg && bg.owner === me.uid)))
-      || (r === 'head' && (uDepts(u).includes(dept) || (task && [task.asg, ...(task.collab || [])].some(id => id === me.uid || subTree(users, me.uid).includes(id)))))
-      || (r === 'member' && task && [task.asg, ...(task.collab || []), ...(task.sup || [])].includes(me.uid))
-      || (qs && ((['head', 'member'].includes(r) && uDepts(u).includes(qs.dept)) || (['board', 'donor'].includes(r) && qpub)));
-    if (!ok) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
-    const p = path.split('/').filter(Boolean); const name = p.pop();
-    const s = await spDrive(env); const it = await graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`);
+    const it = await evItem(env, me, String((await req.json()).path || ''));
     return { url: it['@microsoft.graph.downloadUrl'] || it.webUrl };
+  },
+  // معاينة الشاهد داخل المنصة دون تنزيله، بنفس صلاحيات التنزيل: الصور تُعرض مباشرة، وPDF وملفات Office عبر عارض SharePoint المضمَّن
+  async evidencePreview(req, env, me) {
+    const it = await evItem(env, me, String((await req.json()).path || ''));
+    const mime = ((it.file || {}).mimeType) || '', name = it.name || '';
+    const img = /^image\//.test(mime) || /\.(png|jpe?g|gif|webp|bmp)$/i.test(name);
+    let embed = '';
+    if (!img) { const s = await spDrive(env); const pv = await graph(env, `/drives/${s.drive}/items/${it.id}/preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => ({})); embed = pv.getUrl || ''; }
+    return { name, mime, size: it.size || 0, kind: img ? 'image' : (embed ? 'embed' : 'none'), embed, img: img ? (it['@microsoft.graph.downloadUrl'] || '') : '' };
   },
   async resetPassword(req, env, me) {
     if (me.role !== 'admin') fail('permission-denied', 'من صلاحية مدير النظام.', 403);

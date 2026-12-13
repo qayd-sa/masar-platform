@@ -904,6 +904,26 @@ table{font-size:14px}
 }
 @media print{.card,.stat{box-shadow:none}}
 .md-hero{background:radial-gradient(700px 400px at 90% -20%,rgba(1,183,203,.30),transparent 60%),linear-gradient(140deg,#027c9f 0%,#045d7c 45%,#013546 100%);box-shadow:var(--shadow-card)}
+/* الشواهد: توقيت التسليم والمعاينة (ديسمبر 2026) */
+.dlv{--c:var(--muted);display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;line-height:1.5;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 10%,transparent);border:1px solid color-mix(in srgb,var(--c) 28%,transparent)}
+.dlv i{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.dlv b{font-weight:700}.dlv .num{color:var(--fg)}
+.dlv-ok{--c:#02876d}.dlv-warn{--c:#c7700f}.dlv-bad{--c:#c8312f}
+.dlv-legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;margin:0 0 12px}
+.chk-all{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;cursor:pointer;padding:6px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--line)}
+.chk-all input{accent-color:var(--brand);width:16px;height:16px}.chk-all .muted{font-weight:400;margin-inline-start:auto}
+.evpv{position:fixed;inset:0;z-index:1000;background:rgba(1,53,70,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.evpv-dlg{background:var(--surface);border-radius:16px;width:min(1100px,100%);height:min(88vh,900px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.evpv-dlg header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.evpv-dlg header b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.evpv-body{flex:1;min-height:0;background:var(--surface-2);display:flex;align-items:center;justify-content:center}
+.evpv-body iframe,.preview.live iframe{width:100%;height:100%;border:0;background:#fff}
+.evpv-body img{max-width:100%;max-height:100%;object-fit:contain}
+.evpv-msg{padding:24px;text-align:center;color:var(--muted);font-size:13px}
+.preview.live{padding:0;overflow:hidden;min-height:380px;align-items:stretch;position:relative}
+.preview.live>.pv-box{flex:1;display:flex;align-items:center;justify-content:center;min-height:380px}
+.preview.live img{max-width:100%;max-height:380px;object-fit:contain}
+.preview.live .pv-zoom{position:absolute;bottom:10px;inset-inline-start:10px;z-index:1;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 </style>
 </head><body>
 <div class="app">
@@ -1298,8 +1318,8 @@ VIEWS.myev=()=>{
   const ids=S.acts.filter(a=>a.dept===S.dept).map(a=>a.id);
   const evs=S.ev.filter(e=>ids.includes(e.act)).sort((a,b)=>b.at.localeCompare(a.at));
   return `<div class="ph"><div><h1>شواهدي<span class="scr">D-06</span></h1><p>كل إعادة رفع نسخة جديدة، والسابقة محفوظة في السجل</p></div></div>
-  <div class="card"><div class="tbl-wrap"><table><thead><tr><th>الملف</th><th>النشاط</th><th>الربع</th><th>المرفوع</th><th>المقبول</th><th>النسخة</th><th>تاريخ الرفع</th><th>الحالة</th></tr></thead><tbody>
-  ${evs.map(e=>{const a=actById(e.act);return `<tr class="click" data-act="view-ev" data-id="${e.id}"><td class="num">${e.file}</td><td>${a.title}</td><td>${('ر'+e.q)}</td><td>${N(e.qty)}</td><td>${N(e.accQty||0)}</td><td>${N('v'+e.ver)}${e.superseded?' <span class="tag">سابقة</span>':''}</td><td>${fmtG(new Date(e.at))}</td><td>${epill(e.status)}${e.status==='returned'?`<span class="sub">${e.reason} ${REASONS[e.reason]}</span>`:''}</td></tr>`}).join('')}
+  <div class="card">${dlvLegend()}<div class="tbl-wrap"><table><thead><tr><th>الملف</th><th>النشاط</th><th>الربع</th><th>المرفوع</th><th>المقبول</th><th>النسخة</th><th>تاريخ ووقت التسليم</th><th>الحالة</th></tr></thead><tbody>
+  ${evs.map(e=>{const a=actById(e.act);return `<tr class="click" data-act="view-ev" data-id="${e.id}"><td class="num">${e.file}</td><td>${a.title}</td><td>${('ر'+e.q)}</td><td>${N(e.qty)}</td><td>${N(e.accQty||0)}</td><td>${N('v'+e.ver)}${e.superseded?' <span class="tag">سابقة</span>':''}</td><td>${evChip(e)}</td><td>${epill(e.status)}${e.status==='returned'?`<span class="sub">${e.reason} ${REASONS[e.reason]}</span>`:''}</td></tr>`}).join('')}
   </tbody></table></div></div>`;
 };
 
@@ -1688,8 +1708,8 @@ const csvCell=v=>{v=String(v??'');return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'
 function dlFile(name,text){try{const b=new Blob(['﻿'+text],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);return true}catch(e){toast('تعذّر التنزيل في هذا المتصفح.');return false}}
 function exportEvidence(dept,m){
   const rows=S.ev.filter(e=>(!dept||actById(e.act).dept===dept)&&(!m||mKey(e.at)===m)).sort((a,b)=>a.at.localeCompare(b.at));
-  const head=['الإدارة','الشهر','اسم الملف في الأرشيف','الملف الأصلي','رمز النشاط','النشاط','الربع','النسخة','الحالة','الكمية المقبولة','تاريخ الرفع','المسار'];
-  const csv=[head].concat(rows.map(e=>{const a=actById(e.act);return [deptName(a.dept),mKey(e.at),evDriveName(e),e.file,e.act,a.title,'ر'+e.q,'v'+e.ver,(e.superseded?'نسخة سابقة · ':'')+ESTATUS[e.status],e.accQty||0,e.at.slice(0,10),evFolder(e).join('/')]})).map(r=>r.map(csvCell).join(',')).join('\r\n');
+  const head=['الإدارة','الشهر','اسم الملف في الأرشيف','الملف الأصلي','رمز النشاط','النشاط','الربع','النسخة','الحالة','الكمية المقبولة','تاريخ الرفع','وقت التسليم','موعد التسليم','حالة التسليم','المسار'];
+  const csv=[head].concat(rows.map(e=>{const a=actById(e.act);return [deptName(a.dept),mKey(e.at),evDriveName(e),e.file,e.act,a.title,'ر'+e.q,'v'+e.ver,(e.superseded?'نسخة سابقة · ':'')+ESTATUS[e.status],e.accQty||0,e.at.slice(0,10),(t=>hasTime(t)?fmtDT(t,true):'')(e.ts||e.at),evDue(e),(d=>d?d.t:'')(dlvState(e.ts||e.at,evDue(e))),evFolder(e).join('/')]})).map(r=>r.map(csvCell).join(',')).join('\r\n');
   if(dlFile(`masar-evidence${dept?'-'+dept:''}${m?'-'+m:''}.csv`,csv)) toast(`صُدّر فهرس ${N(rows.length)} شاهدًا (يفتح في Excel).`);
 }
 function exportTasks(list){
@@ -1945,7 +1965,7 @@ VIEWS.archive=()=>{
   const months=[...new Set(S.ev.map(e=>mKey(e.at)))].sort().reverse();
   const evs=S.ev.filter(e=>archM==='all'||mKey(e.at)===archM);
   const groups=DEPTS.map(d=>{const de=evs.filter(e=>actById(e.act).dept===d.id);const ms=[...new Set(de.map(e=>mKey(e.at)))].sort().reverse();return {d,de,ms}}).filter(g=>g.de.length);
-  return `<div class="ph"><div><h1>أرشيف الشواهد<span class="scr">S-08</span></h1><p>كل شاهد يُحفظ تلقائيًا عند رفعه في مجلد الإدارة ثم الشهر، مع اسم موحد يحمل رمز النشاط والربع والنسخة</p></div>
+  return `<div class="ph"><div><h1>أرشيف الشواهد<span class="scr">S-08</span></h1><p>كل شاهد يُحفظ تلقائيًا عند رفعه في مجلد الإدارة ثم الشهر، مع اسم موحد يحمل رمز النشاط والربع والنسخة</p>${dlvLegend()}</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="arch-csv">تصدير الفهرس (Excel)</button><button class="btn pri" data-act="arch-zip">تنزيل ${archM==='all'?'الأرشيف':'مجلد '+mShort(archM)} (ZIP)</button></div></div>
   <div class="grid g3">
    <div class="card"><h2>التخزين <span class="pill s-ontrack">متصل · محاكاة</span></h2><div style="font-size:13px"><b>${PROVIDERS[st.provider]}</b><div class="muted">المجلد الجذر: ${esc(st.root)}</div></div></div>
@@ -1954,7 +1974,7 @@ VIEWS.archive=()=>{
   <div class="card"><h2>المجلدات <span class="field" style="flex-direction:row;align-items:center;gap:8px"><label for="archM" style="font-weight:400">الشهر</label><select id="archM"><option value="all">كل الأشهر</option>${months.map(m=>`<option value="${m}" ${archM===m?'selected':''}>${mLabel(m)}</option>`).join('')}</select></span></h2>
    <div class="tree">${groups.map(g=>`<details ${groups.length<=2?'open':''}><summary><span class="folder">${FOLDER}<b>${g.d.name}</b></span><span class="tag">${N(g.de.length)} ملفًا</span></summary>
     ${g.ms.map(m=>{const fs=g.de.filter(e=>mKey(e.at)===m).sort((a,b)=>a.at.localeCompare(b.at));return `<details><summary><span class="folder">${FOLDER}${N(m)}</span><span class="muted">${mLabel(m)}</span><span class="tag">${N(fs.length)}</span><button class="btn" style="padding:2px 8px;font-size:11.5px" data-act="arch-csv" data-d="${g.d.id}" data-m="${m}">تصدير</button></summary>
-     <div class="files">${fs.map(e=>{const a=actById(e.act);return `<div class="f"><span><span class="num">${esc(evDriveName(e))}</span><span class="sub muted">${a.title} · ر${e.q} · ${fmtD(e.at)}</span></span><span style="display:flex;gap:6px;align-items:center">${e.superseded?'<span class="tag">نسخة سابقة</span>':''}${epill(e.status)}</span></div>`}).join('')}</div></details>`}).join('')}
+     <div class="files">${fs.map(e=>{const a=actById(e.act);return `<div class="f"><span><span class="num">${esc(evDriveName(e))}</span><span class="sub muted">${a.title} · ر${e.q}</span><span style="display:block;margin-top:4px">${evChip(e)}</span></span><span style="display:flex;gap:6px;align-items:center">${e.sp&&canOpenFile({dept:a.dept})?previewBtn(e.sp):''}${e.superseded?'<span class="tag">نسخة سابقة</span>':''}${epill(e.status)}</span></div>`}).join('')}</div></details>`}).join('')}
    </details>`).join('')||'<p class="muted">لا شواهد في هذا الشهر.</p>'}</div>
    <p class="note" style="margin:12px 0 0">يرفع خادم المنصة الملف إلى SharePoint الخاص بالجمعية في مجلد الإدارة والشهر، وينشئ المجلد إن لم يوجد. لا يظهر رابط التخزين للموظف. التنزيل كملف ZIP يتم من Drive مباشرة لأي مجلد إدارة أو شهر.</p></div>`;
 };
@@ -2819,7 +2839,7 @@ const _archiveView=VIEWS.archive;
 VIEWS.archive=()=>{
   const files=[];S.tasks.forEach(t=>(t.files||[]).forEach(f=>files.push({t,f})));
   const sel=files.filter(x=>archM==='all'||mKey(x.f.at)===archM);
-  return _archiveView()+`<div class="card"><h2>شواهد المهام <small>${N(sel.length)} ملفًا</small></h2><div class="tbl-wrap"><table><thead><tr><th>الملف</th><th>المهمة</th><th>الإدارة</th><th>رفعه</th><th>التاريخ</th><th>المسار</th></tr></thead><tbody>${sel.sort((a,b)=>b.f.at.localeCompare(a.f.at)).map(({t,f})=>`<tr class="click" data-act="task-open" data-id="${t.id}"><td class="num">${esc(f.name)}</td><td>${esc(t.title)}</td><td>${deptName(t.dept)}</td><td>${esc(f.by)}</td><td>${fmtD(f.at)}</td><td class="muted" style="font-size:12px">${esc(f.path)}${f.link?' · Drive':''}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">لا شواهد مهام في هذه الفترة.</td></tr>'}</tbody></table></div></div>`;
+  return _archiveView()+`<div class="card"><h2>شواهد المهام <small>${N(sel.length)} ملفًا</small></h2><div class="tbl-wrap"><table><thead><tr><th>الملف</th><th>المهمة</th><th>الإدارة</th><th>رفعه</th><th>تاريخ ووقت التسليم</th><th>المسار</th><th></th></tr></thead><tbody>${sel.sort((a,b)=>b.f.at.localeCompare(a.f.at)).map(({t,f})=>`<tr class="click" data-act="task-open" data-id="${t.id}"><td class="num">${esc(f.name)}</td><td>${esc(t.title)}</td><td>${deptName(t.dept)}</td><td>${esc(f.by)}</td><td>${fileChip(f,t)}</td><td class="muted" style="font-size:12px">${esc(f.path)}${f.link?' · Drive':''}</td><td>${f.sp&&canOpenFile({task:t,dept:t.dept})?previewBtn(f.sp):''}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">لا شواهد مهام في هذه الفترة.</td></tr>'}</tbody></table></div></div>`;
 };
 
 /* ============ النوافذ ============ */
@@ -2873,7 +2893,7 @@ function openReview(id){
     ${ro?reviewSummary(e):`<div class="chk" id="chk">${['يطابق مخرج النشاط ونوع الشاهد المحدد','يغطي الكمية المرفوعة ('+e.qty+')','تاريخه ضمن الربع '+e.q,'معتمد أو موقّع عند الحاجة','واضح ومقروء وغير تالف','خالٍ من بيانات شخصية غير ضرورية للمستفيدين'].map((t,i)=>`<label><input type="checkbox" id="ck${i}">${t}</label>`).join('')}</div>
     <div class="dec"><label><input type="radio" name="dec" value="accepted" checked><b>قبول</b>يعتمد الكمية كاملة</label><label><input type="radio" name="dec" value="partial"><b>قبول جزئي</b>يعتمد الكمية المثبتة فقط</label><label><input type="radio" name="dec" value="returned"><b>إرجاع</b>بسبب إلزامي</label></div>
     <div id="decExtra"></div>`}
-    <div><b style="font-size:13px">سجل الشاهد</b><div class="list" style="font-size:12.5px">${history.map(h=>`<div class="it"><span>v${h.ver} · رُفع ${fmtG(new Date(h.at))}${h.decidedAt?' · قرار '+fmtG(new Date(h.decidedAt)):''}</span>${epill(h.status)}</div>`).join('')}</div></div>
+    <div><b style="font-size:13px">سجل الشاهد</b><div class="list" style="font-size:12.5px">${history.map(h=>`<div class="it"><span>v${h.ver} · ${evChip(h,true)}${h.decidedAt?' · قرار '+fmtG(new Date(h.decidedAt)):''}</span>${epill(h.status)}</div>`).join('')}</div></div>
    </div></div></div>
   ${ro?'':`<footer><button class="btn pri" data-act="decide" data-id="${e.id}">تأكيد القرار</button><span class="muted" style="font-size:12px;align-self:center">كل قرار يعيد احتساب النشاط والمبادرة والإدارة فورًا</span></footer>`}`,true);
   if(!ro){const ex=document.getElementById('decExtra');
@@ -2913,7 +2933,7 @@ document.addEventListener('click',ev=>{
    case 'up-back': if(up.step===2){up.note=document.getElementById('upNote').value} up.step--; drawUpload(); break;
    case 'up-send': {const a=actById(up.actId); let ver=1;
      if(up.prev){const p=S.ev.find(e=>e.id===up.prev);if(p.status==='submitted'){p.status='replaced';p.decidedAt=new Date().toISOString()}p.superseded=true;ver=p.ver+1}
-     S.ev.push({id:'E'+(S.nextId++),act:up.actId,q:up.q,qty:up.qty,accQty:0,status:'submitted',ver,file:up.file.name,at:TODAY.toISOString(),by:curU().name,note:up.note});
+     S.ev.push({id:'E'+(S.nextId++),act:up.actId,q:up.q,qty:up.qty,accQty:0,status:'submitted',ver,file:up.file.name,at:TODAY.toISOString(),ts:stampNow(),by:curU().name,note:up.note});
      notify('sup',`شاهد جديد من ${deptName(a.dept)}: «${a.title}» (ر${up.q})`,{hash:'review'});
      {const ne=S.ev[S.ev.length-1],fo=up.fileObj; if(spReady()&&fo) storeFile(fo,evFolder(ne),evDriveName(ne)).then(r=>{if(r.real){ne.sp=r.path;save()}});}
      log('رفع شاهد',a.title+' · ر'+up.q,'النسخة '+ver+' · الكمية '+up.qty);
@@ -3351,7 +3371,7 @@ function canOpenFile(ctx,u){u=u||curU(); if(['admin','exec','sup','auditor'].inc
   if(u.role==='head') return uDepts(u).includes(ctx.dept)||(ctx.task&&canSeeTask(ctx.task,u));
   if(u.role==='member') return !!ctx.task&&[ctx.task.asg,...(ctx.task.collab||[]),...(ctx.task.sup||[])].includes(u.id);
   return false;}
-const fileBtn=(sp,ctx)=>sp&&canOpenFile(ctx)?`<button class="btn" data-act="ev-open" data-path="${esc(sp)}">${curU().role==='admin'?'فتح في SharePoint':'فتح الملف'}</button>`:(sp?'<span class="tag">مؤرشف ✓</span>':'<span class="tag" title="سُجّل الشاهد، والملف يُحفظ عند ربط خادم المنصة">مسجّل</span>');
+const fileBtn=(sp,ctx)=>sp&&canOpenFile(ctx)?previewBtn(sp)+`<button class="btn" data-act="ev-open" data-path="${esc(sp)}">${curU().role==='admin'?'فتح في SharePoint':'فتح الملف'}</button>`:(sp?'<span class="tag">مؤرشف ✓</span>':'<span class="tag" title="سُجّل الشاهد، والملف يُحفظ عند ربط خادم المنصة">مسجّل</span>');
 async function openEvidence(path){
   if(!apiOn()){toast('فتح الملفات يعمل بعد ربط خادم المنصة (التخزين والأرشفة).');return}
   const w=window.open('','_blank');
@@ -3363,7 +3383,7 @@ async function openEvidence(path){
 /* --- شواهد المهمة: نسخ متعددة قبل الإنجاز، والسابقة محفوظة --- */
 function taskFilesHTML(t,work){
   const cur=t.files.map((f,i)=>({f,i})).filter(x=>!x.f.replaced), old=t.files.map((f,i)=>({f,i})).filter(x=>x.f.replaced);
-  const row=({f,i},isOld)=>`<div class="f"><span><span class="num">${esc(f.name)}</span>${f.ver>1?` <span class="tag">النسخة ${N(f.ver)}</span>`:''}<span class="sub muted">${esc(f.by)} · ${fmtD(f.at)}${isOld&&f.replacedAt?' · استُبدلت '+fmtD(f.replacedAt):''}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap">${fileBtn(f.sp,{task:t,dept:t.dept})}${!isOld&&work?`<label class="btn" for="tv-${t.id}-${i}" style="cursor:pointer">رفع نسخة معدّلة<input id="tv-${t.id}-${i}" class="tver" data-task="${t.id}" data-i="${i}" type="file" hidden></label>`:''}</span></div>`;
+  const row=({f,i},isOld)=>`<div class="f"><span><span class="num">${esc(f.name)}</span>${f.ver>1?` <span class="tag">النسخة ${N(f.ver)}</span>`:''}<span class="sub muted">${esc(f.by)} · ${fileChip(f,t,true)}${isOld&&f.replacedAt?' · استُبدلت '+fmtD(f.replacedAt):''}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap">${fileBtn(f.sp,{task:t,dept:t.dept})}${!isOld&&work?`<label class="btn" for="tv-${t.id}-${i}" style="cursor:pointer">رفع نسخة معدّلة<input id="tv-${t.id}-${i}" class="tver" data-task="${t.id}" data-i="${i}" type="file" hidden></label>`:''}</span></div>`;
   return `<div class="files">${cur.map(x=>row(x,false)).join('')||'<span class="muted" style="font-size:12.5px">لا شواهد بعد.</span>'}</div>
   ${old.length?`<details><summary style="cursor:pointer;font-size:12.5px">النسخ السابقة (${N(old.length)})</summary><div class="files">${old.map(x=>row(x,true)).join('')}</div></details>`:''}
   ${work&&cur.length?'<p class="muted" style="font-size:11.5px;margin:4px 0 0">يمكنك رفع نسخة معدّلة من أي شاهد حتى تسجيل المهمة منجزة، وتبقى النسخة السابقة محفوظة في السجل.</p>':''}`;
@@ -3392,10 +3412,65 @@ openReview=function(id){
   if(canResubmitEv(e)) extra.push(`<button class="btn pri" data-act="ev-newver" data-id="${e.id}">${e.status==='returned'?'رفع النسخة المصححة':'رفع نسخة معدّلة قبل المراجعة'}</button>`);
   if(evOverdue(e)) extra.unshift(`<span class="pill s-overdue">تجاوز ${N(slaHours())} ساعة دون مراجعة${e.esc?' · نُبّهت الإدارة التنفيذية والمشرف والمراجع':''}</span>`);
   if(extra.length) box.insertAdjacentHTML('afterbegin',`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${extra.join('')}</div>`);
+  reviewEnhance(e);
 };
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="ev-newver"]'); if(!t) return;
   const e=S.ev.find(x=>x.id===t.dataset.id); if(!canResubmitEv(e)){toast('لا تملك صلاحية رفع نسخة لهذا الشاهد.');return}
   closeModal(); openUpload(e.act,e.q,e.id);});
+
+/* ============ الشواهد (ديسمبر 2026): معاينة داخل المنصة، «تحديد الكل» في المراجعة، تاريخ ووقت التسليم وتلوينه ============ */
+// وقت التسليم الفعلي (التاريخ والساعة). في العرض التجريبي يُثبَّت اليوم على تاريخ العرض مع ساعة الجهاز
+function stampNow(){return LIVE_CAL?new Date().toISOString():new Date(TODAY.getTime()-6*36e5+(Date.now()%DAY)).toISOString()}
+function ksaDay(iso){return new Date(new Date(iso).getTime()+3*36e5).toISOString().slice(0,10)}
+// موعد شاهد الخطة: خميس آخر أسبوع للنشاط داخل الربع (أو نهاية الربع)
+function evDue(e){const a=e&&actById(e.act); if(!a||!e.q) return ''; const qs=(e.q-1)*13+1,qe=e.q*13; let w=Math.min(+a.e||qe,qe); if(w<qs) w=qe; return new Date(weekStart(w).getTime()+4*DAY).toISOString().slice(0,10)}
+function hasTime(iso){return !/T(06|00):00:00(\.000)?Z$/.test(String(iso))}
+function fmtDT(iso,withTime){const o={timeZone:'Asia/Riyadh',day:'numeric',month:'short',year:'numeric'}; if(withTime){o.hour='numeric';o.minute='2-digit'} return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',o).format(new Date(iso))}
+function dayWord(n){return n===1?'يومًا واحدًا':n===2?'يومين':n<=10?n+' أيام':n+' يومًا'}
+function dlvState(at,due){if(!at||!due) return null; const late=Math.round((dOf(ksaDay(at))-dOf(due))/DAY);
+  return late<=0?{c:'ok',t:'في الموعد',late}:{c:late<=7?'warn':'bad',t:'تأخر '+dayWord(late),late}}
+function dlvChip(at,due,compact){if(!at) return '<span class="muted">—</span>'; const s=dlvState(at,due);
+  return `<span class="dlv ${s?'dlv-'+s.c:''}" title="${s?'موعد التسليم: '+fmtDT(due+'T09:00:00Z')+' · '+s.t:'لا يوجد موعد تسليم محدد'}"><i></i><span class="num">${fmtDT(at,hasTime(at))}</span>${s&&!compact?`<b>${s.t}</b>`:''}</span>`}
+function evChip(e,compact){return dlvChip(e.ts||e.at,evDue(e),compact)}
+function fileChip(f,t,compact){return dlvChip(f.at,t&&t.due,compact)}
+function dlvLegend(){return `<div class="dlv-legend"><span class="dlv dlv-ok"><i></i>سُلّم في الموعد</span><span class="dlv dlv-warn"><i></i>تأخر حتى أسبوع</span><span class="dlv dlv-bad"><i></i>تأخر أكثر من أسبوع</span></div>`}
+
+// معاينة الشاهد دون تنزيله: الصور مباشرة، وPDF وملفات Office عبر عارض SharePoint
+function previewBtn(sp){return `<button class="btn" data-act="ev-preview" data-path="${esc(sp)}" title="معاينة الملف داخل المنصة دون تنزيله">معاينة</button>`}
+let pvSeq=0;
+async function previewEvidence(path,box){
+  if(!apiOn()){toast('معاينة الملفات تعمل بعد ربط خادم المنصة (التخزين والأرشفة).');return}
+  const inline=!!box, seq=++pvSeq;
+  if(!inline){closePreview(); document.body.insertAdjacentHTML('beforeend',`<div id="evpv" class="evpv" data-pv="bg"><div class="evpv-dlg" role="dialog" aria-modal="true" aria-label="معاينة الشاهد"><header><b id="evpvT">معاينة الشاهد</b><span style="display:flex;gap:6px"><button class="btn" data-act="ev-open" data-path="${esc(path)}">${curU().role==='admin'?'فتح في SharePoint':'تنزيل'}</button><button class="btn pri" data-pv="close">إغلاق</button></span></header><div class="evpv-body" id="evpvB"></div></div></div>`); box=document.getElementById('evpvB');}
+  box.innerHTML='<div class="evpv-msg">جارٍ تحميل المعاينة…</div>';
+  try{const r=await fnCall('evidencePreview',{path}); if(!inline&&seq!==pvSeq) return; if(!box.isConnected) return;
+    const t=document.getElementById('evpvT'); if(!inline&&t) t.textContent=r.name||'معاينة الشاهد';
+    box.innerHTML=r.kind==='image'&&r.img?`<img src="${esc(r.img)}" alt="${esc(r.name||'')}">`
+      :r.kind==='embed'&&r.embed?`<iframe src="${esc(r.embed)}" title="${esc(r.name||'معاينة الشاهد')}" allow="fullscreen"></iframe>`
+      :`<div class="evpv-msg">لا تتوفر معاينة لهذا النوع من الملفات${r.name?' ('+esc(r.name)+')':''}. يمكنك تنزيله عند الحاجة.</div>`;
+  }catch(e){if(box.isConnected) box.innerHTML=`<div class="evpv-msg">تعذّرت المعاينة: ${/عملية غير معروفة/.test(e.message||'')?'خادم المنصة يحتاج تحديثًا (إعادة لصق worker.js في Cloudflare).':esc(e.message||'')}</div>`}
+}
+function closePreview(){const x=document.getElementById('evpv'); if(x) x.remove()}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act="ev-preview"]'); if(b){ev.stopPropagation(); previewEvidence(b.dataset.path); return}
+  const c=ev.target.closest('[data-pv]'); if(c&&(c.dataset.pv==='close'||ev.target===c)) closePreview();
+},true);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.getElementById('evpv')){ev.stopPropagation();closePreview()}},true);
+
+// نافذة المراجعة: معاينة حقيقية للملف، وخيار «تحديد الكل» لبنود قائمة التحقق، وتوقيت التسليم
+function reviewEnhance(e){
+  const a=actById(e.act), head=document.querySelector('#layer .dlg .body > .muted');
+  if(head) head.insertAdjacentHTML('beforeend',' · '+evChip(e));
+  const pv=document.querySelector('#layer .revgrid .preview');
+  if(pv&&e.sp&&apiOn()&&canOpenFile({dept:a.dept})){pv.classList.add('live'); pv.innerHTML=`<button class="btn pv-zoom" data-act="ev-preview" data-path="${esc(e.sp)}">تكبير</button><div class="pv-box"></div>`; previewEvidence(e.sp,pv.querySelector('.pv-box'));}
+  const chk=document.getElementById('chk'); if(!chk) return;
+  const items=[...chk.querySelectorAll('input[type=checkbox]')];
+  chk.insertAdjacentHTML('beforebegin',`<label class="chk-all"><input type="checkbox" id="ckAll">تحديد الكل<span class="muted" id="ckCnt"></span></label>`);
+  const all=document.getElementById('ckAll'), cnt=document.getElementById('ckCnt');
+  const sync=()=>{const n=items.filter(i=>i.checked).length; all.checked=n===items.length; all.indeterminate=n>0&&n<items.length; cnt.textContent=n+' من '+items.length};
+  all.addEventListener('change',()=>{items.forEach(i=>i.checked=all.checked); sync()});
+  items.forEach(i=>i.addEventListener('change',sync)); sync();
+}
 
 /* --- مهلة 72 ساعة: تنبيه الإدارة التنفيذية والمشرف والمراجع لاعتماد الشاهد أو تقييمه --- */
 function escalationScan(){
@@ -3418,17 +3493,17 @@ VIEWS.review=()=>{
   return `<div class="ph"><div><h1>${limited?'الشواهد المتأخرة عن المراجعة':'طابور مراجعة الشواهد'}<span class="scr">${{exec:'E-13',auditor:'R-08',admin:'S-01',sup:'S-01'}[u.role]||'S-01'}</span></h1>
    <p>${limited?`الشواهد التي مضى عليها ${N(slaHours())} ساعة دون مراجعة المشرف. يحق لك اعتمادها أو تقييمها`:`الأقدم أولًا. إذا مضت ${N(slaHours())} ساعة دون مراجعة يُنبَّه الإدارة التنفيذية والمشرف والمراجع، ويحق لهم المراجعة`}</p></div>
    ${limited?'':`<div class="seg"><button class="${qFilter==='all'?'on':''}" data-act="qf" data-v="all">الكل ${N(all.length)}</button><button class="${qFilter==='over'?'on':''}" data-act="qf" data-v="over">تجاوز المهلة ${N(over.length)}</button></div>`}</div>
-  <div class="card"><div class="tbl-wrap"><table><thead><tr><th>الإدارة</th><th>النشاط والملف</th><th>الربع</th><th>الكمية</th><th>الانتظار</th><th></th></tr></thead><tbody>
+  <div class="card">${dlvLegend()}<div class="tbl-wrap"><table><thead><tr><th>الإدارة</th><th>النشاط والملف</th><th>الربع</th><th>الكمية</th><th>التسليم</th><th>الانتظار</th><th></th></tr></thead><tbody>
   ${q.map(e=>{const a=actById(e.act),h=evHours(e),od=evOverdue(e);
-    return `<tr class="click" data-act="review" data-id="${e.id}"><td>${deptName(a.dept)}</td><td><b>${esc(a.title)}</b><span class="sub">${esc(e.file)} · النسخة ${N(e.ver)} · ${esc(e.by||'')}</span></td><td>${'ر'+N(e.q)}</td><td>${N(e.qty)}</td><td>${h<48?N(Math.max(1,Math.round(h)))+' ساعة':N(Math.round(h/24))+' يوم'}${od?' <span class="pill s-overdue">تجاوز المهلة</span>':''}</td><td><button class="btn ${canReviewEv(e)?'pri':''}">${canReviewEv(e)?'مراجعة':'عرض'}</button></td></tr>`}).join('')||`<tr><td colspan="6" class="muted">${limited?'لا شواهد متأخرة عن المراجعة.':'لا شواهد بانتظار المراجعة.'}</td></tr>`}
+    return `<tr class="click" data-act="review" data-id="${e.id}"><td>${deptName(a.dept)}</td><td><b>${esc(a.title)}</b><span class="sub">${esc(e.file)} · النسخة ${N(e.ver)} · ${esc(e.by||'')}</span></td><td>${'ر'+N(e.q)}</td><td>${N(e.qty)}</td><td>${evChip(e)}</td><td>${h<48?N(Math.max(1,Math.round(h)))+' ساعة':N(Math.round(h/24))+' يوم'}${od?' <span class="pill s-overdue">تجاوز المهلة</span>':''}</td><td><button class="btn ${canReviewEv(e)?'pri':''}">${canReviewEv(e)?'مراجعة':'عرض'}</button></td></tr>`}).join('')||`<tr><td colspan="7" class="muted">${limited?'لا شواهد متأخرة عن المراجعة.':'لا شواهد بانتظار المراجعة.'}</td></tr>`}
   </tbody></table></div>
   <p class="note" style="margin:12px 0 0"><b>فصل المهام:</b> لا يراجع أحد شاهدًا رفعه بنفسه. كل قرار يعيد احتساب النشاط والمبادرة والإدارة فورًا، ويصل الإشعار للإدارة المعنية.</p></div>`;
 };
 
 /* --- شواهدي: الموظف يرى شواهد مهامه، ومسؤول الإدارة شواهد إدارته (الخطة والمهام) --- */
 function taskFileRows(tasks){const out=[];tasks.forEach(t=>(t.files||[]).forEach(f=>out.push({t,f})));return out.sort((a,b)=>String(b.f.at).localeCompare(String(a.f.at)))}
-const tfTable=(rows,showWho)=>`<div class="tbl-wrap"><table><thead><tr><th>الملف</th><th>المهمة</th>${showWho?'<th>رفعه</th>':''}<th>تاريخ الرفع</th><th>النسخة</th><th>حالة المهمة</th><th></th></tr></thead><tbody>
-  ${rows.map(({t,f})=>`<tr><td class="num">${esc(f.name)}</td><td class="click" data-act="task-open" data-id="${t.id}" style="cursor:pointer"><b>${esc(t.title)}</b><span class="sub">${deptName(t.dept)}${t.act?' · '+esc(t.act):''}</span></td>${showWho?`<td>${esc(f.by||'')}</td>`:''}<td>${fmtD(f.at)}</td><td>${N(f.ver||1)}${f.replaced?' <span class="tag">سابقة</span>':''}</td><td>${tpill(t)}</td><td>${fileBtn(f.sp,{task:t,dept:t.dept})}</td></tr>`).join('')||`<tr><td colspan="${showWho?7:6}" class="muted">لا شواهد بعد.</td></tr>`}</tbody></table></div>`;
+const tfTable=(rows,showWho)=>`<div class="tbl-wrap"><table><thead><tr><th>الملف</th><th>المهمة</th>${showWho?'<th>رفعه</th>':''}<th>تاريخ ووقت التسليم</th><th>النسخة</th><th>حالة المهمة</th><th></th></tr></thead><tbody>
+  ${rows.map(({t,f})=>`<tr><td class="num">${esc(f.name)}</td><td class="click" data-act="task-open" data-id="${t.id}" style="cursor:pointer"><b>${esc(t.title)}</b><span class="sub">${deptName(t.dept)}${t.act?' · '+esc(t.act):''}</span></td>${showWho?`<td>${esc(f.by||'')}</td>`:''}<td>${fileChip(f,t)}</td><td>${N(f.ver||1)}${f.replaced?' <span class="tag">سابقة</span>':''}</td><td>${tpill(t)}</td><td>${fileBtn(f.sp,{task:t,dept:t.dept})}</td></tr>`).join('')||`<tr><td colspan="${showWho?7:6}" class="muted">لا شواهد بعد.</td></tr>`}</tbody></table></div>`;
 const _myevHead=VIEWS.myev;
 VIEWS.myev=()=>{
   const u=curU();
@@ -3438,8 +3513,8 @@ VIEWS.myev=()=>{
     const evs=S.ev.filter(e=>acts.includes(e.act)&&!e.superseded).sort((a,b)=>b.at.localeCompare(a.at));
     return `<div class="ph"><div><h1>شواهدي<span class="scr">M-03</span></h1><p>كل الشواهد المرفوعة في مهامك. يمكنك رفع نسخة معدّلة من داخل المهمة حتى تسجيلها منجزة، وتبقى النسخ السابقة محفوظة</p></div></div>
     <div class="stats"><div class="stat"><span class="v">${N(rows.filter(x=>!x.f.replaced).length)}</span><span class="l">شاهد حالي</span></div><div class="stat"><span class="v">${N(rows.filter(x=>x.f.replaced).length)}</span><span class="l">نسخة سابقة</span></div><div class="stat"><span class="v">${N(new Set(rows.map(x=>x.t.id)).size)}</span><span class="l">مهمة فيها شواهد</span></div></div>
-    <div class="card"><h2>شواهد مهامي</h2>${tfTable(rows,true)}</div>
-    ${evs.length?`<div class="card"><h2>شواهد أنشطة الخطة المرتبطة بمهامي <small>يرفعها مسؤول الإدارة ويراجعها المشرف</small></h2><div class="tbl-wrap"><table><thead><tr><th>النشاط</th><th>الربع</th><th>النسخة</th><th>تاريخ الرفع</th><th>الحالة</th></tr></thead><tbody>${evs.map(e=>`<tr class="click" data-act="view-ev" data-id="${e.id}"><td>${esc(actById(e.act).title)}</td><td>${'ر'+N(e.q)}</td><td>${N(e.ver)}</td><td>${fmtD(e.at)}</td><td>${epill(e.status)}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
+    <div class="card"><h2>شواهد مهامي</h2>${dlvLegend()}${tfTable(rows,true)}</div>
+    ${evs.length?`<div class="card"><h2>شواهد أنشطة الخطة المرتبطة بمهامي <small>يرفعها مسؤول الإدارة ويراجعها المشرف</small></h2><div class="tbl-wrap"><table><thead><tr><th>النشاط</th><th>الربع</th><th>النسخة</th><th>تاريخ ووقت التسليم</th><th>الحالة</th></tr></thead><tbody>${evs.map(e=>`<tr class="click" data-act="view-ev" data-id="${e.id}"><td>${esc(actById(e.act).title)}</td><td>${'ر'+N(e.q)}</td><td>${N(e.ver)}</td><td>${evChip(e)}</td><td>${epill(e.status)}</td></tr>`).join('')}</tbody></table></div></div>`:''}`;
   }
   const rows=taskFileRows(S.tasks.filter(t=>uDepts(u).includes(t.dept)||t.dept===S.dept));
   return _myevHead()+`<div class="card"><h2>شواهد مهام الإدارة <small>${N(rows.filter(x=>!x.f.replaced).length)} شاهد حالي</small></h2>${tfTable(rows,true)}</div>`;

@@ -29,7 +29,8 @@ globalThis.fetch = async (u, o = {}) => {
   if (u.includes('state.json')) return file ? J({ eTag: 'e' + ver, '@microsoft.graph.downloadUrl': 'https://dl/state?v=' + ver }) : J({}, 404);
   if (u.startsWith('https://dl/state')) return new Response(file);
   if (u.includes('/sendMail')) { mails.push(JSON.parse(o.body)); return new Response(null, { status: 202 }); }
-  if (u.includes('/drives/D1/root:/') && !u.includes('state.json')) return J({ webUrl: 'https://sp/item', '@microsoft.graph.downloadUrl': 'https://dl/file' });
+  if (u.includes('/drives/D1/items/I1/preview') && o.method === 'POST') return J({ getUrl: 'https://sp/embed?x=1' });
+  if (u.includes('/drives/D1/root:/') && !u.includes('state.json')) return J({ id: 'I1', name: u.endsWith('.png') ? 'p.png' : 'inv.pdf', file: { mimeType: u.endsWith('.png') ? 'image/png' : 'application/pdf' }, webUrl: 'https://sp/item', '@microsoft.graph.downloadUrl': 'https://dl/file' });
   return J({ error: { message: 'unexpected ' + u } }, 500);
 };
 const env = { MS_TENANT_ID: TEN, MS_CLIENT_ID: 'app-id', MS_SPA_CLIENT_ID: CID, MS_CLIENT_SECRET: 's', SP_SITE_URL: 'https://org.sharepoint.com/sites/masar', ADMIN_EMAILS: 'boss@org.sa', MAIL_SENDER: 'noreply@org.sa' };
@@ -120,6 +121,10 @@ r = await call('evidenceDownload', 'prjh@org.sa', { path }); ok(r.s === 200, 'bu
 r = await call('evidenceDownload', 'volh@org.sa', { path }); ok(r.s === 403, 'other head cannot open invoice');
 r = await call('evidenceDownload', 'prj1@org.sa', { path }); ok(r.s === 200, 'budget owner opens invoice');
 r = await call('evidenceDownload', 'aud@org.sa', { path }); ok(r.s === 200, 'auditor opens invoice');
+// معاينة الملف داخل المنصة: نفس صلاحيات التنزيل
+r = await call('evidencePreview', 'acc@org.sa', { path }); ok(r.s === 200 && r.j.kind === 'embed' && r.j.embed === 'https://sp/embed?x=1' && !r.j.img, 'finance previews invoice via embedded viewer');
+r = await call('evidencePreview', 'volh@org.sa', { path }); ok(r.s === 403, 'other head cannot preview invoice');
+r = await call('evidencePreview', 'aud@org.sa', { path: 'root/x/unknown.pdf' }); ok(r.s === 404, 'unregistered file cannot be previewed');
 
 // تنبيهات الموازنة المجدولة بالبريد
 { const d = st(); d.budgets.push({ id: 'BG5', name: 'بند ينتهي', dept: 'prj', amount: 1000, year: '2026', end: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10) });
