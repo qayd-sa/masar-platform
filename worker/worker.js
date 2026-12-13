@@ -124,7 +124,7 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov', 'risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms', 'planVers'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov', 'risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms', 'planVers', 'exports', 'ia'];
 // يكتبها الخادم وحده: الحضور عند الدخول، وسجل النشاط عند كل حفظ
 const SERVER_ONLY = ['attendance', 'activity'];
 // بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
@@ -172,13 +172,13 @@ const WRITE = {
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
   head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'gov', 'risks', 'coi', 'noms', 'impact', 'grants', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
-  board: ['decisions', 'tasks', 'tickets', 'meetings', 'coi', 'notifs', 'audit', 'nextId', 'tId', 'dId', ...PERSONAL],
-  donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', ...PERSONAL],
-  auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'coi', 'notifs', 'audit', ...PERSONAL],
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'gov', 'risks', 'coi', 'noms', 'impact', 'grants', 'notifs', 'audit', 'nextId', 'tId', 'qId', 'exports', ...PERSONAL],
+  board: ['decisions', 'tasks', 'tickets', 'meetings', 'coi', 'notifs', 'audit', 'nextId', 'tId', 'dId', 'exports', ...PERSONAL],
+  donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', 'exports', ...PERSONAL],
+  auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'coi', 'notifs', 'audit', 'exports', 'ia', ...PERSONAL],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
-const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'noms'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'gov', 'risks', 'meetings', 'coi', 'noms', 'planVers', 'annual'] };
+const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'noms'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'gov', 'risks', 'meetings', 'coi', 'noms', 'planVers', 'annual', 'ia'] };
 function readView(me, data) {
   const out = {}; const hide = HIDE[me.role] || [];
   for (const k of KEYS) if (data && data[k] !== undefined && !hide.includes(k)) out[k] = data[k];
@@ -204,6 +204,10 @@ function readView(me, data) {
     out.impact = (out.impact || []).filter(x => x && (x.kind === 'ind' || x.status === 'approved'));
   }
   if (me.role === 'board') out.annual = (out.annual || []).filter(x => x && x.status === 'approved');
+  // المراجعة الداخلية: المجلس يستلم التقارير المرسلة فقط، والخطة ومسوداتها للمراجع والإدارة
+  if (me.role === 'board') out.ia = (out.ia || []).filter(x => x && x.kind === 'rep' && x.status === 'sent');
+  // سجل التصدير: كامل لمدير النظام والتنفيذية والمشرف والمراجع، ولغيرهم سجلهم فقط
+  if (Array.isArray(out.exports) && !['admin', 'exec', 'sup', 'auditor'].includes(me.role)) out.exports = out.exports.filter(x => x && x.uid === me.uid);
   if (hide.length && Array.isArray(out.users))
     out.users = out.users.map(u => u && u.id === me.uid ? u : { id: u.id, name: u.name, title: u.title, role: u.role, dept: u.dept, depts: u.depts, manager: u.manager, active: u.active });
   return out;
@@ -248,6 +252,11 @@ function canItem(me, users, k, old, it, data) {
     const F = ['ans', 'fin', 'at', 'by']; return !old || same(without(old, F), without(it, F));
   }
   if (['risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms'].includes(k)) return govCan(me, users, k, old, it, data);
+  // سجل التصدير: إضافة فقط، وكل شخص يسجّل عملياته هو
+  if (k === 'exports') return create && !!it && it.uid === me.uid && /^EX-[a-z0-9]+-/.test(String(it.id)) && String(it.id).endsWith('-' + me.uid) && typeof it.at === 'string';
+  // المراجعة الداخلية والالتزام: يكتبها المراجع وحده، والتقرير المرسل للمجلس لا يُعدّل ولا يُحذف
+  if (k === 'ia') { if (r !== 'auditor') return false; if (old && old.kind === 'rep' && old.status === 'sent') return false;
+    if (del) return old.kind === 'task'; return ['task', 'rep'].includes(it.kind) && (!old || old.kind === it.kind) && (it.kind !== 'rep' || it.id === 'IAR-' + it.q); }
   if (del && k === 'leaves') return r === 'exec';
   if (del) return ['exec'].includes(r) && !['decisions', 'surveys', 'budgets', 'fin'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
   switch (k) {

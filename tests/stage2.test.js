@@ -128,7 +128,7 @@ const path = require('path'), fs = require('fs');
   await E(() => closeModal()); await as(sup); await E(() => { location.hash = 'strategy'; }); await p.waitForTimeout(80);
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('[data-act=plan-export]')]);
   const fp = await dl.path(); const X = require('xlsx'); const wb = X.readFile(fp);
-  ok(['بيانات الخطة', 'المنظورات', 'الأهداف', 'المؤشرات', 'المبادرات', 'الأنشطة', 'المهام'].every(n => wb.SheetNames.includes(n)), 'export has template sheets: ' + wb.SheetNames.join(','));
+  ok(['بيانات الخطة', 'الأبعاد', 'الأهداف', 'المؤشرات', 'المبادرات', 'الأنشطة', 'المهام'].every(n => wb.SheetNames.includes(n)), 'export has template sheets: ' + wb.SheetNames.join(','));
 
   // الملف المعبأ بخطة الجمعية يمر بلا أخطاء
   if (fs.existsSync('/home/claude/masar-plan-alejabiah.xlsx')) {
