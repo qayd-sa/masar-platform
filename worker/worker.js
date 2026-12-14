@@ -124,11 +124,13 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov', 'risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms', 'planVers'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov', 'risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms', 'planVers', 'exports', 'ia', 'profiles', 'checkins'];
 // يكتبها الخادم وحده: الحضور عند الدخول، وسجل النشاط عند كل حفظ
 const SERVER_ONLY = ['attendance', 'activity'];
 // بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
 const PERSONAL = ['planner'];
+// ملكية شخصية يراها الآخرون: الملف الشخصي (يقرؤه الجميع) والتحضير اليومي (يقرؤه من يرى الحضور). كلٌّ يكتب سجله فقط
+const OWN = ['profiles', 'checkins'];
 // معرّفات ثابتة يحددها المحتوى (دورة الربع وإدارتها): الإنشاء المتزامن يُدمج ولا يُكرّر
 const FIXED_ID = ['qreps', 'qsubs', 'coi', 'noms', 'annual'];
 const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
@@ -172,13 +174,13 @@ const WRITE = {
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
   head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'gov', 'risks', 'coi', 'noms', 'impact', 'grants', 'notifs', 'audit', 'nextId', 'tId', 'qId', ...PERSONAL],
-  board: ['decisions', 'tasks', 'tickets', 'meetings', 'coi', 'notifs', 'audit', 'nextId', 'tId', 'dId', ...PERSONAL],
-  donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', ...PERSONAL],
-  auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'coi', 'notifs', 'audit', ...PERSONAL],
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'gov', 'risks', 'coi', 'noms', 'impact', 'grants', 'notifs', 'audit', 'nextId', 'tId', 'qId', 'exports', ...PERSONAL, ...OWN],
+  board: ['decisions', 'tasks', 'tickets', 'meetings', 'coi', 'notifs', 'audit', 'nextId', 'tId', 'dId', 'exports', ...PERSONAL, ...OWN],
+  donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', 'exports', ...PERSONAL, ...OWN],
+  auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'coi', 'notifs', 'audit', 'exports', 'ia', ...PERSONAL, ...OWN],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
-const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'noms'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'gov', 'risks', 'meetings', 'coi', 'noms', 'planVers', 'annual'] };
+const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'noms'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'gov', 'risks', 'meetings', 'coi', 'noms', 'planVers', 'annual', 'ia'] };
 function readView(me, data) {
   const out = {}; const hide = HIDE[me.role] || [];
   for (const k of KEYS) if (data && data[k] !== undefined && !hide.includes(k)) out[k] = data[k];
@@ -188,7 +190,7 @@ function readView(me, data) {
   if (!['admin', 'exec', 'auditor'].includes(me.role)) {
     const users = (data && data.users) || [], u = users.find(x => x && x.id === me.uid);
     const team = me.role === 'head' ? new Set([me.uid, ...users.filter(x => x && (uDepts(u).includes(x.dept) || subTree(users, me.uid).includes(x.id))).map(x => x.id)]) : new Set([me.uid]);
-    for (const k of ['attendance', 'activity', 'leaves']) if (Array.isArray(out[k])) out[k] = out[k].filter(x => x && team.has(x.uid));
+    for (const k of ['attendance', 'activity', 'leaves', 'checkins']) if (Array.isArray(out[k])) out[k] = out[k].filter(x => x && team.has(x.uid));
   }
   if (['board', 'donor'].includes(me.role)) {   // التقرير الربعي: المنشور لهم فقط
     const sh = me.role === 'board' ? 'board' : 'donors';
@@ -203,7 +205,13 @@ function readView(me, data) {
     out.grants = (out.grants || []).filter(g => g && g.donor === me.uid);
     out.impact = (out.impact || []).filter(x => x && (x.kind === 'ind' || x.status === 'approved'));
   }
+  // الملف الشخصي للمجلس والمانحين: الاسم والصورة والنبذة فقط، دون الجوال والتحويلة
+  if (['board', 'donor'].includes(me.role) && Array.isArray(out.profiles)) out.profiles = out.profiles.map(p => p && p.id === me.uid ? p : p && { id: p.id, photo: p.photo, bio: p.bio, title: p.title });
   if (me.role === 'board') out.annual = (out.annual || []).filter(x => x && x.status === 'approved');
+  // المراجعة الداخلية: المجلس يستلم التقارير المرسلة فقط، والخطة ومسوداتها للمراجع والإدارة
+  if (me.role === 'board') out.ia = (out.ia || []).filter(x => x && x.kind === 'rep' && x.status === 'sent');
+  // سجل التصدير: كامل لمدير النظام والتنفيذية والمشرف والمراجع، ولغيرهم سجلهم فقط
+  if (Array.isArray(out.exports) && !['admin', 'exec', 'sup', 'auditor'].includes(me.role)) out.exports = out.exports.filter(x => x && x.uid === me.uid);
   if (hide.length && Array.isArray(out.users))
     out.users = out.users.map(u => u && u.id === me.uid ? u : { id: u.id, name: u.name, title: u.title, role: u.role, dept: u.dept, depts: u.depts, manager: u.manager, active: u.active });
   return out;
@@ -216,6 +224,20 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const without = (o, ks) => { const c = { ...o }; ks.forEach(k => delete c[k]); return c; };
 function headScope(me, users, t) { const u = users.find(x => x.id === me.uid); return !!t && (uDepts(u).includes(t.dept) || t.asg === me.uid || subTree(users, me.uid).includes(t.asg)); }
 const ownTask = (me, t) => !!t && (t.asg === me.uid || (t.collab || []).includes(me.uid) || (t.sup || []).includes(me.uid));
+// الملف الشخصي: صورة مصغّرة (≤ 60 ألف حرف) ونصوص قصيرة، فلا يتضخم ملف البيانات
+const profileOk = p => { if (p.photo != null && (typeof p.photo !== 'string' || p.photo.length > 60000 || (p.photo && !/^data:image\/(jpeg|png|webp);base64,/.test(p.photo)))) return false;
+  return JSON.stringify(without(p, ['photo'])).length <= 8000; };
+// التحضير: سجل واحد لكل يوم باسم صاحبه، يُنشأ اليوم نفسه بوقت الحضور الآن، ويُضاف إليه الانصراف مرة واحدة الآن. لا حذف ولا تعديل للأوقات السابقة
+const CHK_SKEW = 15 * 60000;
+function checkinOk(me, old, it, now) {
+  if (!it || it.uid !== me.uid || it.id !== me.uid + '|' + it.d || it.d !== rDate(now)) return false;
+  const near = iso => typeof iso === 'string' && Math.abs(Date.parse(iso) - now) <= CHK_SKEW;
+  if (JSON.stringify(it).length > 1500) return false;
+  if (!old) return near(it.in) && (it.out == null || (near(it.out) && it.out >= it.in));
+  if (old.uid !== me.uid || old.in !== it.in || old.d !== it.d) return false;
+  if (old.out) return old.out === it.out;
+  return it.out == null || (near(it.out) && it.out >= it.in);
+}
 const EV_DECISION = ['status', 'accQty', 'reason', 'note', 'decidedAt', 'decidedBy', 'esc'];
 const KV_DECISION = ['status', 'reason', 'decidedAt', 'decidedBy', 'esc'];
 // متابعة المصروفات: الإدارة المالية ترفع الموازنة وتسجّل وتصرف، ومسؤولها يعتمد طلبات الصرف.
@@ -228,6 +250,8 @@ const evOverdue = (e, data) => !!e.esc || (Date.now() - Date.parse(e.at)) / 36e5
 const evDept = (e, data) => ((data && data.acts) || []).find(a => a && a.id === e.act)?.dept;
 function canItem(me, users, k, old, it, data) {
   if (PERSONAL.includes(k)) return (!old || old.id === me.uid) && (!it || it.id === me.uid);
+  if (k === 'profiles') return me.role === 'admin' ? true : (!old || old.id === me.uid) && !!it && it.id === me.uid && profileOk(it);
+  if (k === 'checkins') return me.role === 'admin' ? true : checkinOk(me, old, it, Date.now());
   const r = me.role; if (r === 'admin') return true;
   const create = !old, del = !it;
   if (k === 'tickets') {
@@ -248,6 +272,11 @@ function canItem(me, users, k, old, it, data) {
     const F = ['ans', 'fin', 'at', 'by']; return !old || same(without(old, F), without(it, F));
   }
   if (['risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms'].includes(k)) return govCan(me, users, k, old, it, data);
+  // سجل التصدير: إضافة فقط، وكل شخص يسجّل عملياته هو
+  if (k === 'exports') return create && !!it && it.uid === me.uid && /^EX-[a-z0-9]+-/.test(String(it.id)) && String(it.id).endsWith('-' + me.uid) && typeof it.at === 'string';
+  // المراجعة الداخلية والالتزام: يكتبها المراجع وحده، والتقرير المرسل للمجلس لا يُعدّل ولا يُحذف
+  if (k === 'ia') { if (r !== 'auditor') return false; if (old && old.kind === 'rep' && old.status === 'sent') return false;
+    if (del) return old.kind === 'task'; return ['task', 'rep'].includes(it.kind) && (!old || old.kind === it.kind) && (it.kind !== 'rep' || it.id === 'IAR-' + it.q); }
   if (del && k === 'leaves') return r === 'exec';
   if (del) return ['exec'].includes(r) && !['decisions', 'surveys', 'budgets', 'fin'].includes(k) || (r === 'sup' && ['acts', 'snapshots', 'reports', 'kpis'].includes(k));
   switch (k) {
@@ -452,7 +481,7 @@ function applyOps(me, data, ops) {
         let i = arr.findIndex(x => x && x.id === it.id);
         const isNew = (op.new || []).includes(it.id);
         if (isNew && duplicate(k, arr, it)) continue;
-        if (isNew && i >= 0 && !PERSONAL.includes(k) && !FIXED_ID.includes(k)) { const nid = freshId(out, k, it.id); idMap[it.id] = nid; it = { ...it, id: nid }; i = -1; }
+        if (isNew && i >= 0 && !PERSONAL.includes(k) && !OWN.includes(k) && !FIXED_ID.includes(k)) { const nid = freshId(out, k, it.id); idMap[it.id] = nid; it = { ...it, id: nid }; i = -1; }
         const old = i >= 0 ? arr[i] : null;
         if (canItem(me, users, k, old, it, out)) { if (old) arr[i] = it; else arr.push(it); } else ignored.push(k + ':' + it.id);
       }
@@ -528,6 +557,7 @@ function touch(data, me, ms) {
   if (r && ms - Date.parse(r.last) < 10 * 60000) return false;
   if (r) { r.last = at; r.n = (r.n || 1) + 1; } else att.push({ id, uid: me.uid, d, first: at, last: at, n: 1 });
   const cut = rDate(ms - 120 * 864e5); data.attendance = att.filter(x => x && (x.d || '9') >= cut || String(x.id).startsWith('alert|'));
+  if (Array.isArray(data.checkins)) { const c2 = rDate(ms - 400 * 864e5); data.checkins = data.checkins.filter(x => x && (x.d || '9') >= c2); }
   return true;
 }
 function logActivity(data, me, ops, ms) {
@@ -640,6 +670,37 @@ async function presence(env, me) {
   return false;
 }
 
+// يتحقق من صلاحية الوصول إلى ملف مسجّل في المنصة ويعيد عنصر SharePoint (للتنزيل والمعاينة)
+async function evItem(env, me, path) {
+    let d;
+    if (me.ms) d = (await loadState(env)).data || {};
+    else { const st = await fsGet(env, me.tok, 'masar/state', ['tasks', 'ev', 'acts', 'users', 'qreps', 'qsubs', 'strategy']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
+      d = { tasks: jparse(st.tasks || '[]'), ev: jparse(st.ev || '[]'), acts: jparse(st.acts || '[]'), users: jparse(st.users || '[]'), qreps: jparse(st.qreps || '[]'), qsubs: jparse(st.qsubs || '[]'), strategy: jparse(st.strategy || '{}') }; }
+    const users = d.users || [], u = users.find(x => x && x.id === me.uid) || { role: me.role };
+    let task = null, dept = null;
+    for (const t of d.tasks || []) if ((t.files || []).some(f => f && f.sp === path)) { task = t; dept = t.dept; break; }
+    if (!task) { const e = (d.ev || []).find(x => x && x.sp === path); if (e) dept = evDept(e, d); }
+    let fx = null, bg = null;   // فواتير المصروفات
+    if (!task && !dept) { fx = (d.fin || []).find(x => x && (x.files || []).some(f => f && f.sp === path)); bg = fx && (d.budgets || []).find(b => b && b.id === fx.bg); if (bg) dept = bg.dept; }
+    const pdoc = !task && !dept && ((d.strategy || {}).docs || []).find(x => x && x.sp === path);   // مكتبة ملفات الخطة
+    if (pdoc) { if (!['admin', 'exec', 'sup', 'auditor', 'head', 'member', 'board'].includes(me.role)) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
+      const p = path.split('/').filter(Boolean); const name = p.pop(); const s = await spDrive(env); return graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`); }
+    let qs = null, qpub = false;   // صور التقرير الربعي ومرفقاته
+    if (!task && !dept) { qs = (d.qsubs || []).find(x => x && Object.values(x.ans || {}).some(v => Array.isArray(v) && v.some(f => f && f.sp === path)));
+      if (qs) { dept = qs.dept; const rp = (d.qreps || []).find(x => x && x.id === qs.q); qpub = !!rp && rp.status === 'published' && !!(rp.shared || {})[me.role === 'board' ? 'board' : 'donors'] && ['submitted', 'accepted'].includes(qs.status); } }
+    if (!task && !dept) fail('not-found', 'الملف غير مسجّل في المنصة.', 404);
+    const r = me.role;
+    const ok = ['admin', 'exec', 'sup', 'auditor'].includes(r)
+      || (fx && (finTeam(me, users) || fx.by === me.uid || (bg && bg.owner === me.uid)))
+      || (r === 'head' && (uDepts(u).includes(dept) || (task && [task.asg, ...(task.collab || [])].some(id => id === me.uid || subTree(users, me.uid).includes(id)))))
+      || (r === 'member' && task && [task.asg, ...(task.collab || []), ...(task.sup || [])].includes(me.uid))
+      || (qs && ((['head', 'member'].includes(r) && uDepts(u).includes(qs.dept)) || (['board', 'donor'].includes(r) && qpub)));
+    if (!ok) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
+    const p = path.split('/').filter(Boolean); const name = p.pop();
+    const s = await spDrive(env); const it = await graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`);
+    return it;
+}
+
 /* ---------- العمليات ---------- */
 const OPS = {
   // رفع مباشر حتى 4 ميغابايت: جسم الطلب هو الملف نفسه، والمسار في الرابط. لا يُعاد رابط الملف.
@@ -688,34 +749,17 @@ const OPS = {
   },
   // تنزيل شاهد لمن يملك الوصول إليه: الأدوار الرقابية كلها، ومسؤول الإدارة شواهد إداراته، والموظف شواهد مهامه
   async evidenceDownload(req, env, me) {
-    const path = String((await req.json()).path || '');
-    let d;
-    if (me.ms) d = (await loadState(env)).data || {};
-    else { const st = await fsGet(env, me.tok, 'masar/state', ['tasks', 'ev', 'acts', 'users', 'qreps', 'qsubs', 'strategy']); if (!st) fail('permission-denied', 'لا وصول للبيانات.', 403);
-      d = { tasks: jparse(st.tasks || '[]'), ev: jparse(st.ev || '[]'), acts: jparse(st.acts || '[]'), users: jparse(st.users || '[]'), qreps: jparse(st.qreps || '[]'), qsubs: jparse(st.qsubs || '[]'), strategy: jparse(st.strategy || '{}') }; }
-    const users = d.users || [], u = users.find(x => x && x.id === me.uid) || { role: me.role };
-    let task = null, dept = null;
-    for (const t of d.tasks || []) if ((t.files || []).some(f => f && f.sp === path)) { task = t; dept = t.dept; break; }
-    if (!task) { const e = (d.ev || []).find(x => x && x.sp === path); if (e) dept = evDept(e, d); }
-    let fx = null, bg = null;   // فواتير المصروفات
-    if (!task && !dept) { fx = (d.fin || []).find(x => x && (x.files || []).some(f => f && f.sp === path)); bg = fx && (d.budgets || []).find(b => b && b.id === fx.bg); if (bg) dept = bg.dept; }
-    const pdoc = !task && !dept && ((d.strategy || {}).docs || []).find(x => x && x.sp === path);   // مكتبة ملفات الخطة
-    if (pdoc) { if (!['admin', 'exec', 'sup', 'auditor', 'head', 'member', 'board'].includes(me.role)) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
-      const p = path.split('/').filter(Boolean); const name = p.pop(); const s = await spDrive(env); const it = await graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`); return { url: it['@microsoft.graph.downloadUrl'] || it.webUrl }; }
-    let qs = null, qpub = false;   // صور التقرير الربعي ومرفقاته
-    if (!task && !dept) { qs = (d.qsubs || []).find(x => x && Object.values(x.ans || {}).some(v => Array.isArray(v) && v.some(f => f && f.sp === path)));
-      if (qs) { dept = qs.dept; const rp = (d.qreps || []).find(x => x && x.id === qs.q); qpub = !!rp && rp.status === 'published' && !!(rp.shared || {})[me.role === 'board' ? 'board' : 'donors'] && ['submitted', 'accepted'].includes(qs.status); } }
-    if (!task && !dept) fail('not-found', 'الملف غير مسجّل في المنصة.', 404);
-    const r = me.role;
-    const ok = ['admin', 'exec', 'sup', 'auditor'].includes(r)
-      || (fx && (finTeam(me, users) || fx.by === me.uid || (bg && bg.owner === me.uid)))
-      || (r === 'head' && (uDepts(u).includes(dept) || (task && [task.asg, ...(task.collab || [])].some(id => id === me.uid || subTree(users, me.uid).includes(id)))))
-      || (r === 'member' && task && [task.asg, ...(task.collab || []), ...(task.sup || [])].includes(me.uid))
-      || (qs && ((['head', 'member'].includes(r) && uDepts(u).includes(qs.dept)) || (['board', 'donor'].includes(r) && qpub)));
-    if (!ok) fail('permission-denied', 'لا تملك صلاحية فتح هذا الملف.', 403);
-    const p = path.split('/').filter(Boolean); const name = p.pop();
-    const s = await spDrive(env); const it = await graph(env, `/drives/${s.drive}/root:/${spPath(p, name)}`);
+    const it = await evItem(env, me, String((await req.json()).path || ''));
     return { url: it['@microsoft.graph.downloadUrl'] || it.webUrl };
+  },
+  // معاينة الشاهد داخل المنصة دون تنزيله، بنفس صلاحيات التنزيل: الصور تُعرض مباشرة، وPDF وملفات Office عبر عارض SharePoint المضمَّن
+  async evidencePreview(req, env, me) {
+    const it = await evItem(env, me, String((await req.json()).path || ''));
+    const mime = ((it.file || {}).mimeType) || '', name = it.name || '';
+    const img = /^image\//.test(mime) || /\.(png|jpe?g|gif|webp|bmp)$/i.test(name);
+    let embed = '';
+    if (!img) { const s = await spDrive(env); const pv = await graph(env, `/drives/${s.drive}/items/${it.id}/preview`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).catch(() => ({})); embed = pv.getUrl || ''; }
+    return { name, mime, size: it.size || 0, kind: img ? 'image' : (embed ? 'embed' : 'none'), embed, img: img ? (it['@microsoft.graph.downloadUrl'] || '') : '' };
   },
   async resetPassword(req, env, me) {
     if (me.role !== 'admin') fail('permission-denied', 'من صلاحية مدير النظام.', 403);
@@ -859,7 +903,7 @@ async function escalate(env) {
 }
 
 export default {
-  _test: { applyOps, readView, canItem, WRITE, escalate, KEYS, attendanceScan, workHoursSince, touch, qrepScan, qrCan, OPS },
+  _test: { checkinOk, profileOk, applyOps, readView, canItem, WRITE, escalate, KEYS, attendanceScan, workHoursSince, touch, qrepScan, qrCan, OPS },
   async scheduled(event, env, ctx) { ctx.waitUntil(escalate(env).then(() => attendanceScan(env)).then(() => qrepScan(env))); },
   async fetch(req, env, ctx) {
     const h = cors(env, req); const url = new URL(req.url);

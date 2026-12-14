@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
   // المجلس: بلا تفاصيل تشغيلية داخلية
   await as(await roleUser('board')); await E(() => { location.hash = 'dash'; }); await p.waitForTimeout(100);
   const bt = await E(() => document.getElementById('view').textContent);
-  ok(!bt.includes('شواهد بانتظار المراجعة') && !bt.includes('يحتاج انتباهًا') && bt.includes('المنظورات'), 'board sees strategic summary without internal queues');
+  ok(!bt.includes('شواهد بانتظار المراجعة') && !bt.includes('يحتاج انتباهًا') && bt.includes('الأبعاد'), 'board sees strategic summary without internal queues');
   // الفلاتر
   await as(await roleUser('exec')); await E(() => { location.hash = 'dash'; }); await p.waitForTimeout(80);
   await p.selectOption('#dfP', await E(() => PERS[2].id)); await p.waitForTimeout(80);

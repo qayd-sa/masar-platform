@@ -29,7 +29,8 @@ globalThis.fetch = async (u, o = {}) => {
   if (u.includes('state.json')) return file ? J({ eTag: 'e' + ver, '@microsoft.graph.downloadUrl': 'https://dl/state?v=' + ver }) : J({}, 404);
   if (u.startsWith('https://dl/state')) return new Response(file);
   if (u.includes('/sendMail')) { mails.push(JSON.parse(o.body)); return new Response(null, { status: 202 }); }
-  if (u.includes('/drives/D1/root:/') && !u.includes('state.json')) return J({ webUrl: 'https://sp/item', '@microsoft.graph.downloadUrl': 'https://dl/file' });
+  if (u.includes('/drives/D1/items/I1/preview') && o.method === 'POST') return J({ getUrl: 'https://sp/embed?x=1' });
+  if (u.includes('/drives/D1/root:/') && !u.includes('state.json')) return J({ id: 'I1', name: u.endsWith('.png') ? 'p.png' : 'inv.pdf', file: { mimeType: u.endsWith('.png') ? 'image/png' : 'application/pdf' }, webUrl: 'https://sp/item', '@microsoft.graph.downloadUrl': 'https://dl/file' });
   return J({ error: { message: 'unexpected ' + u } }, 500);
 };
 const env = { MS_TENANT_ID: TEN, MS_CLIENT_ID: 'app-id', MS_SPA_CLIENT_ID: CID, MS_CLIENT_SECRET: 's', SP_SITE_URL: 'https://org.sharepoint.com/sites/masar', ADMIN_EMAILS: 'boss@org.sa', MAIL_SENDER: 'noreply@org.sa' };
@@ -104,6 +105,11 @@ r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ ...fx('FX1'), status:
 r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ ...fx('FXB'), status: 'paid' }])] }); ok(fx('FXB').status === 'pending', 'cannot pay a pending request');
 r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ ...fx('FX1'), status: 'paid', ref: 'ص-1', paidBy: 'u_fin_1' }])] }); ok(fx('FX1').status === 'paid', 'finance pays approved');
 r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ id: 'FXF', bg: 'BG2', kind: 'in', amount: 70, src: 'r', status: 'rec', by: 'u_fin_1' }, { id: 'FXG', bg: 'BG2', kind: 'out', amount: 30, status: 'paid', by: 'u_fin_1' }], { new: ['FXF', 'FXG'] })] }); ok(fx('FXF') && fx('FXG'), 'finance records income and direct expense');
+// تغذية الحساب: مسؤول الإدارة يرفع طلبًا معلّقًا ببنود تفصيلية على بند إدارته، ويحدّثه ما دام معلّقًا، ولا يرفعه على بند إدارة أخرى
+r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ id: 'FXM', bg: 'BG1', kind: 'out', amount: 40, status: 'pending', basis: 'plan', by: 'u_prj_h', reqAt: now, feed: '2026-11_2026-12', cat: 'تغذية الحساب', items: [{ item: 'جوائز', total: 40 }] }], { new: ['FXM'] })] }); ok(fx('FXM') && fx('FXM').feed === '2026-11_2026-12', 'dept head submits account feed request');
+r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ ...fx('FXM'), amount: 55, items: [{ item: 'جوائز', total: 55 }] }])] }); ok(fx('FXM').amount === 55, 'dept head updates pending feed on re-upload');
+r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ id: 'FXN', bg: 'BG2', kind: 'out', amount: 10, status: 'pending', by: 'u_prj_h', feed: '2026-11_2026-12' }], { new: ['FXN'] })] }); ok(!fx('FXN'), 'dept head cannot feed another department budget');
+r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ ...fx('FXM'), status: 'approved' }])] }); ok(fx('FXM').status === 'pending', 'requester cannot approve own feed');
 r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ id: 'FXH', bg: 'BG2', kind: 'out', amount: 30, status: 'approved', by: 'u_fin_1' }], { new: ['FXH'] })] }); ok(!fx('FXH'), 'finance cannot create pre-approved request');
 r = await call('save', 'prj1@org.sa', { ops: [up('fin', [{ ...fx('FX1'), files: [{ name: 'فاتورة.pdf', sp: 'p/FX1_f.pdf' }] }])] }); ok(fx('FX1').files.length === 1, 'requester attaches invoice to own request');
 r = await call('save', 'prj1@org.sa', { ops: [up('fin', [{ ...fx('FX1'), amount: 1 }])] }); ok(fx('FX1').amount === 200, 'requester cannot change a paid amount');
@@ -120,6 +126,10 @@ r = await call('evidenceDownload', 'prjh@org.sa', { path }); ok(r.s === 200, 'bu
 r = await call('evidenceDownload', 'volh@org.sa', { path }); ok(r.s === 403, 'other head cannot open invoice');
 r = await call('evidenceDownload', 'prj1@org.sa', { path }); ok(r.s === 200, 'budget owner opens invoice');
 r = await call('evidenceDownload', 'aud@org.sa', { path }); ok(r.s === 200, 'auditor opens invoice');
+// معاينة الملف داخل المنصة: نفس صلاحيات التنزيل
+r = await call('evidencePreview', 'acc@org.sa', { path }); ok(r.s === 200 && r.j.kind === 'embed' && r.j.embed === 'https://sp/embed?x=1' && !r.j.img, 'finance previews invoice via embedded viewer');
+r = await call('evidencePreview', 'volh@org.sa', { path }); ok(r.s === 403, 'other head cannot preview invoice');
+r = await call('evidencePreview', 'aud@org.sa', { path: 'root/x/unknown.pdf' }); ok(r.s === 404, 'unregistered file cannot be previewed');
 
 // تنبيهات الموازنة المجدولة بالبريد
 { const d = st(); d.budgets.push({ id: 'BG5', name: 'بند ينتهي', dept: 'prj', amount: 1000, year: '2026', end: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10) });

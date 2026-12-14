@@ -21,7 +21,7 @@ const path = require('path');
   await go('qrep'); ok(await E(() => !document.querySelector('#nav a[href="#qrep"]').hidden), 'section of the active page stays open');
   await go('dash'); ok(await E(() => document.querySelector('#nav a[href="#qrep"]').hidden), 'fold remembered');
   await p.click('[data-act="nav-fold"][data-g="gov"]'); ok(await E(() => !document.querySelector('#nav a[href="#qrep"]').hidden), 'section unfolds');
-  await as('member'); ok(await E(() => !document.querySelector('#nav .nav-g[data-g]')), 'short menus stay flat');
+  await as('donor'); ok(await E(() => !document.querySelector('#nav .nav-g[data-g]')), 'short menus stay flat'); // قائمة الموظف صارت 15 صفحة بعد «اجتماعات Teams» فتُجمَّع
   await as('admin'); ok(await E(() => [...document.querySelectorAll('#nav .nav-g[data-g]')].some(x => x.dataset.g === 'admin')), 'admin settings grouped');
 
   // البحث الشامل
