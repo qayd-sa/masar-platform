@@ -68,5 +68,5 @@ const path = require('path');
   ok(await E(() => document.getElementById('view').innerHTML.includes('data-act="md-pz"')), 'puzzle button in break timer');
 
   ok(!errs.length, 'no page errors: ' + errs.join(' | '));
-  console.log(`stage18: ${pass} passed, ${fail} failed`); await b.close(); process.exit(fail ? 1 : 0);
+  console.log(`stage19: ${pass} passed, ${fail} failed`); await b.close(); process.exit(fail ? 1 : 0);
 })();

@@ -36,4 +36,4 @@ ok(readView(me('u_h'), d).checkins.map(x => x.uid).join() === 'u_m', 'head sees 
 ok(readView(me('u_ex'), d).checkins.length === 2, 'exec sees all');
 ok(readView(me('u_m'), d).profiles[0].phone === '0500', 'staff see colleague phone');
 const bp = readView(me('u_b'), d).profiles[0]; ok(bp.bio === 'x' && bp.phone === undefined, 'board sees bio but not phone');
-console.log(`stage18-worker: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
+console.log(`stage19-worker: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

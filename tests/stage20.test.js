@@ -127,5 +127,5 @@ const path = require('path');
   await go('myday'); ok((await txt()).includes('اجتماع متبقٍ اليوم'), 'my day shows meetings banner');
 
   ok(!errs.length, 'no page errors: ' + errs.join(' | '));
-  console.log(`stage18: ${pass} passed, ${fail} failed`); await b.close(); process.exit(fail ? 1 : 0);
+  console.log(`stage20: ${pass} passed, ${fail} failed`); await b.close(); process.exit(fail ? 1 : 0);
 })();
