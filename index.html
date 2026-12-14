@@ -596,6 +596,72 @@ td select[data-gov-dept]{max-width:190px;font-size:12.5px}
 .ml-sugs{display:flex;gap:6px;flex-wrap:wrap}.ml-reply textarea{width:100%;line-height:1.8}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (max-width:860px){.ml-wrap{grid-template-columns:1fr}.ml-wrap.has-sel .ml-list{display:none}.ml-wrap:not(.has-sel) .ml-read{display:none}.ml-back{display:inline-flex}}
+/* المرحلة 18: بريد Outlook الكامل واجتماعات Teams */
+.mx-wrap{grid-template-columns:170px minmax(240px,340px) 1fr}
+.mx-fold{display:grid;gap:2px;padding:8px;align-content:start}
+.mx-f{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;font-size:13.5px}
+.mx-f:hover,.mx-f:focus-visible{background:var(--surface-2)}.mx-f.on{background:color-mix(in srgb,var(--brand) 11%,var(--surface));color:var(--brand-deep);font-weight:700}
+.mx-f b{margin-inline-start:auto;font-size:11.5px;background:var(--brand);color:#fff;border-radius:99px;padding:0 7px}
+.mx-hd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;margin-top:4px}.mx-hd b{font-weight:700;color:var(--muted)}
+.mx-who{display:inline-block;background:var(--surface-2);border-radius:6px;padding:0 6px;margin:1px 0}
+.mx-main .btn{font-weight:600}.mx-tools{border-top:1px solid var(--line);padding-top:10px}
+.mx-flg{color:var(--warn)}.mx-dr{color:var(--over);font-weight:700;font-size:12px}
+.mx-frame{width:100%;min-height:260px;height:46vh;border:1px solid var(--line);border-radius:10px;background:#fff}.mx-frame.sm{height:220px;min-height:0}
+.mx-atts{display:flex;flex-wrap:wrap;gap:8px}
+.mx-att{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px;max-width:260px;background:var(--surface)}
+.mx-att:hover,.mx-att:focus-visible{border-color:var(--brand)}.mx-att b{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}.mx-att small{color:var(--muted);font-size:11px}
+.mx-att-i{flex:none;width:34px;height:34px;border-radius:8px;background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand-deep);display:grid;place-items:center;font-size:10.5px;font-weight:800;text-transform:uppercase}
+.mx-pv-img{max-width:100%;max-height:70vh;display:block;margin:auto;border-radius:8px}.mx-pv-frm{width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff}
+.mc-dlg{max-width:820px}.mc-body{display:grid;gap:10px}.mc-body .field{margin:0}
+.mx-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:var(--surface);min-height:40px}
+.mx-chips:focus-within{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 20%,transparent)}
+.mx-chin{flex:1;min-width:160px;border:0!important;box-shadow:none!important;padding:4px!important;background:transparent;outline:none}
+.mx-chip{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--brand) 11%,var(--surface));color:var(--brand-deep);border-radius:99px;padding:2px 4px 2px 10px;font-size:12.5px}
+.mx-chip.bad{background:color-mix(in srgb,var(--over) 14%,transparent);color:var(--over)}.mx-chip.att{background:var(--surface-2);color:var(--fg)}.mx-chip.att.ok{outline:1px solid var(--ok)}
+.mx-chip button{all:unset;cursor:pointer;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;font-size:14px}.mx-chip button:hover{background:color-mix(in srgb,currentColor 18%,transparent)}
+.mc-ccb{all:unset;cursor:pointer;color:var(--brand);font-size:13px;justify-self:start}.mc-ccb:hover{text-decoration:underline}
+.mc-tb{display:flex;gap:4px;flex-wrap:wrap}.mc-fmt{min-width:32px;height:30px;border:1px solid var(--line);border-radius:7px;background:var(--surface);cursor:pointer;font-size:13px}.mc-fmt:hover{border-color:var(--brand)}
+.mc-ed{min-height:190px;max-height:42vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:10px 12px;line-height:1.8;background:var(--surface);outline:none}
+.mc-ed:focus{border-color:var(--brand)}.mc-ed.drag{border-style:dashed;border-color:var(--brand);background:color-mix(in srgb,var(--brand) 6%,var(--surface))}
+.mc-q summary{cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:6px}
+.mc-atts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.mc-add{cursor:pointer}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.tms-next{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;border-inline-start:4px solid var(--brand)}
+.tms-next.live{border-inline-start-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,var(--surface))}
+.tms-nx-t{display:grid;gap:2px}.tms-nx-t b{font-size:16px}.tms-nx-t span{font-size:13px}
+.tms-join{display:inline-flex;align-items:center;gap:6px}
+.tms-k{cursor:default}
+.tms-seg{margin:0 0 12px;flex-wrap:wrap}
+.tms-wrap{grid-template-columns:minmax(280px,420px) 1fr}
+.tms-day h3{font-size:13px;margin:8px 4px 6px;color:var(--brand-deep);display:flex;gap:8px;align-items:baseline}.tms-day h3 small{color:var(--muted);font-weight:400}
+.tms-it{display:flex;align-items:center;gap:6px;border-radius:10px;border:1px solid transparent;padding-inline-end:6px}
+.tms-it.on{background:color-mix(in srgb,var(--brand) 9%,var(--surface));border-color:color-mix(in srgb,var(--brand) 30%,transparent)}
+.tms-it.pend{border-inline-start:3px solid var(--warn)}.tms-it.live{border-inline-start:3px solid var(--ok)}.tms-it.cx b{text-decoration:line-through;color:var(--muted)}
+.tms-it-b{all:unset;box-sizing:border-box;cursor:pointer;flex:1;display:flex;gap:10px;padding:8px 10px;border-radius:10px;min-width:0}
+.tms-it-b:hover,.tms-it-b:focus-visible{background:var(--surface-2)}
+.tms-tm{flex:none;width:62px;font-size:12.5px;font-weight:700;display:grid}.tms-tm small{color:var(--muted);font-weight:400}
+.tms-it-m{display:grid;gap:2px;min-width:0}.tms-it-m b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tms-it-m .sub{font-size:12px;color:var(--muted)}
+.tms-tags{display:flex;gap:4px;flex-wrap:wrap}
+.tms-teams{font-size:11px;border-radius:6px;padding:0 7px;background:#ece9fb;color:#4b3fb3;font-weight:700}
+.tms-pill{font-size:11px;border-radius:6px;padding:0 7px;background:color-mix(in srgb,var(--c) 13%,transparent);color:var(--c)}
+.tms-cx{font-size:11.5px;border-radius:6px;padding:0 7px;background:color-mix(in srgb,var(--over) 13%,transparent);color:var(--over);text-decoration:none!important}
+.tms-resp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--surface-2);border-radius:10px;padding:8px 10px}.tms-resp input{flex:1;min-width:180px}
+.tms-att h3{margin:0 0 6px;font-size:14px}.tms-att h3 small{font-weight:400;color:var(--muted);font-size:12px}
+.tms-ppl{display:flex;flex-wrap:wrap;gap:6px}.tms-p{font-size:12.5px;border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 10px;display:inline-flex;gap:6px;align-items:center}
+.tms-ban{justify-content:space-between}.tms-ban a{color:inherit;text-decoration:none}
+.tf-body{display:grid;gap:10px}.tf-body .field{margin:0}
+.tf-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tf-row select{max-width:280px}
+.tf-on{display:flex;align-items:center;gap:8px}.tf-on span{display:inline-flex;align-items:center;gap:6px}
+.tf-fb{border:1px solid var(--line);border-radius:10px;padding:8px;overflow-x:auto}
+.tf-fr{display:grid;grid-template-columns:120px repeat(22,minmax(14px,1fr));gap:1px;align-items:center;min-width:480px}
+.tf-hdr span{font-size:10.5px;color:var(--muted);text-align:start}
+.tf-nm{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline-end:6px}
+.tf-c{height:20px;border:0;border-radius:3px;background:color-mix(in srgb,var(--ok) 14%,var(--surface-2));cursor:pointer;padding:0;display:inline-block;width:100%}
+.tf-c.b{background:#5b6b9a}.tf-c.t{background:repeating-linear-gradient(45deg,#8d9bc4 0 3px,#d7dcec 3px 6px)}.tf-c.o{background:#8a4fbf}
+.tf-c.sel{outline:2px solid var(--brand);outline-offset:-1px}
+.tf-lg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:11.5px;margin:6px 0 0}.tf-lg .tf-c{width:14px;height:12px;cursor:default}
+@media (max-width:1100px){.mx-wrap{grid-template-columns:150px minmax(220px,300px) 1fr}}
+@media (max-width:860px){.mx-wrap,.tms-wrap{grid-template-columns:1fr}.mx-fold{display:flex;overflow-x:auto;padding:6px}.mx-f{white-space:nowrap}.mx-frame{height:55vh}.tms-wrap.has-sel .ml-list{display:none}.tms-wrap:not(.has-sel) .ml-read{display:none}}
 /* المرحلة 14: التنقل المجمّع والبحث الشامل والبدء السريع */
 .nav-g[data-g]{padding:8px 6px 2px}
 .nav-gb{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;font-weight:700;opacity:.72;padding:4px 6px;border-radius:6px}
@@ -6681,7 +6747,7 @@ function mlMap(x,me){const lv=(x.singleValueExtendedProperties||[]).find(p=>/0x1
 async function mlLoad(interactive){if(!mlAvail()){return}ML.loading=true;ML.err='';rerenderMail();
   try{if(DEMO_MODE){ML.demo=true;ML.list=mlDemo();ML.me=(curU()||{}).email||''}
     else{ML.me=String(MSAL.getActiveAccount().username||'').toLowerCase();
-      const j=await mlGraph(`/me/mailFolders/inbox/messages?$top=50&$orderby=receivedDateTime desc&$select=id,conversationId,subject,bodyPreview,from,toRecipients,receivedDateTime,isRead,importance,isDraft,webLink&$expand=singleValueExtendedProperties($filter=id eq 'Integer 0x1081')`,null,interactive);
+      const j=await mlGraph(`/me/mailFolders/inbox/messages?$top=50&$orderby=receivedDateTime desc&$select=id,conversationId,subject,bodyPreview,from,toRecipients,ccRecipients,receivedDateTime,isRead,importance,isDraft,webLink,hasAttachments,flag&$expand=singleValueExtendedProperties($filter=id eq 'Integer 0x1081')`,null,interactive);
       ML.list=(j.value||[]).map(x=>mlMap(x,ML.me))}
     const before=new Set((()=>{try{return JSON.parse(localStorage.getItem(mlKey('seen'))||'[]')}catch(e){return []}})());
     const fresh=ML.list.filter(m=>mlNeeds(m)&&!before.has(m.id));
@@ -6791,10 +6857,450 @@ function mlDemo(){const h=k=>new Date(new Date(TODAY_S+'T12:00:00+03:00').getTim
    ['m7','عبدالله الشهري','exec@org.sa','متابعة مؤشرات الشهر','شكرًا، اطلعت على المؤشرات وسأعود إليكم بالملاحظات.',70,false,false,true]];
   return L.map(([id,fromName,from,subject,body,hrs,unread,imp,replied])=>({id,fromName,from,subject,preview:body.slice(0,110),body,at:h(hrs),unread:!!unread,imp:!!imp,toMe:true,cc:false,replied:!!replied,web:''}))}
 
+/* ============ المرحلة 18: بريد Outlook الكامل (إنشاء، مرفقات، رد للكل، إعادة توجيه، إعادة إرسال، المجلدات) واجتماعات Teams ============ */
+// كل شيء يجري من المتصفح بصلاحية المستخدم نفسه (Microsoft Graph، صلاحيات مفوّضة)، ولا يمر بالخادم ولا يُخزّن في بيانات المنصة المشتركة.
+const MX_FOLDERS=[['inbox','الوارد'],['sentitems','المرسل'],['drafts','المسودات'],['archive','الأرشيف'],['deleteditems','المحذوفات']];
+const MX_ICO={inbox:'<path d="M3 13h5l2 3h4l2-3h5"/><path d="M5 5h14l2 8v6H3v-6z"/>',sentitems:'<path d="M4 12l16-8-6 16-3-7z"/>',drafts:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',archive:'<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10h14V9M10 13h4"/>',deleteditems:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'};
+const mxIco=(k,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MX_ICO[k]||''}</svg>`;
+Object.assign(ML,{folder:'inbox',fl:{},flLoading:'',html:{},att:{},rcp:{}});
+const enc=encodeURIComponent;
+const mxCur=()=>ML.folder==='inbox'?ML.list:(ML.fl[ML.folder]||[]);
+const mxFind=id=>ML.list.find(x=>x.id===id)||Object.values(ML.fl).flat().find(x=>x.id===id);
+const mxAddr=r=>({name:((r||{}).emailAddress||{}).name||'',address:String(((r||{}).emailAddress||{}).address||'').toLowerCase()});
+const mxRcp=l=>(l||[]).filter(Boolean).map(a=>({emailAddress:{address:a}}));
+const mxValid=a=>/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(a);
+const mxSize=b=>b>=1048576?(b/1048576).toFixed(1)+' م.ب':Math.max(1,Math.round(b/1024))+' ك.ب';
+const mxMe=()=>String(ML.me||(curU()||{}).email||(DEMO_MODE?'me@org.sa':'')).toLowerCase();
+// في النسخة التجريبية لا بريد للموظفين، فيُفترض بريد توضيحي
+const uMail=u=>String((u&&u.email)||(DEMO_MODE&&u?u.id+'@org.sa':'')).toLowerCase();
+const mxText=h=>{try{const d=new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi,'\n').replace(/<\/(p|div|li|tr|h\d)>/gi,'\n'),'text/html');return (d.body.textContent||'').replace(/\n{3,}/g,'\n\n').trim()}catch(e){return String(h)}};
+const mxHtml=t=>esc(String(t||'')).replace(/\n/g,'<br>');
+const mxSig=()=>{const u=curU()||{};return `<br><br>مع التحية،<br>${esc(u.name||'')}${u.title?'<br>'+esc(u.title):''}<br>${esc((S.strategy||{}).org||'جمعية التنمية الإيجابية')}`};
+// إطار معزول لعرض نص الرسالة بتنسيقه الأصلي: بلا سكربتات، والروابط تُفتح في نافذة جديدة
+const mxFrame=(html,cls='mx-frame')=>`<iframe class="${cls}" title="نص الرسالة" sandbox="allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" srcdoc="${esc('<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="script-src \'none\'"><base target="_blank"><style>body{font:14px/1.75 Tahoma,Arial,sans-serif;margin:10px 12px;color:#1f2937;word-break:break-word}img{max-width:100%;height:auto}table{max-width:100%}blockquote{border-inline-start:3px solid #d1d5db;margin:6px 0;padding-inline-start:10px;color:#4b5563}</style><div dir="auto">'+String(html||'')+'</div>')}"></iframe>`;
+const mxSel='id,conversationId,subject,bodyPreview,from,toRecipients,ccRecipients,receivedDateTime,sentDateTime,lastModifiedDateTime,isRead,importance,isDraft,webLink,hasAttachments,flag';
+{const _mm=mlMap;mlMap=function(x,me){const m=_mm(x,me);m.hasAtt=!!x.hasAttachments;m.flag=((x.flag||{}).flagStatus)==='flagged';m.toL=(x.toRecipients||[]).map(mxAddr);m.ccL=(x.ccRecipients||[]).map(mxAddr);return m}}
+async function mxRaw(path){const tok=await mlToken(false);const r=await fetch('https://graph.microsoft.com/v1.0'+path,{headers:{Authorization:'Bearer '+tok}});if(!r.ok)throw new Error('Graph '+r.status);return r.blob()}
+const mxB64=blob=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]||'');fr.onerror=()=>no(fr.error);fr.readAsDataURL(blob)});
+const mxBlob=(b64,type)=>{const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:type||'application/octet-stream'})};
+
+async function mxLoadFolder(f,force){if(f==='inbox'){if(force)await mlLoad(false);return}
+  if(ML.fl[f]&&!force)return;ML.flLoading=f;ML.err='';render(true);
+  try{if(ML.demo)ML.fl[f]=ML.fl[f]||mxDemoFolder(f);
+    else{const ord=f==='drafts'?'lastModifiedDateTime':f==='sentitems'?'sentDateTime':'receivedDateTime';
+      const j=await mlGraph(`/me/mailFolders/${f}/messages?$top=50&$orderby=${ord} desc&$select=${mxSel}`);
+      ML.fl[f]=(j.value||[]).map(x=>{const m=mlMap(x,ML.me);m.at=(f==='sentitems'?x.sentDateTime:f==='drafts'?x.lastModifiedDateTime:x.receivedDateTime)||m.at;return m})}}
+  catch(e){ML.err=/not ?found|ErrorFolderNotFound/i.test(e.message)?'هذا المجلد غير مفعّل في بريدك بعد.':e.message;ML.fl[f]=ML.fl[f]||[]}
+  ML.flLoading='';render(true)}
+
+mlOpen=async function(id){ML.sel=id;ML.draft=null;const m=mxFind(id);if(!m)return;render(true);
+  if(ML.body[id]==null){if(ML.demo){ML.body[id]=m.body||m.preview;ML.html[id]=m.html||null;ML.att[id]=m.atts||[];ML.rcp[id]={to:m.toL||[],cc:m.ccL||[],bcc:[]}}
+    else try{const j=await mlGraph(`/me/messages/${enc(id)}?$select=body,toRecipients,ccRecipients,bccRecipients,hasAttachments`);
+      const h=(j.body&&j.body.content)||'',isH=j.body&&j.body.contentType==='html';ML.html[id]=isH?h:null;ML.body[id]=isH?mxText(h):h;
+      ML.rcp[id]={to:(j.toRecipients||[]).map(mxAddr),cc:(j.ccRecipients||[]).map(mxAddr),bcc:(j.bccRecipients||[]).map(mxAddr)};
+      ML.att[id]=[];if(j.hasAttachments||m.hasAtt){const a=await mlGraph(`/me/messages/${enc(id)}/attachments?$select=id,name,size,contentType,isInline`);ML.att[id]=(a.value||[]).filter(x=>!x.isInline)}}
+    catch(e){ML.body[id]='تعذّر تحميل نص الرسالة: '+e.message;ML.html[id]=null}}
+  if(m.unread){m.unread=false;if(!ML.demo)mlGraph(`/me/messages/${enc(id)}`,{method:'PATCH',body:JSON.stringify({isRead:true})}).catch(()=>{})}
+  render(true);setTimeout(()=>{const el=document.getElementById('mlRead');el&&el.scrollIntoView({block:'nearest'})},30)};
+
+VIEWS.mail=()=>{const avail=mlAvail(),f=ML.folder;
+  const head=`<div class="ph"><div><h1>بريدي<span class="scr">ML-01</span></h1><p>بريدك في Outlook داخل المنصة: أنشئ الرسائل وأرفق الملفات، ورد على الكل، وأعد التوجيه والإرسال، مع ما ينتظر ردك أولًا وتنبيه بعد ${N(ML_HOURS)} ساعة عمل</p></div>
+   ${ML.on?`<div class="qr-tools"><button class="btn pri" data-act="mc-open" data-mode="new">+ رسالة جديدة</button><button class="btn" data-act="mx-reload">${ML.loading||ML.flLoading?'جارٍ التحديث…':'تحديث'}</button></div>`:''}</div>`;
+  if(!avail) return head+`<div class="card empty"><p style="margin:0 0 6px"><b>يعمل البريد مع الدخول بحساب Microsoft.</b></p><p class="muted" style="margin:0">ادخل إلى المنصة بحساب الجمعية في Microsoft 365 لتظهر رسائلك هنا.</p></div>`;
+  if(!ML.on) return head+`<div class="card ml-connect"><div class="ml-ic">✉️</div><div><h2 style="margin:0 0 6px">اربط بريدك في Outlook</h2><p class="muted" style="margin:0 0 10px">تُقرأ رسائلك من حسابك مباشرة ولا تُحفظ في المنصة ولا يراها غيرك. يُحفظ فقط ما يلزم لتذكيرك بالرد.</p>
+    ${ML.err?`<p class="qr-ret" style="margin:0 0 10px">${esc(ML.err)}</p>`:''}<button class="btn pri" data-act="ml-connect">${ML.loading?'جارٍ الربط…':'ربط البريد'}</button></div></div>`;
+  const L=ML.list,need=L.filter(mlNeeds),late=L.filter(mlLate),unread=L.filter(m=>m.unread),inbox=f==='inbox';
+  const q=normAr(ML.q||''),flt=ML.filter,src=mxCur();
+  const list=src.filter(m=>(!inbox||flt==='all'||(flt==='need'&&mlNeeds(m))||(flt==='late'&&mlLate(m))||(flt==='unread'&&m.unread))&&(!q||normAr(m.subject+' '+m.fromName+' '+m.from+' '+m.preview+' '+(m.toL||[]).map(a=>a.name+' '+a.address).join(' ')).includes(q)));
+  const ago=m=>{if(!inbox)return fmtG(new Date(m.at),{day:'numeric',month:'short'});const h=mlWorkH(m.at);return h<1?'الآن':h<24?N(Math.round(h))+' س':N(Math.floor(h/24))+' ي عمل'};
+  const who=m=>(f==='sentitems'||f==='drafts')?'إلى: '+((m.toL||[]).map(a=>a.name||a.address).join('، ')||'—'):(m.fromName||m.from);
+  const sel=src.find(m=>m.id===ML.sel);
+  const cnt=k=>k==='inbox'?unread.length:k==='drafts'&&ML.fl.drafts?ML.fl.drafts.length:0;
+  return head+(inbox?`<div class="grid g4 gv-kpis"><button class="card gv-k ml-k ${flt==='need'?'on':''}" data-act="ml-f" data-f="need"><span>تنتظر ردك</span><b>${N(need.length)}</b></button><button class="card gv-k ml-k ${flt==='late'?'on':''}" data-act="ml-f" data-f="late"><span>تجاوزت ${N(ML_HOURS)} ساعة</span><b style="color:${late.length?'var(--over)':'var(--ok)'}">${N(late.length)}</b></button>
+    <button class="card gv-k ml-k ${flt==='unread'?'on':''}" data-act="ml-f" data-f="unread"><span>غير مقروءة</span><b>${N(unread.length)}</b></button><button class="card gv-k ml-k ${flt==='all'?'on':''}" data-act="ml-f" data-f="all"><span>الوارد</span><b>${N(L.length)}</b></button></div>`:'')
+   +(ML.err?`<p class="qr-ret">${esc(ML.err)}</p>`:'')
+   +`<div class="ml-wrap mx-wrap ${sel?'has-sel':''}"><nav class="card mx-fold" aria-label="مجلدات البريد">${MX_FOLDERS.map(([k,t])=>`<button class="mx-f ${k===f?'on':''}" data-act="mx-folder" data-f="${k}" ${k===f?'aria-current="true"':''}>${mxIco(k)}<span>${t}</span>${cnt(k)?`<b>${N(cnt(k))}</b>`:''}</button>`).join('')}</nav>
+    <div class="card ml-list"><div class="field" style="margin:0 0 8px"><label for="mlQ" class="sr">بحث</label><input id="mlQ" value="${esc(ML.q||'')}" placeholder="بحث في ${esc((MX_FOLDERS.find(x=>x[0]===f)||[])[1]||'')}"></div>
+     ${ML.flLoading===f?'<p class="muted" style="padding:10px">جارٍ التحميل…</p>':list.map(m=>`<button class="ml-it ${m.unread&&inbox?'unread':''} ${m.id===ML.sel?'on':''} ${inbox&&mlLate(m)?'late':''}" data-act="ml-open" data-id="${esc(m.id)}"><span class="ml-from">${esc(who(m))}${m.imp?' <span class="ml-imp" title="مهمة">!</span>':''}</span><span class="ml-ago">${m.hasAtt?'<span title="فيها مرفقات">📎</span> ':''}${m.flag?'<span class="mx-flg" title="للمتابعة">⚑</span> ':''}${ago(m)}</span>
+       <b class="ml-sub">${f==='drafts'?'<span class="mx-dr">مسودة</span> ':''}${esc(m.subject)}</b><span class="ml-pre">${esc(m.preview).slice(0,120)}</span>${inbox?(mlNeeds(m)?`<span class="ml-tag ${mlLate(m)?'late':''}">${mlLate(m)?'متأخر الرد':'بانتظار ردك'}</span>`:m.replied||mlMeta().replied[m.id]?'<span class="ml-tag ok">رُدّ عليها</span>':''):''}</button>`).join('')||'<p class="muted" style="padding:10px">لا رسائل هنا.</p>'}</div>
+    <div class="card ml-read" id="mlRead">${sel?mlReader(sel):'<div class="empty muted">اختر رسالة لقراءتها، أو أنشئ رسالة جديدة.</div>'}</div></div>
+   ${inbox?'<p class="note">الرسالة «تنتظر ردك» إذا وصلتك مباشرة (لا نسخة)، من شخص لا من نظام آلي، ولم تردّ عليها من المنصة أو من Outlook. يُحسب التأخير بساعات العمل دون الجمعة والسبت.</p>':''}`};
+
+{const _mr0=mlReader;mlReader=function(m){const f=ML.folder,body=ML.body[m.id],html=ML.html[m.id],att=ML.att[m.id],rc=ML.rcp[m.id]||{to:m.toL||[],cc:m.ccL||[],bcc:[]};
+  const draft=m.isDraft||f==='drafts',inInbox=f==='inbox'&&ML.list.includes(m),id=esc(m.id);
+  const ppl=l=>(l||[]).map(a=>`<span class="mx-who" title="${esc(a.address)}">${esc(a.name||a.address)}</span>`).join(' ');
+  const b=(act,label,extra='',cls='')=>`<button class="btn ${cls}" data-act="${act}" data-id="${id}" ${extra}>${label}</button>`;
+  const main=draft?b('mc-open','متابعة التحرير والإرسال','data-mode="draft"','pri')
+    :b('mc-open','↩ رد','data-mode="reply"')+b('mc-open','↩ رد على الكل','data-mode="replyAll"')+b('mc-open','↪ إعادة توجيه','data-mode="forward"')+(f==='sentitems'?b('mc-open','⟳ إعادة إرسال','data-mode="resend"'):'');
+  const tools=(f!=='archive'&&f!=='drafts'?b('mx-move','أرشفة','data-to="archive"'):'')+(f==='deleteditems'?b('mx-purge','حذف نهائي','','bad')+b('mx-move','استعادة إلى الوارد','data-to="inbox"'):b('mx-move','حذف','data-to="deleteditems"'))
+    +(!draft?b('mx-read',m.unread?'تعليم كمقروءة':'تعليم كغير مقروءة')+b('mx-flag',m.flag?'إزالة علامة المتابعة':'⚑ للمتابعة'):'')
+    +(m.web?`<a class="btn" href="${esc(m.web)}" target="_blank" rel="noopener">فتح في Outlook</a>`:'')+(inInbox?b('ml-task','أضف إلى يومي'):'');
+  const quick=(()=>{if(!inInbox||draft)return '';const o=_mr0(m),i=o.indexOf('<div class="ml-reply">');if(i<0)return '';
+    return o.slice(i).replace('حفظ مسودة في Outlook</button>',`حفظ مسودة في Outlook</button><button class="btn" data-act="mc-open" data-mode="reply" data-carry="1" data-id="${id}">المحرر الكامل (مرفقات ونسخ)…</button>`)})();
+  const extra=inInbox&&mlNeeds(m)?b('ml-snooze','ذكّرني غدًا')+b('ml-done','لا تحتاج ردًا'):inInbox&&(mlMeta().done[m.id]||mlMeta().snooze[m.id])?b('ml-undo','إعادة إلى «تنتظر ردك»'):'';
+  return `<div class="ml-rh"><button class="btn ml-back" data-act="ml-close" aria-label="رجوع">→</button><div style="min-width:0"><h2 style="margin:0">${m.imp?'<span class="ml-imp">!</span> ':''}${esc(m.subject)}</h2>
+     <div class="mx-hd"><span><b>من:</b> ${esc(m.fromName||m.from)} <span class="muted" dir="ltr">&lt;${esc(m.from)}&gt;</span></span>${rc.to.length?`<span><b>إلى:</b> ${ppl(rc.to)}</span>`:''}${rc.cc&&rc.cc.length?`<span><b>نسخة:</b> ${ppl(rc.cc)}</span>`:''}${rc.bcc&&rc.bcc.length?`<span><b>نسخة مخفية:</b> ${ppl(rc.bcc)}</span>`:''}
+      <span class="muted">${m.at?fmtG(new Date(m.at),{weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'}):''}${inInbox&&m.cc?' · وصلتك نسخة':''}</span></div></div></div>
+   <div class="ml-acts mx-main">${main}</div>
+   ${att&&att.length?`<div class="mx-atts" aria-label="المرفقات">${att.map(a=>`<button class="mx-att" data-act="mx-att" data-id="${id}" data-aid="${esc(a.id)}" title="معاينة أو تنزيل"><span class="mx-att-i">${mxExt(a.name)}</span><span><b>${esc(a.name)}</b><small>${mxSize(a.size||0)}</small></span></button>`).join('')}</div>`:''}
+   ${body==null?'<div class="ml-body"><span class="muted">جارٍ التحميل…</span></div>':html?mxFrame(html):`<div class="ml-body">${esc(body).replace(/\n/g,'<br>')}</div>`}
+   <div class="ml-acts mx-tools">${tools}${extra}${inInbox?`<span class="tag">${ML_INT_L[mlIntent(m,body)]}</span>`:''}</div>${quick}`}}
+const mxExt=n=>{const e=String(n||'').split('.').pop().toLowerCase().slice(0,4);return esc(e&&e!==String(n).toLowerCase()?e:'ملف')};
+
+/* --- المحرر: رسالة جديدة، رد، رد على الكل، إعادة توجيه، إعادة إرسال، متابعة مسودة --- */
+const MC_T={new:'رسالة جديدة',reply:'رد',replyAll:'رد على الكل',forward:'إعادة توجيه',resend:'إعادة إرسال',draft:'متابعة مسودة'};
+const MC_MAX=25*1048576;
+let MC=null;const MXCH={};
+function mxPeople(){const me=mxMe(),seen=new Set(),out=[];const add=(a,n)=>{a=String(a||'').toLowerCase();if(!mxValid(a)||a===me||seen.has(a))return;seen.add(a);out.push([a,n||''])};
+  (S.users||[]).filter(u=>u.active!==false&&uMail(u)).forEach(u=>add(uMail(u),u.name));ML.list.concat(...Object.values(ML.fl)).forEach(m=>{add(m.from,m.fromName);(m.toL||[]).forEach(a=>add(a.address,a.name))});return out.slice(0,400)}
+const mxName=a=>{const u=(S.users||[]).find(x=>uMail(x)===a);if(u)return u.name;const m=ML.list.find(x=>x.from===a);return m?m.fromName:''};
+function mxChips(key,label,ph){const l=MXCH[key]||[];return `<div class="field mx-chf"><label for="${key}In">${label}</label><div class="mx-chips" data-key="${key}">${mxChipsIn(key)}<input id="${key}In" class="mx-chin" data-key="${key}" list="mxPpl" dir="ltr" autocomplete="off" placeholder="${l.length?'':esc(ph||'اكتب البريد أو الاسم')}"></div></div>`}
+const mxChipsIn=key=>(MXCH[key]||[]).map((a,i)=>`<span class="mx-chip ${mxValid(a)?'':'bad'}" title="${esc(a)}">${esc(mxName(a)||a)}<button type="button" data-act="mx-chx" data-key="${key}" data-i="${i}" aria-label="إزالة ${esc(a)}">×</button></span>`).join('');
+function mxChipAdd(key,raw){const ppl=mxPeople();String(raw||'').split(/[,;،\s]+/).map(s=>s.trim().toLowerCase()).filter(Boolean).forEach(s=>{let a=s;if(!mxValid(a)){const hit=ppl.find(([e,n])=>normAr(n).includes(normAr(s))||e.split('@')[0].includes(s));if(hit)a=hit[0]}
+    MXCH[key]=MXCH[key]||[];if(!MXCH[key].includes(a))MXCH[key].push(a)});const box=document.querySelector(`.mx-chips[data-key="${key}"]`);if(box){box.querySelectorAll('.mx-chip').forEach(x=>x.remove());box.insertAdjacentHTML('afterbegin',mxChipsIn(key))}}
+document.addEventListener('keydown',ev=>{const t=ev.target;if(!t.classList||!t.classList.contains('mx-chin'))return;
+  if(['Enter',',','؛',';'].includes(ev.key)||(ev.key==='Tab'&&t.value.trim())){if(!t.value.trim())return;ev.preventDefault();mxChipAdd(t.dataset.key,t.value);t.value=''}
+  else if(ev.key==='Backspace'&&!t.value&&(MXCH[t.dataset.key]||[]).length){MXCH[t.dataset.key].pop();mxChipAdd(t.dataset.key,'')}});
+document.addEventListener('focusout',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('mx-chin')&&t.value.trim()){mxChipAdd(t.dataset.key,t.value);t.value=''}});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.classList&&t.classList.contains('mx-chin')&&/[,;،]$/.test(t.value)){mxChipAdd(t.dataset.key,t.value);t.value=''}});
+
+async function mcOpen(mode,refId,opt={}){const ref=refId?mxFind(refId):null;
+  MC={mode,ref:refId,draftId:null,subj:'',html:'',quote:'',imp:false,files:[],keep:[],removed:[],busy:true,showCc:false,status:''};
+  ['mcTo','mcCc','mcBcc'].forEach(k=>MXCH[k]=[]);mcRender();
+  try{const me=mxMe();
+    if(mode==='new'){MXCH.mcTo=(opt.to||[]).slice();MXCH.mcCc=(opt.cc||[]).slice();MC.subj=opt.subj||'';MC.html=(opt.html||'')+mxSig()}
+    else{if(!ref)throw new Error('الرسالة غير موجودة');if(ML.body[refId]==null&&!ML.demo){await mlOpen(refId)}
+      const rc=ML.rcp[refId]||{to:ref.toL||[],cc:ref.ccL||[],bcc:[]};
+      if(mode==='draft'){MC.draftId=refId;MXCH.mcTo=rc.to.map(a=>a.address);MXCH.mcCc=rc.cc.map(a=>a.address);MXCH.mcBcc=(rc.bcc||[]).map(a=>a.address);MC.subj=ref.subject==='(بلا عنوان)'?'':ref.subject;MC.html=ML.html[refId]||mxHtml(ML.body[refId]);MC.imp=ref.imp;MC.keep=(ML.att[refId]||[]).map(a=>({...a,src:'draft'}))}
+      else if(mode==='resend'){MXCH.mcTo=rc.to.map(a=>a.address);MXCH.mcCc=rc.cc.map(a=>a.address);MXCH.mcBcc=(rc.bcc||[]).map(a=>a.address);MC.subj=ref.subject;MC.html=ML.html[refId]||mxHtml(ML.body[refId]);MC.imp=ref.imp;MC.keep=(ML.att[refId]||[]).map(a=>({...a,src:'ref'}))}
+      else{const pre={reply:'رد: ',replyAll:'رد: ',forward:'توجيه: '}[mode],bare=String(ref.subject).replace(/^((re|fw|fwd|رد|توجيه)\s*:\s*)+/i,'');MC.subj=pre+bare;
+        if(mode==='reply')MXCH.mcTo=[ref.from];
+        if(mode==='replyAll'){MXCH.mcTo=[ref.from,...rc.to.map(a=>a.address)].filter((a,i,l)=>a&&a!==me&&l.indexOf(a)===i);MXCH.mcCc=rc.cc.map(a=>a.address).filter(a=>a&&a!==me&&!MXCH.mcTo.includes(a))}
+        if(mode==='forward')MC.keep=(ML.att[refId]||[]).map(a=>({...a,src:'fwd'}));
+        MC.quote=`<div style="border-top:1px solid #d1d5db;padding-top:8px;margin-top:8px;font-size:13px"><b>من:</b> ${esc(ref.fromName||'')} &lt;${esc(ref.from)}&gt;<br><b>التاريخ:</b> ${esc(fmtG(new Date(ref.at),{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'}))}<br><b>الموضوع:</b> ${esc(ref.subject)}</div><blockquote>${ML.html[refId]||mxHtml(ML.body[refId])}</blockquote>`;
+        MC.html=opt.text?mxHtml(opt.text):mxSig()}
+      MC.showCc=!!(MXCH.mcCc.length||MXCH.mcBcc.length)}}
+  catch(e){MC=null;closeModal();toast('تعذّر فتح المحرر: '+esc(e.message||''));return}
+  MC.busy=false;mcRender();setTimeout(()=>{const el=document.getElementById(MXCH.mcTo.length?'mcBody':'mcToIn');el&&el.focus()},40)}
+function mcSync(){if(!MC)return;const g=id=>document.getElementById(id);['mcTo','mcCc','mcBcc'].forEach(k=>{const i=g(k+'In');if(i&&i.value.trim()){mxChipAdd(k,i.value);i.value=''}});
+  if(g('mcSubj'))MC.subj=g('mcSubj').value;if(g('mcBody'))MC.html=g('mcBody').innerHTML;if(g('mcImp'))MC.imp=g('mcImp').checked}
+function mcRender(){if(!MC)return;mcSync();const tot=MC.files.reduce((s,f)=>s+f.size,0)+MC.keep.reduce((s,a)=>s+(a.size||0),0);
+  modal(`<header><h3>${MC_T[MC.mode]}${MC.mode!=='new'&&MC.ref?` <small class="muted">· ${esc((mxFind(MC.ref)||{}).subject||'')}</small>`:''}</h3><button class="btn" data-act="mc-discard">إغلاق</button></header>
+   <div class="body mc-body">${MC.busy&&!MC.status?'<p class="muted">جارٍ التجهيز…</p>':`
+    <datalist id="mxPpl">${mxPeople().map(([a,n])=>`<option value="${esc(a)}">${esc(n)}</option>`).join('')}</datalist>
+    ${mxChips('mcTo','إلى')}${MC.showCc?mxChips('mcCc','نسخة')+mxChips('mcBcc','نسخة مخفية'):`<button type="button" class="linkbtn mc-ccb" data-act="mc-cc">+ نسخة / نسخة مخفية</button>`}
+    <div class="field"><label for="mcSubj">الموضوع</label><input id="mcSubj" value="${esc(MC.subj)}" dir="auto"></div>
+    <div class="mc-tb" role="toolbar" aria-label="تنسيق النص">${[['bold','<b>B</b>','عريض'],['italic','<i>I</i>','مائل'],['underline','<u>U</u>','تسطير'],['insertUnorderedList','•','قائمة نقطية'],['insertOrderedList','1.','قائمة مرقّمة'],['createLink','🔗','رابط'],['removeFormat','⨯','إزالة التنسيق']].map(([c,l,t])=>`<button type="button" class="mc-fmt" data-cmd="${c}" title="${t}" aria-label="${t}">${l}</button>`).join('')}</div>
+    <div id="mcBody" class="mc-ed mc-drop" contenteditable="true" dir="auto" role="textbox" aria-multiline="true" aria-label="نص الرسالة">${MC.html}</div>
+    ${MC.quote?`<details class="mc-q"><summary>الرسالة الأصلية (تُضاف تحت ردك)</summary>${mxFrame(MC.quote,'mx-frame sm')}</details>`:''}
+    <div class="mc-atts">${MC.keep.map((a,i)=>`<span class="mx-chip att">📎 ${esc(a.name)} <small>${mxSize(a.size||0)}</small><button type="button" data-act="mc-unkeep" data-i="${i}" aria-label="إزالة">×</button></span>`).join('')}${MC.files.map((f,i)=>`<span class="mx-chip att ${f.done?'ok':''}">📎 ${esc(f.name)} <small>${mxSize(f.size)}</small><button type="button" data-act="mc-unfile" data-i="${i}" aria-label="إزالة">×</button></span>`).join('')}
+     <label class="btn mc-add">📎 إرفاق ملفات<input type="file" id="mcFiles" multiple hidden></label><span class="muted" style="font-size:12px">${tot?mxSize(tot)+' من '+mxSize(MC_MAX):'أو اسحب الملفات إلى نص الرسالة · حتى 25 م.ب'}</span></div>
+    <label class="qr-chk"><input type="checkbox" id="mcImp" ${MC.imp?'checked':''}> أهمية عالية</label>
+    ${MC.status?`<p class="note" style="margin:0">${esc(MC.status)}</p>`:''}`}</div>
+   <footer><button class="btn pri" data-act="mc-send" ${MC.busy?'disabled':''}>${MC.busy&&MC.status?'جارٍ الإرسال…':'إرسال'}</button><button class="btn" data-act="mc-save" ${MC.busy?'disabled':''}>حفظ مسودة</button><button class="btn" data-act="mc-discard">${MC.mode==='draft'?'إغلاق':'تجاهل'}</button></footer>`,true);
+  const d=document.querySelector('.dlg');d&&d.classList.add('mc-dlg')}
+function mcAddFiles(list){mcSync();const tot=()=>MC.files.reduce((s,f)=>s+f.size,0)+MC.keep.reduce((s,a)=>s+(a.size||0),0);let skip=0;
+  [...(list||[])].forEach(f=>{if(tot()+f.size>MC_MAX){skip++;return}MC.files.push({name:f.name,size:f.size,type:f.type,blob:f})});
+  if(skip)toast(`لم يُرفق ${N(skip)} ملف لأن مجموع المرفقات يتجاوز 25 ميجابايت. شارك الملفات الكبيرة برابط من SharePoint.`);mcRender()}
+document.addEventListener('change',ev=>{if(ev.target.id==='mcFiles'&&MC)mcAddFiles(ev.target.files)});
+document.addEventListener('dragover',ev=>{if(MC&&ev.target.closest&&ev.target.closest('.mc-drop')){ev.preventDefault();ev.target.closest('.mc-drop').classList.add('drag')}});
+document.addEventListener('dragleave',ev=>{const d=ev.target.closest&&ev.target.closest('.mc-drop');d&&d.classList.remove('drag')});
+document.addEventListener('drop',ev=>{if(MC&&ev.target.closest&&ev.target.closest('.mc-drop')&&ev.dataTransfer&&ev.dataTransfer.files.length){ev.preventDefault();mcAddFiles(ev.dataTransfer.files)}});
+document.addEventListener('mousedown',ev=>{const b=ev.target.closest('.mc-fmt');if(!b)return;ev.preventDefault();const c=b.dataset.cmd;document.getElementById('mcBody').focus();
+  if(c==='createLink'){const u=window.prompt('رابط الصفحة','https://');if(u&&/^https?:\/\//i.test(u))document.execCommand('createLink',false,u)}else document.execCommand(c,false,null)});
+async function mxUpload(id,name,type,size,blob,i,n){MC.status=`جارٍ رفع المرفق ${i}/${n}: ${name}`;mcRender();
+  if(size<3*1048576){const b64=await mxB64(blob);await mlGraph(`/me/messages/${enc(id)}/attachments`,{method:'POST',body:JSON.stringify({'@odata.type':'#microsoft.graph.fileAttachment',name,contentType:type||'application/octet-stream',contentBytes:b64})});return}
+  const s=await mlGraph(`/me/messages/${enc(id)}/attachments/createUploadSession`,{method:'POST',body:JSON.stringify({AttachmentItem:{attachmentType:'file',name,size}})}),CH=320*1024*12;
+  for(let o=0;o<size;o+=CH){const e=Math.min(size,o+CH),r=await fetch(s.uploadUrl,{method:'PUT',headers:{'Content-Type':'application/octet-stream','Content-Range':`bytes ${o}-${e-1}/${size}`},body:blob.slice(o,e)});
+    if(!r.ok)throw new Error(`تعذّر رفع «${name}» (${r.status})`)}}
+async function mcSend(saveOnly){if(!MC||MC.busy)return;mcSync();const all=[...MXCH.mcTo,...MXCH.mcCc,...MXCH.mcBcc],bad=all.filter(a=>!mxValid(a));
+  if(bad.length){toast('عنوان غير صحيح: '+esc(bad[0]));return}if(!saveOnly&&!all.length){toast('أضف مستلمًا واحدًا على الأقل.');return}
+  const mine=MC.html,bodyHtml=q=>{const top=`<div dir="auto">${mine}</div>`;if(!q)return top;return /<body[^>]*>/i.test(q)?q.replace(/<body[^>]*>/i,x=>x+top):top+q};
+  const payload={subject:MC.subj,importance:MC.imp?'high':'normal',toRecipients:mxRcp(MXCH.mcTo),ccRecipients:mxRcp(MXCH.mcCc),bccRecipients:mxRcp(MXCH.mcBcc)};
+  MC.busy=true;MC.status=saveOnly?'جارٍ الحفظ…':'جارٍ الإرسال…';mcRender();const ref=MC.ref&&mxFind(MC.ref),mode=MC.mode;
+  try{if(ML.demo)await new Promise(r=>setTimeout(r,500));
+    else{let id=MC.draftId;
+      if(!id&&['reply','replyAll','forward'].includes(mode)){const d=await mlGraph(`/me/messages/${enc(MC.ref)}/${{reply:'createReply',replyAll:'createReplyAll',forward:'createForward'}[mode]}`,{method:'POST',body:'{}'});id=MC.draftId=d.id;
+        payload.body={contentType:'HTML',content:bodyHtml(d.body&&d.body.contentType==='html'?d.body.content:MC.quote)};
+        if(mode==='forward'&&MC.removed.length){const a=await mlGraph(`/me/messages/${enc(id)}/attachments?$select=id,name`);for(const x of (a.value||[]).filter(x=>MC.removed.some(r=>r.name===x.name)))await mlGraph(`/me/messages/${enc(id)}/attachments/${enc(x.id)}`,{method:'DELETE'})}}
+      else payload.body={contentType:'HTML',content:bodyHtml('')};
+      if(id)await mlGraph(`/me/messages/${enc(id)}`,{method:'PATCH',body:JSON.stringify(payload)});
+      else{const d=await mlGraph('/me/messages',{method:'POST',body:JSON.stringify(payload)});id=MC.draftId=d.id}
+      if(mode==='draft')for(const a of MC.removed)await mlGraph(`/me/messages/${enc(id)}/attachments/${enc(a.id)}`,{method:'DELETE'}).catch(()=>{});
+      MC.removed=[];const copy=MC.keep.filter(a=>a.src==='ref'&&!a.done),up=MC.files.filter(f=>!f.done),n=copy.length+up.length;let i=0;
+      for(const a of copy){const full=await mlGraph(`/me/messages/${enc(MC.ref)}/attachments/${enc(a.id)}`);if(full.contentBytes)await mxUpload(id,a.name,full.contentType,a.size||full.size,mxBlob(full.contentBytes,full.contentType),++i,n);a.done=true}
+      for(const f of up){await mxUpload(id,f.name,f.type,f.size,f.blob,++i,n);f.done=true}
+      if(!saveOnly){MC.status='جارٍ الإرسال…';mcRender();await mlGraph(`/me/messages/${enc(id)}/send`,{method:'POST'})}}
+    if(['reply','replyAll'].includes(mode)&&!saveOnly&&ref&&ML.list.includes(ref)){mlMetaEdit(x=>{x.replied[ref.id]=new Date(mlNow()).toISOString()});ref.replied=true;save()}
+    if(ML.demo){const msg={id:'d'+Date.now(),fromName:(curU()||{}).name||'',from:mxMe(),subject:MC.subj||'(بلا عنوان)',preview:mxText(mine).slice(0,110),body:mxText(mine),html:mine+(MC.quote||''),at:new Date(mlNow()).toISOString(),toL:MXCH.mcTo.map(a=>({address:a,name:mxName(a)})),ccL:MXCH.mcCc.map(a=>({address:a,name:mxName(a)})),hasAtt:!!(MC.files.length||MC.keep.length),atts:[...MC.keep,...MC.files.map((f,i)=>({id:'a'+i,name:f.name,size:f.size,contentType:f.type,blob:f.blob}))],isDraft:!!saveOnly};
+      const k=saveOnly?'drafts':'sentitems';ML.fl[k]=[msg,...(ML.fl[k]||mxDemoFolder(k))];if(mode==='draft'&&!saveOnly)ML.fl.drafts=(ML.fl.drafts||[]).filter(x=>x.id!==MC.ref)}
+    else{delete ML.fl.sentitems;delete ML.fl.drafts;if(mode==='draft'){delete ML.body[MC.ref]}}
+    const toN=MXCH.mcTo.length+MXCH.mcCc.length+MXCH.mcBcc.length;MC=null;closeModal();
+    if(['drafts','sentitems'].includes(ML.folder)){if(ML.folder==='drafts')ML.sel=null;mxLoadFolder(ML.folder,!ML.demo)}else render(true);
+    toast(saveOnly?'حُفظت المسودة في Outlook.':`أُرسلت الرسالة إلى ${N(toN)} ${toN>2?'مستلمين':'مستلم'}.`);if(!saveOnly)try{chime('done')}catch(e){}}
+  catch(e){if(MC){MC.busy=false;MC.status='';mcRender()}toast('تعذّر '+(saveOnly?'الحفظ':'الإرسال')+': '+esc(e.message||''))}}
+async function mxAttOpen(mid,aid){const a=(ML.att[mid]||[]).find(x=>x.id===aid);if(!a)return;toast('جارٍ فتح المرفق…');
+  try{const blob=ML.demo?(a.blob||mxDemoBlob(a)):await mxRaw(`/me/messages/${enc(mid)}/attachments/${enc(aid)}/$value`),type=a.contentType||blob.type||'',url=URL.createObjectURL(new Blob([blob],{type}));
+    const img=/^image\//.test(type),pdf=/pdf/.test(type)||/\.pdf$/i.test(a.name),txt=/^text\/(plain|csv)/.test(type);
+    const view=img?`<img src="${url}" alt="${esc(a.name)}" class="mx-pv-img">`:pdf||txt?`<iframe src="${url}" class="mx-pv-frm" title="${esc(a.name)}"></iframe>`:`<p class="muted">لا تتوفر معاينة لهذا النوع من الملفات داخل المنصة. نزّله لفتحه على جهازك.</p>`;
+    modal(`<header><h3>📎 ${esc(a.name)} <small class="muted">${mxSize(a.size||blob.size)}</small></h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">${view}</div>
+      <footer><a class="btn pri" href="${url}" download="${esc(a.name)}">تنزيل</a><button class="btn" data-act="close">إغلاق</button></footer>`,true)}
+  catch(e){toast('تعذّر فتح المرفق: '+esc(e.message||''))}}
+async function mxMove(id,to){const m=mxFind(id);if(!m)return;const from=ML.folder,lst=from==='inbox'?ML.list:(ML.fl[from]||[]);
+  try{if(!ML.demo)await mlGraph(`/me/messages/${enc(id)}/move`,{method:'POST',body:JSON.stringify({destinationId:to})});
+    const i=lst.indexOf(m);if(i>=0)lst.splice(i,1);ML.sel=null;if(ML.demo){if(to!=='inbox')ML.fl[to]=[m,...(ML.fl[to]||mxDemoFolder(to))];else ML.list.unshift(m)}else{if(to!=='inbox')delete ML.fl[to];else mlLoad(false)}
+    render(true);toast(to==='deleteditems'?'نُقلت الرسالة إلى المحذوفات.':to==='archive'?'أُرشفت الرسالة.':'أُعيدت الرسالة إلى الوارد.')}
+  catch(e){toast('تعذّر: '+esc(e.message||''))}}
+document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;if(!/^(mx|mc)-/.test(a))return;ev.preventDefault();const id=t.dataset.id,m=id&&mxFind(id);
+  switch(a){
+   case 'mx-folder': ML.folder=t.dataset.f;ML.sel=null;ML.q='';ML.err='';render(true);mxLoadFolder(ML.folder);break;
+   case 'mx-reload': if(ML.folder==='inbox')mlLoad(false);else mxLoadFolder(ML.folder,true);break;
+   case 'mx-move': mxMove(id,t.dataset.to);break;
+   case 'mx-purge': modal(`<header><h3>حذف نهائي</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body"><p>ستُحذف الرسالة «${esc(m?m.subject:'')}» نهائيًا من بريدك ولا يمكن استعادتها من المنصة.</p></div><footer><button class="btn bad" data-act="mx-purge-ok" data-id="${esc(id)}">حذف نهائي</button><button class="btn" data-act="close">إلغاء</button></footer>`);break;
+   case 'mx-purge-ok': closeModal();try{if(!ML.demo)await mlGraph(`/me/messages/${enc(id)}`,{method:'DELETE'});const l=ML.fl.deleteditems||[];const i=l.findIndex(x=>x.id===id);if(i>=0)l.splice(i,1);ML.sel=null;render(true);toast('حُذفت الرسالة نهائيًا.')}catch(e){toast('تعذّر الحذف: '+esc(e.message||''))}break;
+   case 'mx-read': if(!m)return;m.unread=!m.unread;if(!ML.demo)mlGraph(`/me/messages/${enc(id)}`,{method:'PATCH',body:JSON.stringify({isRead:!m.unread})}).catch(e=>toast(esc(e.message)));render(true);break;
+   case 'mx-flag': if(!m)return;m.flag=!m.flag;if(!ML.demo)mlGraph(`/me/messages/${enc(id)}`,{method:'PATCH',body:JSON.stringify({flag:{flagStatus:m.flag?'flagged':'notFlagged'}})}).catch(e=>toast(esc(e.message)));render(true);break;
+   case 'mx-att': mxAttOpen(id,t.dataset.aid);break;
+   case 'mx-chx': {const k=t.dataset.key;(MXCH[k]||[]).splice(+t.dataset.i,1);mxChipAdd(k,'');break}
+   case 'mc-open': {const carry=t.dataset.carry&&document.getElementById('mlTxt')?document.getElementById('mlTxt').value:'';mcOpen(t.dataset.mode,id,carry?{text:carry}:{});break}
+   case 'mc-cc': mcSync();MC.showCc=true;mcRender();break;
+   case 'mc-unkeep': mcSync();{const x=MC.keep.splice(+t.dataset.i,1)[0];if(x&&x.src!=='ref')MC.removed.push(x)}mcRender();break;
+   case 'mc-unfile': mcSync();MC.files.splice(+t.dataset.i,1);mcRender();break;
+   case 'mc-send': mcSend(false);break;
+   case 'mc-save': mcSend(true);break;
+   case 'mc-discard': MC=null;closeModal();break;
+  }});
+// إغلاق المحرر بالخلفية أو Esc يتجاهل الرسالة دون أثر في البريد (المسودة لا تُنشأ إلا عند الحفظ أو الإرسال)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&MC&&!MC.busy)MC=null});
+document.addEventListener('click',e=>{if(MC&&!MC.busy&&e.target.dataset&&e.target.dataset.act==='close-bg')MC=null},true);
+// بيانات النسخة التجريبية للمجلدات والمرفقات
+function mxDemoFolder(f){const me=(curU()||{}).email||'me@org.sa',h=k=>new Date(mlNow()-k*36e5).toISOString(),U=(S.users||[]).filter(u=>u.email).slice(0,4),p=i=>U[i]?{address:U[i].email,name:U[i].name}:{address:'team'+i+'@org.sa',name:'فريق '+(i+1)};
+  const mk=(id,subject,body,hrs,to,o={})=>Object.assign({id,fromName:(curU()||{}).name||'',from:me,subject,preview:body.slice(0,110),body,at:h(hrs),toL:to,ccL:[],unread:false},o);
+  if(f==='sentitems')return [mk('s1','خطة الربع الرابع لإدارة البرامج','مرفق ملف الخطة بعد إدراج ملاحظات الاجتماع، نأمل المراجعة قبل الخميس.',6,[p(0),p(1)],{hasAtt:true,atts:[{id:'a1',name:'خطة-الربع-الرابع.pdf',size:182000,contentType:'application/pdf'},{id:'a2',name:'مؤشرات-الربع.csv',size:2400,contentType:'text/csv'}]}),
+    mk('s2','دعوة: ورشة التخطيط التشغيلي','نتشرف بدعوتكم لحضور ورشة التخطيط التشغيلي يوم الأحد القادم الساعة 10 صباحًا.',40,[p(2)]),
+    mk('s3','Re: Volunteer policy','Thank you Ahmed, remote hours are counted at 50% per the policy.',75,[{address:'ahmed@consult.com',name:'Ahmed Ali'}])];
+  if(f==='drafts')return [mk('dr1','تقرير الأثر نصف السنوي — مسودة','السادة مؤسسة العطاء، تحية طيبة، نرفق لكم…',3,[{address:'grants@ataa.org.sa',name:'مؤسسة العطاء المانحة'}],{isDraft:true})];
+  if(f==='archive')return [Object.assign(mk('ar1','محضر اجتماع اللجنة التنفيذية','مرفق محضر الاجتماع المعتمد.',200,[p(0)]),{from:'exec@org.sa',fromName:'عبدالله الشهري',hasAtt:true,atts:[{id:'a3',name:'المحضر.png',size:24000,contentType:'image/png'}]})];
+  return []}
+function mxDemoBlob(a){if(/image/.test(a.contentType||'')){const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');x.fillStyle='#0f5b56';x.fillRect(0,0,640,360);x.fillStyle='#fff';x.font='bold 30px Tahoma';x.textAlign='center';x.fillText(a.name,320,190);const d=c.toDataURL('image/png').split(',')[1];return mxBlob(d,'image/png')}
+  if(/csv|text/.test(a.contentType||''))return new Blob(['﻿المؤشر,المستهدف,المتحقق\nعدد المستفيدين,300,214\nساعات التطوع,5000,3820\n'],{type:'text/csv'});
+  return new Blob(['%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj 4 0 obj<</Length 44>>stream\nBT /F1 18 Tf 40 100 Td (Masar demo file) Tj ET\nendstream endobj 5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF'],{type:'application/pdf'})}
+{const _dm=mlDemo;mlDemo=function(){const L=_dm();const a=L.find(x=>x.id==='m2'),b=L.find(x=>x.id==='m3');if(a){a.hasAtt=true;a.atts=[{id:'a4',name:'خطة-الربع-الرابع-مسودة.pdf',size:240000,contentType:'application/pdf'}]}
+  if(b){b.ccL=[{address:'fin@org.sa',name:'الإدارة المالية'}]}const me=(curU()||{}).email||'me@org.sa';L.forEach(m=>{m.toL=m.toL||[{address:me,name:(curU()||{}).name||''}];m.ccL=m.ccL||[]});return L}}
+{const _su=setUser;setUser=function(){Object.assign(ML,{folder:'inbox',fl:{},html:{},att:{},rcp:{}});MC=null;return _su.apply(this,arguments)}}
+
+/* ============ اجتماعات Microsoft Teams: الاستقبال والعرض والرد والجدولة ============ */
+const TMS_SCOPES=['Calendars.ReadWrite'];
+const TMS_TZ='Arab Standard Time';
+let TMS={on:false,loading:false,err:'',list:[],sel:null,range:'week',body:{},demo:null,at:0};
+const tmsKey=k=>'masar-teams-'+k+'-'+(S.uid||'');
+const tmsPref=()=>{try{return localStorage.getItem(tmsKey('on'))==='1'}catch(e){return false}};
+const tmsSetPref=v=>{try{localStorage.setItem(tmsKey('on'),v?'1':'0')}catch(e){}};
+async function tmsToken(interactive){const account=MSAL.getActiveAccount();let r=await MSAL.acquireTokenSilent({scopes:TMS_SCOPES,account}).catch(()=>null);
+  if(!r&&interactive)r=await MSAL.acquireTokenPopup({scopes:TMS_SCOPES,account}).catch(e=>{throw new Error(/consent|AADSTS65001/i.test(e.message)?'تحتاج صلاحية التقويم موافقة مدير النظام في Microsoft Entra.':'تعذّر ربط التقويم: '+e.message)});
+  if(!r)throw new Error('اربط تقويمك أولًا.');return r.accessToken}
+async function tmsGraph(path,opt,interactive){const tok=await tmsToken(interactive);const r=await fetch('https://graph.microsoft.com/v1.0'+path,Object.assign({},opt||{},{headers:Object.assign({Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:`outlook.timezone="${TMS_TZ}"`},(opt||{}).headers||{})}));
+  if(r.status===202||r.status===204)return {};const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('Graph '+r.status));return j}
+const tmsNowL=()=>DEMO_MODE?TODAY_S+'T10:20':new Date(Date.now()+3*36e5).toISOString().slice(0,16);
+const tmsTodayL=()=>tmsNowL().slice(0,10);
+const tmsMin=s=>Math.round((Date.parse(s+':00Z')-Date.parse(tmsNowL()+':00Z'))/6e4);
+const tmsHM=s=>plHM(String(s).slice(11,16));
+const tmsDay=d=>{const t=tmsTodayL();return d===t?'اليوم':d===addD(t,1)?'غدًا':d===addD(t,-1)?'أمس':fmtG(dOf(d),{weekday:'long',day:'numeric',month:'long'})};
+const TMS_R={accepted:['مقبول','var(--ok)'],tentativelyAccepted:['مبدئي','var(--warn)'],declined:['اعتذار','var(--over)'],organizer:['المنظِّم','var(--brand)'],none:['لم يرد','var(--muted)'],notResponded:['لم يرد','var(--muted)']};
+const tmsPill=r=>{const [t,c]=TMS_R[r]||TMS_R.none;return `<span class="tms-pill" style="--c:${c}">${t}</span>`};
+const tmsPending=e=>!e.isOrg&&!e.cancel&&['none','notResponded'].includes(e.resp)&&e.e>=tmsNowL();
+const tmsLive=e=>!e.cancel&&tmsMin(e.s)<=15&&tmsMin(e.e)>0;
+function tmsMap(x){return {id:x.id,subj:x.subject||'(بلا عنوان)',s:String((x.start||{}).dateTime||'').slice(0,16),e:String((x.end||{}).dateTime||'').slice(0,16),allDay:!!x.isAllDay,loc:(x.location||{}).displayName||'',
+  org:mxAddr(x.organizer),isOrg:!!x.isOrganizer,resp:(x.responseStatus||{}).response||'none',cancel:!!x.isCancelled,online:!!x.isOnlineMeeting,join:((x.onlineMeeting||{}).joinUrl)||'',prov:x.onlineMeetingProvider||'',
+  att:(x.attendees||[]).map(a=>Object.assign(mxAddr(a),{type:a.type,resp:((a.status||{}).response)||'none'})),pre:x.bodyPreview||'',web:x.webLink||'',series:!!x.seriesMasterId,imp:x.importance==='high',rem:x.reminderMinutesBeforeStart}}
+async function tmsLoad(interactive){if(!mlAvail())return;TMS.loading=true;TMS.err='';tmsRerender();
+  try{if(DEMO_MODE&&TMS.demo!==false){TMS.demo=true;if(!TMS.list.length)TMS.list=tmsDemo()}
+    else{const t=tmsTodayL(),a=enc(addD(t,-14)+'T00:00:00+03:00'),b=enc(addD(t,35)+'T00:00:00+03:00');
+      const j=await tmsGraph(`/me/calendarView?startDateTime=${a}&endDateTime=${b}&$top=250&$orderby=start/dateTime&$select=id,subject,start,end,isAllDay,location,organizer,isOrganizer,responseStatus,isCancelled,isOnlineMeeting,onlineMeeting,onlineMeetingProvider,attendees,bodyPreview,webLink,seriesMasterId,importance,reminderMinutesBeforeStart`,null,interactive);
+      TMS.list=(j.value||[]).map(tmsMap)}
+    let seen=[];try{seen=JSON.parse(localStorage.getItem(tmsKey('seen'))||'[]')}catch(e){}
+    const fresh=TMS.list.filter(e=>tmsPending(e)&&!seen.includes(e.id));
+    if(seen.length&&fresh.length){toast(`وصلتك ${fresh.length===1?'دعوة اجتماع جديدة':N(fresh.length)+' دعوات اجتماع جديدة'}: «${esc(fresh[0].subj)}»`);try{chime('notif')}catch(e){}}
+    try{localStorage.setItem(tmsKey('seen'),JSON.stringify(TMS.list.map(e=>e.id).slice(-300)))}catch(e){}
+    TMS.on=true;TMS.at=Date.now();tmsSetPref(true)}
+  catch(e){TMS.err=e.message||String(e)}
+  TMS.loading=false;tmsRerender()}
+function tmsRerender(){const h=location.hash.replace('#','');if(h==='teams'||h==='myday'||h==='')render(true)}
+function tmsRange(r){const t=tmsTodayL(),wd=dOf(t).getUTCDay(),ws=addD(t,-wd);
+  return {today:[t,t],week:[ws,addD(ws,6)],next:[addD(ws,7),addD(ws,13)],up:[t,addD(t,35)],past:[addD(t,-14),addD(t,-1)]}[r]||[t,addD(t,35)]}
+const TMS_RL=[['today','اليوم'],['week','هذا الأسبوع'],['next','الأسبوع القادم'],['up','كل القادمة'],['pending','بانتظار ردي'],['past','السابقة']];
+VIEWS.teams=()=>{const avail=mlAvail();
+  const head=`<div class="ph"><div><h1>اجتماعات Teams<span class="scr">TM-01</span></h1><p>استقبل دعوات الاجتماعات ورد عليها، وانضم إلى اجتماع Teams بضغطة، وجدول اجتماعًا جديدًا يصل الحضور برابط Teams من تقويمك في Outlook</p></div>
+   ${TMS.on?`<div class="qr-tools"><button class="btn pri" data-act="tms-new">+ جدولة اجتماع</button><button class="btn" data-act="tms-refresh">${TMS.loading?'جارٍ التحديث…':'تحديث'}</button></div>`:''}</div>`;
+  if(!avail)return head+`<div class="card empty"><p style="margin:0 0 6px"><b>تعمل الاجتماعات مع الدخول بحساب Microsoft.</b></p><p class="muted" style="margin:0">ادخل إلى المنصة بحساب الجمعية في Microsoft 365 لتظهر اجتماعاتك هنا.</p></div>`;
+  if(!TMS.on)return head+`<div class="card ml-connect"><div class="ml-ic">📅</div><div><h2 style="margin:0 0 6px">اربط تقويمك في Outlook وTeams</h2><p class="muted" style="margin:0 0 10px">تُقرأ اجتماعاتك من حسابك مباشرة ولا تُحفظ في المنصة ولا يراها غيرك. الدعوات التي ترسلها من هنا تخرج من تقويمك كما لو أرسلتها من Outlook.</p>
+    ${TMS.err?`<p class="qr-ret" style="margin:0 0 10px">${esc(TMS.err)}</p>`:''}<button class="btn pri" data-act="tms-connect">${TMS.loading?'جارٍ الربط…':'ربط التقويم'}</button></div></div>`;
+  const L=TMS.list,t=tmsTodayL(),[ws,we]=tmsRange('week'),live=L.filter(e=>!e.cancel&&!e.allDay);
+  const today=live.filter(e=>e.s.slice(0,10)===t),week=live.filter(e=>e.s.slice(0,10)>=ws&&e.s.slice(0,10)<=we),pend=L.filter(tmsPending),teams=week.filter(e=>e.online);
+  const next=live.filter(e=>e.e>tmsNowL()&&e.resp!=='declined').sort((a,b)=>a.s.localeCompare(b.s))[0];
+  const r=TMS.range,list=(r==='pending'?pend:(()=>{const [a,b]=tmsRange(r);return L.filter(e=>e.s.slice(0,10)>=a&&e.s.slice(0,10)<=b&&(r!=='up'||e.e>=tmsNowL()))})()).slice().sort((a,b)=>r==='past'?b.s.localeCompare(a.s):a.s.localeCompare(b.s));
+  const days=[...new Set(list.map(e=>e.s.slice(0,10)))],sel=L.find(e=>e.id===TMS.sel);
+  const nm=next&&tmsMin(next.s),when=next?(nm<=0?'جارٍ الآن':nm<60?'بعد '+N(nm)+' دقيقة':tmsDay(next.s.slice(0,10))+' '+tmsHM(next.s)):'';
+  return head+`${next?`<div class="card tms-next ${tmsLive(next)?'live':''}"><div class="tms-nx-t"><span class="muted">${tmsLive(next)?'الاجتماع الحالي':'اجتماعك التالي'}</span><b>${esc(next.subj)}</b><span>${when} · ${tmsHM(next.s)}–${tmsHM(next.e)}${next.org.name&&!next.isOrg?' · '+esc(next.org.name):''}</span></div>
+     <div class="ml-acts">${next.join?`<a class="btn ${tmsLive(next)?'pri':''} tms-join" href="${esc(next.join)}" target="_blank" rel="noopener">${tmsIcoV()} انضم إلى Teams</a>`:''}<button class="btn" data-act="tms-open" data-id="${esc(next.id)}">التفاصيل</button></div></div>`:''}
+   <div class="grid g4 gv-kpis"><button class="card gv-k ml-k ${r==='today'?'on':''}" data-act="tms-r" data-r="today"><span>اجتماعات اليوم</span><b>${N(today.length)}</b></button><button class="card gv-k ml-k ${r==='week'?'on':''}" data-act="tms-r" data-r="week"><span>هذا الأسبوع</span><b>${N(week.length)}</b></button>
+    <button class="card gv-k ml-k ${r==='pending'?'on':''}" data-act="tms-r" data-r="pending"><span>دعوات بانتظار ردك</span><b style="color:${pend.length?'var(--warn)':'var(--ok)'}">${N(pend.length)}</b></button><div class="card gv-k ml-k tms-k"><span>عبر Teams هذا الأسبوع</span><b>${N(teams.length)}</b></div></div>
+   ${TMS.err?`<p class="qr-ret">${esc(TMS.err)}</p>`:''}
+   <div class="seg tms-seg" role="tablist">${TMS_RL.map(([k,l])=>`<button role="tab" aria-selected="${k===r}" class="${k===r?'on':''}" data-act="tms-r" data-r="${k}">${l}${k==='pending'&&pend.length?' ('+N(pend.length)+')':''}</button>`).join('')}</div>
+   <div class="ml-wrap tms-wrap ${sel?'has-sel':''}"><div class="card ml-list tms-list">${days.map(d=>`<div class="tms-day"><h3>${tmsDay(d)}<small>${fmtG(dOf(d),{day:'numeric',month:'short'})}</small></h3>${list.filter(e=>e.s.slice(0,10)===d).map(tmsItem).join('')}</div>`).join('')||`<p class="muted" style="padding:10px">${r==='pending'?'لا دعوات تنتظر ردك.':'لا اجتماعات في هذه الفترة.'}</p>`}</div>
+    <div class="card ml-read" id="tmsRead">${sel?tmsDetail(sel):'<div class="empty muted">اختر اجتماعًا لعرض تفاصيله والرد عليه، أو جدول اجتماعًا جديدًا.</div>'}</div></div>
+   <p class="note">الاجتماعات من تقويمك في Outlook لأسبوعين ماضيين وخمسة أسابيع قادمة. تُحدَّث كل 5 دقائق، ويصلك تنبيه قبل كل اجتماع بعشر دقائق ما دامت المنصة مفتوحة.</p>`};
+const tmsIcoV=()=>'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>';
+function tmsItem(e){const pend=tmsPending(e),lv=tmsLive(e);
+  return `<div class="tms-it ${e.id===TMS.sel?'on':''} ${e.cancel?'cx':''} ${pend?'pend':''} ${lv?'live':''}"><button class="tms-it-b" data-act="tms-open" data-id="${esc(e.id)}"><span class="tms-tm">${e.allDay?'طوال اليوم':tmsHM(e.s)+'<small>'+tmsHM(e.e)+'</small>'}</span>
+    <span class="tms-it-m"><b>${e.cancel?'<span class="tms-cx">أُلغي</span> ':''}${esc(e.subj)}</b><span class="sub">${e.isOrg?'أنت المنظِّم':esc(e.org.name||e.org.address)}${e.loc&&!/Microsoft Teams/i.test(e.loc)?' · '+esc(e.loc):''} · ${N(e.att.length)} مدعو</span>
+     <span class="tms-tags">${e.online?'<span class="tms-teams">Teams</span>':''}${tmsPill(e.isOrg?'organizer':e.resp)}${e.series?'<span class="tms-pill" style="--c:var(--muted)">متكرر</span>':''}</span></span></button>
+   ${e.join&&lv?`<a class="btn pri tms-join sm" href="${esc(e.join)}" target="_blank" rel="noopener">انضم</a>`:''}</div>`}
+async function tmsOpen(id){TMS.sel=id;render(true);const e=TMS.list.find(x=>x.id===id);if(!e)return;
+  if(TMS.body[id]==null){if(TMS.demo)TMS.body[id]=e.html||mxHtml(e.pre);else try{const j=await tmsGraph(`/me/events/${enc(id)}?$select=body`);TMS.body[id]=(j.body&&j.body.content)||''}catch(x){TMS.body[id]=mxHtml(e.pre)}render(true)}
+  setTimeout(()=>{const el=document.getElementById('tmsRead');el&&el.scrollIntoView({block:'nearest'})},30)}
+function tmsDetail(e){const id=esc(e.id),c={accepted:0,tentativelyAccepted:0,declined:0,none:0};e.att.forEach(a=>{const k=a.resp==='notResponded'?'none':a.resp;if(k in c)c[k]++});
+  const day=e.s.slice(0,10),body=TMS.body[e.id],past=e.e<tmsNowL();
+  const resp=!e.isOrg&&!e.cancel&&!past?`<div class="tms-resp"><span class="muted">ردك:</span>${[['accept','قبول','accepted'],['tentativelyAccept','مبدئي','tentativelyAccepted'],['decline','اعتذار','declined']].map(([a,l,k])=>`<button class="btn ${e.resp===k?'pri':''}" data-act="tms-resp" data-id="${id}" data-r="${a}">${l}</button>`).join('')}
+     <input id="tmsCm" placeholder="رسالة للمنظِّم (اختياري)" aria-label="رسالة للمنظِّم"></div>`:'';
+  return `<div class="ml-rh"><button class="btn ml-back" data-act="tms-close" aria-label="رجوع">→</button><div><h2 style="margin:0">${e.cancel?'<span class="tms-cx">أُلغي</span> ':''}${esc(e.subj)}</h2>
+     <div class="mx-hd"><span>🕘 ${tmsDay(day)}${day!==tmsTodayL()&&!/^(اليوم|غدًا|أمس)$/.test(tmsDay(day))?'':' · '+fmtG(dOf(day),{weekday:'long',day:'numeric',month:'long'})} · ${e.allDay?'طوال اليوم':tmsHM(e.s)+' – '+tmsHM(e.e)}</span>
+      <span>👤 ${e.isOrg?'أنت المنظِّم':'المنظِّم: '+esc(e.org.name||e.org.address)}</span>${e.loc?`<span>📍 ${esc(e.loc)}</span>`:''}${e.series?'<span>🔁 اجتماع متكرر</span>':''}</div></div></div>
+   <div class="ml-acts mx-main">${e.join&&!e.cancel?`<a class="btn pri tms-join" href="${esc(e.join)}" target="_blank" rel="noopener">${tmsIcoV()} انضم إلى اجتماع Teams</a><button class="btn" data-act="tms-copy" data-u="${esc(e.join)}">نسخ رابط الاجتماع</button>`:''}
+    ${e.isOrg&&!e.cancel&&!past?`<button class="btn" data-act="tms-edit" data-id="${id}">تعديل</button><button class="btn bad" data-act="tms-cancel" data-id="${id}">إلغاء الاجتماع</button>`:''}</div>
+   ${resp}
+   <div class="tms-att"><h3>الحضور <small>${N(e.att.length)} · قبل ${N(c.accepted)} · مبدئي ${N(c.tentativelyAccepted)} · اعتذر ${N(c.declined)} · لم يرد ${N(c.none)}</small></h3>
+    <div class="tms-ppl">${e.att.map(a=>`<span class="tms-p" title="${esc(a.address)}">${esc(a.name||a.address)}${a.type==='optional'?' <small>(اختياري)</small>':''} ${tmsPill(a.resp)}</span>`).join('')||'<span class="muted">لا مدعوين.</span>'}</div></div>
+   ${body==null?'<div class="ml-body"><span class="muted">جارٍ التحميل…</span></div>':String(body).trim()?mxFrame(body,'mx-frame sm'):''}
+   <div class="ml-acts mx-tools">${e.att.length?`<button class="btn" data-act="tms-mail" data-id="${id}">✉️ بريد للحضور</button>`:''}${!e.cancel&&!e.allDay?`<button class="btn" data-act="tms-day" data-id="${id}">أضف إلى يومي</button>`:''}${e.web?`<a class="btn" href="${esc(e.web)}" target="_blank" rel="noopener">فتح في Outlook</a>`:''}</div>`}
+
+/* --- نموذج الجدولة: الموضوع والموعد والحضور (من الهيكل أو بالبريد) وTeams والتكرار، مع عرض انشغال الحضور --- */
+let TF=null;
+function tmsForm(e){const t=tmsTodayL(),nx=(()=>{const n=tmsNowL(),m=plMin(n.slice(11,16))||0,r=Math.ceil((m+15)/30)*30;return r>=17*60?['',addD(t,1),'09:00']:['',t,String(Math.max(8*60,r)/60|0).padStart(2,'0')+':'+String(Math.max(8*60,r)%60).padStart(2,'0')]})();
+  const dur=e?Math.max(15,Math.round((Date.parse(e.e+':00Z')-Date.parse(e.s+':00Z'))/6e4)):30;
+  TF={id:e?e.id:null,date:e?e.s.slice(0,10):nx[1],time:e?e.s.slice(11,16):nx[2],dur,subj:e?e.subj:'',loc:e&&!/Microsoft Teams/i.test(e.loc)?e.loc:'',online:e?e.online:true,rem:e&&e.rem!=null?e.rem:15,rec:'none',cnt:4,agenda:e?mxText(TMS.body[e.id]||e.pre):'',busy:false,fb:null};
+  MXCH.tmfReq=e?e.att.filter(a=>a.type!=='optional').map(a=>a.address):[];MXCH.tmfOpt=e?e.att.filter(a=>a.type==='optional').map(a=>a.address):[];tfRender()}
+function tfSync(){if(!TF)return;const g=id=>document.getElementById(id);['tmfReq','tmfOpt'].forEach(k=>{const i=g(k+'In');if(i&&i.value.trim()){mxChipAdd(k,i.value);i.value=''}});
+  [['tmfSubj','subj'],['tmfDate','date'],['tmfTime','time'],['tmfLoc','loc'],['tmfAgenda','agenda']].forEach(([i,k])=>{if(g(i))TF[k]=g(i).value});
+  if(g('tmfDur'))TF.dur=+g('tmfDur').value;if(g('tmfRem'))TF.rem=+g('tmfRem').value;if(g('tmfOn'))TF.online=g('tmfOn').checked;if(g('tmfRec'))TF.rec=g('tmfRec').value;if(g('tmfCnt'))TF.cnt=Math.max(2,Math.min(52,+g('tmfCnt').value||4))}
+function tfRender(){if(!TF)return;tfSync();const ed=!!TF.id;
+  modal(`<header><h3>${ed?'تعديل الاجتماع':'جدولة اجتماع'}</h3><button class="btn" data-act="tf-close">إغلاق</button></header><div class="body tf-body">
+   <datalist id="mxPpl">${mxPeople().map(([a,n])=>`<option value="${esc(a)}">${esc(n)}</option>`).join('')}</datalist>
+   <div class="field"><label for="tmfSubj">عنوان الاجتماع</label><input id="tmfSubj" value="${esc(TF.subj)}" placeholder="اجتماع متابعة خطة الربع الرابع"></div>
+   <div class="grid g3"><div class="field"><label for="tmfDate">التاريخ</label><input id="tmfDate" type="date" value="${TF.date}"></div><div class="field"><label for="tmfTime">البداية</label><input id="tmfTime" type="time" step="900" value="${TF.time}"></div>
+    <div class="field"><label for="tmfDur">المدة</label><select id="tmfDur">${[15,30,45,60,90,120,180,240].map(m=>`<option value="${m}" ${m===TF.dur?'selected':''}>${m<60?N(m)+' دقيقة':m===60?'ساعة':m===90?'ساعة ونصف':m===120?'ساعتان':N(m/60)+' ساعات'}</option>`).join('')}${[15,30,45,60,90,120,180,240].includes(TF.dur)?'':`<option value="${TF.dur}" selected>${N(TF.dur)} دقيقة</option>`}</select></div></div>
+   ${mxChips('tmfReq','الحضور','اكتب البريد أو الاسم، أو أضف إدارة كاملة')}
+   <div class="tf-row"><label for="tmfDept" class="muted">إضافة إدارة كاملة:</label><select id="tmfDept"><option value="">اختر…</option>${DEPTS.map(d=>`<option value="${d.id}">${esc(d.name)}</option>`).join('')}<option value="_heads">مديرو الإدارات</option></select>
+    <button type="button" class="btn" data-act="tf-fb">عرض انشغال الحضور</button></div>
+   ${TF.fb?tfFb():''}
+   ${mxChips('tmfOpt','حضور اختياري','اختياري')}
+   <label class="qr-chk tf-on"><input type="checkbox" id="tmfOn" ${TF.online?'checked':''}> <span>${tmsIcoV()} اجتماع عبر Microsoft Teams (يُنشأ رابط الانضمام ويصل مع الدعوة)</span></label>
+   <div class="grid g3"><div class="field"><label for="tmfLoc">المكان (اختياري)</label><input id="tmfLoc" value="${esc(TF.loc)}" placeholder="قاعة الاجتماعات"></div>
+    <div class="field"><label for="tmfRem">التذكير</label><select id="tmfRem">${[0,5,10,15,30,60].map(m=>`<option value="${m}" ${m===TF.rem?'selected':''}>${m?'قبل '+N(m)+' دقيقة':'بلا تذكير'}</option>`).join('')}</select></div>
+    ${ed?'':`<div class="field"><label for="tmfRec">التكرار</label><select id="tmfRec">${[['none','لا يتكرر'],['weekly','أسبوعيًا'],['biweekly','كل أسبوعين'],['monthly','شهريًا']].map(([k,l])=>`<option value="${k}" ${k===TF.rec?'selected':''}>${l}</option>`).join('')}</select></div>`}</div>
+   ${!ed&&TF.rec!=='none'?`<div class="field" style="max-width:200px"><label for="tmfCnt">عدد المرات</label><input id="tmfCnt" type="number" min="2" max="52" value="${TF.cnt}"></div>`:''}
+   <div class="field"><label for="tmfAgenda">جدول الأعمال</label><textarea id="tmfAgenda" rows="4" placeholder="1) مراجعة المنجز&#10;2) العوائق&#10;3) الخطوات القادمة">${esc(TF.agenda)}</textarea></div>
+   <p class="note" style="margin:0">تُرسل الدعوة من تقويمك في Outlook إلى الحضور، ويصلهم رابط Teams، وتظهر ردودهم هنا.</p></div>
+  <footer><button class="btn pri" data-act="tf-save" ${TF.busy?'disabled':''}>${TF.busy?'جارٍ الإرسال…':ed?'حفظ وإرسال التحديث':'إرسال الدعوة'}</button><button class="btn" data-act="tf-close">إلغاء</button></footer>`,true)}
+function tfFb(){const F=TF.fb;if(F.loading)return '<p class="muted">جارٍ جلب أوقات الانشغال…</p>';if(F.err)return `<p class="qr-ret">${esc(F.err)}</p>`;
+  const S0=7*60,slots=22,st=plMin(TF.time)||0,a=Math.floor((st-S0)/30),b=a+Math.ceil(TF.dur/30);
+  const col={'0':'','1':'t','2':'b','3':'o','4':'b'};
+  return `<div class="tf-fb" role="table" aria-label="انشغال الحضور ${esc(TF.date)}"><div class="tf-fr tf-hdr"><span></span>${Array.from({length:slots},(_,i)=>`<span>${i%2?'':String((S0+i*30)/60|0)}</span>`).join('')}</div>
+   ${F.rows.map(r=>`<div class="tf-fr"><span class="tf-nm" title="${esc(r.id)}">${r.id===mxMe()?'أنت':esc(mxName(r.id)||r.id)}</span>${Array.from({length:slots},(_,i)=>`<button type="button" class="tf-c ${col[r.v[i]]||''} ${i>=a&&i<b?'sel':''}" data-act="tf-slot" data-i="${i}" aria-label="${String((S0+i*30)/60|0).padStart(2,'0')}:${(S0+i*30)%60?'30':'00'}"></button>`).join('')}</div>`).join('')}
+   <p class="muted tf-lg"><span class="tf-c b"></span> مشغول <span class="tf-c t"></span> مبدئي <span class="tf-c o"></span> خارج المكتب · اضغط خانة لاختيار الوقت</p></div>`}
+async function tfFetchFb(){tfSync();const ids=[...new Set([mxMe(),...MXCH.tmfReq,...MXCH.tmfOpt])].filter(mxValid);if(ids.length<2){toast('أضف الحضور أولًا.');return}
+  TF.fb={loading:true};tfRender();
+  try{let rows;if(TMS.demo){rows=ids.map((id,k)=>({id,v:Array.from({length:22},(_,i)=>((i+k*3)%7===0||(i>=10&&i<12&&k%2))?'2':(i+k)%9===0?'1':'0').join('')}))}
+    else{const j=await tmsGraph('/me/calendar/getSchedule',{method:'POST',body:JSON.stringify({schedules:ids,startTime:{dateTime:TF.date+'T07:00:00',timeZone:TMS_TZ},endTime:{dateTime:TF.date+'T18:00:00',timeZone:TMS_TZ},availabilityViewInterval:30})});
+      rows=(j.value||[]).map(x=>({id:String(x.scheduleId).toLowerCase(),v:x.availabilityView||''.padEnd(22,'0')}))}
+    TF.fb={rows}}catch(e){TF.fb={err:'تعذّر جلب أوقات الانشغال: '+e.message}}tfRender()}
+async function tfSave(){tfSync();if(!TF.subj.trim()){toast('اكتب عنوان الاجتماع.');return}if(!TF.date||!TF.time){toast('حدد التاريخ والوقت.');return}
+  const bad=[...MXCH.tmfReq,...MXCH.tmfOpt].filter(a=>!mxValid(a));if(bad.length){toast('عنوان غير صحيح: '+esc(bad[0]));return}
+  const st=TF.date+'T'+TF.time+':00',en=new Date(Date.parse(st+'Z')+TF.dur*6e4).toISOString().slice(0,19);
+  const p={subject:TF.subj.trim(),body:{contentType:'HTML',content:mxHtml(TF.agenda)},start:{dateTime:st,timeZone:TMS_TZ},end:{dateTime:en,timeZone:TMS_TZ},location:{displayName:TF.loc||''},
+    attendees:[...MXCH.tmfReq.map(a=>({emailAddress:{address:a,name:mxName(a)||a},type:'required'})),...MXCH.tmfOpt.map(a=>({emailAddress:{address:a,name:mxName(a)||a},type:'optional'}))],
+    isReminderOn:TF.rem>0,reminderMinutesBeforeStart:TF.rem,allowNewTimeProposals:true,responseRequested:true};
+  if(TF.online){p.isOnlineMeeting=true;p.onlineMeetingProvider='teamsForBusiness'}else if(!TF.id)p.isOnlineMeeting=false;
+  if(!TF.id&&TF.rec!=='none'){const wd=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'][dOf(TF.date).getUTCDay()];
+    p.recurrence={pattern:TF.rec==='monthly'?{type:'absoluteMonthly',interval:1,dayOfMonth:+TF.date.slice(8,10)}:{type:'weekly',interval:TF.rec==='biweekly'?2:1,daysOfWeek:[wd]},range:{type:'numbered',startDate:TF.date,numberOfOccurrences:TF.cnt}}}
+  TF.busy=true;tfRender();
+  try{let ev;if(TMS.demo){const me=mxMe();ev={id:TF.id||'e'+Date.now(),subj:p.subject,s:st.slice(0,16),e:en.slice(0,16),allDay:false,loc:TF.loc||(TF.online?'اجتماع Microsoft Teams':''),org:{address:me,name:(curU()||{}).name||''},isOrg:true,resp:'organizer',cancel:false,online:TF.online,join:TF.online?'https://teams.microsoft.com/l/meetup-join/masar-demo':'',
+        att:p.attendees.map(a=>({address:a.emailAddress.address,name:a.emailAddress.name,type:a.type,resp:'none'})),pre:TF.agenda,html:mxHtml(TF.agenda),web:'',series:TF.rec!=='none',rem:TF.rem};
+      TMS.list=TMS.list.filter(x=>x.id!==ev.id).concat(ev);TMS.body[ev.id]=ev.html}
+    else{const j=TF.id?await tmsGraph(`/me/events/${enc(TF.id)}`,{method:'PATCH',body:JSON.stringify(p)}):await tmsGraph('/me/events',{method:'POST',body:JSON.stringify(p)});ev=tmsMap(j);delete TMS.body[ev.id];await tmsLoad(false)}
+    const n=p.attendees.length,ed=!!TF.id;TF=null;closeModal();TMS.sel=ev.id;if(location.hash!=='#teams')location.hash='teams';else render(true);
+    toast(ed?'حُفظ الاجتماع وأُرسل التحديث إلى الحضور.':n?`أُرسلت الدعوة إلى ${N(n)} ${n>2?'مدعوين':'مدعو'}${p.isOnlineMeeting?' ومعها رابط Teams':''}.`:'أُضيف الاجتماع إلى تقويمك.');try{chime('done')}catch(e){}}
+  catch(e){if(TF){TF.busy=false;tfRender()}toast('تعذّر حفظ الاجتماع: '+esc(e.message||''))}}
+async function tmsRespond(id,r){const e=TMS.list.find(x=>x.id===id);if(!e)return;const cm=(document.getElementById('tmsCm')||{}).value||'';
+  try{if(!TMS.demo)await tmsGraph(`/me/events/${enc(id)}/${r}`,{method:'POST',body:JSON.stringify({comment:cm,sendResponse:true})});
+    e.resp={accept:'accepted',tentativelyAccept:'tentativelyAccepted',decline:'declined'}[r];if(r==='decline'&&!TMS.demo){TMS.list=TMS.list.filter(x=>x.id!==id);TMS.sel=null}
+    render(true);toast({accept:'أُرسل قبولك إلى المنظِّم.',tentativelyAccept:'أُرسل ردك المبدئي إلى المنظِّم.',decline:'أُرسل اعتذارك إلى المنظِّم.'}[r])}
+  catch(x){toast('تعذّر إرسال الرد: '+esc(x.message||''))}}
+document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;if(!/^(tms|tf)-/.test(a))return;ev.preventDefault();const id=t.dataset.id,e=id&&TMS.list.find(x=>x.id===id);
+  switch(a){
+   case 'tms-connect': tmsLoad(true);break;
+   case 'tms-refresh': tmsLoad(false);break;
+   case 'tms-r': TMS.range=t.dataset.r;render(true);break;
+   case 'tms-open': if(location.hash!=='#teams'){TMS.sel=id;location.hash='teams'}tmsOpen(id);break;
+   case 'tms-close': TMS.sel=null;render(true);break;
+   case 'tms-new': tmsForm(null);break;
+   case 'tms-edit': if(e){if(TMS.body[id]==null)await tmsOpen(id);tmsForm(e)}break;
+   case 'tms-resp': tmsRespond(id,t.dataset.r);break;
+   case 'tms-copy': try{await navigator.clipboard.writeText(t.dataset.u);toast('نُسخ رابط الاجتماع.')}catch(x){toast('تعذّر النسخ.')}break;
+   case 'tms-cancel': if(e)modal(`<header><h3>إلغاء الاجتماع</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body"><p>سيُلغى «${esc(e.subj)}» ويصل الحضور إشعار بالإلغاء.</p>
+      <div class="field"><label for="tmsCx">رسالة للحضور (اختياري)</label><textarea id="tmsCx" rows="3" placeholder="نعتذر عن إلغاء الاجتماع، وسنحدد موعدًا بديلًا."></textarea></div></div>
+      <footer><button class="btn bad" data-act="tms-cancel-ok" data-id="${esc(id)}">إلغاء الاجتماع</button><button class="btn" data-act="close">رجوع</button></footer>`);break;
+   case 'tms-cancel-ok': {const cm=(document.getElementById('tmsCx')||{}).value||'';try{if(!TMS.demo)await tmsGraph(`/me/events/${enc(id)}/cancel`,{method:'POST',body:JSON.stringify({comment:cm})});
+      if(e)e.cancel=true;closeModal();render(true);toast('أُلغي الاجتماع وأُبلغ الحضور.')}catch(x){toast('تعذّر الإلغاء: '+esc(x.message||''))}break}
+   case 'tms-mail': if(e){if(!ML.on&&mlAvail()&&!ML.demo){try{await mlLoad(true)}catch(x){}}mcOpen('new',null,{to:e.att.map(x=>x.address).filter(x=>x!==mxMe()),subj:'بخصوص: '+e.subj})}break;
+   case 'tms-day': if(e){plEdit(r=>{r.items=r.items||[];if(r.items.some(i=>i.ext===e.id))return;r.items.push({id:plId(),x:e.subj+(e.online?' (Teams)':''),d:e.s.slice(0,10),t:e.s.slice(11,16),type:'meet',dur:Math.round((Date.parse(e.e+':00Z')-Date.parse(e.s+':00Z'))/6e4),rem:10,done:false,ext:e.id,url:e.join||''})},true);toast('أُضيف الاجتماع إلى «يومي» مع تذكير قبل 10 دقائق.')}break;
+   case 'tf-close': TF=null;closeModal();break;
+   case 'tf-save': tfSave();break;
+   case 'tf-fb': tfFetchFb();break;
+   case 'tf-slot': tfSync();{const m=7*60+(+t.dataset.i)*30;TF.time=String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');tfRender()}break;
+  }});
+document.addEventListener('change',ev=>{if(ev.target.id==='tmfDept'&&TF){const v=ev.target.value;if(!v)return;const us=(S.users||[]).filter(u=>u.active!==false&&uMail(u)&&u.id!==S.uid&&(v==='_heads'?u.role==='head':uDepts(u).includes(v)));
+    if(!us.length){toast('لا يوجد في هذه الإدارة من له بريد مرتبط.');ev.target.value='';return}mxChipAdd('tmfReq',us.map(uMail).join(','));ev.target.value='';toast(`أُضيف ${N(us.length)} من ${v==='_heads'?'مديري الإدارات':esc(deptName(v))}.`)}
+  if(TF&&['tmfDate','tmfDur','tmfRec'].includes(ev.target.id)){if(ev.target.id==='tmfDate')TF.fb=null;tfRender()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&TF&&!TF.busy)TF=null});
+document.addEventListener('click',e=>{if(TF&&!TF.busy&&e.target.dataset&&e.target.dataset.act==='close-bg')TF=null},true);
+// في «يومي»: اجتماعات اليوم والدعوات المعلقة
+function tmsDaySec(){if(!TMS.on)return '';const t=tmsTodayL(),L=TMS.list.filter(e=>!e.cancel&&!e.allDay),rest=L.filter(e=>e.s.slice(0,10)===t&&e.e>tmsNowL()&&e.resp!=='declined').sort((a,b)=>a.s.localeCompare(b.s)),pend=TMS.list.filter(tmsPending);
+  if(!rest.length&&!pend.length)return '';const nx=rest[0];
+  return `<div class="qr-banner tms-ban ${nx&&tmsLive(nx)?'warn':''}"><span>📅</span><span><a href="#teams">${rest.length?N(rest.length)+' اجتماع متبقٍ اليوم':'لا اجتماعات متبقية اليوم'}${nx?` · ${tmsLive(nx)?'الآن':'التالي'}: «${esc(nx.subj)}» ${tmsHM(nx.s)}`:''}${pend.length?` · <b>${N(pend.length)}</b> دعوة بانتظار ردك`:''}</a></span>${nx&&nx.join&&tmsLive(nx)?`<a class="btn pri sm" href="${esc(nx.join)}" target="_blank" rel="noopener">انضم</a>`:''}</div>`}
+{const _md=VIEWS.myday;VIEWS.myday=()=>tmsDaySec()+_md();}
+// تنبيه قبل الاجتماع بعشر دقائق، وتحديث كل 5 دقائق ما دامت المنصة مفتوحة
+setInterval(()=>{if(!TMS.on)return;let done=[];try{done=JSON.parse(sessionStorage.getItem('masar-tms-al')||'[]')}catch(e){}
+  TMS.list.filter(e=>!e.cancel&&!e.allDay&&e.resp!=='declined'&&!done.includes(e.id+e.s)&&tmsMin(e.s)<=10&&tmsMin(e.s)>=0).forEach(e=>{done.push(e.id+e.s);
+    toast(`يبدأ «${esc(e.subj)}» ${tmsMin(e.s)?'بعد '+N(tmsMin(e.s))+' دقائق':'الآن'}${e.join?` · <a href="${esc(e.join)}" target="_blank" rel="noopener">انضم إلى Teams</a>`:''}`);try{chime('rem')}catch(x){}});
+  try{sessionStorage.setItem('masar-tms-al',JSON.stringify(done.slice(-100)))}catch(e){}},60000);
+setInterval(()=>{if(TMS.on&&!TMS.demo&&mlAvail()&&!TMS.loading)tmsLoad(false)},5*60000);
+setTimeout(()=>{try{if(!DEMO_MODE&&tmsPref()&&mlAvail())tmsLoad(false)}catch(e){}},5000);
+{const _su=setUser;setUser=function(){TMS=Object.assign(TMS,{on:false,list:[],sel:null,body:{},err:''});TF=null;return _su.apply(this,arguments)}}
+// القوائم: بجانب «بريدي» لكل من يدخل بحساب الجمعية
+{const it=['teams','اجتماعات Teams','TM-01'],put=arr=>{if(!arr||arr.some(x=>x[0]==='teams'))return;let i=arr.findIndex(x=>x[0]==='mail');if(i<0)i=arr.findIndex(x=>x[0]==='myday');arr.splice(i>=0?i+1:Math.min(1,arr.length),0,it)};
+ ['exec','admin','sup','aud','dept','member'].forEach(k=>put(NAV[k]));
+ const _ni=navItems;navItems=function(){const l=_ni();const u=curU();if(S.role==='stk'&&u&&u.role==='board'&&!l.some(x=>x[0]==='teams'))l.push(it);if(TMS.on){const n=TMS.list.filter(tmsPending).length,x=l.find(z=>z[0]==='teams');if(n&&x&&!/\(/.test(x[1]))x[1]='اجتماعات Teams ('+n+')'}return l}}
+if(typeof GUIDE==='object'){GUIDE.teams={p:'اجتماعاتك في Teams وتقويم Outlook داخل المنصة.',s:['اضغط «ربط التقويم» أول مرة ووافق على صلاحية التقويم.','الدعوات الجديدة تظهر في «بانتظار ردي»: اقبل أو اعتذر أو رد مبدئيًا، مع رسالة للمنظِّم إن شئت.','«انضم إلى Teams» يفتح الاجتماع مباشرة، ويتلون الزر قبل البداية بربع ساعة.','«جدولة اجتماع»: اختر الحضور بالاسم أو أضف إدارة كاملة، واعرض انشغالهم، وفعّل Teams ليصلهم رابط الانضمام.','«بريد للحضور» يفتح رسالة جاهزة لكل المدعوين، و«أضف إلى يومي» يضعه في جدولك مع تذكير.']};
+ GUIDE.mail={p:'بريدك في Outlook داخل المنصة.',s:['اضغط «ربط البريد» أول مرة ووافق على صلاحية القراءة والإرسال.','«+ رسالة جديدة» لإنشاء رسالة مع نسخة ونسخة مخفية ومرفقات حتى 25 ميجابايت، واسحب الملفات إلى نص الرسالة.','من أي رسالة: رد، رد على الكل، إعادة توجيه (مع مرفقاتها)، ومن «المرسل»: إعادة إرسال بالمرفقات نفسها بعد التعديل.','المرفقات تُعاين داخل المنصة (صور وPDF ونصوص) أو تُنزَّل.','المجلدات: الوارد والمرسل والمسودات والأرشيف والمحذوفات، مع أرشفة وحذف وعلامة متابعة.','«تنتظر ردك»: الرسائل الموجهة إليك مباشرة ولم ترد عليها؛ والمتأخر ما تجاوز 24 ساعة عمل.']}}
+// بيانات النسخة التجريبية للاجتماعات
+function tmsDemo(){const t=TODAY_S,me=(curU()||{}).email||'me@org.sa',myN=(curU()||{}).name||'',U=(S.users||[]).filter(u=>u.email&&u.id!==S.uid),p=(i,resp='accepted',type='required')=>U[i%Math.max(1,U.length)]?{address:U[i%U.length].email,name:U[i%U.length].name,type,resp}:{address:'staff'+i+'@org.sa',name:'موظف '+(i+1),type,resp};
+  const J='https://teams.microsoft.com/l/meetup-join/masar-demo',ME={address:me,name:myN};
+  const mk=(id,subj,d,s,e,o)=>Object.assign({id,subj,s:d+'T'+s,e:d+'T'+e,allDay:false,loc:'',org:ME,isOrg:true,resp:'organizer',cancel:false,online:true,join:J,att:[],pre:'',web:'',series:false,rem:15},o);
+  const org=(n,a)=>({org:{name:n,address:a},isOrg:false});
+  return [mk('e1','اجتماع الفريق الصباحي',t,'09:00','09:30',{att:[p(0),p(1),p(2,'tentativelyAccepted')],series:true,pre:'متابعة سريعة لمهام اليوم والعوائق.'}),
+   mk('e2','مناقشة الشراكة في برنامج «صيفنا إيجابي»',t,'10:30','11:30',Object.assign(org('نورة السبيعي','noura@partner.org.sa'),{resp:'none',att:[ME,p(3,'accepted')].map(x=>Object.assign({type:'required',resp:'none'},x)),pre:'جدول الأعمال: 1) نطاق الشراكة 2) توزيع الأدوار 3) الجدول الزمني والميزانية.'})),
+   mk('e3','مراجعة مؤشرات الربع الرابع مع الإدارات',t,'13:00','14:00',{att:[p(0),p(1,'declined'),p(2),p(3,'none'),p(4,'none')],pre:'مراجعة المؤشرات المتأخرة وخطط المعالجة.'}),
+   mk('e4','لقاء مع مؤسسة العطاء المانحة',addD(t,1),'11:00','12:00',Object.assign(org('مؤسسة العطاء المانحة','grants@ataa.org.sa'),{resp:'none',att:[Object.assign({type:'required',resp:'none'},ME)],pre:'عرض تقرير الأثر نصف السنوي.'})),
+   mk('e5','ورشة التخطيط التشغيلي 2027',addD(t,2),'10:00','13:00',Object.assign(org('عبدالله الشهري','exec@org.sa'),{resp:'accepted',online:false,join:'',loc:'قاعة الاجتماعات الرئيسية',att:[ME,p(0),p(1)].map(x=>Object.assign({type:'required',resp:'accepted'},x))})),
+   mk('e6','اجتماع لجنة المراجعة',addD(t,6),'12:00','13:00',Object.assign(org('المراجع الداخلي','audit@org.sa'),{resp:'tentativelyAccepted',att:[Object.assign({type:'required',resp:'tentativelyAccepted'},ME)]})),
+   mk('e7','تنسيق التغطية الإعلامية للفعالية',addD(t,3),'14:00','14:30',{cancel:true,att:[p(4,'none')]}),
+   mk('e8','اجتماع الفريق الصباحي',addD(t,-1),'09:00','09:30',{att:[p(0),p(1)],series:true})]}
+
 /* ============ المرحلة 14: تحسينات المراجعة المهنية (التنقل، البحث الشامل، البدء السريع) ============ */
 // 1) قائمة جانبية مجمّعة في أقسام قابلة للطي، بدل قائمة مسطحة تصل إلى 33 عنصرًا
 const NAV_GROUPS=[['day','عملي اليوم'],['boards','اللوحات والمتابعة'],['strat','الاستراتيجية والأداء'],['ops','التشغيل'],['gov','الحوكمة والتقارير'],['admin','الإعداد والإدارة'],['help','التحفيز والمساعدة']];
-const NAV_OF={myday:'day',planner:'day',mail:'day',mywork:'day',inbox:'day',myev:'day',
+const NAV_OF={myday:'day',planner:'day',mail:'day',teams:'day',mywork:'day',inbox:'day',myev:'day',
  dash:'boards',exec:'boards',dept:'boards',depts:'boards',pers:'boards',critical:'boards',board:'boards',boardarch:'boards',
  planview:'strat',strategy:'strat',kpis:'strat',inits:'strat',gantt:'strat',plan:'strat',import:'strat',changes:'strat',surveys:'strat',survey:'strat',
  tasks:'ops',mytasks:'ops',review:'ops',archive:'ops',expenses:'ops',team:'ops',attendance:'ops',snaps:'ops',
