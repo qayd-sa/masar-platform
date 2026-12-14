@@ -124,11 +124,13 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov', 'risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms', 'planVers', 'exports', 'ia'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov', 'risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms', 'planVers', 'exports', 'ia', 'profiles', 'checkins'];
 // يكتبها الخادم وحده: الحضور عند الدخول، وسجل النشاط عند كل حفظ
 const SERVER_ONLY = ['attendance', 'activity'];
 // بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
 const PERSONAL = ['planner'];
+// ملكية شخصية يراها الآخرون: الملف الشخصي (يقرؤه الجميع) والتحضير اليومي (يقرؤه من يرى الحضور). كلٌّ يكتب سجله فقط
+const OWN = ['profiles', 'checkins'];
 // معرّفات ثابتة يحددها المحتوى (دورة الربع وإدارتها): الإنشاء المتزامن يُدمج ولا يُكرّر
 const FIXED_ID = ['qreps', 'qsubs', 'coi', 'noms', 'annual'];
 const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
@@ -172,10 +174,10 @@ const WRITE = {
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
   head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'gov', 'risks', 'coi', 'noms', 'impact', 'grants', 'notifs', 'audit', 'nextId', 'tId', 'qId', 'exports', ...PERSONAL],
-  board: ['decisions', 'tasks', 'tickets', 'meetings', 'coi', 'notifs', 'audit', 'nextId', 'tId', 'dId', 'exports', ...PERSONAL],
-  donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', 'exports', ...PERSONAL],
-  auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'coi', 'notifs', 'audit', 'exports', 'ia', ...PERSONAL],
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'gov', 'risks', 'coi', 'noms', 'impact', 'grants', 'notifs', 'audit', 'nextId', 'tId', 'qId', 'exports', ...PERSONAL, ...OWN],
+  board: ['decisions', 'tasks', 'tickets', 'meetings', 'coi', 'notifs', 'audit', 'nextId', 'tId', 'dId', 'exports', ...PERSONAL, ...OWN],
+  donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', 'exports', ...PERSONAL, ...OWN],
+  auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'coi', 'notifs', 'audit', 'exports', 'ia', ...PERSONAL, ...OWN],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
 const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'noms'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'gov', 'risks', 'meetings', 'coi', 'noms', 'planVers', 'annual', 'ia'] };
@@ -188,7 +190,7 @@ function readView(me, data) {
   if (!['admin', 'exec', 'auditor'].includes(me.role)) {
     const users = (data && data.users) || [], u = users.find(x => x && x.id === me.uid);
     const team = me.role === 'head' ? new Set([me.uid, ...users.filter(x => x && (uDepts(u).includes(x.dept) || subTree(users, me.uid).includes(x.id))).map(x => x.id)]) : new Set([me.uid]);
-    for (const k of ['attendance', 'activity', 'leaves']) if (Array.isArray(out[k])) out[k] = out[k].filter(x => x && team.has(x.uid));
+    for (const k of ['attendance', 'activity', 'leaves', 'checkins']) if (Array.isArray(out[k])) out[k] = out[k].filter(x => x && team.has(x.uid));
   }
   if (['board', 'donor'].includes(me.role)) {   // التقرير الربعي: المنشور لهم فقط
     const sh = me.role === 'board' ? 'board' : 'donors';
@@ -203,6 +205,8 @@ function readView(me, data) {
     out.grants = (out.grants || []).filter(g => g && g.donor === me.uid);
     out.impact = (out.impact || []).filter(x => x && (x.kind === 'ind' || x.status === 'approved'));
   }
+  // الملف الشخصي للمجلس والمانحين: الاسم والصورة والنبذة فقط، دون الجوال والتحويلة
+  if (['board', 'donor'].includes(me.role) && Array.isArray(out.profiles)) out.profiles = out.profiles.map(p => p && p.id === me.uid ? p : p && { id: p.id, photo: p.photo, bio: p.bio, title: p.title });
   if (me.role === 'board') out.annual = (out.annual || []).filter(x => x && x.status === 'approved');
   // المراجعة الداخلية: المجلس يستلم التقارير المرسلة فقط، والخطة ومسوداتها للمراجع والإدارة
   if (me.role === 'board') out.ia = (out.ia || []).filter(x => x && x.kind === 'rep' && x.status === 'sent');
@@ -220,6 +224,20 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const without = (o, ks) => { const c = { ...o }; ks.forEach(k => delete c[k]); return c; };
 function headScope(me, users, t) { const u = users.find(x => x.id === me.uid); return !!t && (uDepts(u).includes(t.dept) || t.asg === me.uid || subTree(users, me.uid).includes(t.asg)); }
 const ownTask = (me, t) => !!t && (t.asg === me.uid || (t.collab || []).includes(me.uid) || (t.sup || []).includes(me.uid));
+// الملف الشخصي: صورة مصغّرة (≤ 60 ألف حرف) ونصوص قصيرة، فلا يتضخم ملف البيانات
+const profileOk = p => { if (p.photo != null && (typeof p.photo !== 'string' || p.photo.length > 60000 || (p.photo && !/^data:image\/(jpeg|png|webp);base64,/.test(p.photo)))) return false;
+  return JSON.stringify(without(p, ['photo'])).length <= 8000; };
+// التحضير: سجل واحد لكل يوم باسم صاحبه، يُنشأ اليوم نفسه بوقت الحضور الآن، ويُضاف إليه الانصراف مرة واحدة الآن. لا حذف ولا تعديل للأوقات السابقة
+const CHK_SKEW = 15 * 60000;
+function checkinOk(me, old, it, now) {
+  if (!it || it.uid !== me.uid || it.id !== me.uid + '|' + it.d || it.d !== rDate(now)) return false;
+  const near = iso => typeof iso === 'string' && Math.abs(Date.parse(iso) - now) <= CHK_SKEW;
+  if (JSON.stringify(it).length > 1500) return false;
+  if (!old) return near(it.in) && (it.out == null || (near(it.out) && it.out >= it.in));
+  if (old.uid !== me.uid || old.in !== it.in || old.d !== it.d) return false;
+  if (old.out) return old.out === it.out;
+  return it.out == null || (near(it.out) && it.out >= it.in);
+}
 const EV_DECISION = ['status', 'accQty', 'reason', 'note', 'decidedAt', 'decidedBy', 'esc'];
 const KV_DECISION = ['status', 'reason', 'decidedAt', 'decidedBy', 'esc'];
 // متابعة المصروفات: الإدارة المالية ترفع الموازنة وتسجّل وتصرف، ومسؤولها يعتمد طلبات الصرف.
@@ -232,6 +250,8 @@ const evOverdue = (e, data) => !!e.esc || (Date.now() - Date.parse(e.at)) / 36e5
 const evDept = (e, data) => ((data && data.acts) || []).find(a => a && a.id === e.act)?.dept;
 function canItem(me, users, k, old, it, data) {
   if (PERSONAL.includes(k)) return (!old || old.id === me.uid) && (!it || it.id === me.uid);
+  if (k === 'profiles') return me.role === 'admin' ? true : (!old || old.id === me.uid) && !!it && it.id === me.uid && profileOk(it);
+  if (k === 'checkins') return me.role === 'admin' ? true : checkinOk(me, old, it, Date.now());
   const r = me.role; if (r === 'admin') return true;
   const create = !old, del = !it;
   if (k === 'tickets') {
@@ -461,7 +481,7 @@ function applyOps(me, data, ops) {
         let i = arr.findIndex(x => x && x.id === it.id);
         const isNew = (op.new || []).includes(it.id);
         if (isNew && duplicate(k, arr, it)) continue;
-        if (isNew && i >= 0 && !PERSONAL.includes(k) && !FIXED_ID.includes(k)) { const nid = freshId(out, k, it.id); idMap[it.id] = nid; it = { ...it, id: nid }; i = -1; }
+        if (isNew && i >= 0 && !PERSONAL.includes(k) && !OWN.includes(k) && !FIXED_ID.includes(k)) { const nid = freshId(out, k, it.id); idMap[it.id] = nid; it = { ...it, id: nid }; i = -1; }
         const old = i >= 0 ? arr[i] : null;
         if (canItem(me, users, k, old, it, out)) { if (old) arr[i] = it; else arr.push(it); } else ignored.push(k + ':' + it.id);
       }
@@ -537,6 +557,7 @@ function touch(data, me, ms) {
   if (r && ms - Date.parse(r.last) < 10 * 60000) return false;
   if (r) { r.last = at; r.n = (r.n || 1) + 1; } else att.push({ id, uid: me.uid, d, first: at, last: at, n: 1 });
   const cut = rDate(ms - 120 * 864e5); data.attendance = att.filter(x => x && (x.d || '9') >= cut || String(x.id).startsWith('alert|'));
+  if (Array.isArray(data.checkins)) { const c2 = rDate(ms - 400 * 864e5); data.checkins = data.checkins.filter(x => x && (x.d || '9') >= c2); }
   return true;
 }
 function logActivity(data, me, ops, ms) {
@@ -882,7 +903,7 @@ async function escalate(env) {
 }
 
 export default {
-  _test: { applyOps, readView, canItem, WRITE, escalate, KEYS, attendanceScan, workHoursSince, touch, qrepScan, qrCan, OPS },
+  _test: { checkinOk, profileOk, applyOps, readView, canItem, WRITE, escalate, KEYS, attendanceScan, workHoursSince, touch, qrepScan, qrCan, OPS },
   async scheduled(event, env, ctx) { ctx.waitUntil(escalate(env).then(() => attendanceScan(env)).then(() => qrepScan(env))); },
   async fetch(req, env, ctx) {
     const h = cors(env, req); const url = new URL(req.url);
