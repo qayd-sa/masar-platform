@@ -4190,7 +4190,7 @@ function bgStats(b){
   return {inc,paid,com,pend,bud,by,n,rem:bud-paid-com,sur:inc-paid,pct:bud>0?paid/bud:(paid>0?1.01:0),pctC:bud>0?(paid+com)/bud:(paid+com>0?1.01:0),restr:Math.max(0,by.r+by.g-paid)};
 }
 function bgState(b,s){s=s||bgStats(b);
-  if(s.bud>0&&s.paid>s.bud) return 'over';
+  if(s.paid>s.bud&&(s.bud>0||s.paid>0)) return 'over'; // يشمل الصرف على بند خارج الموازنة (مرصود صفر)
   if(b.type!=='ops'&&s.sur<0) return 'deficit';
   if(s.bud>0&&s.pctC>=finWarn()/100) return 'near';
   if(!s.n) return 'none'; return 'ok';}
@@ -4203,7 +4203,7 @@ const fxSum=list=>{const T={inc:0,paid:0,com:0,pend:0,bud:0,by:{r:0,u:0,g:0},res
   T.rem=T.bud-T.paid-T.com; T.sur=T.inc-T.paid; return T};
 
 /* --- حالة الصفحة والتصفية --- */
-const FS={tab:'over',year:null,dept:'',type:'',q:'',sel:null,kind:'all',month:'',rm:''};
+const FS={tab:'over',year:null,dept:'',type:'',q:'',sel:null,kind:'all',month:'',rm:'',fk:''};
 const fxYears=()=>[...new Set(BG().filter(b=>canSeeBg(b)).map(b=>String(b.year)).filter(Boolean))].sort().reverse();
 function fxYear(){const ys=fxYears(); if(FS.year===null) FS.year=ys.includes(String(TODAY.getUTCFullYear()))?String(TODAY.getUTCFullYear()):(ys[0]||'all');
   if(FS.year!=='all'&&!ys.includes(FS.year)&&ys.length) FS.year=ys[0]; return FS.year}
@@ -4219,11 +4219,11 @@ VIEWS.expenses=()=>{
   if(FS.sel) return fxDetail(b);
   const ys=fxYears(), y=fxYear(), sc=finScope(me);
   const pendN=FX().filter(x=>canApproveFx(x)&&canSeeBg(bgById(x.bg))).length, payN=FX().filter(x=>canPayFx(x)).length;
-  const tabs=[['over','نظرة عامة']].concat(sc==='all'||uDepts(me).length>1?[['depts','الإدارات']]:[]).concat([['bgs',sc==='all'?'بنود الموازنة':'بنود الإدارة'],['req','طلبات الصرف'+(pendN+payN?` (${pendN+payN})`:'')],['tx','الحركات'],['month','التقرير الشهري']]);
+  const tabs=[['over','نظرة عامة']].concat(sc==='all'||uDepts(me).length>1?[['depts','الإدارات']]:[]).concat([['bgs',sc==='all'?'بنود الموازنة':'بنود الإدارة'],['req','طلبات الصرف'+(pendN+payN?` (${pendN+payN})`:'')],['feed','تغذية الحساب'],['tx','الحركات'],['month','التقرير الشهري']]);
   const scopeTxt=sc==='all'?'الجمعية كلها':sc==='dept'?'ميزانيات '+uDepts(me).map(deptName).join('، '):'الميزانيات المسندة إليك';
   const ttl=sc==='dept'?'الأداء المالي · '+uDepts(me).map(deptName).join('، '):sc==='own'?'متابعة المصروفات · بنودي':'متابعة المصروفات';
   return `<div class="ph"><div><h1>${esc(ttl)}<span class="scr">F-01</span></h1><p>${sc==='dept'?'موازنة الإدارة المعتمدة وما صُرف منها وطلبات الصرف':'الموازنة المعتمدة للبرامج والأنشطة والمصاريف التشغيلية: المرصود والإيراد والمصروف الفعلي'} · ${esc(scopeTxt)} · المبالغ بالريال السعودي</p></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${canBudget()?'<button class="btn pri" data-act="fx-annual">رفع الموازنة السنوية</button><button class="btn" data-act="fx-newbg">+ بند</button>':''}${FX().length||BG().length?'<button class="btn" data-act="fx-xlsx">تصدير Excel</button>':''}</div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${canBudget()?'<button class="btn pri" data-act="fx-annual">رفع الموازنة السنوية</button>':''}${BG().some(b=>canSeeBg(b)&&canRequest(b))?'<button class="btn'+(canBudget()?'':' pri')+'" data-act="fx-feed">رفع تغذية الحساب</button>':''}${canBudget()?'<button class="btn" data-act="fx-newbg">+ بند</button>':''}${FX().length||BG().length?'<button class="btn" data-act="fx-xlsx">تصدير Excel</button>':''}</div></div>
   <div class="fx-tools">
    <div class="seg" role="tablist" aria-label="أقسام متابعة المصروفات">${tabs.map(([k,t])=>`<button class="${FS.tab===k?'on':''}" data-act="fx-tab" data-v="${k}" role="tab" aria-selected="${FS.tab===k}">${t}</button>`).join('')}</div>
    <span style="flex:1"></span>
@@ -4231,7 +4231,7 @@ VIEWS.expenses=()=>{
    ${sc==='all'||uDepts(me).length>1?`<label class="fx-flt">الإدارة <select id="fxDept"><option value="">الكل</option>${DEPTS.filter(d=>sc==='all'||uDepts(me).includes(d.id)).map(d=>`<option value="${d.id}"${FS.dept===d.id?' selected':''}>${esc(d.name)}</option>`).join('')}</select></label>`:''}
    <label class="fx-flt">النوع <select id="fxType"><option value="">الكل</option>${Object.entries(BTYPE).map(([k,t])=>`<option value="${k}"${FS.type===k?' selected':''}>${t}</option>`).join('')}</select></label>
   </div>
-  ${({over:fxOverview,depts:fxDepts,bgs:fxBudgets,req:fxRequests,tx:fxLedger,month:fxMonthly}[FS.tab]||fxOverview)()}`;
+  ${({over:fxOverview,depts:fxDepts,bgs:fxBudgets,req:fxRequests,feed:fxFeed,tx:fxLedger,month:fxMonthly}[FS.tab]||fxOverview)()}`;
 };
 
 function fxKpis(T){
@@ -4356,7 +4356,7 @@ function fxDetail(b){
    <div class="card"><h2>مصادر الإيراد</h2>${fxSrcBar(s.by)}
     ${(b.hist||[]).length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">سجل تعديل المبلغ (${N(b.hist.length)})</summary><div class="list" style="font-size:12.5px">${b.hist.slice().reverse().map(h=>`<div class="it"><span>${M(h.old)} ← ${M(h.neu)}<span class="sub muted">${esc(h.why)} · ${esc(uName(h.by))} · ${fmtD(h.at)}</span></span></div>`).join('')}</div></details>`:''}</div>
   </div>
-  ${fxPlanCard(b)}
+  ${fxPlanCard(b)}${fxItemsCard(b)}
   <div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><h2 style="margin:0">الحركات</h2>
    <div class="seg" role="group" aria-label="تصفية الحركات">${[['all','الكل'],['in','الإيرادات'],['out','المصروفات والطلبات']].map(([k,t])=>`<button class="${FS.kind===k?'on':''}" data-act="fx-kind" data-v="${k}">${t}</button>`).join('')}</div></div>
    ${fxTxTable(xs,{empty:'لا توجد حركات على هذه الميزانية بعد.'})}</div>`;
@@ -4677,20 +4677,23 @@ function fxAnnualModal(){fxAnn=null; const y=fxYear()==='all'?TODAY.getUTCFullYe
    <div class="grid g2"><div class="field"><label for="annYear">السنة المالية</label><input id="annYear" type="number" min="2000" max="2100" value="${esc(y)}"></div>
    <div class="field"><label for="annRef">مرجع الاعتماد (رقم قرار المجلس أو المحضر)</label><input id="annRef" maxlength="80" placeholder="مثال: قرار المجلس 12/2026"></div>
    <div class="field"><label for="annDate">تاريخ الاعتماد</label><input id="annDate" type="date" value="${TODAY_S}"></div>
-   <div class="field"><label for="fxAnnFile">ملف الموازنة (Excel)</label><input id="fxAnnFile" type="file" accept=".xlsx,.xls"></div></div>
+   <div class="field"><label for="fxAnnFile">ملف الموازنة (نموذج الموازنة التقديرية، أو القالب، أو CSV)</label><input id="fxAnnFile" type="file" accept=".xlsx,.xls,.csv"></div></div>
    <p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="fx-anntpl">تنزيل قالب الموازنة</button><button class="btn" data-act="fx-import">استيراد ملف «متابعة ميزانيات الأنشطة» بدلًا من ذلك</button></p>
    <div id="fxAnnOut"></div></div>
   <footer><button class="btn pri" data-act="fx-ann-go" id="fxAnnGo" disabled>اعتماد ورفع الموازنة</button><button class="btn" data-act="close">إلغاء</button></footer>`,true);}
 async function fxAnnParse(f){
-  const X=await loadXLSX(); const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});
-  const k=wb.SheetNames.find(n=>n.trim()==='الموازنة')||wb.SheetNames[0]; const rows=X.utils.sheet_to_json(wb.Sheets[k],{header:1,raw:true,defval:''});
+  let rows; if(/\.csv$/i.test(f.name)) rows=parseCSV(await f.text()); else {const X=await loadXLSX(); const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true,sheetRows:5000});
+  if(fxIsModel(wb)){const o=fxModelParse(X,wb,String((document.getElementById('annYear')||{}).value||'').trim()); const yi=document.getElementById('annYear'); if(yi&&o.yearFromFile) yi.value=o.year; return o}
+  const k=wb.SheetNames.find(n=>n.trim()==='الموازنة')||wb.SheetNames[0]; rows=xRows(X,wb.Sheets[k]);}
+  const hr=Math.max(0,rows.slice(0,10).findIndex(r=>r.some(c=>String(c).trim()==='الإدارة')&&r.some(c=>/^(المبلغ|المرصود)/.test(String(c).trim())))); rows=rows.slice(hr); // صف العناوين قد يسبقه عنوان التقرير
   const h=(rows[0]||[]).map(c=>String(c).trim()), ix=(...n)=>n.map(x=>h.findIndex(c=>c===x||c.startsWith(x))).find(i=>i>=0);
   const iD=ix('الإدارة'),iN=ix('البند','البند / النشاط','النشاط'),iP=ix('البرنامج'),iT=ix('النوع'),iA=ix('المبلغ المعتمد','المبلغ','المرصود'),iO=ix('مسؤول البند'),iS=ix('تاريخ البداية'),iE=ix('تاريخ النهاية'),iC=ix('رمز النشاط'),iNo=ix('ملاحظات'), iM=MONTHS_AR.map(m=>h.indexOf(m));
-  const year=String(document.getElementById('annYear').value||'').trim(), out={add:[],upd:[],errs:[],warn:[],total:0,year};
+  const year=String((document.getElementById('annYear')||{}).value||'').trim(), out={add:[],upd:[],errs:[],warn:[],total:0,year};
   if(!/^\d{4}$/.test(year)) out.errs.push('أدخل السنة المالية.');
   if(iD==null||iN==null||iA==null){out.errs.push('لم أجد أعمدة «الإدارة» و«البند / النشاط» و«المبلغ المعتمد». استخدم قالب الموازنة.');return out}
   const seen=new Set();
-  rows.slice(1).forEach((r,i)=>{const name=String(r[iN]||'').trim(), dn=String(r[iD]||'').trim(); if(!name&&!dn) return; const ln=`السطر ${i+2}`;
+  rows.slice(1).forEach((r,i)=>{const name=String(r[iN]||'').trim(), dn=String(r[iD]||'').trim(); if(!name&&!dn) return; const ln=`السطر ${hr+i+2}`;
+    if(/^(الإجمالي|المجموع)/.test(name||dn)) return;
     const d=DEPTS.find(x=>x.name===dn||x.id===dn); if(!d){out.errs.push(`${ln}: الإدارة «${dn}» غير موجودة في المنصة.`);return}
     if(!name){out.errs.push(`${ln}: اسم البند فارغ.`);return}
     const amount=xNum(r[iA]); if(!(amount>=0)){out.errs.push(`${ln}: المبلغ المعتمد غير رقمي.`);return}
@@ -4710,7 +4713,8 @@ async function fxAnnParse(f){
 }
 function fxAnnPreview(o){
   const byD={}; [...o.add,...o.upd.map(u=>u.d)].forEach(d=>{byD[d.dept]=(byD[d.dept]||0)+d.amount});
-  document.getElementById('fxAnnOut').innerHTML=`<div class="stats" style="margin-top:12px"><div class="stat"><span class="v">${M(o.total)}</span><span class="l">إجمالي الموازنة ${esc(o.year)}</span></div><div class="stat"><span class="v">${N(o.add.length)}</span><span class="l">بنود جديدة</span></div><div class="stat"><span class="v">${N(o.upd.length)}</span><span class="l">بنود موجودة تُحدَّث</span></div><div class="stat"><span class="v" style="color:${o.errs.length?'var(--bad)':'inherit'}">${N(o.errs.length)}</span><span class="l">أخطاء تمنع الرفع</span></div></div>
+  document.getElementById('fxAnnOut').innerHTML=`<div class="stats" style="margin-top:12px"><div class="stat"><span class="v">${M(Math.round(o.total))}</span><span class="l">إجمالي الموازنة ${esc(o.year)}</span></div><div class="stat"><span class="v">${N(o.add.length)}</span><span class="l">بنود جديدة</span></div><div class="stat"><span class="v">${N(o.upd.length)}</span><span class="l">بنود موجودة تُحدَّث</span></div><div class="stat"><span class="v" style="color:${o.errs.length?'var(--bad)':'inherit'}">${N(o.errs.length)}</span><span class="l">أخطاء تمنع الرفع</span></div></div>
+   ${fxModelPreview(o)}
    ${Object.keys(byD).length?`<div style="margin-top:10px">${Object.entries(byD).sort((a,b)=>b[1]-a[1]).map(([d,v])=>`<div class="hbar"><span>${esc(deptName(d))}</span><div class="bar"><i style="width:${(v/o.total*100).toFixed(1)}%;background:var(--brand)"></i></div><span class="fx-num">${money(v)}</span></div>`).join('')}</div>`:''}
    ${o.errs.length?`<div class="warnbox" style="margin-top:10px"><b>صحّح هذه الأخطاء في الملف ثم ارفعه مرة أخرى:</b><br>${o.errs.slice(0,15).map(esc).join('<br>')}${o.errs.length>15?'<br>…':''}</div>`:''}
    ${o.warn.length?`<p class="note" style="margin:10px 0 0">${o.warn.slice(0,8).map(esc).join('<br>')}</p>`:''}`;
@@ -4740,6 +4744,194 @@ function fxDepts(){const list=visBgs({noQ:true}); if(!list.length) return fxEmpt
   const ds=[...new Set(list.map(b=>b.dept))].sort((a,b)=>fxSum(list.filter(x=>x.dept===b)).bud-fxSum(list.filter(x=>x.dept===a)).bud);
   const apprs=[...new Set(list.map(b=>b.appr&&b.appr.ref).filter(Boolean))];
   return `${apprs.length?`<p class="note" style="margin:0 0 12px">الموازنة المعتمدة ${esc(fxYear())}: ${M(fxSum(list).bud)} ر.س · ${apprs.map(esc).join('، ')}</p>`:''}<div class="fx-dgrid">${ds.map(d=>fxDeptCard(d,list.filter(b=>b.dept===d))).join('')}</div>`}
+
+/* --- نموذج الموازنة التقديرية للجمعية (ملف Excel بأوراقه: البرامج والأنشطة، الموارد البشرية، الدعم المؤسسي، تنمية الموارد، التبرعات) --- */
+// كل برنامج يصبح بندًا في الموازنة ببرنامج صرف شهري وبنوده التفصيلية، والرواتب بندًا واحدًا (دون أسماء الموظفين)، والدعم المؤسسي بندًا واحدًا، والتبرعات المخططة تُربط بالبرامج.
+const FXM_SHEETS=[['prog','البرامج والأنشطة','برامج وأنشطة'],['fund','تنمية الموارد','جمع الأموال'],['sal','الموارد البشرية','الرواتب والأجور'],['ops','الدعم المؤسسي','الدعم المؤسسي']];
+const FXM_DEPT={prog:'prj',fund:'frd',sal:'hr',ops:'hr'};
+// قراءة ورقة مع حد أعلى للأسطر: بعض الملفات يمتد نطاقها إلى مليون سطر فارغ
+const xRows=(X,ws)=>{if(!ws||!ws['!ref']) return []; const r=X.utils.decode_range(ws['!ref']); r.e.r=Math.min(r.e.r,r.s.r+5000); r.e.c=Math.min(r.e.c,r.s.c+60); return X.utils.sheet_to_json(ws,{header:1,raw:true,defval:'',range:r})};
+const fxIsModel=wb=>wb.SheetNames.some(n=>n.trim()==='البرامج والأنشطة');
+const isTotalRow=r=>r.some(c=>/^(ال)?(إ|ا)جمال(ي|ى)/.test(String(c).trim()))&&!r.some(c=>/البند التفصيلي|الوظيفة/.test(String(c)));
+const nKey=v=>normAr(String(v||'').replace(/\(.*?\)/g,'')).replace(/\s+/g,'');
+function fxModelParse(X,wb,yearIn){
+  const sh=n=>{const k=wb.SheetNames.find(s=>s.trim()===n);return k?xRows(X,wb.Sheets[k]):null};
+  const txt=rows=>(rows||[]).slice(0,6).map(r=>r.join(' ')).join(' '), yM=txt(sh('الموازنة التقديرية')).match(/20\d\d/)||txt(sh('البرامج والأنشطة')).match(/20\d\d/);
+  const year=yM?yM[0]:yearIn, out={add:[],upd:[],errs:[],warn:[],total:0,year,model:true,sheets:[],yearFromFile:!!yM};
+  if(!/^\d{4}$/.test(year)){out.errs.push('أدخل السنة المالية.');return out}
+  const amt=v=>{const n=xNum(v);return n>0?Math.round(n*100)/100:0}, groups={};
+  for(const [key,sn,label] of FXM_SHEETS){const rows=sh(sn); if(!rows){out.warn.push(`لا توجد ورقة «${sn}» في الملف.`);continue}
+    let hr=-1,mr=-1; for(let i=0;i<Math.min(10,rows.length);i++){if(hr<0&&rows[i].some(c=>/^(البند التفصيلي|الموظف)$/.test(String(c).trim()))) hr=i; if(mr<0&&rows[i].some(c=>String(c).trim()==='يناير')) mr=i}
+    if(hr<0||mr<0){out.errs.push(`ورقة «${sn}»: لم أجد صف العناوين أو أعمدة الأشهر.`);continue}
+    const h=rows[hr].map(c=>String(c).trim()), ix=(...n)=>{for(const x of n){const i=h.findIndex(c=>c===x||c.startsWith(x));if(i>=0)return i}return null};
+    const m0=rows[mr].findIndex(c=>String(c).trim()==='يناير'), iP=ix('البرنامج أو المبادرة','البرنامج'), iI=ix('البند التفصيلي','الوظيفة'), iD=ix('وصف'), iU=ix('وحدة القياس'), iR=ix('التكرار','عدد الشهور'), iPr=ix('سعر الوحدة','التكلفة الشهرية'), iT=ix('الإجمالي');
+    let cur='', n=0, tot=0, mis=0;
+    for(const r of rows.slice(Math.max(hr,mr)+1)){
+      if(isTotalRow(r.slice(0,Math.max(3,(iP??0)+1)))) break;
+      const p=iP!=null?String(r[iP]||'').trim():''; if(p) cur=p;
+      const plan=Array.from({length:12},(_,j)=>amt(r[m0+j])), sum=Math.round(plan.reduce((s,v)=>s+v,0)*100)/100;
+      const item=iI!=null?String(r[iI]||'').trim():'', desc=iD!=null?String(r[iD]||'').trim():'';
+      if(!sum&&!amt(iT!=null?r[iT]:0)) continue; if(!item&&!desc&&!sum) continue;
+      const prog=cur||'عام', name=key==='prog'?prog:key==='fund'?'تنمية الموارد · '+prog:label;
+      const g=groups[key+'|'+name]||(groups[key+'|'+name]={key,name,prog:key==='prog'?'':prog,plan:Array(12).fill(0),items:[],rev:[]});
+      plan.forEach((v,j)=>{g.plan[j]=Math.round((g.plan[j]+v)*100)/100});
+      // الرواتب: المسمى الوظيفي والبرنامج فقط، دون اسم الموظف
+      g.items.push(key==='sal'?{item:item||'وظيفة',desc:'البرنامج: '+(p||'—'),unit:'شهر',rep:iR!=null?amt(r[iR]):'',price:iPr!=null?amt(r[iPr]):'',total:sum,plan}
+        :{item:item||desc.slice(0,40),desc,unit:iU!=null?String(r[iU]||'').trim():'',rep:iR!=null?amt(r[iR]):'',price:iPr!=null?amt(r[iPr]):'',total:sum,plan,...(key==='ops'&&p?{prog:p}:{})});
+      if(iT!=null&&amt(r[iT])&&Math.abs(amt(r[iT])-sum)>1) mis++;
+      n++; tot+=sum;}
+    if(mis) out.warn.push(`«${sn}»: في ${mis} سطر يختلف مجموع الأشهر عن عمود الإجمالي، واعتُمد توزيع الأشهر (برنامج الصرف).`);
+    if(key==='ops'||key==='sal') for(const g of Object.values(groups).filter(g=>g.key===key)) g.prog='';
+    out.sheets.push({key,sn,n,tot:Math.round(tot*100)/100,b:Object.values(groups).filter(g=>g.key===key).length});}
+  // التبرعات والإيرادات المخططة: تُربط بالبرنامج المطابق، و«تشغيلي» بالدعم المؤسسي
+  const rv=sh('التبرعات'); if(rv){const hr=rv.findIndex(r=>r.some(c=>String(c).trim().startsWith('بند الإيرادات'))); if(hr>=0){const h=rv[hr].map(c=>String(c).trim()), m0=h.indexOf('يناير'), iK=0, iW=h.findIndex(c=>c.startsWith('جهة')), iP=h.findIndex(c=>c.startsWith('البرنامج')); const miss={};
+    for(const r of rv.slice(hr+1)){if(isTotalRow(r.slice(0,3))) break; const plan=Array.from({length:12},(_,j)=>amt(r[m0+j])), t=plan.reduce((s,v)=>s+v,0); if(!t) continue;
+      const p=String(r[iP]||'').trim(), k=nKey(p); let g=Object.values(groups).find(g=>g.key==='prog'&&nKey(g.name)===k);
+      if(!g&&/^(ال)?تشغيل/.test(k)) g=Object.values(groups).find(g=>g.key==='ops');
+      if(!g){miss[p||'—']=(miss[p||'—']||0)+t;continue}
+      g.rev.push({who:String(r[iW]||'').trim(),kind:/مقيد/.test(String(r[iK]))?'r':'u',plan,total:Math.round(t*100)/100})}
+    const mk=Object.entries(miss); if(mk.length) out.warn.push('إيرادات مخططة لبرامج غير موجودة في مصروفات الموازنة (لم تُربط): '+mk.map(([p,t])=>`${p} (${money(t)})`).join('، '));}}
+  for(const g of Object.values(groups)){const dept=FXM_DEPT[g.key], amount=Math.round(g.plan.reduce((s,v)=>s+v,0)*100)/100; if(!amount) continue;
+    const d0={name:g.name,dept,year,amount,type:g.key==='prog'?'prog':g.key==='fund'?'fund':'ops',prog:g.prog,owner:'',start:'',end:'',act:'',note:'من نموذج الموازنة التقديرية '+year,plan:g.plan,items:g.items,rev:g.rev};
+    out.total+=amount; const ex=BG().find(b=>b.name===g.name&&b.dept===dept&&String(b.year)===year); if(ex) out.upd.push({b:ex,d:d0}); else out.add.push(d0)}
+  out.total=Math.round(out.total*100)/100;
+  // مطابقة الإجمالي مع ورقة «الموازنة التقديرية»
+  const sm=sh('الموازنة التقديرية'); if(sm){const i0=sm.findIndex(r=>String(r[0]).trim().startsWith('المصروفات حسب البند')); if(i0>=0){const ti=sm[i0].findIndex(c=>/اجمالي العام|إجمالي العام/.test(String(c))), tr=sm.slice(i0+1).find(r=>isTotalRow([r[0]])); const t=tr&&amt(tr[ti]); if(t&&Math.abs(t-out.total)>1) out.warn.push(`إجمالي المصروفات في ورقة «الموازنة التقديرية» ${money(t)} يختلف عن مجموع الأوراق التفصيلية ${money(out.total)}.`)}}
+  if(!out.add.length&&!out.upd.length&&!out.errs.length) out.errs.push('لم أجد بنودًا بمبالغ في الأوراق التفصيلية.');
+  return out;
+}
+function fxModelPreview(o){if(!o.model) return '';
+  return `<div class="tbl-wrap" style="margin-top:12px"><table class="fx-tbl"><thead><tr><th>الورقة</th><th class="n">أسطر</th><th class="n">بنود في المنصة</th><th class="n">الإجمالي</th><th>الإدارة المسؤولة</th></tr></thead><tbody>
+   ${o.sheets.map(s=>`<tr><td>${esc(s.sn)}</td><td class="n">${N(s.n)}</td><td class="n">${N(s.b)}</td><td class="n">${M(s.tot)}</td><td><select class="fxm-dept" data-k="${s.key}" aria-label="إدارة ${esc(s.sn)}">${DEPTS.map(d=>`<option value="${d.id}"${FXM_DEPT[s.key]===d.id?' selected':''}>${esc(d.name)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+   <p class="muted" style="margin:6px 0 0;font-size:12px">كل برنامج يصبح بندًا ببرنامج صرفه الشهري وبنوده التفصيلية. الرواتب تُرفع بالمسمى الوظيفي دون أسماء الموظفين.${o.yearFromFile?' السنة المالية مأخوذة من الملف: '+esc(o.year)+'.':''}</p>`}
+function fxItemsCard(b){const it=b.items||[], rv=b.rev||[]; if(!it.length&&!rv.length) return '';
+  const inc=bgStats(b).inc, rt=rv.reduce((s,r)=>s+r.total,0);
+  return `<div class="grid ${it.length&&rv.length?'g2':''}" style="margin-top:12px">${it.length?`<div class="card"><details${it.length<=12?' open':''}><summary style="cursor:pointer"><h2 style="display:inline;margin:0">البنود التفصيلية <small>${N(it.length)} بند · ${M(it.reduce((s,x)=>s+(+x.total||0),0))}</small></h2></summary>
+   <div class="tbl-wrap" style="margin-top:10px"><table class="fx-tbl"><thead><tr><th>البند</th><th>الوصف</th><th>الوحدة</th><th class="n">التكرار</th><th class="n">سعر الوحدة</th><th class="n">الإجمالي</th></tr></thead><tbody>
+   ${it.map(x=>`<tr><td><b>${esc(x.item)}</b>${x.prog?`<span class="sub">${esc(x.prog)}</span>`:''}</td><td style="max-width:360px">${esc(x.desc||'')}</td><td>${esc(x.unit||'')}</td><td class="n">${x.rep===''?'':N(x.rep)}</td><td class="n">${x.price===''?'':money(x.price)}</td><td class="n">${M(x.total)}</td></tr>`).join('')}</tbody></table></div></details></div>`:''}
+   ${rv.length?`<div class="card"><h2>الإيراد المخطط <small>${M(rt)} · الوارد ${M(inc)} (${rt?Math.round(inc/rt*100):0}%)</small></h2><div class="list">${rv.map(r=>`<div class="it"><span>${esc(r.who||'—')}<span class="sub muted">${r.kind==='r'?'تبرع مقيد':'تبرع عام'}</span></span><b class="fx-num">${money(r.total)}</b></div>`).join('')}</div></div>`:''}</div>`}
+
+/* --- تغذية الحساب: طلب دوري من الإدارات بالمبالغ المطلوبة لكل برنامج عن فترة (شهر أو أكثر) وبنودها التفصيلية --- */
+// يُرفع بنموذج الجمعية (ورقة «تغذية الحساب» + ورقة الموازنة التفصيلية للفترة). كل برنامج يصبح طلب صرف على بنده في الموازنة،
+// فيمر بالاعتماد نفسه (المالية ثم التنفيذية إن تجاوز المتاح) ثم تسجّل المالية التحويل. إعادة رفع الفترة نفسها تحدّث الطلبات التي لم تُعتمد بعد.
+const FEED_CAT='تغذية الحساب';
+const fKey=v=>normAr(v).replace(/\s+/g,''); // مفتاح البرنامج في ملف التغذية (مع ما بين القوسين: «النسخة الخامسة (الراجحي)» غير «(الضويان)»)
+const fdKey=(a,z)=>a+'_'+z, fdMs=k=>{const [a,z]=k.split('_'),out=[];let m=a;while(m<=z&&out.length<12){out.push(m);const d=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),1));m=d.toISOString().slice(0,7)}return out};
+const fdLabel=k=>{const ms=fdMs(k), y=[...new Set(ms.map(m=>m.slice(0,4)))]; return ms.map(m=>MONTHS_AR[+m.slice(5,7)-1]).join(ms.length>2?'، ':' و')+' '+y.join('–')};
+const fdPlan=(b,k)=>hasPlan(b)?fdMs(k).filter(m=>m.slice(0,4)===String(b.year)).reduce((s,m)=>s+(+b.plan[+m.slice(5,7)-1]||0),0):null;
+const fdReqs=k=>FX().filter(x=>x.feed===k&&x.kind==='out'&&!['cancelled'].includes(x.status));
+const fdKeys=()=>[...new Set(FX().filter(x=>x.feed&&x.feed.includes('_')&&canSeeBg(bgById(x.bg))).map(x=>x.feed))].sort().reverse();
+const fdFed=(b,exceptK)=>FX().filter(x=>x.bg===b.id&&x.feed&&x.feed!==exceptK&&x.kind==='out'&&['approved','paid'].includes(x.status)).reduce((s,x)=>s+(+x.amount||0),0);
+function fxFeed(){
+  if(!BG().some(b=>canSeeBg(b))) return fxEmpty();
+  const ks=fdKeys(); if(!FS.fk||!ks.includes(FS.fk)) FS.fk=ks[0]||''; const k=FS.fk, canUp=BG().some(b=>canSeeBg(b)&&canRequest(b));
+  const head=`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap"><div><h2 style="margin:0">تغذية الحساب</h2>
+    <p class="muted" style="margin:4px 0 0;font-size:12.5px;max-width:720px">ترفع الإدارة ملف تغذية الحساب للفترة القادمة (المبلغ المطلوب لكل برنامج وبنوده التفصيلية). يصبح كل برنامج طلب صرف على بنده في الموازنة المعتمدة، يعتمده مسؤول المالية (والتنفيذية إن تجاوز المتاح)، ثم تسجّل المالية التحويل.</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${canUp?'<button class="btn pri" data-act="fx-feed">رفع ملف تغذية الحساب</button>':''}<button class="btn" data-act="fx-feedtpl">تنزيل النموذج معبّأً</button></div></div>
+   ${ks.length?`<div class="seg" role="tablist" aria-label="فترات التغذية" style="margin-top:12px;flex-wrap:wrap">${ks.map(x=>`<button class="${x===k?'on':''}" data-act="fx-fk" data-v="${x}" role="tab" aria-selected="${x===k}">${esc(fdLabel(x))}</button>`).join('')}</div>`:''}</div>`;
+  if(!k) return head+'<div class="card" style="margin-top:12px"><p class="muted" style="margin:0">لم تُرفع أي تغذية بعد.</p></div>';
+  const xs=fdReqs(k).filter(x=>canSeeBg(bgById(x.bg))).sort((a,b)=>(bgById(a.bg).name).localeCompare(bgById(b.bg).name,'ar'));
+  const T={req:0,ok:0,paid:0,pl:0}; xs.forEach(x=>{const b=bgById(x.bg);T.req+=+x.amount;if(['approved','paid'].includes(x.status))T.ok+=+x.amount;if(x.status==='paid')T.paid+=+x.amount;T.pl+=fdPlan(b,k)||0});
+  const f0=xs[0]||{};
+  return head+`<div class="card" style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">تغذية ${esc(fdLabel(k))}</h2><span class="muted" style="font-size:12.5px">رفعها ${esc(uName(f0.by))} · ${fmtD(f0.feedAt||f0.at)}${f0.feedFile?' · '+esc(f0.feedFile):''}</span></div>
+   <div class="stats" style="margin-top:12px"><div class="stat"><span class="v">${M(T.req)}</span><span class="l">المطلوب في التغذية</span></div><div class="stat"><span class="v">${M(T.pl)}</span><span class="l">المخطط لهذه الفترة في الموازنة</span></div>
+    <div class="stat"><span class="v">${M(T.ok)}</span><span class="l">المعتمد</span></div><div class="stat"><span class="v">${M(T.paid)}</span><span class="l">المحوَّل فعلًا</span></div></div>
+   <div class="tbl-wrap" style="margin-top:12px"><table class="fx-tbl"><thead><tr><th>البرنامج</th><th>الجهة الداعمة</th><th class="n">المطلوب</th><th class="n">المخطط للفترة</th><th class="n">التغذيات السابقة</th><th class="n">الموازنة المعتمدة</th><th>الحالة</th><th></th></tr></thead><tbody>
+   ${xs.map(x=>{const b=bgById(x.bg), pl=fdPlan(b,k), prev=fdFed(b,k), d=pl==null?null:x.amount-pl;return `<tr><td><a href="#expenses" data-act="fx-open" data-id="${b.id}"><b>${esc(b.name)}</b></a><span class="sub">${esc(deptName(b.dept))}${x.feedName&&x.feedName!==b.name?' · في الملف: '+esc(x.feedName):''}</span>
+     ${(x.items||[]).length?`<details class="fd-items"><summary>${N(x.items.length)} بند تفصيلي</summary><table class="fx-tbl"><tbody>${x.items.map(i=>`<tr><td>${esc(i.item)}<span class="sub">${esc(i.desc||'')}${i.note?' · '+esc(i.note):''}${i.prog&&i.prog!==x.feedName?' · '+esc(i.prog):''}</span></td><td class="n">${i.rep===''?'':N(i.rep)+' × '+money(i.price)}</td><td class="n">${M(i.total)}</td></tr>`).join('')}</tbody></table></details>`:''}</td>
+    <td>${esc(x.party||'—')}</td><td class="n"><b>${M(x.amount)}</b></td><td class="n">${pl==null?'<span class="muted">—</span>':M(pl)}${d&&pl!=null?`<span class="sub ${d>0?'fx-neg':''}">${d>0?'+':'−'}${money(Math.abs(d))}</span>`:''}</td><td class="n">${prev?M(prev):'—'}</td><td class="n">${M(b.amount)}<span class="sub">المتاح ${money(fxAvail(b.id,x.id))}</span></td>
+    <td>${fxPill(x)}${x.basis==='extra'?'<span class="sub" style="color:var(--bad)">تتجاوز المتاح</span>':''}</td><td><span class="fx-acts">${fxRowActs(x)}</span></td></tr>`}).join('')||'<tr><td colspan="8" class="muted">لا طلبات ظاهرة لك في هذه الفترة.</td></tr>'}</tbody>
+   ${xs.length>1?`<tfoot><tr><td colspan="2"><b>الإجمالي (${N(xs.length)})</b></td><td class="n"><b>${M(T.req)}</b></td><td class="n"><b>${M(T.pl)}</b></td><td colspan="4"></td></tr></tfoot>`:''}</table></div></div>`;
+}
+// قراءة ملف تغذية الحساب
+const FD_MONTHS={'يناير':1,'فبراير':2,'مارس':3,'أبريل':4,'ابريل':4,'مايو':5,'يونيو':6,'يوليو':7,'أغسطس':8,'اغسطس':8,'سبتمبر':9,'أكتوبر':10,'اكتوبر':10,'نوفمبر':11,'ديسمبر':12};
+function fdPeriodFrom(t){const y=(String(t).match(/20\d\d/)||[])[0], ms=Object.keys(FD_MONTHS).filter(m=>String(t).includes(m)).map(m=>FD_MONTHS[m]).sort((a,b)=>a-b);
+  if(!y||!ms.length) return null; const p=n=>y+'-'+String(n).padStart(2,'0'); return {a:p(ms[0]),z:p(ms[ms.length-1])}}
+function fdMatch(name,cands){const k=nKey(name), par=(String(name).match(/\((.*?)\)/)||[])[1], kp=par&&nKey(par);
+  if(/^(ال)?تشغيل/.test(k)) return cands.find(b=>b.type==='ops'&&/دعم|تشغيل/.test(b.name))||cands.find(b=>b.type==='ops')||null;
+  return cands.find(b=>nKey(b.name)===k)||(kp&&cands.find(b=>nKey(b.name)===kp))||(k.length>=4&&cands.find(b=>nKey(b.name).length>=4&&(nKey(b.name).includes(k)||k.includes(nKey(b.name)))))||null}
+async function fxFeedParse(f){
+  const X=await loadXLSX(), wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true,sheetRows:5000}), rows=n=>xRows(X,wb.Sheets[n]);
+  const out={file:f.name,progs:[],errs:[],warn:[],period:null}, amt=v=>{const n=xNum(v);return n>0?Math.round(n*100)/100:0};
+  const sumN=wb.SheetNames.find(n=>n.trim()==='تغذية الحساب'), detN=wb.SheetNames.find(n=>n!==sumN&&rows(n).some(r=>r.some(c=>String(c).trim()==='البند التفصيلي')));
+  if(!sumN&&!detN){out.errs.push('لم أجد ورقة «تغذية الحساب» ولا ورقة البنود التفصيلية. استخدم نموذج تغذية الحساب.');return out}
+  const progs={}, split=s=>{const l=String(s).split(/\r?\n/).map(x=>x.trim()).filter(Boolean), sup=(l.slice(1).join(' ').match(/الداعم:\s*([^)]*)/)||[])[1];return {name:l[0]||'',sup:sup?sup.trim():''}};
+  if(sumN){const R=rows(sumN); out.period=fdPeriodFrom(R.slice(0,3).map(r=>r.join(' ')).join(' ')); const hr=R.findIndex(r=>r.some(c=>String(c).trim()==='البرنامج'));
+    if(hr>=0){const h=R[hr].map(c=>String(c).trim()), iP=h.indexOf('البرنامج'), iT=h.findIndex(c=>c.startsWith('الإجمالي')||c.startsWith('المبلغ')), iS=h.findIndex(c=>c.startsWith('الجهة'));
+      for(const r of R.slice(hr+1)){const p=String(r[iP]||'').trim(); if(!p) continue; if(isTotalRow([p])) break; const v=xNum(r[iT]); if(!(v>=0)){out.errs.push(`«${p}»: الإجمالي غير رقمي.`);continue}
+        progs[fKey(p)]={name:p,sup:iS>=0?String(r[iS]||'').trim().replace(/^-$/,''):'',sum:Math.round(v*100)/100,items:[],det:null}}}}
+  if(detN){const R=rows(detN); if(!out.period) out.period=fdPeriodFrom(R.slice(0,3).map(r=>r.join(' ')).join(' '));
+    let h=null,cur=null; for(const r of R){const s=r.map(c=>String(c).trim());
+      if(s.includes('البند التفصيلي')){h={p:0,i:s.indexOf('البند التفصيلي'),d:s.indexOf('وصف'),u:s.indexOf('وحدة القياس'),r:s.indexOf('التكرار'),pr:s.findIndex(c=>c.startsWith('سعر الوحدة')),t:s.indexOf('الإجمالي'),n:s.indexOf('ملاحظات')};h.p=Math.max(0,h.i-1);cur=null;continue}
+      if(!h) continue;
+      if(s.some((c,j)=>j<h.t&&isTotalRow([c]))){if(cur) cur.det=amt(r[h.t]);cur=null;continue}
+      if(s[h.p]){const {name,sup}=split(r[h.p]); const k=fKey(name); cur=progs[k]||(progs[k]={name,sup,sum:null,items:[],det:null}); if(sup&&!cur.sup) cur.sup=sup}
+      const t=amt(r[h.t]); if(!s[h.i]&&!(h.d>=0&&s[h.d])){if(cur&&t) cur.det=t; continue}
+      if(!cur) continue;
+      cur.items.push({item:s[h.i]||'—',desc:h.d>=0?s[h.d]:'',unit:h.u>=0?s[h.u]:'',rep:h.r>=0?amt(r[h.r]):'',price:h.pr>=0?amt(r[h.pr]):'',total:t,note:h.n>=0?s[h.n]:''});}}
+  for(const p of Object.values(progs)){const it=Math.round(p.items.reduce((s,i)=>s+i.total,0)*100)/100, amount=p.sum!=null?p.sum:(p.det||it);
+    if(p.items.length&&p.sum!=null&&Math.abs(it-p.sum)>1) out.warn.push(`«${p.name}»: مجموع البنود التفصيلية ${money(it)} يختلف عن إجمالي ورقة تغذية الحساب ${money(p.sum)}. اعتُمد إجمالي الورقة.`);
+    if(!(amount>0)) continue; out.progs.push({...p,amount})}
+  if(!out.progs.length&&!out.errs.length) out.errs.push('لم أجد برامج بمبالغ في الملف.');
+  return out;
+}
+let fxFd=null;
+function fxFeedModal(){fxFd=null; const nm=CUR_M, nx=new Date(Date.UTC(+CUR_M.slice(0,4),+CUR_M.slice(5,7),1)).toISOString().slice(0,7);
+  modal(`<header><h3>رفع ملف تغذية الحساب</h3><button class="btn" data-act="close">إغلاق</button></header>
+  <div class="body"><p class="note" style="margin:0 0 10px">ارفع ملف تغذية الحساب كما تعبّئه الإدارة (ورقة «تغذية الحساب» وورقة البنود التفصيلية). تُقرأ الفترة من عنوان الملف، ويُربط كل برنامج ببنده في الموازنة المعتمدة، وتراجع الربط قبل الإرسال.</p>
+   <div class="grid g2"><div class="field"><label for="fdFrom">من شهر</label><input id="fdFrom" type="month" value="${nm}"></div><div class="field"><label for="fdTo">إلى شهر</label><input id="fdTo" type="month" value="${nx}"></div>
+   <div class="field" style="grid-column:1/-1"><label for="fxFeedFile">ملف تغذية الحساب (Excel)</label><input id="fxFeedFile" type="file" accept=".xlsx,.xls"></div></div>
+   <div id="fxFeedOut"></div></div>
+  <footer><button class="btn pri" data-act="fx-feed-go" id="fxFeedGo" disabled>إرسال للاعتماد</button><button class="btn" data-act="close">إلغاء</button></footer>`,true);}
+function fdCands(year){return BG().filter(b=>String(b.year)===year&&canSeeBg(b)&&canRequest(b))}
+function fxFeedPreview(o){
+  const a=document.getElementById('fdFrom').value, z=document.getElementById('fdTo').value; o.key=a&&z&&a<=z?fdKey(a,z):''; const y=a.slice(0,4), cands=fdCands(y);
+  o.progs.forEach(p=>{if(p.bg===undefined||(p.bg&&!cands.some(b=>b.id===p.bg))){const m=fdMatch(p.name,cands);p.bg=m?m.id:''}});
+  const rows=o.progs.map((p,i)=>{const b=bgById(p.bg), ex=b&&FX().find(x=>x.feed===o.key&&x.bg===b.id&&x.kind==='out'&&x.status!=='cancelled'), av=b?fxAvail(b.id,ex&&ex.id):0, pl=b?fdPlan(b,o.key):null;
+    return `<tr><td><b>${esc(p.name)}</b><span class="sub">${esc(p.sup||'')}${p.items.length?' · '+N(p.items.length)+' بند':''}</span></td><td class="n">${M(p.amount)}</td>
+    <td><select class="fd-bg" data-i="${i}" aria-label="بند الموازنة لـ ${esc(p.name)}"><option value="">— لا يُرسل —</option>${cands.map(c=>`<option value="${c.id}"${c.id===p.bg?' selected':''}>${esc(c.name)} · ${esc(deptName(c.dept))}</option>`).join('')}</select></td>
+    <td class="n">${b?M(av):'—'}${b&&p.amount>av+0.001?'<span class="sub" style="color:var(--bad)">يتجاوز المتاح</span>':''}</td><td class="n">${pl==null?'—':M(pl)}</td><td>${ex?(ex.status==='pending'?'<span class="pill e-due">يُحدَّث</span>':`<span class="pill e-returned">${esc(FXST[ex.status])}: لن يُعدَّل</span>`):b?'<span class="pill e-accepted">جديد</span>':''}</td></tr>`}).join('');
+  const gs=fdGroups(o), over=gs.some(g=>g.over), multi=gs.filter(g=>g.names.length>1);
+  const tot=o.progs.reduce((s,p)=>s+p.amount,0), sel=o.progs.filter(p=>p.bg);
+  const errs=[...o.errs]; if(!o.key) errs.push('حدّد الفترة: من شهر وإلى شهر.'); else if(!cands.length) errs.push(`لا توجد بنود في موازنة ${y} يمكنك طلب الصرف عليها. ارفع موازنة ${y} أولًا، أو عدّل الفترة.`);
+  document.getElementById('fxFeedOut').innerHTML=`${o.period?`<p class="muted" style="margin:10px 0 0;font-size:12.5px">الفترة من عنوان الملف: ${esc(fdLabel(fdKey(o.period.a,o.period.z)))}</p>`:''}
+   <div class="stats" style="margin-top:12px"><div class="stat"><span class="v">${N(o.progs.length)}</span><span class="l">برامج في الملف</span></div><div class="stat"><span class="v">${M(tot)}</span><span class="l">إجمالي التغذية</span></div><div class="stat"><span class="v">${N(sel.length)}</span><span class="l">مربوطة ببنود الموازنة</span></div></div>
+   ${errs.length?`<div class="warnbox" style="margin-top:10px">${errs.slice(0,10).map(esc).join('<br>')}</div>`:''}
+   <div class="tbl-wrap" style="margin-top:12px"><table class="fx-tbl"><thead><tr><th>البرنامج في الملف</th><th class="n">المطلوب</th><th>بند الموازنة</th><th class="n">المتاح</th><th class="n">المخطط للفترة</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+   ${over?'<div class="field" style="margin-top:10px"><label for="fdWhy">مبرر تجاوز المتاح (إلزامي: الطلبات المتجاوزة تُرسل صرفًا استثنائيًا يعتمده مسؤول المالية ثم التنفيذية)</label><input id="fdWhy" maxlength="200"></div>':''}
+   ${multi.length?`<p class="note" style="margin:10px 0 0">${multi.map(g=>`«${esc(g.names.join('» و«'))}» مربوطة بالبند نفسه «${esc(bgById(g.bg).name)}»، فتُرسل طلبًا واحدًا بـ ${M(g.amount)} مع بنودها التفصيلية.`).join('<br>')}</p>`:''}
+   ${o.warn.length?`<p class="note" style="margin:10px 0 0">${o.warn.slice(0,8).map(esc).join('<br>')}</p>`:''}`;
+  document.getElementById('fxFeedGo').disabled=!!errs.length||!sel.length;
+}
+// البرامج المربوطة بالبند نفسه تُجمع في طلب واحد لكل بند وفترة
+function fdGroups(o){const G={}; o.progs.filter(p=>p.bg).forEach(p=>{const g=G[p.bg]||(G[p.bg]={bg:p.bg,amount:0,items:[],sup:[],names:[]}); g.amount=Math.round((g.amount+p.amount)*100)/100; g.names.push(p.name); if(p.sup&&!g.sup.includes(p.sup)) g.sup.push(p.sup); g.items.push(...p.items.map(i=>({...i,prog:p.name})))});
+  return Object.values(G).map(g=>{const ex=FX().find(x=>x.feed===o.key&&x.bg===g.bg&&x.kind==='out'&&x.status!=='cancelled');return {...g,ex,over:g.amount>fxAvail(g.bg,ex&&ex.id)+0.001}})}
+function fxFeedGo(){const o=fxFd; if(!o||o.errs.length||!o.key) return; const me=curU(), now=new Date().toISOString(), why=((document.getElementById('fdWhy')||{}).value||'').trim();
+  const gs=fdGroups(o).filter(g=>canRequest(bgById(g.bg))); let n=0,u=0,tot=0; const skip=[];
+  if(gs.some(g=>g.over)&&!why){toast('اذكر مبرر تجاوز المتاح.');const w=document.getElementById('fdWhy');if(w)w.focus();return}
+  for(const g of gs){const b=bgById(g.bg), ex=g.ex;
+    const d={amount:g.amount,party:g.sup.join('، '),items:g.items,feedName:g.names.join('، '),feedFile:o.file,feedAt:now,basis:g.over?'extra':'plan',over:g.over?why:'',note:'تغذية الحساب · '+fdLabel(o.key)};
+    if(ex){if(ex.status!=='pending'||!(ex.by===me.id||canLedger())){skip.push(b.name);continue} Object.assign(ex,d,{upAt:now,upBy:me.id}); u++; tot+=g.amount; continue}
+    FX().push({id:fxId('FX'),bg:b.id,kind:'out',cat:FEED_CAT,date:TODAY_S,feed:o.key,files:[],by:me.id,at:now,reqAt:now,status:'pending',...d}); n++; tot+=g.amount;
+    if(b.owner&&b.owner!==me.id) notify('u:'+b.owner,`رفع ${me.name} تغذية حساب ${money(g.amount)} ر.س على «${b.name}» (${fdLabel(o.key)})`,{hash:'expenses'});}
+  if(!n&&!u){toast(skip.length?'كل الطلبات معتمدة أو مصروفة مسبقًا، فلم يُعدَّل شيء.':'لا يوجد ما يُرسل.');return}
+  const ov=gs.filter(g=>g.over&&!skip.includes(bgById(g.bg).name)).length, tt=`تغذية حساب ${fdLabel(o.key)} من ${me.name}: ${money(tot)} ر.س على ${n+u} بند${ov?` (منها ${ov} تتجاوز المتاح)`:''}`;
+  if(finHeadU(me)) notify('exec',tt+' (بانتظار اعتماد الإدارة التنفيذية)',{hash:'expenses'}); else fxNotifyFin(tt+' (بانتظار اعتماد مسؤول المالية)',me);
+  log(u&&!n?'تحديث تغذية الحساب':'رفع تغذية الحساب',fdLabel(o.key),money(tot)+' ر.س · '+(n+u)+' بند · '+o.file);
+  FS.fk=o.key; FS.tab='feed'; save(); closeModal(); render(true); toast(`أُرسلت تغذية ${fdLabel(o.key)} للاعتماد: ${n} طلب جديد${u?' و'+u+' محدَّث':''}.${skip.length?' لم تُعدَّل المعتمدة: '+skip.join('، '):''}`); fxFd=null}
+async function fxFeedTpl(){try{const X=await loadXLSX(), wb=X.utils.book_new();
+  const k=FS.fk||fdKey(CUR_M,new Date(Date.UTC(+CUR_M.slice(0,4),+CUR_M.slice(5,7),1)).toISOString().slice(0,7)), ms=fdMs(k), y=ms[0].slice(0,4), title='مصروفات البرامج لشهري '+fdLabel(k);
+  const bs=fdCands(y).length?fdCands(y):BG().filter(b=>canSeeBg(b)&&String(b.year)===y);
+  const per=b=>Math.round((fdPlan(b,k)||0)*100)/100, iPer=i=>Math.round(ms.filter(m=>m.slice(0,4)===y).reduce((s,m)=>s+(+(i.plan||[])[+m.slice(5,7)-1]||0),0)*100)/100;
+  const sup=b=>(b.rev||[]).map(r=>r.who).filter(Boolean).join('، ');
+  const S1=[[title],['البرنامج','الإجمالي','الجهة الداعمة'],...bs.map(b=>[b.name,per(b),sup(b)||'-']),['الإجمالي',bs.reduce((s,b)=>s+per(b),0),'']];
+  const ws1=X.utils.aoa_to_sheet(S1); ws1['!cols']=[{wch:44},{wch:14},{wch:26}]; ws1['!views']=[{RTL:true}]; X.utils.book_append_sheet(wb,ws1,'تغذية الحساب');
+  const S2=[[title],[]]; bs.forEach(b=>{const it=(b.items||[]).map(i=>({...i,v:iPer(i)})).filter(i=>i.v>0);
+    S2.push(['البرنامج أو المبادرة','البند التفصيلي','وصف','وحدة القياس','التكرار','سعر الوحدة','الإجمالي','ملاحظات']);
+    (it.length?it:[{item:'',desc:'',unit:'',rep:'',price:'',v:per(b)}]).forEach((i,j)=>S2.push([j?'':b.name+(sup(b)?'\n(الداعم: '+sup(b)+')':''),i.item,i.desc,i.unit,i.rep,i.price,i.v,'']));
+    S2.push(['','','','','','الإجمالي',it.length?it.reduce((s,i)=>s+i.v,0):per(b),''],[],[])});
+  const ws2=X.utils.aoa_to_sheet(S2); ws2['!cols']=[{wch:34},{wch:18},{wch:48},{wch:12},{wch:8},{wch:11},{wch:12},{wch:30}]; ws2['!views']=[{RTL:true}]; X.utils.book_append_sheet(wb,ws2,'الموازنة التفصيلية');
+  wb.Workbook={Views:[{RTL:true}]}; X.writeFile(wb,`تغذية-الحساب-${k.replace('_','-إلى-')}.xlsx`); toast('نُزّل نموذج تغذية الحساب معبّأً من الموازنة. عدّل المبالغ حسب احتياج الفترة ثم ارفعه.')}catch(e){toast('تعذّر إنشاء النموذج: '+esc(e.message||''))}}
 
 /* --- الأحداث --- */
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act; if(!a.startsWith('fx-')) return;
@@ -4782,6 +4974,10 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); 
    case 'fx-dept': FS.dept=t.dataset.v; FS.tab='bgs'; render(); break;
    case 'fx-even': {const g=k=>document.getElementById(k).value, p=fxEvenPlan(+g('bgAmt')||0,g('bgStart'),g('bgEnd'),g('bgYear')); p.forEach((v,i)=>{document.getElementById('pl'+i).value=v||''}); break;}
    case 'fx-imp-go': fxImpGo(); break;
+   case 'fx-feed': fxFeedModal(); break;
+   case 'fx-feedtpl': fxFeedTpl(); break;
+   case 'fx-feed-go': fxFeedGo(); break;
+   case 'fx-fk': FS.fk=t.dataset.v; render(true); break;
    case 'fx-warn': {if(curU().role!=='admin') return; const v=prompt('حد التنبيه «قارب الحد» كنسبة من المرصود (50–100):',finWarn()); if(v==null) return; const n=+v; if(!(n>=50&&n<=100)){toast('أدخل رقمًا بين 50 و100.');return} S.settings.finWarn=n; log('تعديل إعداد','حد تنبيه الميزانيات',n+'%'); save(); render(true); break;}
   }
 });
@@ -4797,8 +4993,12 @@ document.addEventListener('change',async ev=>{const t=ev.target;
   else if(t.id==='fxMonth'){FS.month=t.value;render(true)}
   else if(t.id==='fxRepM'){FS.rm=t.value;render(true)}
   else if(t.classList&&t.classList.contains('fx-file')&&t.files[0]){const x=FX().find(z=>z.id===t.dataset.id); if(x&&canAttachFx(x)) await fxAddFiles(x,[...t.files]); t.value=''}
-  else if(t.id==='fxAnnFile'&&t.files[0]){try{fxAnn=await fxAnnParse(t.files[0]);fxAnnPreview(fxAnn)}catch(e){fxAnn=null;document.getElementById('fxAnnOut').innerHTML=`<div class="warnbox" style="margin-top:10px">${esc(e.message||'تعذّرت قراءة الملف.')}</div>`}}
-  else if(t.id==='annYear'&&fxAnn){const f=document.getElementById('fxAnnFile'); if(f&&f.files[0]){fxAnn=await fxAnnParse(f.files[0]);fxAnnPreview(fxAnn)}}
+  else if(t.id==='fxAnnFile'&&t.files[0]){document.getElementById('fxAnnOut').innerHTML='<p class="muted" style="margin:12px 0 0">جارٍ قراءة الملف…</p>';try{fxAnn=await fxAnnParse(t.files[0]);fxAnnPreview(fxAnn)}catch(e){fxAnn=null;document.getElementById('fxAnnOut').innerHTML=`<div class="warnbox" style="margin-top:10px">${esc(e.message||'تعذّرت قراءة الملف.')}</div>`}}
+  else if(t.id==='annYear'&&fxAnn){const f=document.getElementById('fxAnnFile'); if(f&&f.files[0]){const o=await fxAnnParse(f.files[0]); if(document.getElementById('fxAnnOut')){fxAnn=o;fxAnnPreview(o)}}}
+  else if(t.id==='fxFeedFile'&&t.files[0]){try{const o=await fxFeedParse(t.files[0]); if(!document.getElementById('fxFeedOut')) return; fxFd=o; if(o.period){document.getElementById('fdFrom').value=o.period.a;document.getElementById('fdTo').value=o.period.z} fxFeedPreview(o)}catch(e){fxFd=null;if(!document.getElementById('fxFeedOut'))return;document.getElementById('fxFeedOut').innerHTML=`<div class="warnbox" style="margin-top:10px">${esc(e.message||'تعذّرت قراءة الملف.')}</div>`;document.getElementById('fxFeedGo').disabled=true}}
+  else if(['fdFrom','fdTo'].includes(t.id)&&fxFd) fxFeedPreview(fxFd);
+  else if(t.classList&&t.classList.contains('fd-bg')&&fxFd){fxFd.progs[+t.dataset.i].bg=t.value; fxFeedPreview(fxFd)}
+  else if(t.classList&&t.classList.contains('fxm-dept')){FXM_DEPT[t.dataset.k]=t.value; const f=document.getElementById('fxAnnFile'); if(f&&f.files[0]){fxAnn=await fxAnnParse(f.files[0]);fxAnnPreview(fxAnn)}}
   else if(t.id==='fxImpFile'&&t.files[0]){try{fxImp=await fxParse(t.files[0]);fxImpPreview(fxImp)}catch(e){fxImp=null;document.getElementById('fxImpOut').innerHTML=`<div class="warnbox" style="margin-top:10px">${esc(e.message||'تعذّرت قراءة الملف.')}</div>`}}
 });
 document.addEventListener('input',ev=>{const t=ev.target;
@@ -4860,6 +5060,7 @@ tr.fx-row{cursor:pointer}tr.fx-row:hover,tr.fx-row:focus-visible{background:var(
 .fx-dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .fx-dk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.fx-dk div{display:flex;flex-direction:column}.fx-dk b{font-size:17px}.fx-dk span{font-size:11.5px;color:var(--muted)}
 @media (max-width:700px){.fx-plan-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fd-items{margin-top:6px}.fd-items summary{cursor:pointer;font-size:12px;color:var(--brand)}.fd-items .fx-tbl{margin-top:6px;font-size:12px}.fd-items .fx-tbl td{padding:4px 6px}
 .fx-empty{text-align:center;padding:36px 20px}.fx-empty div{justify-content:center}
 @media (max-width:1100px){.stats.fx-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:700px){.stats.fx-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.fx-steps{grid-template-columns:minmax(0,1fr)}.fx-m span{font-size:0}.fx-m span::after{content:attr(data-n);font-size:10px}.fx-tools>span[style*="flex:1"]{display:none}}
