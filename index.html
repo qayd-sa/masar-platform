@@ -304,7 +304,7 @@ details.card>summary{list-style:none}
  body::before,.side,.top,#layer,.toast{display:none!important}
  .app{display:block}
  .content{padding:0!important;max-width:none}
- #view>:not(.report){display:none!important}
+ #view:has(>.report)>:not(.report){display:none!important}
  .report{border:0;box-shadow:none}
  .rep-sec{break-inside:avoid}
  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -1202,7 +1202,7 @@ function renderChrome(view){
   if(window.matchMedia('(max-width:820px)').matches){const nv=document.getElementById('nav'),on=nv.querySelector('a.on');if(on){const a=on.getBoundingClientRect(),b=nv.getBoundingClientRect();nv.scrollLeft+=a.left-b.left-(b.width-a.width)/2}}
   const ws=weekStart(CUR_WEEK),we=new Date(ws.getTime()+4*DAY);
   document.getElementById('weekInfo').innerHTML=`<b>الأسبوع ${N(CUR_WEEK)} · ${fmtG(ws,{day:'numeric'})}–${fmtG(we,{day:'numeric',month:'long',year:'numeric'})}</b><span>${fmtH(ws)} · الربع ${['الأول','الثاني','الثالث','الرابع'][Math.min(3,Math.floor((CUR_WEEK-1)/13))]}${(S.snapshots||[]).length?' · آخر لقطة مقفلة: '+esc(S.snapshots[S.snapshots.length-1].label):''}</span>`;
-  const us=document.getElementById('userSel'); const grp=[['الإدارة التنفيذية',S.users.filter(u=>u.role==='exec')],['المشرف ومدير النظام والمراجع',S.users.filter(u=>['sup','admin','auditor'].includes(u.role))]].concat(DEPTS.map(d=>[d.name,staffOf(d.id)])).concat([['مجلس الإدارة',S.users.filter(u=>u.role==='board')],['الجهات المانحة',S.users.filter(u=>u.role==='donor')]]);
+  const us=document.getElementById('userSel'); const grp=[['الإدارة التنفيذية',S.users.filter(u=>u.role==='exec')],['المشرف ومدير النظام والمراجع الداخلي',S.users.filter(u=>['sup','admin','auditor'].includes(u.role))]].concat(DEPTS.map(d=>[d.name,staffOf(d.id)])).concat([['مجلس الإدارة',S.users.filter(u=>u.role==='board')],['الجهات المانحة',S.users.filter(u=>u.role==='donor')]]);
   us.innerHTML=grp.map(([g,l])=>`<optgroup label="${g}">${l.filter(u=>u.active!==false).map(u=>`<option value="${u.id}">${esc(u.name)} · ${u.role==='head'?'مسؤول الإدارة':u.role==='member'?esc(u.title):ROLE7_NAME[u.role]}</option>`).join('')}</optgroup>`).join(''); us.value=S.uid;
   document.getElementById('userWrap').hidden=!!FB.on; const wh=document.getElementById('whoami'); wh.hidden=!(FB.on&&FB.user); if(FB.user) wh.innerHTML=`${esc(curU().name)} · ${ROLE7_NAME[curU().role]} <button class="btn" data-act="fb-out">خروج</button>`;
   document.getElementById('avatar').textContent=(curU().name||'م').trim()[0];
@@ -3121,8 +3121,8 @@ document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.clo
 document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#impDrop');if(d){e.preventDefault();d.classList.remove('over');const f=e.dataTransfer.files[0];if(f)readImportFile(f)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 /* --- الأدوار: المراجع، وصلاحيات كاملة لمدير النظام --- */
-ROLES7.push('auditor'); ROLE7_NAME.auditor='المراجع'; VIEW_OF.auditor='aud';
-ORG_OTHERS.push(['u_aud1','سلمان القحطاني','المراجع الداخلي','auditor']);
+ROLES7.push('auditor'); ROLE7_NAME.auditor='المراجع الداخلي ومسؤول الالتزام'; VIEW_OF.auditor='aud';
+ORG_OTHERS.push(['u_aud1','سلمان القحطاني','المراجع الداخلي ومسؤول الالتزام','auditor']);
 NAV.aud=[['depts','متابعة الإدارات','R-01'],['tasks','المهام','R-02'],['revnotes','ملاحظات المراجعة','R-03'],['archive','أرشيف الشواهد','R-04'],['decisions','قرارات المجلس','R-05'],['surveys','رضا المانحين','R-06'],['audit','سجل التدقيق','R-07']];
 NAV.admin.splice(2,0,['accounts','حسابات الدخول','A-07']);
 NAV.exec.push(['revnotes','ملاحظات المراجعة','E-12']);
@@ -3135,7 +3135,7 @@ function navItems(){
   if(S.role==='stk'){const b=curU().role==='admin'?S.aud!=='donors':curU().role==='board';return [['board','التقرير الشهري','P-01']].concat(b?[['decisions','قرارات المجلس','P-03']]:[['survey','تقييم التنفيذ','P-04']]).concat([['boardarch','أرشيف التقارير','P-02']])}
   return NAV[S.role];
 }
-const VIEW_AS=()=>[['admin','مدير النظام'],['exec','الإدارة التنفيذية'],['sup','المشرف'],['aud','المراجع']].concat(DEPTS.map(d=>['dept:'+d.id,'مسؤول '+d.name])).concat([['stk:board','مجلس الإدارة'],['stk:donors','جهة مانحة']]);
+const VIEW_AS=()=>[['admin','مدير النظام'],['exec','الإدارة التنفيذية'],['sup','المشرف'],['aud','المراجع الداخلي ومسؤول الالتزام']].concat(DEPTS.map(d=>['dept:'+d.id,'مسؤول '+d.name])).concat([['stk:board','مجلس الإدارة'],['stk:donors','جهة مانحة']]);
 const curViewAs=()=>S.role==='dept'?'dept:'+S.dept:S.role==='stk'?'stk:'+(S.aud||'board'):S.role;
 const _renderChrome=renderChrome;
 renderChrome=function(view){
@@ -3218,7 +3218,7 @@ function applyCleanReports(){
 function migrateV4(){
   let ch=false; const st=S.settings.storage||(S.settings.storage={root:'شواهد مَسار 2026',order:'dept',naming:'code'});
   if(st.provider!=='sharepoint'){st.provider='sharepoint';ch=true} if(st.clientId||st.driveId){delete st.clientId;delete st.driveId;ch=true}
-  if(!S.users.some(u=>u.role==='auditor')){S.users.push({id:'u_aud1',name:'سلمان القحطاني',title:'المراجع الداخلي',role:'auditor',dept:'',manager:'',email:'',active:true,demo:true});ch=true}
+  if(!S.users.some(u=>u.role==='auditor')){S.users.push({id:'u_aud1',name:'سلمان القحطاني',title:'المراجع الداخلي ومسؤول الالتزام',role:'auditor',dept:'',manager:'',email:'',active:true,demo:true});ch=true}
   if(FB.on&&curU().role==='admin'&&applyRealOrg()) ch=true;
   if(FB.on&&curU().role==='admin'&&applyCleanStart()) ch=true;
   if(FB.on&&curU().role==='admin'&&applyCleanReports()) ch=true;
@@ -3543,7 +3543,7 @@ parseRows=function(rows,src){
 };
 
 /* ============ المرحلة 2 (ديسمبر 2026): الخطة الاستراتيجية والمؤشرات ============
-   الهيكل: المنظورات ← الأهداف ← المؤشرات (تعريف، خط أساس، مستهدفات، دورية، اتجاه) ← المبادرات ← الأنشطة ← المهام
+   الهيكل: الأبعاد ← الأهداف ← المؤشرات (تعريف، خط أساس، مستهدفات، دورية، اتجاه) ← المبادرات ← الأنشطة ← المهام
    المؤشر: يُدخل مالكه (مسؤول الإدارة) القيمة الفعلية لكل فترة مع شاهد، ويعتمدها المشرف أو الإدارة التنفيذية أو المراجع أو مدير النظام،
    ويُحسب الإنجاز تلقائيًا مقابل المستهدف. البيانات: strategy (كائن) و kpis و kpiVals (مصفوفات). */
 ['strategy','kpis','kpiVals'].forEach(k=>{if(!FB_KEYS.includes(k))FB_KEYS.push(k)});
@@ -3664,7 +3664,7 @@ VIEWS.kpis=()=>{
   ${need.length?`<div class="card" style="border-color:var(--warn)"><h2>بحاجة لتحديثك <small>فترات انتهت دون قيمة، أو قيم مُرجعة للتصحيح</small></h2><div class="list">${need.map(c=>`<div class="it click" data-act="kpi-open" data-id="${c.k.id}" style="cursor:pointer"><span><b>${esc(c.k.t)}</b><span class="sub muted">${c.missing?N(c.missing)+' فترة بلا قيمة':''}${c.rows.some(r=>r.v&&r.v.status==='returned')?' · قيمة مُرجعة':''}</span></span><button class="btn pri">تحديث</button></div>`).join('')}</div></div>`:''}
   <div class="card"><h2>المؤشرات <small>${N(list.length)}</small></h2>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:flex-end">
-    <div class="field"><label for="kfP">المنظور</label><select id="kfP"><option value="all">كل المنظورات</option>${PERS.map(p=>`<option value="${p.id}" ${kF.p===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="field"><label for="kfP">البُعد</label><select id="kfP"><option value="all">كل الأبعاد</option>${PERS.map(p=>`<option value="${p.id}" ${kF.p===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
     ${owner&&u.role==='member'?'':`<div class="field"><label for="kfD">الإدارة</label><select id="kfD"><option value="all">كل الإدارات</option>${DEPTS.map(d=>`<option value="${d.id}" ${kF.dept===d.id?'selected':''}>${d.name}</option>`).join('')}</select></div>`}
     <div class="field"><label for="kfS">الحالة</label><select id="kfS"><option value="all">الكل</option>${Object.entries(KST).map(([k,t])=>`<option value="${k}" ${kF.st===k?'selected':''}>${t}</option>`).join('')}</select></div></div>
    <div class="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>الإدارة</th><th>الدورية</th><th>خط الأساس</th><th>المستهدف حتى الآن</th><th>الفعلي</th><th style="min-width:130px">الإنجاز</th><th>الحالة</th></tr></thead><tbody>
@@ -3695,7 +3695,7 @@ function openKpi(id,pane){
   if(!['admin','exec','sup','auditor','board','donor'].includes(u.role)&&!kpiScope().some(x=>x.id===id)){toast('لا تملك صلاحية عرض هذا المؤشر.');return}
   const vals=(S.kpiVals||[]).filter(v=>v.kpi===k.id).sort((a,b)=>b.at.localeCompare(a.at));
   const enter=canEnterKpi(k);
-  const def=[['المنظور / الهدف',`${p?esc(p.name):'—'} · ${g?esc(g.id+' '+g.t):'—'}`],['التعريف',esc(k.def||'—')],['معادلة الاحتساب',esc(k.f||'—')],['وحدة القياس',esc(k.unit||'رقم')],['الاتجاه',KDIR[k.dir]||'—'],['نوع التجميع',KAGG[k.agg]||'—'],['دورية القياس',KFREQ[k.freq]||'—'],
+  const def=[['البُعد / الهدف',`${p?esc(p.name):'—'} · ${g?esc(g.id+' '+g.t):'—'}`],['التعريف',esc(k.def||'—')],['معادلة الاحتساب',esc(k.f||'—')],['وحدة القياس',esc(k.unit||'رقم')],['الاتجاه',KDIR[k.dir]||'—'],['نوع التجميع',KAGG[k.agg]||'—'],['دورية القياس',KFREQ[k.freq]||'—'],
     ['خط الأساس',kfmtN(numOr(k.base),k)+(k.baseYear?' ('+N(k.baseYear)+')':'')],['المستهدف السنوي',kfmtN(numOr(k.target),k)],['مستهدفات الأرباع',(k.tq||[]).map(x=>numOr(x)==null?'—':kfmtN(numOr(x),k)).join(' · ')],['مصدر البيانات',esc(k.src||'—')],['الشاهد المطلوب',esc(k.ev||'—')],['الإدارة المسؤولة',k.dept?deptName(k.dept):'—'],['مالك المؤشر',k.owner?uLabel(k.owner):(k.dept&&headOf(k.dept)?uLabel(headOf(k.dept).id)+' (مسؤول الإدارة)':'—')]];
   const rowsT=c.rows.map(r=>`<tr><td><b>${esc(r.label)}</b>${r.due&&!r.v?' <span class="pill s-overdue">بلا قيمة</span>':''}</td><td>${kfmtN(k.freq==='monthly'&&k.agg==='sum'&&(k.tq||[])[r.q-1]!=null?numOr(k.tq[r.q-1])/3:kpiTargetFor(k,r.q,false),k)}</td><td>${r.v?`<b>${kfmtN(numOr(r.v.value),k)}</b>`:'—'}</td><td>${r.v?kvpill(r.v.status):'<span class="muted">—</span>'}</td><td>${r.v&&(r.v.files||[]).length?(r.v.files.map(f=>fileBtn(f.sp,{dept:k.dept})+` <span class="sub">${esc(f.name)}</span>`).join('<br>')):'—'}</td></tr>`).join('');
   const open=vals.filter(v=>v.status==='submitted'&&!v.superseded);
@@ -3776,8 +3776,8 @@ VIEWS.strategy=()=>{
    ${canEditPlan()?`<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="assets/masar-plan-template.xlsx" download>تنزيل القالب الفارغ</a><button class="btn" data-act="plan-export">تصدير الخطة الحالية (Excel)</button><a class="btn pri" href="#import">استيراد الخطة من Excel</a></div>`:''}</div>
   ${st.vision||st.mission||(st.values||[]).length?`<div class="grid g3">${st.vision?`<div class="card"><h2>الرؤية</h2><p style="margin:0">${esc(st.vision)}</p></div>`:''}${st.mission?`<div class="card"><h2>الرسالة</h2><p style="margin:0">${esc(st.mission)}</p></div>`:''}${(st.values||[]).length?`<div class="card"><h2>القيم</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${st.values.map(v=>`<span class="tag">${esc(v)}</span>`).join('')}</div></div>`:''}</div>`
    :`<div class="note">${canEditPlan()?'لم تُستورد بيانات الخطة (الرؤية والرسالة والقيم) بعد. استخدم «استيراد الخطة من Excel».':'لم تُستورد بيانات الخطة بعد.'}</div>`}
-  <div class="stats"><div class="stat"><span class="v">${N(PERS.length)}</span><span class="l">منظورات</span></div><div class="stat"><span class="v">${N(GOALS.length)}</span><span class="l">أهداف</span></div><div class="stat"><span class="v">${N(calcs.length)}</span><span class="l">مؤشرات</span></div><div class="stat"><span class="v">${N(INITS.length)}</span><span class="l">مبادرات</span></div><div class="stat"><span class="v">${N(S.acts.length)}</span><span class="l">أنشطة</span></div><div class="stat"><span class="v">${N(S.tasks.filter(t=>t.act).length)}</span><span class="l">مهام مرتبطة بالأنشطة</span></div></div>
-  <div class="card tree">${PERS.map(p=>{const pm=M.pers.find(x=>x.id===p.id)||{};return `<details open><summary><span class="lvl">المنظور</span><span class="chip" style="--pc:${p.color}">${esc(p.name)}</span><span class="tag">الوزن ${N(W[p.id]??1)}</span><span class="tag">إنجاز الأنشطة ${N(pct(pm.A))}</span></summary>
+  <div class="stats"><div class="stat"><span class="v">${N(PERS.length)}</span><span class="l">أبعاد</span></div><div class="stat"><span class="v">${N(GOALS.length)}</span><span class="l">أهداف</span></div><div class="stat"><span class="v">${N(calcs.length)}</span><span class="l">مؤشرات</span></div><div class="stat"><span class="v">${N(INITS.length)}</span><span class="l">مبادرات</span></div><div class="stat"><span class="v">${N(S.acts.length)}</span><span class="l">أنشطة</span></div><div class="stat"><span class="v">${N(S.tasks.filter(t=>t.act).length)}</span><span class="l">مهام مرتبطة بالأنشطة</span></div></div>
+  <div class="card tree">${PERS.map(p=>{const pm=M.pers.find(x=>x.id===p.id)||{};return `<details open><summary><span class="lvl">البُعد</span><span class="chip" style="--pc:${p.color}">${esc(p.name)}</span><span class="tag">الوزن ${N(W[p.id]??1)}</span><span class="tag">إنجاز الأنشطة ${N(pct(pm.A))}</span></summary>
    ${GOALS.filter(g=>g.p===p.id).map(g=>{const ks=byG(g.id);return `<details><summary><span class="lvl">الهدف ${esc(g.id)}</span><b>${esc(g.t)}</b>${ks.length?` <span class="tag">${N(ks.filter(c=>c.st==='ontrack').length)} من ${N(ks.length)} مؤشرات محققة</span>`:''}</summary>
     ${ks.map(c=>`<div class="click" data-act="kpi-open" data-id="${c.k.id}" style="cursor:pointer;padding:6px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px"><span class="lvl">المؤشر ${esc(c.k.id)}</span>${esc(c.k.t)} <span class="tag">المستهدف ${kfmtN(numOr(c.k.target),c.k)}</span><span class="tag">الفعلي ${kfmtN(c.actual,c.k)}</span>${kpill(c.st)}</div>`).join('')}
     ${INITS.filter(i=>i.g===g.id).map(i=>{const m=M.inits.find(x=>x.id===i.id)||{};return `<details><summary><span class="lvl">المبادرة</span>${esc(i.t)} <span class="tag">${deptName(i.d)}</span>${N(pct(m.A))}</summary>
@@ -3789,8 +3789,8 @@ VIEWS.strategy=()=>{
 /* --- القالب الشامل: أوراق الخطة والمهام بأسماء ثابتة، وتطابق العناوين بعد إزالة * والأقواس --- */
 const PLAN_SHEETS={
  meta:{name:'بيانات الخطة'},
- pers:{name:'المنظورات',cols:[['id','رمز المنظور',1],['name','اسم المنظور',1],['w','الوزن'],['desc','الوصف']]},
- goals:{name:'الأهداف',cols:[['id','رمز الهدف',1],['p','رمز المنظور',1],['t','نص الهدف',1],['desc','الوصف'],['d','الإدارة المسؤولة']]},
+ pers:{name:'الأبعاد',cols:[['id','رمز البُعد',1],['name','اسم البُعد',1],['w','الوزن'],['desc','الوصف']]},
+ goals:{name:'الأهداف',cols:[['id','رمز الهدف',1],['p','رمز البُعد',1],['t','نص الهدف',1],['desc','الوصف'],['d','الإدارة المسؤولة']]},
  kpis:{name:'المؤشرات',cols:[['id','رمز المؤشر',1],['g','رمز الهدف',1],['t','اسم المؤشر',1],['def','التعريف'],['f','معادلة الاحتساب',1],['unit','وحدة القياس'],['dir','الاتجاه',1],['agg','نوع التجميع',1],['freq','دورية القياس',1],
    ['base','خط الأساس'],['baseYear','سنة خط الأساس'],['target','المستهدف السنوي',1],['q1','مستهدف الربع الأول'],['q2','مستهدف الربع الثاني'],['q3','مستهدف الربع الثالث'],['q4','مستهدف الربع الرابع'],['src','مصدر البيانات',1],['ev','الشاهد المطلوب'],['dept','الإدارة المسؤولة',1],['owner','مالك المؤشر'],['w','الوزن'],['note','ملاحظات']]},
  inits:{name:'المبادرات',cols:[['id','رمز المبادرة',1],['g','رمز الهدف',1],['t','اسم المبادرة',1],['desc','الوصف'],['d','الإدارة المسؤولة',1],['start','تاريخ البداية'],['end','تاريخ النهاية'],['budget','الميزانية'],['out','المخرج الرئيسي'],['kpis','المؤشرات المرتبطة'],['lead','قائد المبادرة'],['why','المبررات والهدف'],['ben','الفئة المستهدفة'],['scope','النطاق'],['steps','مراحل التنفيذ'],['succ','معايير النجاح'],['risks','المخاطر والمعالجة'],['res','الموارد المطلوبة'],['partners','الإدارات الشريكة'],['roles','أدوار الإدارات الشريكة']]},
@@ -3798,13 +3798,15 @@ const PLAN_SHEETS={
  tasks:{name:'المهام'}};
 const hdrNorm=s=>normAr(String(s||'').replace(/[*()（）]/g,' ').replace(/\s+/g,' '));
 const isExample=r=>r.some(c=>/^\s*مثال/.test(String(c??'')));
+// توافق مع القوالب القديمة: «المنظور/المنظورات» صارت «البُعد/الأبعاد»
+const legacyLbl=s=>String(s).replace(/الأبعاد/g,'المنظورات').replace(/البُعد/g,'المنظور');
 function sheetTable(X,wb,spec){
-  const name=wb.SheetNames.find(n=>normAr(n)===normAr(spec.name)); if(!name) return null;
+  const name=wb.SheetNames.find(n=>normAr(n)===normAr(spec.name))||wb.SheetNames.find(n=>normAr(n)===normAr(legacyLbl(spec.name))); if(!name) return null;
   const rows=X.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:''});
-  const first=hdrNorm(spec.cols[0][1]); const hi=rows.slice(0,15).findIndex(r=>r.some(c=>hdrNorm(c)===first||hdrNorm(c).startsWith(first)));
+  const first=hdrNorm(spec.cols[0][1]),first2=hdrNorm(legacyLbl(spec.cols[0][1])); const hi=rows.slice(0,15).findIndex(r=>r.some(c=>[first,first2].some(f=>hdrNorm(c)===f||hdrNorm(c).startsWith(f))));
   if(hi<0) return {name,rows:[],missing:[spec.cols[0][1]]};
   const h=rows[hi].map(hdrNorm), map={}, missing=[];
-  spec.cols.forEach(([k,label,req])=>{const i=h.findIndex(x=>x===hdrNorm(label)||x.startsWith(hdrNorm(label)));if(i>=0)map[k]=i;else if(req)missing.push(label)});
+  spec.cols.forEach(([k,label,req])=>{const ls=[hdrNorm(label),hdrNorm(legacyLbl(label))],i=h.findIndex(x=>ls.some(l=>x===l||x.startsWith(l)));if(i>=0)map[k]=i;else if(req)missing.push(label)});
   const out=[]; rows.slice(hi+1).forEach((r,j)=>{if(!r.some(c=>String(c??'').trim())||isExample(r))return;const o={_n:hi+j+2};Object.entries(map).forEach(([k,i])=>o[k]=typeof r[i]==='string'?r[i].trim():r[i]);out.push(o)});
   return {name,rows:out,missing};
 }
@@ -3826,11 +3828,11 @@ function parsePlanWB(X,wb){
     else if(/الرساله/.test(k))meta.mission=String(v).trim();else if(/القيم/.test(k))meta.values=String(v).split(/[،,\n]+/).map(x=>x.trim()).filter(Boolean);})}
   const plan={meta,pers:[],goals:[],kpis:[],inits:[],acts:[]};
   const uniq=(sh,arr,id,n)=>{if(arr.some(x=>x.id===id)){E(sh,n,`الرمز ${id} مكرر`);return false}return true};
-  (T.pers?T.pers.rows:[]).forEach(r=>{const id=codeOf(r.id);if(!id||!r.name){E('المنظورات',r._n,'الرمز والاسم إلزاميان');return}if(!uniq('المنظورات',plan.pers,id,r._n))return;
-    const w=numOr(r.w);if(r.w!==''&&r.w!=null&&w==null)Wn('المنظورات',r._n,'الوزن ليس رقمًا: يُعتمد 1');plan.pers.push({id,name:String(r.name),w:w==null?1:w,desc:r.desc||''})});
+  (T.pers?T.pers.rows:[]).forEach(r=>{const id=codeOf(r.id);if(!id||!r.name){E('الأبعاد',r._n,'الرمز والاسم إلزاميان');return}if(!uniq('الأبعاد',plan.pers,id,r._n))return;
+    const w=numOr(r.w);if(r.w!==''&&r.w!=null&&w==null)Wn('الأبعاد',r._n,'الوزن ليس رقمًا: يُعتمد 1');plan.pers.push({id,name:String(r.name),w:w==null?1:w,desc:r.desc||''})});
   const P=plan.pers.length?plan.pers:PERS.map(p=>({id:p.id}));
   (T.goals?T.goals.rows:[]).forEach(r=>{const id=codeOf(r.id),p=codeOf(r.p);if(!id||!r.t){E('الأهداف',r._n,'الرمز والنص إلزاميان');return}if(!uniq('الأهداف',plan.goals,id,r._n))return;
-    const pp=P.find(x=>codeOf(x.id)===p);if(!pp){E('الأهداف',r._n,`المنظور ${r.p||'(فارغ)'} غير معرّف في ورقة المنظورات`);return}
+    const pp=P.find(x=>codeOf(x.id)===p);if(!pp){E('الأهداف',r._n,`البُعد ${r.p||'(فارغ)'} غير معرّف في ورقة الأبعاد`);return}
     const d=r.d?findDept(r.d):null;if(r.d&&!d)Wn('الأهداف',r._n,`الإدارة «${r.d}» غير موجودة في الهيكل`);plan.goals.push({id,p:pp.id,t:String(r.t),desc:r.desc||'',d:d?d.id:''})});
   const G=plan.goals.length?plan.goals:GOALS;
   (T.kpis?T.kpis.rows:[]).forEach(r=>{const id=codeOf(r.id),g=codeOf(r.g);if(!id||!r.t){E('المؤشرات',r._n,'الرمز والاسم إلزاميان');return}if(!uniq('المؤشرات',plan.kpis,id,r._n))return;
@@ -3901,12 +3903,12 @@ function planPreviewHTML(){
   const lst=(arr,cls)=>arr.slice(0,60).map(e=>`<div class="it"><span><b>${esc(e.sh)}</b>${e.n?' · الصف '+N(e.n):''}</span><span class="${cls}">${esc(e.m)}</span></div>`).join('')+(arr.length>60?`<div class="it muted">و${N(arr.length-60)} أخرى…</div>`:'');
   const taskBad=R.tasks?R.tasks.rows.filter(r=>r.errs.length):[];
   return `<div class="card" id="planPrev" style="border-color:${R.errs.length?'var(--bad)':'var(--ok)'}"><h2>نتيجة فحص الملف · ${esc(R.src)}</h2>
-   <div class="stats">${[['المنظورات',c.pers],['الأهداف',c.goals],['المؤشرات',c.kpis],['المبادرات',c.inits],['الأنشطة',c.acts],['المهام السليمة',c.tasks]].map(([l,v])=>`<div class="stat"><span class="v">${N(v)}</span><span class="l">${l}</span></div>`).join('')}</div>
+   <div class="stats">${[['الأبعاد',c.pers],['الأهداف',c.goals],['المؤشرات',c.kpis],['المبادرات',c.inits],['الأنشطة',c.acts],['المهام السليمة',c.tasks]].map(([l,v])=>`<div class="stat"><span class="v">${N(v)}</span><span class="l">${l}</span></div>`).join('')}</div>
    ${R.plan.meta.name||R.plan.meta.vision?`<div class="note"><b>${esc(R.plan.meta.name||'')}</b>${R.plan.meta.from?` · ${N(R.plan.meta.from)}–${N(R.plan.meta.to||'')}`:''}${R.plan.meta.vision?'<br>الرؤية: '+esc(R.plan.meta.vision):''}</div>`:''}
    ${R.errs.length?`<h3 style="color:var(--bad);margin:12px 0 4px">أخطاء تمنع الاستيراد (${N(R.errs.length)})</h3><div class="list" style="font-size:12.5px">${lst(R.errs,'')}</div>`:'<div class="note" style="border-color:var(--ok)">لا أخطاء. الملف جاهز للاعتماد.</div>'}
    ${R.warns.length?`<details ${R.errs.length?'':'open'}><summary style="cursor:pointer;font-weight:700;margin-top:10px">تنبيهات لا تمنع الاستيراد (${N(R.warns.length)})</summary><div class="list" style="font-size:12.5px">${lst(R.warns,'muted')}</div></details>`:''}
    ${taskBad.length?`<details><summary style="cursor:pointer;font-weight:700;margin-top:10px">صفوف مهام تُستبعد (${N(taskBad.length)})</summary><div class="list" style="font-size:12.5px">${taskBad.slice(0,40).map(r=>`<div class="it"><span>الصف ${N(r.n)} · ${esc(r.title||'—')}</span><span>${r.errs.join(' · ')}</span></div>`).join('')}</div></details>`:''}
-   <p class="muted" style="font-size:12px;margin:10px 0 0">الاعتماد يستبدل المنظورات والأهداف والمبادرات بما في الملف، ويضيف المؤشرات والأنشطة أو يحدّثها برموزها مع الإبقاء على قيمها وشواهدها السابقة، ويضيف المهام السليمة.</p>
+   <p class="muted" style="font-size:12px;margin:10px 0 0">الاعتماد يستبدل الأبعاد والأهداف والمبادرات بما في الملف، ويضيف المؤشرات والأنشطة أو يحدّثها برموزها مع الإبقاء على قيمها وشواهدها السابقة، ويضيف المهام السليمة.</p>
    <div style="display:flex;gap:8px;margin-top:12px"><button class="btn pri" data-act="plan-go" ${R.errs.length?'disabled':''}>اعتماد الاستيراد</button><button class="btn" data-act="plan-cancel">إلغاء</button></div></div>`;
 }
 const _importView=VIEWS.import;
@@ -3914,7 +3916,7 @@ VIEWS.import=()=>{
   const base=_importView().replace(/<h1>استيراد المهام من Excel<span class="scr">S-05<\/span><\/h1><p>[^<]*<\/p>/,'<h1>استيراد الخطة والمهام من Excel<span class="scr">S-05</span></h1><p>قالب Excel واحد شامل للخطة الاستراتيجية والتشغيلية والمهام، مع شرح مختصر وكامل، وفحص آلي لكل صف قبل الحفظ</p>')
     .replace('<button class="btn pri" data-act="tpl-dl">تنزيل القالب</button>','<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn pri" href="assets/masar-plan-template.xlsx" download>تنزيل القالب الشامل (Excel)</a>'+(canEditPlan()?'<button class="btn" data-act="plan-export">تصدير الخطة الحالية</button>':'')+'<button class="btn" data-act="tpl-dl">قالب المهام فقط (CSV)</button></div>');
   const guide=`<div class="card"><h2>القالب الشامل <small>9 أوراق، تُعبّأ بالترتيب</small></h2><div class="grid g3" style="font-size:12.5px">
-   ${[['اقرأني','خطوات التعبئة الخمس ودليل الألوان'],['الدليل','شرح كامل لكل عمود: معناه، وإلزاميته، وصيغته، ومثال، ومسرد المصطلحات وطريقة الحساب'],['بيانات الخطة','اسم الجهة والخطة وفترتها والرؤية والرسالة والقيم'],['المنظورات','أبعاد الخطة وأوزانها'],['الأهداف','الأهداف الاستراتيجية مرتبطة بمنظوراتها'],['المؤشرات','بطاقة تعريف كاملة لكل مؤشر: المعادلة وخط الأساس والمستهدفات والدورية والاتجاه والمصدر والشاهد والمالك'],['المبادرات','المبادرات وإداراتها وفتراتها وميزانياتها ومؤشراتها'],['الأنشطة','الأنشطة التشغيلية ومخرجاتها وشواهدها ومستهدفات أرباعها'],['المهام','المهام اليومية مرتبطة بالأنشطة']].map(([t,d],i)=>`<div><b>${N(i+1)}. ${t}</b><div class="muted">${d}</div></div>`).join('')}</div>
+   ${[['اقرأني','خطوات التعبئة الخمس ودليل الألوان'],['الدليل','شرح كامل لكل عمود: معناه، وإلزاميته، وصيغته، ومثال، ومسرد المصطلحات وطريقة الحساب'],['بيانات الخطة','اسم الجهة والخطة وفترتها والرؤية والرسالة والقيم'],['الأبعاد','أبعاد الخطة وأوزانها'],['الأهداف','الأهداف الاستراتيجية مرتبطة بأبعادها'],['المؤشرات','بطاقة تعريف كاملة لكل مؤشر: المعادلة وخط الأساس والمستهدفات والدورية والاتجاه والمصدر والشاهد والمالك'],['المبادرات','المبادرات وإداراتها وفتراتها وميزانياتها ومؤشراتها'],['الأنشطة','الأنشطة التشغيلية ومخرجاتها وشواهدها ومستهدفات أرباعها'],['المهام','المهام اليومية مرتبطة بالأنشطة']].map(([t,d],i)=>`<div><b>${N(i+1)}. ${t}</b><div class="muted">${d}</div></div>`).join('')}</div>
    <p class="note" style="margin:10px 0 0">الصفوف التي يبدأ أول عمود فيها بكلمة «مثال» تُتجاهل. القوائم المنسدلة في القالب تضمن قيمًا صحيحة للاتجاه والتجميع والدورية والتكرار. ${canEditPlan()?'':'استيراد أوراق الخطة من صلاحية المشرف والإدارة التنفيذية ومدير النظام، وتستطيع استيراد ورقة المهام.'}</p></div>`;
   return base.replace('<div class="grid g2">',planPreviewHTML()+guide+'<div class="grid g2">');
 };
@@ -3927,7 +3929,7 @@ async function exportPlan(){
   const add=(name,rows)=>{const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map(()=>({wch:22}));ws['!views']=[{RTL:true}];X.utils.book_append_sheet(wb,ws,name)};
   add('بيانات الخطة',[['البند','القيمة'],['اسم الجهة',st.org||'جمعية التنمية الإيجابية'],['اسم الخطة',st.name||''],['سنة البداية',st.from||''],['سنة النهاية',st.to||''],['سنة الخطة التشغيلية',st.year||planYear()],['الرؤية',st.vision||''],['الرسالة',st.mission||''],['القيم',(st.values||[]).join('، ')]]);
   const W=S.settings.weights||{};
-  add('المنظورات',[PLAN_SHEETS.pers.cols.map(c=>c[1])].concat(PERS.map(p=>[p.id,p.name,W[p.id]??1,p.desc||''])));
+  add('الأبعاد',[PLAN_SHEETS.pers.cols.map(c=>c[1])].concat(PERS.map(p=>[p.id,p.name,W[p.id]??1,p.desc||''])));
   add('الأهداف',[PLAN_SHEETS.goals.cols.map(c=>c[1])].concat(GOALS.map(g=>[g.id,g.p,g.t,g.desc||'',g.d?deptName(g.d):''])));
   const dn=k=>({up:'الأعلى أفضل',down:'الأقل أفضل'})[k.dir]||'', an=k=>({sum:'تراكمي',last:'آخر قيمة',avg:'متوسط'})[k.agg]||'';
   add('المؤشرات',[PLAN_SHEETS.kpis.cols.map(c=>c[1])].concat((S.kpis||[]).filter(k=>!k.archived).map(k=>[k.id,k.g,k.t,k.def,k.f,k.unit,dn(k),an(k),KFREQ[k.freq]||'',k.base??'',k.baseYear??'',k.target??'',...(k.tq||[null,null,null,null]).map(x=>x??''),k.src,k.ev,k.dept?deptName(k.dept):'',k.owner?uName(k.owner):'',k.w??1,k.note||''])));
@@ -3950,7 +3952,7 @@ kpiRow=function(x,mk,M){
 };
 
 /* ============ المرحلة 3 (ديسمبر 2026): لوحة المؤشرات الاستراتيجية حسب الدور ============
-   مؤشر الأداء الاستراتيجي = متوسط إنجاز مؤشرات كل منظور (بحد 100%) بأوزان المنظورات.
+   مؤشر الأداء الاستراتيجي = متوسط إنجاز مؤشرات كل بُعد (بحد 100%) بأوزان الأبعاد.
    الالتزام التشغيلي = المنجز ÷ المخطط له من الأنشطة. يرى كل دور نطاقه: الجمعية، أو إداراته، أو مهامه ومؤشراته. */
 let dashF={p:'all',dept:'all'};
 const cap1=x=>x==null?null:Math.min(1,x);
@@ -3999,19 +4001,19 @@ VIEWS.dash=()=>{
   const kpiTot=D.kp.length;
   const persCards=D.pers.map(x=>`<div class="pcard" style="--pc:${x.p.color}"><div class="t">${esc(x.p.name)}<span class="chip">${x.ks.length} مؤشر</span></div><div class="v" style="color:${x.kAch==null?'var(--muted)':KST_COLOR[stOfK(x.kAch)]}">${x.kAch==null?'—':N(pct(x.kAch,0))}</div><div class="m">إنجاز المؤشرات</div>${x.A!=null?dualBar(x.A,x.P,x.p.color)+`<div class="m">الأنشطة: ${N(pct(x.A,0))} من مخطط ${N(pct(x.P,0))}</div>`:''}</div>`).join('');
   const filters=ext?'':`<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
-    <div class="field"><label for="dfP">المنظور</label><select id="dfP"><option value="all">كل المنظورات</option>${PERS.map(p=>`<option value="${p.id}" ${dashF.p===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="field"><label for="dfP">البُعد</label><select id="dfP"><option value="all">كل الأبعاد</option>${PERS.map(p=>`<option value="${p.id}" ${dashF.p===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
     <div class="field"><label for="dfD">الإدارة</label><select id="dfD"><option value="all">${u.role==='head'?'كل إداراتي':'كل الإدارات'}</option>${(sc.depts||DEPTS.map(d=>d.id)).map(d=>`<option value="${d}" ${dashF.dept===d?'selected':''}>${deptName(d)}</option>`).join('')}</select></div>
     <button class="btn no-print" data-act="dash-print">طباعة / PDF</button></div>`;
   const head=`<div class="ph"><div><h1>لوحة المؤشرات الاستراتيجية<span class="scr">${code}</span></h1><p>${esc(st.name||'الخطة الاستراتيجية')} · ${esc(sc.label)} · قراءة حية حتى ${fmtG(TODAY,{day:'numeric',month:'long',year:'numeric'})}</p></div>${filters}</div>`;
   const hero=`<div class="grid g4">
-    <div class="card"><h2>مؤشر الأداء الاستراتيجي</h2><div style="font-size:40px;font-weight:800;color:${D.idx==null?'var(--muted)':KST_COLOR[stOfK(D.idx)]}">${D.idx==null?'—':N(pct(D.idx,0))}</div><div class="muted" style="font-size:12px">متوسط إنجاز المؤشرات بأوزان المنظورات${D.idx==null?' · لا قيم معتمدة بعد':''}</div></div>
+    <div class="card"><h2>مؤشر الأداء الاستراتيجي</h2><div style="font-size:40px;font-weight:800;color:${D.idx==null?'var(--muted)':KST_COLOR[stOfK(D.idx)]}">${D.idx==null?'—':N(pct(D.idx,0))}</div><div class="muted" style="font-size:12px">متوسط إنجاز المؤشرات بأوزان الأبعاد${D.idx==null?' · لا قيم معتمدة بعد':''}</div></div>
     <div class="card"><h2>الالتزام التشغيلي</h2><div style="font-size:40px;font-weight:800;color:${D.opC==null?'var(--muted)':STATUS_COLOR[stOfC(D.opC)]}">${D.opC==null?'—':N(pct(D.opC,0))}</div><div class="muted" style="font-size:12px">المنجز ${N(pct(D.opA))} من المخطط له ${N(pct(D.opP))} في الأنشطة الجارية</div></div>
     <div class="card"><h2>حالة المؤشرات</h2><div style="display:flex;gap:12px;align-items:center">${donut([{v:D.cnt.ontrack,col:KST_COLOR.ontrack,t:KST.ontrack},{v:D.cnt.slight,col:KST_COLOR.slight,t:KST.slight},{v:D.cnt.late,col:KST_COLOR.late,t:KST.late},{v:D.cnt.notyet+D.cnt.nodef,col:'var(--line)',t:'لم يُقس'}],120,'مؤشرًا')}
       <div class="legend" style="flex-direction:column;align-items:flex-start;font-size:12px"><span><i style="background:${KST_COLOR.ontrack}"></i>محقق ${N(D.cnt.ontrack)}</span><span><i style="background:${KST_COLOR.slight}"></i>قريب ${N(D.cnt.slight)}</span><span><i style="background:${KST_COLOR.late}"></i>دون المستهدف ${N(D.cnt.late)}</span><span><i style="background:var(--line)"></i>لم يُقس ${N(D.cnt.notyet+D.cnt.nodef)}</span></div></div></div>
     <div class="card"><h2>${ext?'ملخص التنفيذ':'بانتظار القرار'}</h2>${ext?`<div class="list" style="font-size:13px"><div class="it"><span>المبادرات</span><b>${N(D.inits.length)}</b></div><div class="it"><span>الأنشطة الجارية</span><b>${N(D.acts.filter(a=>a.st!=='notyet').length)}</b></div><div class="it"><span>مكتملة</span><b>${N(D.acts.filter(a=>a.st==='complete').length)}</b></div></div>`
       :`<div class="list" style="font-size:13px"><a class="it" href="#kpis"><span>قيم مؤشرات بانتظار الاعتماد</span><b>${N(D.pendKV.length)}</b></a><a class="it" href="#review"><span>شواهد بانتظار المراجعة</span><b>${N(D.pendEv.length)}</b></a><div class="it"><span>فترات قياس بلا قيمة</span><b style="color:${sum(D.dRows.map(r=>r.missing))?'var(--bad)':'inherit'}">${N(sum(D.dRows.map(r=>r.missing)))}</b></div></div>`}</div></div>`;
-  const persSec=`<div class="card"><h2>المنظورات</h2><div class="grid g5">${persCards}</div></div>`;
-  const goalsSec=`<div class="card"><h2>الأهداف الاستراتيجية <small>إنجاز مؤشرات كل هدف</small></h2><div class="tbl-wrap"><table><thead><tr><th>الهدف</th><th>المنظور</th><th>المؤشرات</th><th style="min-width:180px">الإنجاز</th></tr></thead><tbody>
+  const persSec=`<div class="card"><h2>الأبعاد</h2><div class="grid g5">${persCards}</div></div>`;
+  const goalsSec=`<div class="card"><h2>الأهداف الاستراتيجية <small>إنجاز مؤشرات كل هدف</small></h2><div class="tbl-wrap"><table><thead><tr><th>الهدف</th><th>البُعد</th><th>المؤشرات</th><th style="min-width:180px">الإنجاز</th></tr></thead><tbody>
     ${D.goals.map(x=>`<tr><td><b>${esc(x.g.id)}</b> ${esc(x.g.t)}</td><td>${esc((persById(x.g.p)||{}).name||'')}</td><td>${x.ks.map(c=>`<span class="click" data-act="kpi-open" data-id="${c.k.id}" style="cursor:pointer;display:inline-block;margin:2px">${kpill(c.st).replace('</span>',' '+esc(c.k.id)+'</span>')}</span>`).join('')||'<span class="muted">—</span>'}</td><td>${achBar(x.ach)}</td></tr>`).join('')}</tbody></table></div></div>`;
   const kpiSec=`<div class="card"><h2>المؤشرات <small>${N(kpiTot)}</small>${ext?'':' <a class="btn" href="#kpis" style="margin-inline-start:auto">السجل الكامل</a>'}</h2><div class="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>الإدارة</th><th>المستهدف حتى الآن</th><th>الفعلي</th><th style="min-width:170px">الإنجاز</th><th>الحالة</th></tr></thead><tbody>
     ${[...D.kp].sort((a,b)=>(a.ach??9)-(b.ach??9)).map(c=>`<tr class="click" data-act="kpi-open" data-id="${c.k.id}"><td><b>${esc(c.k.t)}</b><span class="sub">${esc(c.k.id)} · ${KFREQ[c.k.freq]||''}</span></td><td>${c.k.dept?deptName(c.k.dept):'—'}</td><td>${kfmtN(c.target,c.k)}</td><td><b>${kfmtN(c.actual,c.k)}</b></td><td>${achBar(c.ach)}</td><td>${kpill(c.st)}</td></tr>`).join('')||'<tr><td colspan="6" class="muted">لا مؤشرات في هذا النطاق.</td></tr>'}</tbody></table></div></div>`;
@@ -4021,7 +4023,7 @@ VIEWS.dash=()=>{
   const riskSec=ext||!D.risks.length?'':`<div class="card" style="border-color:var(--bad)"><h2>يحتاج انتباهًا <small>${N(D.risks.length)}</small></h2><div class="list">${D.risks.slice(0,12).map(r=>`<div class="it click" data-act="${r.act}" data-id="${r.id}" style="cursor:pointer"><span><b>${esc(r.n)}</b><span class="sub muted">${r.t} · ${deptName(r.d)}</span></span><span class="num" style="color:var(--bad)">${r.v==null?'—':pct(r.v,0)}</span></div>`).join('')}</div></div>`;
   const trendSec=D.trend.length>1?`<div class="card"><h2>اتجاه الالتزام التشغيلي <small>من اللقطات المقفلة</small></h2>${miniBars(D.trend)}</div>`:'';
   return head+hero+persSec+(riskSec?`<div class="split">${goalsSec}${riskSec}</div>`:goalsSec)+kpiSec+deptSec+initSec+trendSec+
-   `<p class="note">مؤشر الأداء الاستراتيجي يُحسب من قيم المؤشرات المعتمدة فقط (إنجاز كل مؤشر بحد 100%، ثم متوسط المنظور، ثم أوزان المنظورات). الالتزام التشغيلي من الشواهد المقبولة للأنشطة. ${ext?'':'اضغط أي مؤشر أو نشاط لتفاصيله.'}</p>`;
+   `<p class="note">مؤشر الأداء الاستراتيجي يُحسب من قيم المؤشرات المعتمدة فقط (إنجاز كل مؤشر بحد 100%، ثم متوسط البُعد، ثم أوزان الأبعاد). الالتزام التشغيلي من الشواهد المقبولة للأنشطة. ${ext?'':'اضغط أي مؤشر أو نشاط لتفاصيله.'}</p>`;
 };
 function miniBars(list){const mx=Math.max(1.2,...list.map(x=>x.C)); return `<div style="display:flex;gap:10px;align-items:flex-end;height:140px;padding-top:10px">${list.map(x=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0"><span class="num" style="font-size:11px">${pct(x.C,0)}</span><div style="width:100%;max-width:46px;height:${Math.max(4,x.C/mx*100)}px;background:${STATUS_COLOR[stOfC(x.C)]};border-radius:6px 6px 0 0"></div><span class="muted" style="font-size:10.5px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">${esc(x.l)}</span></div>`).join('')}</div>`}
 function memberDash(){
@@ -4053,19 +4055,19 @@ const LI={ // أيقونات خطية بسيطة
  rep:'<path d="M6 2h9l5 5v15H6z"/><path d="M9 13h6M9 17h6M9 9h2"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LI[k]}</svg>`;
 function landingHTML(){
-  const feats=[['plan','الخطة الاستراتيجية كاملة','المنظورات والأهداف والمؤشرات والمبادرات والأنشطة والمهام في سلسلة واحدة مترابطة، من الرؤية إلى المهمة اليومية.'],
+  const feats=[['plan','الخطة الاستراتيجية كاملة','الأبعاد والأهداف والمؤشرات والمبادرات والأنشطة والمهام في سلسلة واحدة مترابطة، من الرؤية إلى المهمة اليومية.'],
    ['kpi','مؤشرات تُقاس بالشاهد','بطاقة تعريف لكل مؤشر، يُدخل مالكه القيمة الفعلية مع الشاهد، ويعتمدها المشرف أو التنفيذية أو المراجع، ويُحسب الإنجاز تلقائيًا.'],
    ['ev','شواهد موثقة ومراجعة','رفع الشاهد ونسخه المعدّلة، وقائمة تحقق للمراجعة، وأرشفة منظمة في SharePoint، ووصول كل دور لما يخصه فقط.'],
    ['task','مهام وتوزيع ومتابعة','مهام فردية ومتكررة، وتوزيع من مسؤول الإدارة، وطلبات التمديد والتعاون، وتنبيه بالمتأخر.'],
-   ['dash','لوحة لكل دور','مؤشر أداء استراتيجي والتزام تشغيلي، والمنظورات والأهداف والإدارات والمبادرات، ولوحة شخصية للموظف.'],
+   ['dash','لوحة لكل دور','مؤشر أداء استراتيجي والتزام تشغيلي، والأبعاد والأهداف والإدارات والمبادرات، ولوحة شخصية للموظف.'],
    ['bell','تنبيهات ومهل','إشعار داخل المنصة وبالبريد، وتصعيد آلي بعد 72 ساعة دون مراجعة، وتذكير بفترات القياس المستحقة.'],
    ['rep','تقارير المجلس والمانحين','تقرير شهري يُعتمد ويُشارك، بنسخة داخلية وأخرى لمجلس الإدارة وثالثة للجهات المانحة.'],
    ['xls','قالب Excel شامل','قالب واحد لخطتك بشرح مختصر ودليل كامل وقوائم منسدلة، يُستورد بعد فحص كل صف.']];
-  const steps=[['جهّز خطتك','عبّئ القالب الشامل: بيانات الخطة، والمنظورات، والأهداف، والمؤشرات، والمبادرات، والأنشطة.'],['استوردها','ترفع الملف فتفحص المنصة كل صف، ثم تعتمد الاستيراد بضغطة.'],['وزّع ونفّذ','تتحول الأنشطة إلى مهام موزعة على الإدارات والموظفين بمواعيدها.'],['أثبت بالشاهد','يُرفع الشاهد وتُدخل قيم المؤشرات، ويراجعها المختصون ضمن مهلة محددة.'],['تابع وقرر','لوحات حية لكل دور، وتقرير شهري معتمد لمجلس الإدارة والمانحين.']];
-  const roles=[['مدير النظام','الهيكل والحسابات والإعدادات والاستيراد'],['الإدارة التنفيذية','اللوحة التنفيذية والاعتمادات والتقارير'],['المشرف','مراجعة الشواهد وبناء الخطة واللقطات'],['مسؤول الإدارة','مهام الفريق ومؤشرات الإدارة والشواهد'],['الموظف','مهامه وشواهده ولوحته الشخصية'],['المراجع','قراءة شاملة وملاحظات واعتماد المتأخر'],['مجلس الإدارة','الملخص الاستراتيجي والقرارات'],['الجهات المانحة','تقرير الأثر وتقييم التنفيذ']];
+  const steps=[['جهّز خطتك','عبّئ القالب الشامل: بيانات الخطة، والأبعاد، والأهداف، والمؤشرات، والمبادرات، والأنشطة.'],['استوردها','ترفع الملف فتفحص المنصة كل صف، ثم تعتمد الاستيراد بضغطة.'],['وزّع ونفّذ','تتحول الأنشطة إلى مهام موزعة على الإدارات والموظفين بمواعيدها.'],['أثبت بالشاهد','يُرفع الشاهد وتُدخل قيم المؤشرات، ويراجعها المختصون ضمن مهلة محددة.'],['تابع وقرر','لوحات حية لكل دور، وتقرير شهري معتمد لمجلس الإدارة والمانحين.']];
+  const roles=[['مدير النظام','الهيكل والحسابات والإعدادات والاستيراد'],['الإدارة التنفيذية','اللوحة التنفيذية والاعتمادات والتقارير'],['المشرف','مراجعة الشواهد وبناء الخطة واللقطات'],['مسؤول الإدارة','مهام الفريق ومؤشرات الإدارة والشواهد'],['الموظف','مهامه وشواهده ولوحته الشخصية'],['المراجع الداخلي ومسؤول الالتزام','خطة مراجعة وملاحظات وتقارير دورية لمجلس الإدارة'],['مجلس الإدارة','الملخص الاستراتيجي والقرارات'],['الجهات المانحة','تقرير الأثر وتقييم التنفيذ']];
   const faq=[['هل تبقى بياناتنا لدينا؟','نعم. الدخول بحساب Microsoft 365 الخاص بجمعيتك، والبيانات والشواهد في SharePoint الخاص بها، والخادم وسيط لا يحتفظ بنسخة.'],
    ['كم تكلفة التشغيل؟','الواجهة على GitHub Pages والخادم على Cloudflare Workers، وكلاهما مجاني للاستخدام المعتاد، مع اشتراك Microsoft 365 القائم لدى الجمعية.'],
-   ['هل تناسب خطتنا الحالية؟','القالب مرن: عدد المنظورات والأهداف والمؤشرات والإدارات بحسب خطتك، والمؤشرات بأي دورية واتجاه ونوع تجميع.'],
+   ['هل تناسب خطتنا الحالية؟','القالب مرن: عدد الأبعاد والأهداف والمؤشرات والإدارات بحسب خطتك، والمؤشرات بأي دورية واتجاه ونوع تجميع.'],
    ['كيف تُضمن دقة الأرقام؟','لا تدخل قيمة أو كمية في الحساب قبل اعتمادها من دور مستقل، ولا يعتمد أحد ما أدخله، وكل خطوة في سجل التدقيق.'],
    ['هل تدعم العربية بالكامل؟','نعم: واجهة عربية من اليمين لليسار، وتاريخ هجري وميلادي، وأسبوع عمل يبدأ الأحد بتوقيت الرياض.']];
   return `<div class="lp">
@@ -5405,7 +5407,7 @@ function weekTasksSec(){
    </tbody></table></div>
    <div class="list" style="font-size:13px">${byDept.map(x=>`<div class="it"><span>${deptName(x.d)}</span><span>${N(x.dn)}/${N(x.w)}${x.l?` · <span style="color:var(--over)">${N(x.l)} متأخرة</span>`:''}</span></div>`).join('')||'<span class="muted">لا مهام هذا الأسبوع.</span>'}</div></div></div>`;
 }
-{const _dash=VIEWS.dash; VIEWS.dash=()=>{const h=_dash(),w=weekTasksSec(); if(!w) return h; const m='<div class="card"><h2>المنظورات</h2>'; const i=h.indexOf(m); return i<0?h+w:h.slice(0,i)+w+h.slice(i)}}
+{const _dash=VIEWS.dash; VIEWS.dash=()=>{const h=_dash(),w=weekTasksSec(); if(!w) return h; const m='<div class="card"><h2>الأبعاد</h2>'; const i=h.indexOf(m); return i<0?h+w:h.slice(0,i)+w+h.slice(i)}}
 
 /* --- القوائم: «يومي» صفحة البداية للموظف ومسؤول الإدارة، وبعد اللوحة لبقية الأدوار --- */
 {const add=(arr,first,code)=>{if(!arr||arr.some(x=>x[0]==='myday'))return; const i=first?0:Math.max(0,arr.findIndex(x=>x[0]==='dash')+1); arr.splice(i,0,['myday','يومي',code+'-90'],['planner','أسبوعي',code+'-91'])};
@@ -5576,7 +5578,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); 
 const GUIDE={
  myday:{p:'صفحتك اليومية: ما عليك اليوم ومواعيدك وتذكيراتك وأدوات التركيز.',s:['راجع «مهام اليوم»: المهام الشخصية ومهام المنصة المستحقة أو المجدولة اليوم والمتأخرة.','أضف مهمة أو موعدًا أو تذكيرًا من زر «+» في البطاقة، وحدد الوقت والتذكير.','انقر مهمة المنصة لفتحها، أو زر ⏱ لجدولتها في وقت محدد.','اكتب ملاحظاتك في «ملاحظات اليوم»؛ تُحفظ تلقائيًا.','عدّل مدينتك وصوت التنبيه ومواقعك المثبتة من ⚙.'],tip:'التذكير يصلك داخل المنصة بصوت خافت؛ فعّل تنبيهات المتصفح ليصلك وأنت في نافذة أخرى.'},
  planner:{p:'تنظيم أسبوعك بصريًا: مهام المنصة ومواعيدك ومهامك الشخصية في أعمدة الأيام.',s:['اسحب مهمة من «بانتظار الجدولة» إلى اليوم المناسب.','انقر «جدولة» لتحديد الوقت والمدة والتذكير.','أضف بندًا لأي يوم من زر «+» في رأس العمود.','تنقّل بين الأسابيع بزري «السابق» و«التالي».'],tip:'الجدولة خاصة بك ولا تغيّر موعد استحقاق المهمة عند مسؤولك.'},
- dash:{p:'لوحة المؤشرات الاستراتيجية في نطاق صلاحيتك: مؤشر الأداء، والالتزام التشغيلي، والمنظورات، والأهداف، والمبادرات.',s:['اقرأ «مؤشر الأداء الاستراتيجي» و«الالتزام التشغيلي» أعلى الصفحة.','صفِّ حسب المنظور أو الإدارة.','انقر أي مؤشر لفتح بطاقته وتاريخ قيمه.','راجع «يحتاج انتباهًا» و«مهام الأسبوع الحالي».','اطبع اللوحة أو احفظها PDF.'],tip:'المؤشر يُحسب من القيم المعتمدة فقط.'},
+ dash:{p:'لوحة المؤشرات الاستراتيجية في نطاق صلاحيتك: مؤشر الأداء، والالتزام التشغيلي، والأبعاد، والأهداف، والمبادرات.',s:['اقرأ «مؤشر الأداء الاستراتيجي» و«الالتزام التشغيلي» أعلى الصفحة.','صفِّ حسب البُعد أو الإدارة.','انقر أي مؤشر لفتح بطاقته وتاريخ قيمه.','راجع «يحتاج انتباهًا» و«مهام الأسبوع الحالي».','اطبع اللوحة أو احفظها PDF.'],tip:'المؤشر يُحسب من القيم المعتمدة فقط.'},
  mywork:{p:'كل المهام المسندة إليك أو التي تتعاون فيها.',s:['افتح المهمة لقراءة المطلوب وموعدها.','ارفع الشواهد داخل المهمة (يمكن أكثر من ملف وأكثر من نسخة قبل الاعتماد).','اطلب تمديدًا أو تعاونًا أو استفسارًا من داخل المهمة.','علّم المهمة منجزة بعد رفع الشاهد.'],tip:'المهام المتأخرة تظهر أولًا باللون الأحمر.'},
  inbox:{p:'الطلبات التي قدمتها أو التي تنتظر قرارك: التمديد والتعاون والمشاركة والاستفسارات.',s:['تابع حالة طلباتك.','إن كانت لديك صلاحية القرار: افتح الطلب، ثم اعتمد أو ارفض مع السبب.'],tip:''},
  myev:{p:'شواهدك المرفوعة ونسخها وحالة مراجعتها.',s:['افتح الشاهد لمعرفة قرار المراجعة.','ارفع نسخة جديدة للشاهد المرجع أو قبل اعتماده.'],tip:'النسخة الجديدة تحل محل السابقة قبل التقييم.'},
@@ -5584,7 +5586,7 @@ const GUIDE={
  mytasks:{p:'مهام إدارتك كلها مع التوزيع على الفريق.',s:['وزّع المهام غير المسندة على موظفيك.','تابع المتأخر وراجع الشواهد داخل المهام.','اقترح مهامًا جديدة للإدارة.'],tip:''},
  team:{p:'فريق إدارتك وأداء كل موظف.',s:['راجع نسب الإنجاز والتأخر لكل موظف.','افتح ملف الموظف لمهامه.'],tip:''},
  kpis:{p:'سجل المؤشرات: القيم الفعلية والمستهدفات والاعتماد.',s:['افتح المؤشر لترى بطاقته ومعادلته.','أدخل القيمة الفعلية للفترة مع شاهد (لمالك المؤشر).','اعتمد القيم أو أرجعها مع السبب (للمعتمدين).'],tip:'لا يعتمد أحد قيمة أدخلها بنفسه.'},
- strategy:{p:'الخطة الاستراتيجية: المنظورات والأهداف والمؤشرات والمبادرات وأوزانها.',s:['تصفح المنظورات وأهدافها.','عدّل البيانات الأساسية إن كانت لديك الصلاحية.'],tip:''},
+ strategy:{p:'الخطة الاستراتيجية: الأبعاد والأهداف والمؤشرات والمبادرات وأوزانها.',s:['تصفح الأبعاد وأهدافها.','عدّل البيانات الأساسية إن كانت لديك الصلاحية.'],tip:''},
  import:{p:'استيراد الخطة والمهام من قالب Excel الشامل.',s:['نزّل القالب واملأه حسب «الدليل».','ارفع الملف لمعاينة ما سيُستورد والتحذيرات.','اعتمد الاستيراد.'],tip:'الصفوف التي تبدأ بـ«مثال» تُتجاهل.'},
  tasks:{p:'المهام التشغيلية لكل الإدارات وتوجيهها.',s:['صفِّ بالإدارة أو الحالة أو الشهر.','أنشئ مهمة وأسندها، أو وجّه مهمة لموظف آخر.','اعتمد المهام المقترحة من الإدارات.'],tip:''},
  review:{p:'الشواهد بانتظار المراجعة، والمتأخرة عن 72 ساعة.',s:['افتح الشاهد وراجع الملف.','اقبل أو اقبل جزئيًا أو أرجع مع السبب.'],tip:'بعد المهلة يحق للتنفيذية والمراجع البت فيه.'},
@@ -5615,7 +5617,7 @@ const GUIDE={
  support:{p:'الدعم الفني: أبلغ عن مشكلة أو اطلب تعديلًا أو اقترح تطويرًا وتابع الرد.',s:['انقر «+ طلب جديد» واختر النوع والأولوية.','اكتب التفاصيل وأرفق رابط صورة إن وجدت.','تابع الرد والحالة، وقيّم المعالجة عند الإكمال.'],tip:'يمكنك فتح الطلب من أي صفحة عبر زر «؟» أعلى الشاشة.'},
  training:{p:'مركز التدريب: مسار تعلم خاص بدورك وصلاحياتك.',s:['اتبع الدروس بالترتيب.','افتح الصفحة من «انتقل إلى الصفحة» وجرّب الخطوات.','علّم الدرس «أتممته» لتتبع تقدمك.'],tip:''}
 };
-const ROLE_INTRO={admin:'أنت مدير النظام: تضبط الهيكل والمستخدمين والإعدادات، وتستورد الخطة، وتتابع كل شيء، وتقود الدعم الفني.',exec:'أنت في الإدارة التنفيذية: تتابع أداء الجمعية، وتعتمد الطلبات والقيم، وتوجّه المهام، وتُسند قرارات المجلس وتُزمّنها.',sup:'أنت المشرف: تراجع الشواهد، وتبني الخطة وتقفل اللقطات، وتعد التقارير الشهرية.',auditor:'أنت المراجع: تتابع التنفيذ وتسجل ملاحظات المراجعة، وتبت في الشواهد والقيم المتأخرة عن المهلة.',head:'أنت مسؤول إدارة: توزع مهام إدارتك وتتابع فريقك، وتدخل قيم مؤشرات إدارتك، وتعتمد طلبات موظفيك.',member:'أنت موظف: تنجز مهامك وترفع شواهدها، وتنظم يومك وأسبوعك، وتطلب الدعم عند الحاجة.',board:'أنت عضو مجلس الإدارة: تطلع على التقرير الشهري والمؤشرات، وتصدر القرارات وتتابع تنفيذها.',donor:'أنت جهة مانحة: تطلع على التقرير الشهري والمؤشرات، وتقيّم رضاك عن التنفيذ.'};
+const ROLE_INTRO={admin:'أنت مدير النظام: تضبط الهيكل والمستخدمين والإعدادات، وتستورد الخطة، وتتابع كل شيء، وتقود الدعم الفني.',exec:'أنت في الإدارة التنفيذية: تتابع أداء الجمعية، وتعتمد الطلبات والقيم، وتوجّه المهام، وتُسند قرارات المجلس وتُزمّنها.',sup:'أنت المشرف: تراجع الشواهد، وتبني الخطة وتقفل اللقطات، وتعد التقارير الشهرية.',auditor:'أنت المراجع الداخلي ومسؤول الالتزام: تنفّذ خطة المراجعة والالتزام، وتسجل ملاحظاتك، وتبت في الشواهد والقيم المتأخرة عن المهلة، وتصدر تقارير دورية لمجلس الإدارة عن تنفيذ الخطة.',head:'أنت مسؤول إدارة: توزع مهام إدارتك وتتابع فريقك، وتدخل قيم مؤشرات إدارتك، وتعتمد طلبات موظفيك.',member:'أنت موظف: تنجز مهامك وترفع شواهدها، وتنظم يومك وأسبوعك، وتطلب الدعم عند الحاجة.',board:'أنت عضو مجلس الإدارة: تطلع على التقرير الشهري والمؤشرات، وتصدر القرارات وتتابع تنفيذها.',donor:'أنت جهة مانحة: تطلع على التقرير الشهري والمؤشرات، وتقيّم رضاك عن التنفيذ.'};
 const pageTitle=k=>{const l=(navItems()||[]).find(x=>x[0]===k);return l?l[1]:k};
 VIEWS.training=()=>{
   const u=curU(),r=plGet(),done=r.train||{},keys=navItems().filter(x=>x[0]&&x[0]!=='training').map(x=>x[0]);
@@ -5752,7 +5754,7 @@ function attLeaveModal(){const list=attScope();
     <div class="field"><label for="lvType">النوع</label><select id="lvType">${['إجازة سنوية','إجازة مرضية','إجازة اضطرارية','مهمة رسمية خارج المقر','عمل عن بعد'].map(t=>`<option>${t}</option>`).join('')}</select></div></div>
    <div class="field"><label for="lvNote">ملاحظة (اختياري)</label><input id="lvNote"></div></div>
   <footer><button class="btn pri" data-act="att-leave-save">حفظ</button><button class="btn" data-act="close">إلغاء</button></footer>`)}
-function attSettingsModal(){const c=attCfg(),roles=[['member','الموظفون'],['head','مسؤولو الإدارات'],['sup','المشرف'],['exec','الإدارة التنفيذية'],['auditor','المراجع']],to=[['exec','الإدارة التنفيذية'],['admin','مدير النظام'],['head','مسؤول إدارة الموظف'],['sup','المشرف']];
+function attSettingsModal(){const c=attCfg(),roles=[['member','الموظفون'],['head','مسؤولو الإدارات'],['sup','المشرف'],['exec','الإدارة التنفيذية'],['auditor','المراجع الداخلي ومسؤول الالتزام']],to=[['exec','الإدارة التنفيذية'],['admin','مدير النظام'],['head','مسؤول إدارة الموظف'],['sup','المشرف']];
   modal(`<header><h3>إعدادات النشاط والتنبيه</h3><button class="btn" data-act="close">إغلاق</button></header>
   <div class="body"><div class="field"><label>الأدوار المشمولة بالمتابعة</label><div class="chk" id="asRoles">${roles.map(([k,v])=>`<label><input type="checkbox" value="${k}" ${c.roles.includes(k)?'checked':''}>${v}</label>`).join('')}</div></div>
    <div class="field"><label>من يُنبَّه عند الغياب</label><div class="chk" id="asTo">${to.map(([k,v])=>`<label><input type="checkbox" value="${k}" ${c.alertTo.includes(k)?'checked':''}>${v}</label>`).join('')}</div></div>
@@ -6558,7 +6560,7 @@ VIEWS.planview=()=>{const st=S.strategy||{},tabs=[['map','خريطة الخطة'
   const hero=`<div class="pv-hero"><div><span class="pv-org">${esc(st.org||'جمعية التنمية الإيجابية')}</span><h2>${esc(st.name||'الخطة الاستراتيجية')}</h2>${st.from?`<span>${N(st.from)} – ${N(st.to||'')}</span>`:''}</div>
     ${st.vision||st.mission?`<div class="pv-vm">${st.vision?`<div><small>الرؤية</small><p>${esc(st.vision)}</p></div>`:''}${st.mission?`<div><small>الرسالة</small><p>${esc(st.mission)}</p></div>`:''}</div>`:''}
     ${(st.values||[]).length?`<div class="pv-vals">${st.values.map(v=>`<span>${esc(v)}</span>`).join('')}</div>`:''}
-    <div class="pv-nums"><div><b>${N(PERS.length)}</b><span>منظورات</span></div><div><b>${N(GOALS.length)}</b><span>أهداف</span></div><div><b>${N((S.kpis||[]).filter(k=>!k.archived).length)}</b><span>مؤشرات</span></div><div><b>${N(INITS.length)}</b><span>مبادرات</span></div><div><b>${N((S.acts||[]).length)}</b><span>أنشطة</span></div></div></div>`;
+    <div class="pv-nums"><div><b>${N(PERS.length)}</b><span>أبعاد</span></div><div><b>${N(GOALS.length)}</b><span>أهداف</span></div><div><b>${N((S.kpis||[]).filter(k=>!k.archived).length)}</b><span>مؤشرات</span></div><div><b>${N(INITS.length)}</b><span>مبادرات</span></div><div><b>${N((S.acts||[]).length)}</b><span>أنشطة</span></div></div></div>`;
   let body='';
   if(pvSel.tab==='map') body=`<div class="pv-map">${PERS.map(p=>{const gs=GOALS.filter(g=>g.p===p.id);return `<div class="pv-per" style="--c:${p.color}"><h3>${esc(p.name)}</h3>${p.desc?`<p class="muted">${esc(p.desc)}</p>`:''}
      ${gs.map(g=>{const ks=pvKpis(g.id),is=INITS.filter(i=>i.g===g.id),open=pvSel.goal===g.id;return `<div class="pv-goal ${open?'open':''}"><button data-act="pv-goal" data-id="${g.id}" aria-expanded="${open}"><span class="pv-code">${esc(g.id)}</span><b>${esc(g.t)}</b><span class="muted">${N(ks.length)} مؤشرات · ${N(is.length)} مبادرات</span></button>
@@ -6571,7 +6573,7 @@ VIEWS.planview=()=>{const st=S.strategy||{},tabs=[['map','خريطة الخطة'
   else {const docs=(st.docs||[]).slice().sort((a,b)=>(a.order||0)-(b.order||0));
     body=`${pvCanDocs()?`<div class="qr-acts"><button class="btn pri" data-act="pv-doc-add">＋ إضافة ملف أو رابط</button></div>`:''}<div class="pv-docs">${docs.map(d=>`<div class="pv-doc"><span class="pv-dico">${{plan:'📘',kpi:'📊',ops:'🗂️',gov:'🏛️',other:'📄'}[d.kind]||'📄'}</span><div><b>${esc(d.title)}</b><span class="muted">${esc(PV_DK[d.kind]||'ملف')}${d.size?' · '+Math.max(1,Math.round(d.size/1024)).toLocaleString('en-US')+' ك.ب':''}${d.at?' · '+fmtD(d.at):''}</span>${d.note?`<p>${esc(d.note)}</p>`:''}</div>
       <span class="pv-dact">${d.url?`<a class="btn" href="${esc(d.url)}" target="_blank" rel="noopener">فتح</a>`:d.sp?`<button class="btn" data-act="pv-doc-open" data-path="${esc(d.sp)}">فتح</button>`:'<span class="tag">محفوظ محليًا</span>'}${pvCanDocs()?`<button class="btn" data-act="pv-doc-del" data-id="${d.id}" aria-label="حذف">×</button>`:''}</span></div>`).join('')||'<div class="card empty">لا ملفات بعد. يضيف المشرف وثيقة الخطة الاستراتيجية ودليل المؤشرات والخطة التشغيلية هنا ليطّلع عليها الجميع.</div>'}</div>`}
-  return `<div class="ph"><div><h1>استعراض الخطة<span class="scr">PV-01</span></h1><p>الخطة الاستراتيجية بمحتوى منظم: المنظورات والأهداف ومؤشراتها، والمبادرات بشرح متكامل، ودليل المؤشرات، وملفات الخطة</p></div></div>
+  return `<div class="ph"><div><h1>استعراض الخطة<span class="scr">PV-01</span></h1><p>الخطة الاستراتيجية بمحتوى منظم: الأبعاد والأهداف ومؤشراتها، والمبادرات بشرح متكامل، ودليل المؤشرات، وملفات الخطة</p></div></div>
    ${hero}<div class="qr-tabs no-print" role="tablist">${tabs.map(([k,l])=>`<button class="btn ${pvSel.tab===k?'pri':''}" role="tab" aria-selected="${pvSel.tab===k}" data-act="pv-tab" data-t="${k}">${l}</button>`).join('')}</div>${body}`};
 const PV_DK={plan:'وثيقة الخطة الاستراتيجية',kpi:'دليل المؤشرات',ops:'الخطة التشغيلية',gov:'الحوكمة واللوائح',other:'ملف آخر'};
 function pvDocModal(){modal(`<header><h3>إضافة ملف للخطة</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
@@ -6600,7 +6602,7 @@ document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-ac
  put(NAV.exec,'strategy');put(NAV.admin,'exec');put(NAV.sup,'depts');put(NAV.aud,'');put(NAV.dept,'planner');put(NAV.member,'planner');
  const _ni=navItems; navItems=function(){const l=_ni(); if(S.role==='stk'&&(curU()||{}).role==='board'&&!l.some(x=>x[0]==='planview'))l.push(it); return l}}
 {const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};add('plan.view','استعراض الخطة ودليل المؤشرات وملفاتها','YYYYYY-Y','المجلس: اطلاع');add('plan.docs','إدارة مكتبة ملفات الخطة','YYY-----');add('task.share','إشراك إدارات أخرى في مهمة (مهمة مشتركة)','YYYP----','مسؤول الإدارة: لمهام إداراته');}
-if(typeof GUIDE==='object') GUIDE.planview={p:'استعراض الخطة: كل ما في الخطة بمحتوى منظم وسهل التصفح.',s:['«خريطة الخطة»: المنظورات وأهدافها، وانقر الهدف لترى مؤشراته ومبادراته.','«المبادرات»: بطاقة لكل مبادرة، وانقرها لتقرأ شرحها المتكامل وأنشطتها وجدولها الزمني.','«دليل المؤشرات»: بطاقة تعريف كاملة لكل مؤشر، قابلة للطباعة.','«ملفات الخطة»: وثائق الخطة يضيفها المشرف.'],tip:'تُستكمل شروح المبادرات من أعمدة قالب الخطة الجديدة، ويُكتب فيها الشركاء وأدوارهم.'};
+if(typeof GUIDE==='object') GUIDE.planview={p:'استعراض الخطة: كل ما في الخطة بمحتوى منظم وسهل التصفح.',s:['«خريطة الخطة»: الأبعاد وأهدافها، وانقر الهدف لترى مؤشراته ومبادراته.','«المبادرات»: بطاقة لكل مبادرة، وانقرها لتقرأ شرحها المتكامل وأنشطتها وجدولها الزمني.','«دليل المؤشرات»: بطاقة تعريف كاملة لكل مؤشر، قابلة للطباعة.','«ملفات الخطة»: وثائق الخطة يضيفها المشرف.'],tip:'تُستكمل شروح المبادرات من أعمدة قالب الخطة الجديدة، ويُكتب فيها الشركاء وأدوارهم.'};
 {const _su=setUser; setUser=function(){pvSel={tab:'map',goal:null,q:''}; return _su.apply(this,arguments)}}
 // بيانات توضيحية: شرح متكامل للمبادرات ومهمة مشتركة
 const PV_DEMO={
@@ -7065,7 +7067,7 @@ VIEWS.coi=()=>{const u=curU(),y=coiY||+TODAY_S.slice(0,4),c=coiCamp(y),mine=coiD
     ${d.has?`<div class="tbl-wrap" style="margin-top:10px"><table><thead><tr><th>الجهة أو الشخص</th><th>صلة القرابة أو العلاقة</th><th>طبيعة المصلحة</th><th></th></tr></thead><tbody>${d.items.map((x,i)=>`<tr><td><input data-coi="${i}" data-f="party" value="${esc(x.party||'')}" aria-label="الجهة"></td><td><input data-coi="${i}" data-f="rel" value="${esc(x.rel||'')}" aria-label="العلاقة"></td><td><input data-coi="${i}" data-f="nature" value="${esc(x.nature||'')}" aria-label="طبيعة المصلحة"></td><td><button class="btn" data-act="coi-rm" data-i="${i}">حذف</button></td></tr>`).join('')}</tbody></table></div><button class="btn" data-act="coi-add" style="margin-top:6px">+ إضافة مصلحة</button>`:''}
     <label class="qr-chk" style="margin-top:10px"><input type="checkbox" id="coiAck" ${mine?'checked':''}> اطلعت على سياسة تعارض المصالح المعتمدة، وأتعهد بالإفصاح عن أي تعارض يطرأ خلال السنة.</label>
     <div style="margin-top:10px"><button class="btn pri" data-act="coi-sign">${mine?'تحديث الإقرار':'توقيع الإقرار'}</button>${c.due?` <span class="muted" style="font-size:12.5px">آخر موعد ${fmtD(c.due)}</span>`:''}</div></div>`;
-  const grp=[['مجلس الإدارة',x=>x.role==='board'],['الإدارة التنفيذية والمشرف والمراجع',x=>['exec','sup','auditor'].includes(x.role)],...DEPTS.map(dp=>[dp.name,x=>['head','member'].includes(x.role)&&x.dept===dp.id])];
+  const grp=[['مجلس الإدارة',x=>x.role==='board'],['الإدارة التنفيذية والمشرف والمراجع الداخلي',x=>['exec','sup','auditor'].includes(x.role)],...DEPTS.map(dp=>[dp.name,x=>['head','member'].includes(x.role)&&x.dept===dp.id])];
   const trackHtml=!track||!c?'':`<div class="stats"><div class="stat"><span class="v" style="color:${st.rate>=1?'var(--ok)':'var(--warn)'}">${N(pct(st.rate,0))}</span><span class="l">نسبة الاكتمال (${N(st.s)} من ${N(st.n)})</span></div>
      <div class="stat"><span class="v">${N(st.missing.length)}</span><span class="l">لم يوقّعوا بعد</span></div><div class="stat"><span class="v" style="color:${st.has?'var(--orange)':'var(--ok)'}">${N(st.has)}</span><span class="l">إفصاحًا عن مصلحة</span></div></div>
     <div class="grid g2"><div class="card"><h2>الاكتمال حسب الفئة</h2>${grp.map(([l,f])=>{const sc=coiScope(y).filter(f);if(!sc.length)return '';const s=sc.filter(x=>coiDecl(y,x.id)).length;return `<div class="gv-std"><span>${l} <small class="muted">${N(s+' / '+sc.length)}</small></span>${achBar(s/sc.length)}</div>`}).join('')}</div>
@@ -7445,7 +7447,7 @@ VIEWS.midreview=()=>{const u=curU(),mgr=mrMgr(u),L=mrList(),y=planYear(),c=compu
   return `<div class="ph"><div><h1>مراجعة الخطة منتصف المدة<span class="scr">MR-01</span></h1><p>احفظ نسخة مؤرّخة من الخطة قبل أي تعديل، وقارن المخطط بالمنجز، وتابع ما تغيّر بين النسخ</p></div>${mgr?'<button class="btn pri" data-act="mr-snap">حفظ نسخة مؤرّخة الآن</button>':''}</div>
    <div class="stats"><div class="stat"><span class="v">${N(pct(el,0))}</span><span class="l">من سنة الخطة ${y} انقضت</span></div><div class="stat"><span class="v">${N(pct(c.org.P,0))}</span><span class="l">المخطط له حتى اليوم</span></div>
     <div class="stat"><span class="v" style="color:${c.org.A>=c.org.P*.9?'var(--ok)':'var(--warn)'}">${N(pct(c.org.A,0))}</span><span class="l">المنجز الفعلي</span></div><div class="stat"><span class="v" style="color:${behind.length?'var(--over)':'var(--ok)'}">${N(behind.length)}</span><span class="l">مؤشر دون 60% من مستهدفه</span></div></div>
-   <div class="grid g2"><div class="card"><h2>المخطط مقابل المنجز حسب المنظور</h2>${(c.pers||[]).map(p=>{const pp=PERS.find(x=>x.id===p.id)||{name:p.id};return `<div class="mr-row"><span>${esc(pp.name)}</span><div class="mr-bars"><div class="bar"><i style="width:${(p.P||0)*100}%;background:var(--idle)"></i></div><div class="bar"><i style="width:${(p.A||0)*100}%"></i></div></div><small class="muted">${N(pct(p.A,0))} / ${N(pct(p.P,0))}</small></div>`}).join('')}
+   <div class="grid g2"><div class="card"><h2>المخطط مقابل المنجز حسب البُعد</h2>${(c.pers||[]).map(p=>{const pp=PERS.find(x=>x.id===p.id)||{name:p.id};return `<div class="mr-row"><span>${esc(pp.name)}</span><div class="mr-bars"><div class="bar"><i style="width:${(p.P||0)*100}%;background:var(--idle)"></i></div><div class="bar"><i style="width:${(p.A||0)*100}%"></i></div></div><small class="muted">${N(pct(p.A,0))} / ${N(pct(p.P,0))}</small></div>`}).join('')}
      <p class="note" style="margin:8px 0 0">الشريط الرمادي المخطط له حتى اليوم، والملون المنجز الفعلي.</p></div>
     <div class="card"><h2>مرشحة للمراجعة <small>المؤشرات الأبعد عن مستهدفها${nom.length?' · و'+N(nom.length)+' لم تُقس بعد':''}</small></h2><div class="list">${behind.slice(0,8).map(({k,r})=>`<div class="it"><span><b>${esc(k.t)}</b><span class="sub">${deptName(k.dept)} · المستهدف ${kfmtN(k.target,k)} · المتحقق ${kfmtN(r.actual,k)}</span></span>${achBar(r.ach)}</div>`).join('')||'<p class="muted">كل المؤشرات المقيسة فوق 60%.</p>'}</div></div></div>
    <div class="card"><h2>النسخ المؤرّخة <small>${N(L.length)}</small></h2>${L.length?`<div class="tbl-wrap"><table><thead><tr><th>النسخة</th><th>التاريخ</th><th>بواسطة</th><th>المنجز وقتها</th><th></th></tr></thead><tbody>${L.map(x=>`<tr class="${v&&v.id===x.id?'mr-on':''}"><td><b>${esc(x.label)}</b>${x.note?`<span class="sub">${esc(x.note)}</span>`:''}</td><td>${fmtD(x.at)}</td><td>${esc(uName(x.by))}</td><td>${N(pct(x.org&&x.org.A,0))} من ${N(pct(x.org&&x.org.P,0))}</td><td><button class="btn ${v&&v.id===x.id?'pri':''}" data-act="mr-sel" data-id="${x.id}">مقارنة بالحالية</button></td></tr>`).join('')}</tbody></table></div>`:`<p class="muted" style="margin:0">لا نسخ بعد. ${mgr?'احفظ نسخة قبل أول تعديل على المستهدفات.':''}</p>`}</div>
@@ -7487,7 +7489,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="ml-
 {const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
  add('plan.review','حفظ نسخ مؤرّخة من الخطة ومقارنتها','YYY----Y','المراجع: عرض فقط');
  add('award.nominate','ترشيح زميل شهريًا (وزن 10% في التكريم)','Y--YY---');}
-if(typeof GUIDE==='object'){GUIDE.midreview={p:'مراجعة الخطة منتصف المدة.',s:['احفظ نسخة مؤرّخة قبل تعديل أي مستهدف.','راجع المؤشرات الأبعد عن مستهدفها، والمخطط مقابل المنجز لكل منظور.','بعد التعديل قارن النسخة بالخطة الحالية لترى ما تغيّر.']};
+if(typeof GUIDE==='object'){GUIDE.midreview={p:'مراجعة الخطة منتصف المدة.',s:['احفظ نسخة مؤرّخة قبل تعديل أي مستهدف.','راجع المؤشرات الأبعد عن مستهدفها، والمخطط مقابل المنجز لكل بُعد.','بعد التعديل قارن النسخة بالخطة الحالية لترى ما تغيّر.']};
  if(GUIDE.awards&&GUIDE.awards.s)GUIDE.awards.s.push('رشّح زميلًا واحدًا كل شهر بسبب محدد؛ الترشيح سري ويحتسب بوزن 10%.')}
 {const _su=setUser;setUser=function(){mrSel='';mrAll=false;return _su.apply(this,arguments)}}
 function g17SeedDemo(){if(!DEMO_MODE)return;
@@ -7496,6 +7498,259 @@ function g17SeedDemo(){if(!DEMO_MODE)return;
   if(!(S.planVers||[]).length){const v=mrSnap('الخطة المعتمدة في بداية السنة','النسخة الأساسية قبل أي تعديل');v.at=TODAY_S.slice(0,4)+'-01-05T08:00:00Z';v.org={A:0,P:0,C:null};v.kpis.forEach((k,i)=>{k.actual=null;k.ach=null;if(i%7===2&&k.target!=null)k.target=Math.round(k.target*.8)});S.planVers=[v]}
   const t=(S.tasks||[]).find(x=>x.status!=='done'&&x.src!=='gov'&&x.asg);if(t&&!t.checks)t.checks=[{id:'c1',t:'جمع البيانات من الإدارات',done:true,by:t.asg,at:g15Now()},{id:'c2',t:'إعداد المسودة الأولى',done:true,by:t.asg,at:g15Now()},{id:'c3',t:'مراجعة مسؤول الإدارة',done:false},{id:'c4',t:'رفع الشاهد',done:false}]}
 {const _sd=seedDemoKpis;seedDemoKpis=function(){const r=_sd();try{g17SeedDemo()}catch(e){console.error(e)}return r}}
+/* ============ المرحلة 18: هوية التقرير المطبوع، وسجل تصدير التقارير، والمراجع الداخلي ومسؤول الالتزام ============ */
+['exports','ia'].forEach(k=>{if(!FB_KEYS.includes(k))FB_KEYS.push(k)});
+const PR_ORG='جمعية التنمية الإيجابية';
+const PR_MARK=(s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#013546"/><path d="M8 28 C14 28 14 12 20 12 S26 28 32 28" fill="none" stroke="#2fd0e0" stroke-width="3.2" stroke-linecap="round"/><circle cx="8" cy="28" r="3" fill="#ee5e9c"/><circle cx="20" cy="12" r="3" fill="#dd983e"/><circle cx="32" cy="28" r="3" fill="#ffffff"/></svg>`;
+// التاريخ والوقت الفعليان للطباعة بتوقيت الرياض (لا تاريخ النسخة التجريبية)
+function prStamp(d){d=d||new Date();const F=(loc,o)=>new Intl.DateTimeFormat(loc,{timeZone:'Asia/Riyadh',...o}).format(d);
+  return {date:F('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'long',year:'numeric'}),hijri:F('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}),
+    time:F('ar-SA-u-nu-latn',{hour:'numeric',minute:'2-digit',hour12:true}),short:F('ar-SA-u-ca-gregory-nu-latn',{day:'numeric',month:'short',year:'numeric'})}}
+const prUserLine=u=>u?[u.title||ROLE7_NAME[u.role],u.dept&&!['exec','sup','admin','auditor','board','donor'].includes(u.role)?deptName(u.dept):''].filter(Boolean).join(' · '):'';
+
+/* --- سجل التصدير: كل طباعة أو حفظ PDF أو تنزيل Excel/CSV يُسجَّل باسم صاحبه ووقته --- */
+const EXP_KIND={pdf:'طباعة / PDF',xlsx:'Excel',csv:'CSV'};
+const EXP_SEE=u=>['admin','exec','sup','auditor'].includes((u||curU()||{}).role);
+function expRef(d){const p=n=>String(n).padStart(2,'0'),r=new Date(d.getTime()+3*36e5);return 'MSR-'+r.getUTCFullYear()+p(r.getUTCMonth()+1)+p(r.getUTCDate())+'-'+p(r.getUTCHours())+p(r.getUTCMinutes())+'-'+Math.random().toString(36).slice(2,5).toUpperCase()}
+function expLog(kind,title,file){const u=curU();if(!u)return null;const d=new Date(),ref=expRef(d);
+  const o={id:'EX-'+d.getTime().toString(36)+'-'+u.id,ref,uid:u.id,name:u.name,role:u.role,title:String(title||'تقرير').slice(0,160),kind,file:file||'',hash:(location.hash||'#').slice(1,40),at:d.toISOString()};
+  g15Arr('exports').push(o);try{save()}catch(e){}return o}
+const expFileTitle=n=>{const b=String(n||'').replace(/\.(csv|xlsx|xls)$/i,'').replace(/-?\d{4}-\d{2}-\d{2}$/,'');return ({'masar-tasks':'قائمة المهام','masar-plan':'الخطة الاستراتيجية'})[b]||b.replace(/[-_]+/g,' ')};
+const expSkip=n=>/template|قالب/i.test(String(n||''));
+{const _dl=dlFile;dlFile=function(name){const r=_dl.apply(this,arguments);if(r&&!expSkip(name))expLog('csv',expFileTitle(name),name);return r}}
+{const _lx=loadXLSX;loadXLSX=function(){return _lx.apply(this,arguments).then(X=>{if(X&&!X.__prLog&&typeof X.writeFile==='function'){const w=X.writeFile;X.writeFile=function(wb,name){const r=w.apply(this,arguments);if(!expSkip(name))expLog('xlsx',expFileTitle(name),name);return r};X.__prLog=1}return X})}}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act="plan-export"]');if(t)setTimeout(()=>expLog('xlsx','الخطة الاستراتيجية','masar-plan-'+TODAY_S+'.xlsx'),0)},true);
+
+/* --- هوية التقرير المطبوع: ترويسة بشعار مَسار والجمعية، واسم من طبع التقرير وتاريخ ووقت الطباعة، وتذييل في كل صفحة --- */
+function prRoot(){const v=document.getElementById('view');if(!v)return {v:null,rep:null};const rep=[...v.children].find(c=>c.classList.contains('report'))||null;return {v,rep}}
+function prTitle(){const {v,rep}=prRoot();if(!v)return document.title;const clean=el=>{if(!el)return '';const c=el.cloneNode(true);c.querySelectorAll('.scr,.pill,button').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim()};
+  const cov=v.querySelector('.qr-cover h2');if(cov){const b=v.querySelector('.qr-cover b');return clean(cov)+(b?' · '+clean(b):'')}
+  const h=clean((rep&&rep.querySelector('h1,h2'))||v.querySelector('.ph h1')||v.querySelector('h1,h2'));
+  if(h)return h;const it=(typeof navItems==='function'?navItems():[]).find(x=>x[0]===(location.hash||'').slice(1));return it?it[1]:'تقرير مَسار'}
+const cssStr=s=>'"'+String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/[\n\r]+/g,' ')+'"';
+function prInject(){prClean();const u=curU(),{v,rep}=prRoot();if(!v||!u)return;const title=prTitle(),s=prStamp(),rec=expLog('pdf',title)||{ref:''};
+  const head=document.createElement('div');head.className='pr-head';head.innerHTML=`<div class="pr-top"><div class="pr-brand">${PR_MARK(44)}<div><b>مَسار</b><small>من الخطة إلى الأثر</small></div></div>
+     <div class="pr-ttl"><span>${PR_ORG}</span><h2>${esc(title)}</h2></div><img class="pr-al" src="${ASSOC_LOGO}" alt="${PR_ORG}" width="60" height="63"></div>
+   <div class="pr-band"></div>
+   <div class="pr-meta"><div><span>طُبع بواسطة</span><b>${esc(u.name)}</b><small>${esc(prUserLine(u))}</small></div>
+    <div><span>تاريخ الطباعة</span><b>${esc(s.date)}</b><small>${esc(s.hijri)}</small></div>
+    <div><span>وقت الطباعة</span><b>${esc(s.time)}</b><small>بتوقيت الرياض</small></div>
+    <div><span>الرقم المرجعي</span><b dir="ltr">${esc(rec.ref)}</b><small>مسجل في سجل التصدير</small></div></div>`;
+  const foot=document.createElement('div');foot.className='pr-foot';foot.innerHTML=`<span>${PR_MARK(18)} وثيقة صادرة من منصة مَسار · ${PR_ORG}</span><span>طبعها ${esc(u.name)} في ${esc(s.date)} الساعة ${esc(s.time)}</span><span dir="ltr">${esc(rec.ref)}</span>`;
+  const host=rep||v;host.insertBefore(head,host.firstChild);host.appendChild(foot);
+  const st=document.createElement('style');st.id='prPage';
+  st.textContent=`@page{@bottom-right{content:${cssStr('مَسار · '+PR_ORG)};font:9px Almarai,Tahoma,sans-serif;color:#5a7580}
+   @bottom-center{content:${cssStr('طبعه '+u.name+' · '+s.short+' · '+s.time)};font:9px Almarai,Tahoma,sans-serif;color:#5a7580}
+   @bottom-left{content:counter(page) " / " counter(pages);font:9px Almarai,Tahoma,sans-serif;color:#5a7580}}`;
+  document.head.appendChild(st)}
+function prClean(){document.querySelectorAll('.pr-head,.pr-foot,#prPage').forEach(x=>x.remove())}
+addEventListener('beforeprint',prInject);addEventListener('afterprint',prClean);
+{const st=document.createElement('style');st.textContent=`
+@media screen{.pr-head,.pr-foot{display:none!important}}
+.pr-head{margin:0 0 14px;color:#12333d}
+.pr-top{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px}
+.pr-brand{display:flex;align-items:center;gap:10px}.pr-brand b{display:block;font-size:22px;font-weight:800;color:#013546;line-height:1.1}.pr-brand small{font-size:10.5px;color:#5a7580}
+.pr-ttl{text-align:center}.pr-ttl span{font-size:11px;font-weight:700;color:#027c9f;letter-spacing:.3px}.pr-ttl h2{margin:2px 0 0;font-size:19px;font-weight:800;color:#013546;line-height:1.35}
+.pr-al{width:60px;height:auto;object-fit:contain}
+.pr-band{height:4px;border-radius:4px;margin:10px 0;background:linear-gradient(90deg,#013546 0%,#027c9f 45%,#01b7cb 70%,#dd983e 85%,#ee5e9c 100%)}
+.pr-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #dfe8eb;border-radius:10px;overflow:hidden;background:#f6f9fa}
+.pr-meta>div{padding:7px 10px;border-inline-start:1px solid #dfe8eb;display:flex;flex-direction:column;gap:1px}.pr-meta>div:first-child{border-inline-start:0}
+.pr-meta span{font-size:9.5px;color:#5a7580}.pr-meta b{font-size:12px;color:#013546}.pr-meta small{font-size:9.5px;color:#5a7580}
+.pr-foot{margin-top:18px;padding-top:8px;border-top:2px solid #027c9f;display:flex;justify-content:space-between;gap:12px;font-size:9.5px;color:#5a7580;break-inside:avoid}
+.pr-foot span{display:inline-flex;align-items:center;gap:6px}
+@media print{
+ #view:not(:has(>.report)) .ph button,#view:not(:has(>.report)) .ph a.btn,#view:not(:has(>.report)) .seg,#view .qr-acts,#view .ia-tools{display:none!important}
+ #view button.btn{display:none!important}
+ #view .ph .scr{display:none!important}
+ #demoBar,#view .start-card{display:none!important}
+ .pr-meta{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+/* سجل التصدير */
+.ex-k{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ex-k.pdf{color:#a51f3a;background:#fbe9ee}.ex-k.xlsx{color:#02876d;background:#e3f4ef}.ex-k.csv{color:#027c9f;background:#e3f1f5}
+.ex-ref{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;direction:ltr;unicode-bidi:isolate}
+/* المراجعة الداخلية والالتزام */
+.ia-q{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.ia-q>summary{cursor:pointer;list-style:none}.ia-q>summary::-webkit-details-marker{display:none}.ia-q>summary::before{content:'▾';float:inline-start;margin-inline-end:8px;color:var(--muted);transition:transform .15s}.ia-q:not([open])>summary::before{transform:rotate(90deg)}.ia-q h3{font-size:14px;margin:0 0 8px;display:inline-flex;align-items:center;gap:8px}
+@media print{.ia-q:not([open])>.tbl-wrap{display:block}}
+.ia-type{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.ia-type.audit{color:#027c9f;background:#e3f1f5}.ia-type.comp{color:#7a3e94;background:#f2e8f7}.ia-type.follow{color:#b06a12;background:#fbf0de}.ia-type.report{color:#013546;background:#dde9ee}
+.ia-st{min-width:120px}
+.ia-reps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ia-rep{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:6px;text-align:start;cursor:pointer;font:inherit;color:inherit}
+.ia-rep.on{border-color:var(--brand);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand) 25%,transparent)}
+.ia-rep b{font-size:14px}.ia-rep small{color:var(--muted);font-size:12px}
+.ia-low td:last-child{min-width:130px}
+@media (max-width:820px){.ia-reps{grid-template-columns:repeat(2,minmax(0,1fr))}.pr-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+`;document.head.appendChild(st)}
+
+/* --- صفحة سجل تصدير التقارير --- */
+let exF={u:'',k:'',m:''};
+VIEWS.exports=()=>{const u=curU();if(!EXP_SEE(u))return '<div class="card empty">لا تملك صلاحية عرض سجل التصدير.</div>';
+  const all=(S.exports||[]).filter(Boolean).slice().sort((a,b)=>b.at.localeCompare(a.at)),months=[...new Set(all.map(x=>x.at.slice(0,7)))];
+  const L=all.filter(x=>(!exF.u||x.uid===exF.u)&&(!exF.k||x.kind===exF.k)&&(!exF.m||x.at.startsWith(exF.m)));
+  const people=[...new Set(all.map(x=>x.uid))].map(id=>({id,name:(uById(id)||{}).name||(all.find(x=>x.uid===id)||{}).name||id,n:all.filter(x=>x.uid===id).length,last:all.find(x=>x.uid===id)}));
+  const tm=new Date().toISOString().slice(0,7),row=x=>{const s=prStamp(new Date(x.at)),p=uById(x.uid);return `<tr><td><span class="ex-ref">${esc(x.ref||'')}</span></td><td><b>${esc(x.name||uName(x.uid))}</b><span class="sub">${esc(p?prUserLine(p):ROLE7_NAME[x.role]||'')}</span></td>
+   <td>${esc(x.title)}${x.file?`<span class="sub">${esc(x.file)}</span>`:''}</td><td><span class="ex-k ${x.kind}">${EXP_KIND[x.kind]||x.kind}</span></td><td>${esc(s.short)}<span class="sub">${esc(s.time)}</span></td></tr>`};
+  return `<div class="ph"><div><h1>سجل تصدير التقارير<span class="scr">EX-01</span></h1><p>كل تقرير طُبع أو حُفظ PDF أو نُزّل Excel/CSV من المنصة: من صدّره، وماذا صدّر، ومتى. يحمل كل تقرير مطبوع رقمه المرجعي من هذا السجل</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="ex-csv">تنزيل السجل (CSV)</button><button class="btn" data-act="print">طباعة السجل</button></div></div>
+   <div class="stats"><div class="stat"><span class="v">${N(all.length)}</span><span class="l">عملية تصدير</span></div><div class="stat"><span class="v">${N(people.length)}</span><span class="l">شخصًا صدّروا تقارير</span></div>
+    <div class="stat"><span class="v">${N(all.filter(x=>x.at.startsWith(tm)).length)}</span><span class="l">هذا الشهر</span></div><div class="stat"><span class="v">${N(all.filter(x=>x.kind==='pdf').length)}</span><span class="l">طباعة / PDF</span></div></div>
+   <div class="card"><h2>حسب الشخص</h2><div class="tbl-wrap"><table><thead><tr><th>الشخص</th><th>عدد التقارير المصدّرة</th><th>آخر تصدير</th><th></th></tr></thead><tbody>${people.sort((a,b)=>b.n-a.n).map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${N(p.n)}</td><td>${esc(p.last.title)}<span class="sub">${esc(prStamp(new Date(p.last.at)).short+' · '+prStamp(new Date(p.last.at)).time)}</span></td><td><button class="btn" data-act="ex-who" data-u="${p.id}">سجله</button></td></tr>`).join('')||'<tr><td colspan="4" class="muted">لم يُصدَّر أي تقرير بعد.</td></tr>'}</tbody></table></div></div>
+   <div class="card"><h2>السجل التفصيلي <small>${N(L.length)}</small></h2>
+    <div class="filters" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+     <div class="field"><label for="exU">الشخص</label><select id="exU"><option value="">الكل</option>${people.map(p=>`<option value="${p.id}" ${exF.u===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+     <div class="field"><label for="exK">النوع</label><select id="exK"><option value="">الكل</option>${Object.entries(EXP_KIND).map(([k,v])=>`<option value="${k}" ${exF.k===k?'selected':''}>${v}</option>`).join('')}</select></div>
+     <div class="field"><label for="exM">الشهر</label><select id="exM"><option value="">الكل</option>${months.map(m=>`<option value="${m}" ${exF.m===m?'selected':''}>${esc(fmtG(dOf(m+'-01'),{month:'long',year:'numeric'}))}</option>`).join('')}</select></div></div>
+    <div class="tbl-wrap"><table><thead><tr><th>المرجع</th><th>صدّره</th><th>التقرير</th><th>النوع</th><th>التاريخ والوقت</th></tr></thead><tbody>${L.slice(0,500).map(row).join('')||'<tr><td colspan="5" class="muted">لا عمليات تصدير بهذه التصفية.</td></tr>'}</tbody></table></div>
+    ${L.length>500?`<p class="muted" style="font-size:12px">يُعرض أحدث ٥٠٠. نزّل السجل كاملًا بصيغة CSV.</p>`:''}</div>`};
+document.addEventListener('change',ev=>{const id=ev.target.id;if(!['exU','exK','exM'].includes(id))return;exF[{exU:'u',exK:'k',exM:'m'}[id]]=ev.target.value;render(true)});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^ex-/.test(t.dataset.act))return;ev.preventDefault();
+  if(t.dataset.act==='ex-who'){exF.u=t.dataset.u;render(true)}
+  if(t.dataset.act==='ex-csv'&&EXP_SEE()){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['المرجع','الاسم','الدور','التقرير','النوع','الملف','التاريخ','الوقت']].concat((S.exports||[]).filter(Boolean).slice().sort((a,b)=>b.at.localeCompare(a.at)).map(x=>{const s=prStamp(new Date(x.at));return [x.ref,x.name,ROLE7_NAME[x.role]||x.role,x.title,EXP_KIND[x.kind]||x.kind,x.file,s.short,s.time]}));
+    dlFile('سجل-تصدير-التقارير-'+TODAY_S+'.csv',rows.map(r=>r.map(q).join(',')).join('\r\n'))}});
+
+/* --- المراجع الداخلي ومسؤول الالتزام: خطة مهام مبنية على الخطة الاستراتيجية، وتقارير دورية لمجلس الإدارة --- */
+const IA_TYPE={audit:'مراجعة تنفيذ',comp:'فحص التزام',follow:'متابعة ملاحظات',report:'تقرير للمجلس'};
+const IA_ST={planned:'مخططة',doing:'قيد التنفيذ',done:'منجزة'};
+const IA_ST_C={planned:'var(--idle)',doing:'var(--warn)',done:'var(--ok)'};
+const iaEdit=u=>['auditor','admin'].includes((u||curU()||{}).role);
+const iaSee=u=>['auditor','admin','exec','sup'].includes((u||curU()||{}).role);
+const iaTasks=y=>(S.ia||[]).filter(x=>x&&x.kind==='task'&&String(x.q||'').startsWith(String(y)));
+const iaRep=q=>(S.ia||[]).find(x=>x&&x.id==='IAR-'+q);
+const iaQs=y=>[1,2,3,4].map(i=>y+'-Q'+i);
+const qEnd=q=>awRange(q).to;
+const evDeptOf=e=>((S.acts||[]).find(a=>a.id===e.act)||{}).dept;
+let iaTab='tasks',iaY=null,iaSel=null;
+// يولّد مهام السنة من الخطة: لكل ربع مراجعة تنفيذ أنشطة كل إدارة لها أنشطة فيه، وفحوص الالتزام، ومتابعة الملاحظات، والتقرير الدوري للمجلس
+function iaGenerate(y){const out=[],add=o=>{o.id=g15Id((S.ia||[]).concat(out),'IA');Object.assign(o,{kind:'task',status:'planned',by:S.uid,at:g15Now()});out.push(o)};
+  const inY=y===planYear(),c=inY?compute():null;
+  iaQs(y).forEach((q,i)=>{const w1=i*13+1,w2=i===3?52:(i+1)*13,end=qEnd(q);
+    DEPTS.forEach(d=>{const n=c?c.acts.filter(a=>a.dept===d.id&&a.s<=w2&&a.e>=w1).length:0;if(n)add({t:`مراجعة تنفيذ أنشطة ${d.name} وشواهدها (${n} نشاط)`,type:'audit',dept:d.id,q,due:end})});
+    add({t:'فحص الالتزام بمهلة مراجعة الشواهد واعتماد قيم المؤشرات',type:'comp',dept:'',q,due:end});
+    add({t:'متابعة معالجة ملاحظات المراجعة السابقة',type:'follow',dept:'',q,due:end});
+    add({t:`إعداد التقرير الدوري لمجلس الإدارة: ${awLabel(q)}`,type:'report',dept:'',q,due:addD(end,15)})});
+  add({t:'التحقق من اكتمال إقرارات تعارض المصالح السنوية',type:'comp',dept:'',q:y+'-Q1',due:y+'-03-31'});
+  add({t:'مراجعة سجل المخاطر وخطط المعالجة ومالكيها',type:'comp',dept:'',q:y+'-Q2',due:y+'-06-30'});
+  add({t:'مراجعة الالتزام بسياسات الصرف والموازنة المعتمدة',type:'comp',dept:'fin',q:y+'-Q3',due:y+'-09-30'});
+  return out}
+// مؤشرات الربع من بيانات المنصة: تُحسب حيّة في المسودة، وتُجمَّد عند الإرسال للمجلس
+function iaMetrics(q){const {from,to}=awRange(q),y=+q.slice(0,4),qi=+q.slice(-1),w1=(qi-1)*13+1,w2=qi===4?52:qi*13,inY=y===planYear(),c=compute(),dIn=s=>!!s&&s.slice(0,10)>=from&&s.slice(0,10)<=to;
+  const acts=inY?c.acts.filter(a=>a.s<=w2&&a.e>=w1&&a.st!=='suspended'):[];
+  const T=(S.tasks||[]).filter(t=>t&&dIn(t.due)&&!['proposed','rejected','cancelled'].includes(t.status)),lateT=t=>t.status!=='done'&&t.due<TODAY_S,onTime=t=>t.status==='done'&&(!t.doneAt||t.doneAt.slice(0,10)<=t.due);
+  const E=(S.ev||[]).filter(e=>e&&!e.superseded&&dIn(e.at));
+  const notes=[];(S.tasks||[]).forEach(t=>(t.notes||[]).forEach(n=>{if(dIn(n.at))notes.push(t.dept)}));
+  const ks=(S.kpis||[]).filter(k=>k&&!k.archived).map(k=>({k,c:kpiCalc(k)})).filter(x=>x.c&&x.c.ach!=null);
+  const lateA=a=>['late','overdue'].includes(a.st);
+  const depts=DEPTS.map(d=>{const a=acts.filter(x=>x.dept===d.id),t=T.filter(x=>x.dept===d.id),e=E.filter(x=>evDeptOf(x)===d.id);
+    return {id:d.id,name:d.name,acts:a.length,lateActs:a.filter(lateA).length,tasks:t.length,lateTasks:t.filter(lateT).length,ev:e.length,ret:e.filter(x=>x.status==='returned').length,over:e.filter(x=>evOverdue(x)).length,notes:notes.filter(x=>x===d.id).length}}).filter(r=>r.acts||r.tasks||r.ev);
+  let coi=null;try{coi=coiStats(y).rate}catch(e){}
+  const risks=(S.risks||[]).filter(r=>r&&r.status!=='closed'),hi=risks.filter(r=>rkScore(r.p,r.i)>=15).length;
+  return {q,from,to,at:g15Now(),inY,org:{A:c.org.A,P:c.org.P,C:c.org.C},
+    acts:{n:acts.length,done:acts.filter(a=>a.st==='complete').length,ok:acts.filter(a=>['ontrack','complete'].includes(a.st)).length,late:acts.filter(lateA).length},
+    tasks:{n:T.length,done:T.filter(t=>t.status==='done').length,onTime:T.filter(onTime).length,late:T.filter(lateT).length},
+    ev:{n:E.length,acc:E.filter(e=>['accepted','partial'].includes(e.status)).length,ret:E.filter(e=>e.status==='returned').length,over:E.filter(e=>evOverdue(e)).length},
+    kpi:{n:ks.length,avg:ks.length?avg(ks.map(x=>Math.min(1,x.c.ach))):null,low:ks.filter(x=>x.c.ach<.7).sort((a,b)=>a.c.ach-b.c.ach).slice(0,10).map(x=>({t:x.k.t,dept:x.k.dept,ach:x.c.ach}))},
+    notes:notes.length,depts,comp:{coi,risks:risks.length,hi,evOver:(S.ev||[]).filter(e=>e&&evOverdue(e)).length},
+    plan:iaTasks(y).filter(x=>x.q===q).map(x=>({t:x.t,type:x.type,dept:x.dept,status:x.status,res:x.res||''}))}}
+function iaDoc(q,rec,ed){const m=rec&&rec.status==='sent'&&rec.snap?rec.snap:iaMetrics(q),sent=rec&&rec.status==='sent',au=rec&&rec.by?uById(rec.by):curU();
+  const ta=(f,ph)=>ed?`<textarea class="qr-ta no-print" rows="4" data-ia="${f}" data-q="${q}" placeholder="${ph}" aria-label="${ph}">${esc((rec||{})[f]||'')}</textarea><p class="qr-txt qr-po">${esc((rec||{})[f]||'')}</p>`:`<p class="qr-txt">${esc((rec||{})[f]||'—')}</p>`;
+  const st=(v,l)=>`<div class="qr-stat"><b>${N(v)}</b><span>${l}</span></div>`,rate=(a,b)=>b?pct(a/b,0):'—';
+  return `<article class="qr-doc report" id="iaDoc"><header class="qr-cover"><span class="qr-org">${PR_ORG}</span><h2>تقرير المراجعة الداخلية والالتزام</h2><b>${awLabel(q)}</b><span>مقدم إلى مجلس الإدارة · الفترة من ${esc(fmtG(dOf(m.from),{day:'numeric',month:'long',year:'numeric'}))} إلى ${esc(fmtG(dOf(m.to),{day:'numeric',month:'long',year:'numeric'}))}</span><span class="qr-stamp">${sent?'مرسل للمجلس':'مسودة'}</span></header>
+   <section class="qr-sec"><h3>تنفيذ الخطة في الربع</h3><div class="qr-auto">${m.inY?st(pct(m.org.A,0)+' / '+pct(m.org.P,0),'المنجز مقابل المخطط (الجمعية)'):''}${st(m.acts.late+' / '+m.acts.n,'أنشطة متأخرة من أنشطة الربع')}
+     ${st(rate(m.tasks.onTime,m.tasks.n),'مهام أُنجزت في موعدها')}${st(m.tasks.late,'مهام متأخرة')}${st(pct(m.kpi.avg,0),'متوسط تحقق المؤشرات')}</div>
+    ${m.depts.length?`<div class="tbl-wrap"><table><thead><tr><th>الإدارة</th><th>أنشطة الربع</th><th>متأخرة</th><th>مهام الربع</th><th>متأخرة</th><th>شواهد مرفوعة</th><th>مُعادة</th><th>تجاوزت مهلة المراجعة</th><th>ملاحظات مراجعة</th></tr></thead><tbody>${m.depts.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${N(r.acts)}</td><td>${r.lateActs?`<b style="color:var(--bad)">${N(r.lateActs)}</b>`:N(0)}</td><td>${N(r.tasks)}</td><td>${r.lateTasks?`<b style="color:var(--bad)">${N(r.lateTasks)}</b>`:N(0)}</td><td>${N(r.ev)}</td><td>${N(r.ret)}</td><td>${N(r.over)}</td><td>${N(r.notes)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">لا أنشطة أو مهام أو شواهد في هذه الفترة.</p>'}</section>
+   <section class="qr-sec"><h3>مؤشرات بعيدة عن مستهدفها <small class="muted">(تحقق أقل من 70%)</small></h3>${m.kpi.low.length?`<div class="tbl-wrap"><table class="ia-low"><thead><tr><th>المؤشر</th><th>الإدارة</th><th>التحقق</th></tr></thead><tbody>${m.kpi.low.map(k=>`<tr><td>${esc(k.t)}</td><td>${k.dept?deptName(k.dept):'—'}</td><td>${achBar(k.ach)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">كل المؤشرات المقيسة عند 70% من مستهدفها أو أعلى.</p>'}</section>
+   <section class="qr-sec"><h3>الالتزام</h3><div class="qr-auto">${st(m.comp.coi==null?'—':pct(m.comp.coi,0),'اكتمال إقرارات تعارض المصالح')}${st(m.comp.hi+' / '+m.comp.risks,'مخاطر حرجة من المخاطر القائمة')}${st(m.comp.evOver,'شواهد تجاوزت مهلة المراجعة الآن')}${st(m.ev.ret+' / '+m.ev.n,'شواهد أُعيدت للتصحيح في الربع')}${st(m.notes,'ملاحظات مراجعة مسجلة')}</div></section>
+   <section class="qr-sec"><h3>تنفيذ خطة المراجعة</h3>${m.plan.length?`<div class="tbl-wrap"><table><thead><tr><th>المهمة</th><th>النوع</th><th>الحالة</th><th>النتيجة</th></tr></thead><tbody>${m.plan.map(x=>`<tr><td>${esc(x.t)}${x.dept?`<span class="sub">${deptName(x.dept)}</span>`:''}</td><td><span class="ia-type ${x.type}">${IA_TYPE[x.type]||''}</span></td><td>${g15Pill(IA_ST[x.status]||x.status,IA_ST_C[x.status]||'var(--muted)')}</td><td>${esc(x.res||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">لا مهام مراجعة لهذا الربع.</p>'}</section>
+   <section class="qr-sec"><h3>رأي المراجع الداخلي</h3>${ta('opinion','رأيك في مستوى تنفيذ الخطة والالتزام خلال الربع')}</section>
+   <section class="qr-sec"><h3>الملاحظات الجوهرية</h3>${ta('findings','أهم ما رصدته من مخالفات أو تأخر أو مخاطر، ومن المسؤول عنها')}</section>
+   <section class="qr-sec"><h3>التوصيات المرفوعة لمجلس الإدارة</h3>${ta('recs','التوصيات والقرارات المطلوبة من المجلس')}</section>
+   <footer class="qr-sign"><div><span>إعداد</span><b>${esc(au?au.name:'المراجع الداخلي')}</b><small>${esc(ROLE7_NAME.auditor)}</small></div><div><span>تاريخ الإرسال للمجلس</span><b>${sent?esc(prStamp(new Date(rec.sentAt)).date):'—'}</b><small>${sent?esc(prStamp(new Date(rec.sentAt)).time):'لم يُرسل بعد'}</small></div></footer></article>`}
+function iaTaskForm(x){const nw=!x,y=iaY||+TODAY_S.slice(0,4);x=x||{type:'audit',status:'planned',q:qOf(TODAY_S),due:qEnd(qOf(TODAY_S)),dept:''};
+  modal(`<header><h3>${nw?'مهمة مراجعة جديدة':'مهمة المراجعة'}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">
+   <div class="field"><label for="iaT">المهمة</label><input id="iaT" value="${esc(x.t||'')}" placeholder="مثال: فحص عينة من شواهد إدارة المشاريع"></div>
+   <div class="grid g3"><div class="field"><label for="iaTy">النوع</label><select id="iaTy">${g15Opts(IA_TYPE,x.type)}</select></div>
+    <div class="field"><label for="iaD">الإدارة</label><select id="iaD"><option value="">كل الجمعية</option>${DEPTS.map(d=>`<option value="${d.id}" ${d.id===x.dept?'selected':''}>${d.name}</option>`).join('')}</select></div>
+    <div class="field"><label for="iaQ">الربع</label><select id="iaQ">${iaQs(y).map(q=>`<option value="${q}" ${q===x.q?'selected':''}>${awLabel(q)}</option>`).join('')}</select></div></div>
+   <div class="grid g2"><div class="field"><label for="iaDue">تاريخ الاستحقاق</label><input id="iaDue" type="date" value="${esc(x.due||'')}"></div><div class="field"><label for="iaS">الحالة</label><select id="iaS">${g15Opts(IA_ST,x.status)}</select></div></div>
+   <div class="field"><label for="iaR">النتيجة والملاحظات</label><textarea id="iaR" rows="3" placeholder="ما الذي فحصته، وما الذي وجدته">${esc(x.res||'')}</textarea></div></div>
+   <footer><button class="btn pri" data-act="ia-save" data-id="${x.id||''}">حفظ</button>${!nw?'<button class="btn" data-act="ia-del" data-id="'+x.id+'">حذف</button>':''}<button class="btn" data-act="close">إلغاء</button></footer>`,true)}
+VIEWS.ia=()=>{const u=curU(),y=iaY||+TODAY_S.slice(0,4),ed=iaEdit(u),board=u.role==='board';
+  if(!iaSee(u)&&!board)return '<div class="card empty">لا تملك صلاحية هذه الصفحة.</div>';
+  const reps=iaQs(y).map(q=>({q,r:iaRep(q)})),sentReps=(S.ia||[]).filter(x=>x&&x.kind==='rep'&&x.status==='sent').sort((a,b)=>b.q.localeCompare(a.q));
+  if(board){const sel=iaSel&&sentReps.find(x=>x.q===iaSel)||sentReps[0];
+    return `<div class="ph no-print"><div><h1>تقارير المراجعة الداخلية والالتزام<span class="scr">IA-02</span></h1><p>تقارير دورية يرفعها المراجع الداخلي ومسؤول الالتزام إلى المجلس عن تنفيذ الخطة والالتزام</p></div>${sel?'<button class="btn" data-act="print">طباعة / حفظ PDF</button>':''}</div>
+     ${sentReps.length?`<div class="seg ia-tools" role="group" aria-label="التقرير">${sentReps.map(x=>`<button class="${sel&&x.q===sel.q?'on':''}" data-act="ia-pick" data-q="${x.q}">${awLabel(x.q)}</button>`).join('')}</div><div style="height:12px"></div>${iaDoc(sel.q,sel,false)}`:'<div class="card empty"><p class="muted" style="margin:0">لم يُرسل المراجع الداخلي أي تقرير بعد. تصلك التقارير هنا وبإشعار فور إرسالها.</p></div>'}`}
+  const T=iaTasks(y),done=T.filter(x=>x.status==='done').length,late=T.filter(x=>x.status!=='done'&&x.due<TODAY_S).length;
+  const tabs=`<div class="seg ia-tools" role="tablist">${[['tasks','مهام خطة المراجعة'],['reports','التقارير الدورية للمجلس']].map(([k,l])=>`<button role="tab" class="${iaTab===k?'on':''}" data-act="ia-tab" data-t="${k}">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(iaTab==='tasks'){
+    if(!T.length)body=`<div class="card empty"><p style="margin:0 0 10px">لا توجد خطة مراجعة لسنة ${y} بعد.</p><p class="muted" style="margin:0 0 12px;font-size:13px">تُبنى الخطة من الخطة الاستراتيجية: مراجعة تنفيذ أنشطة كل إدارة في كل ربع، وفحوص الالتزام، ومتابعة الملاحظات، والتقرير الدوري لمجلس الإدارة بعد نهاية كل ربع.</p>${ed?`<button class="btn pri" data-act="ia-gen">توليد خطة المراجعة لسنة ${y}</button>`:''}</div>`;
+    else body=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">خطة المراجعة والالتزام ${N(y)}</h2>${ed?'<button class="btn pri ia-tools" data-act="ia-new">+ مهمة</button>':''}</div>
+      ${iaQs(y).map(q=>{const L=T.filter(x=>x.q===q).sort((a,b)=>(a.due||'').localeCompare(b.due||''));if(!L.length)return '';const cur=q===qOf(TODAY_S);
+        const open=cur||L.some(x=>x.status!=='done'&&x.due<TODAY_S);return `<details class="ia-q" ${open?'open':''}><summary><h3>${awLabel(q)}${cur?g15Pill('الربع الحالي','var(--brand)'):''}<small class="muted">${N(L.filter(x=>x.status==='done').length+' / '+L.length)} منجزة</small></h3></summary><div class="tbl-wrap"><table><thead><tr><th>المهمة</th><th>النوع</th><th>الاستحقاق</th><th>الحالة</th><th>النتيجة</th></tr></thead><tbody>${L.map(x=>{const lt=x.status!=='done'&&x.due<TODAY_S;return `<tr class="${ed?'click':''}" ${ed?`data-act="ia-open" data-id="${x.id}"`:''}><td><b>${esc(x.t)}</b>${x.dept?`<span class="sub">${deptName(x.dept)}</span>`:''}</td><td><span class="ia-type ${x.type}">${IA_TYPE[x.type]||''}</span></td>
+          <td>${N(fmtD(x.due))}${lt?` <span class="pill s-overdue">متأخرة</span>`:''}</td><td>${ed?`<select class="ia-st" data-id="${x.id}" aria-label="حالة المهمة">${g15Opts(IA_ST,x.status)}</select>`:g15Pill(IA_ST[x.status],IA_ST_C[x.status])}</td><td>${esc(x.res||'')||'<span class="muted">—</span>'}</td></tr>`}).join('')}</tbody></table></div></details>`}).join('')}</div>`;
+  }else{const sel=iaSel||reps.find(x=>x.r&&x.r.status!=='sent')?.q||reps.filter(x=>qEnd(x.q)<TODAY_S).map(x=>x.q).pop()||qOf(TODAY_S),rec=iaRep(sel),canEd=ed&&!(rec&&rec.status==='sent');
+    body=`<div class="ia-reps ia-tools">${reps.map(({q,r})=>`<button class="ia-rep ${q===sel?'on':''}" data-act="ia-pick" data-q="${q}"><b>${awLabel(q)}</b>${r&&r.status==='sent'?g15Pill('أُرسل للمجلس','var(--ok)'):r?g15Pill('مسودة','var(--warn)'):g15Pill(qEnd(q)<TODAY_S?'لم يُكتب بعد':'لم ينتهِ الربع','var(--idle)')}<small>${r&&r.status==='sent'?'في '+esc(prStamp(new Date(r.sentAt)).short):'يستحق '+esc(fmtD(addD(qEnd(q),15)))}</small></button>`).join('')}</div>
+     <div class="qr-acts ia-tools" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button class="btn" data-act="print">طباعة / حفظ PDF</button>${canEd?'<button class="btn pri" data-act="ia-send">إرسال لمجلس الإدارة</button>':''}${rec&&rec.status==='sent'?`<span class="muted" style="align-self:center;font-size:13px">أُرسل ${esc(prStamp(new Date(rec.sentAt)).date)} الساعة ${esc(prStamp(new Date(rec.sentAt)).time)}، ولا يُعدّل بعد الإرسال.</span>`:''}</div>
+     ${iaDoc(sel,rec,canEd)}`}
+  return `<div class="ph"><div><h1>المراجعة الداخلية والالتزام<span class="scr">IA-01</span></h1><p>${ed?'خطة مهامك السنوية المبنية على الخطة الاستراتيجية، وتقاريرك الدورية لمجلس الإدارة عن تنفيذ الخطة والالتزام':'خطة المراجع الداخلي ومسؤول الالتزام وتقاريره الدورية لمجلس الإدارة'}</p></div>
+    <div class="field ia-tools"><label for="iaYr">السنة</label><select id="iaYr">${[+TODAY_S.slice(0,4)+1,+TODAY_S.slice(0,4),+TODAY_S.slice(0,4)-1].map(x=>`<option value="${x}" ${x===y?'selected':''}>${x}</option>`).join('')}</select></div></div>
+   <div class="stats ia-tools"><div class="stat"><span class="v">${N(T.length)}</span><span class="l">مهمة في الخطة</span></div><div class="stat"><span class="v">${N(done)}</span><span class="l">منجزة</span></div><div class="stat"><span class="v">${late?`<b style="color:var(--bad)">${N(late)}</b>`:N(0)}</span><span class="l">متأخرة</span></div><div class="stat"><span class="v">${N(reps.filter(x=>x.r&&x.r.status==='sent').length+' / 4')}</span><span class="l">تقارير أُرسلت للمجلس</span></div></div>
+   ${tabs}<div style="height:12px"></div>${body}`};
+const iaEnsure=q=>{let r=iaRep(q);if(!r){r={id:'IAR-'+q,kind:'rep',q,status:'draft',by:S.uid,at:g15Now()};g15Arr('ia').push(r)}return r};
+document.addEventListener('change',ev=>{const t=ev.target;if(t.id==='iaYr'){iaY=+t.value;iaSel=null;render(true);return}
+  if(t.classList&&t.classList.contains('ia-st')&&iaEdit()){const x=(S.ia||[]).find(y=>y&&y.id===t.dataset.id);if(!x)return;x.status=t.value;x.up=g15Now();if(t.value==='done')x.doneAt=g15Now();log('تحديث مهمة مراجعة',x.t,IA_ST[t.value]);save();render(true)}});
+document.addEventListener('input',ev=>{const t=ev.target;if(!t.dataset||!t.dataset.ia||!iaEdit())return;const r=iaEnsure(t.dataset.q);if(r.status==='sent')return;r[t.dataset.ia]=t.value;r.by=r.by||S.uid;r.up=g15Now();
+  const po=t.nextElementSibling;if(po)po.textContent=t.value;clearTimeout(window._ias);window._ias=setTimeout(save,600)});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^ia-/.test(t.dataset.act))return;ev.preventDefault();const a=t.dataset.act,u=curU(),y=iaY||+TODAY_S.slice(0,4),x=t.dataset.id&&(S.ia||[]).find(z=>z&&z.id===t.dataset.id);
+  switch(a){
+   case 'ia-tab':iaTab=t.dataset.t;render(true);break;
+   case 'ia-pick':iaSel=t.dataset.q;render(true);break;
+   case 'ia-gen':if(!iaEdit(u)||iaTasks(y).length)return;{const L=iaGenerate(y);g15Arr('ia').push(...L);log('توليد خطة المراجعة الداخلية',String(y),L.length+' مهمة');save();render(true);toast(`أُنشئت ${L.length} مهمة مراجعة لسنة ${y} من الخطة الاستراتيجية.`)}break;
+   case 'ia-new':if(iaEdit(u))iaTaskForm(null);break;
+   case 'ia-open':if(x&&iaEdit(u))iaTaskForm(x);break;
+   case 'ia-save':{if(!iaEdit(u))return;const ti=g15Val('iaT');if(!ti){toast('اكتب المهمة.');return}const o=x||{id:g15Id(S.ia,'IA'),kind:'task',by:u.id,at:g15Now()},was=o.status;
+     Object.assign(o,{t:ti,type:g15Val('iaTy'),dept:g15Val('iaD'),q:g15Val('iaQ'),due:g15Val('iaDue')||qEnd(g15Val('iaQ')),status:g15Val('iaS'),res:g15Val('iaR'),up:g15Now()});if(o.status==='done'&&was!=='done')o.doneAt=g15Now();
+     if(!x)g15Arr('ia').push(o);log(x?'تحديث مهمة مراجعة':'إضافة مهمة مراجعة',ti,IA_ST[o.status]);save();closeModal();render(true);break}
+   case 'ia-del':if(!x||!iaEdit(u))return;S.ia=S.ia.filter(z=>z!==x);log('حذف مهمة مراجعة',x.t,'');save();closeModal();render(true);break;
+   case 'ia-send':{if(!iaEdit(u))return;const q=iaSel||[...document.querySelectorAll('.ia-rep.on')].map(b=>b.dataset.q)[0];if(!q)return;const r=iaEnsure(q);if(r.status==='sent')return;
+     if(!String(r.opinion||'').trim()){toast('اكتب رأي المراجع الداخلي قبل الإرسال.');return}
+     modal(`<header><h3>إرسال التقرير لمجلس الإدارة</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body"><p style="margin:0">سيُرسل تقرير ${awLabel(q)} إلى أعضاء مجلس الإدارة وتُبلَّغ الإدارة التنفيذية. تُجمَّد أرقام التقرير عند الإرسال، ولا يُعدّل بعده.</p></div>
+      <footer><button class="btn pri" data-act="ia-send-ok" data-q="${q}">إرسال</button><button class="btn" data-act="close">إلغاء</button></footer>`);break}
+   case 'ia-send-ok':{if(!iaEdit(u))return;const q=t.dataset.q,r=iaEnsure(q);if(r.status==='sent')return;
+     iaTasks(+q.slice(0,4)).filter(z=>z.q===q&&z.type==='report'&&z.status!=='done').forEach(z=>{z.status='done';z.doneAt=g15Now();z.res=z.res||'أُرسل التقرير للمجلس'});
+     r.snap=iaMetrics(q);r.status='sent';r.sentAt=g15Now();r.sentBy=u.id;r.by=r.by||u.id;
+     notify('stk:board',`تقرير المراجعة الداخلية والالتزام: ${awLabel(q)} وصل من ${u.name}`,{hash:'ia'});notify('exec',`أرسل المراجع الداخلي تقرير ${awLabel(q)} لمجلس الإدارة`,{hash:'ia'});
+     log('إرسال تقرير المراجعة الداخلية للمجلس',awLabel(q),'');save();closeModal();render(true);toast('أُرسل التقرير لمجلس الإدارة.');break}
+  }});
+// تذكير المراجع قبل استحقاق التقرير الدوري بأسبوع
+function iaScan(){const u=curU();if(!u||u.role!=='auditor')return;let n=0;(S.ia||[]).forEach(x=>{if(!x||x.kind!=='task'||x.type!=='report'||x.status==='done'||x.nt||!x.due||x.due>addD(TODAY_S,7)||x.due<addD(TODAY_S,-30))return;
+  x.nt=1;n++;notify('aud',`يستحق «${x.t}» في ${fmtD(x.due)}. اكتبه وأرسله للمجلس من صفحة المراجعة الداخلية والالتزام.`,{hash:'ia'})});if(n)save()}
+{const _rd=render;let last='';render=function(){const r=_rd.apply(this,arguments);try{const k=TODAY_S+'|'+S.uid;if(k!==last&&(!FB.on||FB.ready)){last=k;iaScan()}}catch(e){}return r}}
+{const _su=setUser;setUser=function(){iaTab='tasks';iaY=null;iaSel=null;exF={u:'',k:'',m:''};return _su.apply(this,arguments)}}
+
+/* --- القوائم والصلاحيات والدليل --- */
+if(NAV.aud&&!NAV.aud.some(x=>x[0]==='ia'))NAV.aud.splice(Math.max(0,NAV.aud.findIndex(x=>x[0]&&x[0]!=='dash')),0,['ia','المراجعة الداخلية والالتزام','IA-01']);
+['exec','admin','sup'].forEach(r=>g15Nav(NAV[r],['ia','المراجعة الداخلية والالتزام','IA-01'],'revnotes'));
+['exec','admin','sup','aud'].forEach(r=>g15Nav(NAV[r],['exports','سجل تصدير التقارير','EX-01'],NAV[r]&&NAV[r].some(x=>x[0]==='audit')?'audit':'reports'));
+if(typeof NAV_OF==='object')Object.assign(NAV_OF,{ia:'gov',exports:'gov'});
+{const _ni=navItems;navItems=function(){const l=_ni(),u=curU();if(u&&S.role==='stk'&&u.role==='board'&&!l.some(x=>x[0]==='ia')){const i=l.findIndex(x=>x[0]==='annual'||x[0]==='qrep');l.splice(i>=0?i+1:l.length,0,['ia','تقارير المراجعة الداخلية','IA-02'])}return l}}
+{const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
+ add('ia.plan','خطة المراجعة الداخلية والالتزام ومهامها','Y------Y','الإدارة التنفيذية والمشرف: عرض فقط');
+ add('ia.report','إصدار التقارير الدورية لمجلس الإدارة','Y------Y','المجلس يستلمها بعد الإرسال');
+ add('export.log','عرض سجل تصدير التقارير','YYY----Y');}
+if(typeof GUIDE==='object'){
+ GUIDE.ia={p:'المراجعة الداخلية والالتزام: خطة مهام مبنية على الخطة الاستراتيجية، وتقارير دورية لمجلس الإدارة.',s:['ولّد خطة السنة مرة واحدة: مهمة مراجعة لكل إدارة لها أنشطة في كل ربع، وفحوص التزام، ومتابعة الملاحظات، والتقرير الدوري.','حدّث حالة كل مهمة واكتب نتيجتها؛ تظهر في تقرير الربع.','بعد نهاية الربع افتح «التقارير الدورية للمجلس»: الأرقام تُحسب تلقائيًا من المنصة، فاكتب رأيك والملاحظات الجوهرية والتوصيات.','أرسل التقرير للمجلس؛ تُجمَّد أرقامه ويصل إشعار للمجلس والإدارة التنفيذية.']};
+ GUIDE.exports={p:'سجل تصدير التقارير: من طبع أو صدّر أي تقرير ومتى.',s:['يُسجَّل تلقائيًا كل طباعة أو حفظ PDF أو تنزيل Excel/CSV.','كل تقرير مطبوع يحمل في ترويسته رقمه المرجعي من هذا السجل واسم من طبعه وتاريخ ووقت الطباعة.','صفِّ بالشخص أو النوع أو الشهر، أو نزّل السجل كاملًا.']}}
+function g18SeedDemo(){if(!DEMO_MODE)return;const y=+TODAY_S.slice(0,4),aud=S.users.find(u=>u.role==='auditor');if(!aud)return;
+  if(!(S.ia||[]).length){const L=iaGenerate(y);L.forEach(x=>{x.by=aud.id;if(x.due<TODAY_S){x.status='done';x.doneAt=x.due+'T12:00:00Z';x.res=x.type==='audit'?'رُوجعت عينة من الشواهد، ولوحظ تأخر في رفع شاهدين أُبلغت بهما الإدارة':x.type==='report'?'أُرسل التقرير للمجلس':'تم الفحص دون ملاحظات جوهرية'}else if(x.q===qOf(TODAY_S)&&x.type!=='report')x.status='doing'});S.ia=L;
+    iaQs(y).filter(q=>addD(qEnd(q),5)<TODAY_S).forEach(pq=>{const r={id:'IAR-'+pq,kind:'rep',q:pq,status:'sent',by:aud.id,at:addD(qEnd(pq),3)+'T09:00:00Z',opinion:'نُفذت أغلب أنشطة الربع وفق الخطة، مع تأخر محدود في إدارتين. مستوى الالتزام بمهل مراجعة الشواهد جيد، ويحتاج اكتمال إقرارات تعارض المصالح إلى متابعة.',findings:'تأخر رفع شواهد نشاطين في إدارة المشاريع والبرامج عن موعدهما بأكثر من أسبوعين.\nلم يكتمل توقيع إقرارات تعارض المصالح لعدد من الموظفين.',recs:'إلزام الإدارات برفع الشواهد خلال أسبوع من انتهاء النشاط.\nاستكمال إقرارات تعارض المصالح قبل نهاية الربع القادم.'};
+      r.sentAt=addD(qEnd(pq),5)+'T10:30:00Z';S.ia.filter(x=>x.kind==='task'&&x.type==='report'&&x.q===pq).forEach(x=>{x.status='done';x.doneAt=r.sentAt;x.res='أُرسل التقرير للمجلس'});r.snap=iaMetrics(pq);r.snap.at=r.sentAt;S.ia.push(r)});
+    S.ia.filter(x=>x.kind==='task'&&x.type==='report'&&x.status==='done'&&!iaRep(x.q)).forEach(x=>{x.status='planned';delete x.doneAt;x.res=''})}
+  if(!(S.exports||[]).length){const ppl=['exec','sup','auditor','head','board'].map(r=>S.users.find(u=>u.role===r)).filter(Boolean),titles=['لوحة المؤشرات الاستراتيجية','التقرير الربعي · الربع الثالث 2026','سجل المخاطر','متابعة المصروفات','قائمة المهام','تقرير المراجعة الداخلية والالتزام · الربع الثالث 2026'],kinds=['pdf','pdf','pdf','xlsx','csv','pdf'];
+    S.exports=ppl.flatMap((p,i)=>[0,1].map(j=>{const k=(i*2+j)%titles.length,d=new Date(Date.now()-((i*2+j)*29+3)*36e5*7);return {id:'EX-demo'+i+j,ref:expRef(d),uid:p.id,name:p.name,role:p.role,title:titles[k],kind:kinds[k],file:kinds[k]==='pdf'?'':'masar-'+k+'.'+kinds[k],hash:'',at:d.toISOString()}}))}}
+{const _sd=seedDemoKpis;seedDemoKpis=function(){const r=_sd();try{g18SeedDemo()}catch(e){console.error(e)}return r}}
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
 </body></html>
