@@ -684,6 +684,21 @@ kbd{font-family:inherit;font-size:11px;border:1px solid var(--line);border-botto
 .start-step:hover,.start-step:focus-visible{border-color:var(--brand);box-shadow:var(--shadow)}.start-step .muted{font-size:12.5px;line-height:1.7}
 .start-n{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
 @media (max-width:640px){.cmdk-k{display:none}.cmdk-dlg{margin-top:4vh}}
+/* المرحلة 21: مراجعة تجربة الاستخدام */
+.skip-link{position:fixed;top:-64px;right:12px;z-index:100;background:var(--brand);color:#fff;border:0;padding:9px 16px;border-radius:10px;font:inherit;font-weight:700;cursor:pointer;transition:top .15s}
+.skip-link:focus{top:12px;outline:3px solid var(--cyan);outline-offset:2px}
+#view:focus{outline:none}
+.net-bar{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:70;background:var(--over);color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:calc(100vw - 32px);text-align:center}
+.net-bar.ok{background:var(--ok)}
+@media (max-width:1560px){.top .ctl{font-size:0;gap:0}.top .ctl select{font-size:13px}#userSel{max-width:230px!important}#viewAs{max-width:170px!important}}
+@media (max-width:1400px){.top .week>span{display:none}#userSel{max-width:200px!important}#viewAs{max-width:150px!important}}
+@media (max-width:1180px){#userSel{max-width:170px!important}#viewAs{max-width:130px!important}.top .cmdk-btn kbd{display:none}}
+[data-theme="dark"] .demo-bar a{color:var(--cyan)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .demo-bar a{color:var(--cyan)}}
+@media (pointer:coarse){
+ [data-act=md-edit],[data-act=md-del],[data-act=md-toggle],[data-act=md-add],[data-act=pl-sched],[data-act=org-edit],[data-act=md-notif-perm],[data-act=arch-csv]{position:relative}
+ [data-act=md-edit]::after,[data-act=md-del]::after,[data-act=md-toggle]::after,[data-act=md-add]::after,[data-act=pl-sched]::after,[data-act=org-edit]::after,[data-act=md-notif-perm]::after,[data-act=arch-csv]::after{content:'';position:absolute;inset:-8px -6px}
+}
 /* شريط النسخة التجريبية */
 .demo-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);color:var(--fg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px}
 .demo-bar b{background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
@@ -8575,6 +8590,93 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); 
 });
 {const _md=VIEWS.myday; VIEWS.myday=function(){const h=_md.apply(this,arguments); if(plTm.mode!=='5') return h;
   return h.replace('<button class="btn" data-act="md-tm-reset">إعادة</button>','<button class="btn" data-act="md-tm-reset">إعادة</button><button class="btn" data-act="md-pz" title="لعبة الاستراحة">🧩 لعبة</button>')}}
+
+/* ============ المرحلة 21: مراجعة تجربة الاستخدام (ديسمبر 2026) ============
+   - صفحة خارج صلاحية الدور: يُصحَّح العنوان إلى صفحة الدور مع رسالة واضحة بدل عرض صفحة أخرى تحت رابط لا يطابقها.
+   - عنوان المتصفح يتبع الصفحة المفتوحة.
+   - النوافذ: عنوان مقروء لقارئ الشاشة، وحصر التنقل بـ Tab داخلها، وإعادة التركيز إلى الزر الذي فتحها.
+   - رابط «تخطَّ إلى المحتوى»، وشريط انقطاع الاتصال وعودته.
+   - تعذّر تحميل مكوّن خارجي (مثل مكتبة Excel) يظهر برسالة بدل خطأ صامت.
+   - مهام توضيحية للموظف في النسخة التجريبية حتى لا تظهر «يومي» و«مهامي» فارغة. */
+const S21={lastDeny:'',opener:null};
+function s21Seed(){
+  if(typeof DEMO_MODE==='undefined'||!DEMO_MODE||!S||!Array.isArray(S.tasks)||S.s21demo) return;
+  const u=(S.users||[]).find(x=>x.id==='u_exc_1'); S.s21demo=1; if(!u) return;
+  const mk=(id,title,act,due,status)=>({id,title,dept:'exc',owner:u.name,asg:u.id,act,due,status,src:'dist',rk:'',rec:'',doneAt:status==='done'?due:'',files:[],collab:[],sup:[],hist:[]});
+  [mk('D21A','مراجعة نماذج قياس رضا المستفيدين','A28','2026-10-06','open'),
+   mk('D21B','تحديث مؤشرات جودة الخدمة للربع الرابع','A27','2026-10-07','open'),
+   mk('D21C','رفع شاهد ورشة معايير الجودة','A28','2026-10-01','open'),
+   mk('D21D','إعداد قائمة تحقق التدقيق الداخلي','A27','2026-10-05','done')]
+   .forEach(t=>{if(!S.tasks.some(x=>x.id===t.id)) S.tasks.push(t)});
+}
+function s21Title(k){const it=(typeof navItems==='function'?navItems():[]).find(x=>x[0]===k);return it?it[1]:''}
+function s21After(){
+  const u=typeof curU==='function'&&curU(); if(!u||!document.querySelector('#nav a')) return;
+  const v=route(), h=(location.hash||'').slice(1);
+  if(h&&h!==v){
+    try{history.replaceState(null,'',location.pathname+location.search+'#'+v)}catch(e){}
+    if(S21.lastDeny!==h+'|'+u.id){S21.lastDeny=h+'|'+u.id; toast('هذه الصفحة غير متاحة لدورك، فعرضنا لك «'+esc(s21Title(v))+'».')}
+  }
+  const t=s21Title(v); document.title=t?t+' · مَسار':'منصة مَسار';
+  s21Keyable(document.getElementById('view'));
+}
+{const _r=render; render=function(keep){try{s21Seed()}catch(e){} _r(keep); try{s21After()}catch(e){}}}
+
+
+// عناصر قابلة للنقر ليست أزرارًا (صفوف الجداول والبطاقات): تصل إليها لوحة المفاتيح وقارئ الشاشة
+const S21_NATIVE=/^(BUTTON|A|INPUT|SELECT|TEXTAREA|OPTION|LABEL|SUMMARY|FORM)$/;
+function s21Keyable(root){ if(!root) return;
+  root.querySelectorAll('[data-act]').forEach(el=>{ if(S21_NATIVE.test(el.tagName)||el.classList.contains('modal')||el.hasAttribute('tabindex')) return;
+    el.setAttribute('tabindex','0'); if(!el.getAttribute('role')) el.setAttribute('role','button'); });
+}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'&&e.key!==' ') return; const el=e.target;
+  if(!el||!el.dataset||!el.dataset.act||S21_NATIVE.test(el.tagName)||el.isContentEditable) return;
+  e.preventDefault(); el.click();
+});
+
+// النوافذ
+{const _m=modal; modal=function(html,wide){
+  const had=!!layer.querySelector('.dlg'); if(!had){const a=document.activeElement; S21.opener=a&&a!==document.body?a:null; S21.openerSel=a&&a.dataset&&a.dataset.act?'#view [data-act="'+a.dataset.act+'"]'+(a.dataset.id?'[data-id="'+a.dataset.id+'"]':''):''}
+  _m(html,wide);
+  const d=layer.querySelector('.dlg'); if(d){const h=d.querySelector('h1,h2,h3'); if(h){h.id=h.id||'dlgTitle';d.setAttribute('aria-labelledby',h.id)} d.setAttribute('aria-modal','true'); d.setAttribute('role','dialog'); s21Keyable(d)}
+}}
+{const _c=closeModal; closeModal=function(){
+  const had=!!layer.querySelector('.dlg'); _c();
+  if(had){let o=S21.opener&&S21.opener.isConnected?S21.opener:null; if(!o&&S21.openerSel){try{o=document.querySelector(S21.openerSel)}catch(e){}} if(o){try{o.focus({preventScroll:true})}catch(e){}} S21.opener=null; S21.openerSel=''}
+}}
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Tab') return; const d=layer.querySelector('.dlg'); if(!d) return;
+  const f=[...d.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent!==null);
+  if(!f.length) return; const first=f[0], last=f[f.length-1];
+  if(!d.contains(document.activeElement)){e.preventDefault();first.focus();return}
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+});
+
+// تخطَّ إلى المحتوى
+(function(){const b=document.createElement('button');b.className='skip-link';b.type='button';b.textContent='تخطَّ إلى المحتوى';
+  b.addEventListener('click',()=>{const v=document.getElementById('view');if(!v)return;v.setAttribute('tabindex','-1');v.focus();v.scrollIntoView({block:'start'})});
+  document.body.insertBefore(b,document.body.firstChild)})();
+
+// الاتصال بالإنترنت
+function s21Net(on){let b=document.getElementById('netBar');
+  if(on){ if(!b) return; b.className='net-bar ok'; b.textContent='عاد الاتصال بالإنترنت.'; clearTimeout(S21.netT); S21.netT=setTimeout(()=>{const x=document.getElementById('netBar');x&&x.remove()},2500); return }
+  if(!b){b=document.createElement('div');b.id='netBar';b.setAttribute('role','status');document.body.appendChild(b)}
+  clearTimeout(S21.netT); b.className='net-bar'; b.textContent='لا يوجد اتصال بالإنترنت. قد لا تُحفظ تغييراتك على الخادم حتى يعود الاتصال.'}
+window.addEventListener('offline',()=>s21Net(false)); window.addEventListener('online',()=>s21Net(true));
+if(typeof navigator!=='undefined'&&navigator.onLine===false) s21Net(false);
+
+// مكوّن خارجي لم يُحمَّل
+window.addEventListener('unhandledrejection',e=>{
+  const r=e.reason; const el=r&&r.target;
+  if(r&&typeof Event!=='undefined'&&r instanceof Event&&el&&el.tagName==='SCRIPT'){
+    e.preventDefault();
+    const what=/xlsx/i.test(el.src||'')?'مكتبة Excel':/pdf/i.test(el.src||'')?'مكتبة PDF':'مكوّن خارجي';
+    toast('تعذّر تحميل '+what+'. تحقق من اتصالك بالإنترنت ثم أعد المحاولة.');
+    try{el.remove()}catch(_){}
+  }
+});
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>

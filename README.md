@@ -266,7 +266,7 @@
 
 ## الاختبارات
 ```bash
-npm i playwright && node tests/permissions.test.js && node tests/v4.test.js && node tests/org.test.js && node tests/sync.test.js && node tests/ms.test.js && node tests/stage1.test.js && npm i xlsx && node tests/stage2.test.js && node tests/stage3.test.js && node tests/stage4.test.js && node tests/stage5.test.js && node tests/stage6.test.js && node tests/stage7.test.js && node tests/stage8.test.js && node tests/stage9.test.js && node tests/stage10.test.js && node tests/stage11.test.js && node tests/stage12.test.js && node tests/stage13.test.js && node tests/stage14.test.js && node tests/worker.test.mjs && node tests/worker-ms.test.mjs
+npm i playwright && node tests/permissions.test.js && node tests/v4.test.js && node tests/org.test.js && node tests/sync.test.js && node tests/ms.test.js && node tests/stage1.test.js && npm i xlsx && node tests/stage2.test.js && node tests/stage3.test.js && node tests/stage4.test.js && node tests/stage5.test.js && node tests/stage6.test.js && node tests/stage7.test.js && node tests/stage8.test.js && node tests/stage9.test.js && node tests/stage10.test.js && node tests/stage11.test.js && node tests/stage12.test.js && node tests/stage13.test.js && node tests/stage14.test.js && node tests/stage15.test.js && node tests/stage18.test.js && node tests/stage19.test.js && node tests/stage20.test.js && node tests/stage21.test.js && node tests/worker.test.mjs && node tests/worker-ms.test.mjs
 ```
 اختبار قواعد Firestore على المحاكي (يحتاج Java):
 ```bash
@@ -298,3 +298,20 @@ npx firebase emulators:exec --only firestore --project masar-platform-12046 "nod
 - **ملفي الشخصي** (انقر الصورة أعلى الصفحة): صورة شخصية مصغّرة، نبذة ومهارات وجوال وتحويلة وملف تعريفي، حالة التوفر، التحضير اليومي (حضور/انصراف يختمه الخادم ولا يُعدَّل)، كلمة المرور (من Microsoft 365 في وضع الجمعية)، والتفضيلات (المظهر، تنسيق الوقت، الصوت، تنبيهات المتصفح، لعبة الاستراحة).
 - **لعبة «صِل المسار»:** تظهر عند بدء استراحة الخمس دقائق في «يومي»؛ تدوير القطع حتى يتصل المسار (٥×٥ أو ٤×٤).
 - مفتاحان جديدان في الخادم: `profiles` (يقرؤه الجميع، ويكتب كلٌّ ملفه) و`checkins` (يقرؤه من يرى الحضور). **بعد الدمج يُعاد لصق `worker/worker.js` في Cloudflare.**
+
+## تجربة الاستخدام وإتاحة الوصول (المرحلة 21)
+
+حصيلة مراجعة شاملة للمنصة المنشورة لكل الأدوار الثمانية (218 صفحة): فتح كل صفحة، والنقر على كل زر إجراء، وفحص العرض على الجوال، والروابط خارج الصلاحية.
+
+- **رابط خارج صلاحية الدور:** إذا فتح المستخدم رابطًا لصفحة لا يملكها دوره، يُصحَّح العنوان إلى صفحة دوره ويظهر له: «هذه الصفحة غير متاحة لدورك». لم يكن هناك تسريب للمحتوى، لكن الرابط كان يبقى على صفحة لا تُعرض.
+- **عنوان المتصفح** يتبع الصفحة المفتوحة (مثل «المؤشرات الاستراتيجية · مَسار»)، فيسهل التمييز بين التبويبات والرجوع في السجل.
+- **الشريط العلوي** لا ينكسر إلى سطرين في الشاشات المتوسطة (1024 إلى 1560 بكسل)، ولا سيما لمدير النظام الذي يملك قائمتي «الدخول باسم» و«عرض بصفة».
+- **لوحة المفاتيح وقارئ الشاشة:**
+  - صفوف الجداول والبطاقات القابلة للنقر صارت تصل إليها لوحة المفاتيح (Tab ثم Enter).
+  - النوافذ تحمل عنوانًا مقروءًا، ويبقى التنقل بـ Tab داخلها، ويعود التركيز عند إغلاقها إلى ما فتحها.
+  - رابط «تخطَّ إلى المحتوى» في أول الصفحة.
+- **الاتصال:** شريط يظهر عند انقطاع الإنترنت ويختفي عند عودته.
+- **المكتبات الخارجية:** إذا تعذّر تحميل مكتبة Excel أو PDF تظهر رسالة واضحة بدل خطأ صامت، ويمكن إعادة المحاولة.
+- **الجوال:** مساحة لمس أكبر لأزرار التعديل والحذف الصغيرة في «يومي» و«أسبوعي» والهيكل التنظيمي.
+- **الوضع الداكن:** رابط «العودة للصفحة الرئيسية» في شريط النسخة التجريبية صار مقروءًا.
+- **النسخة التجريبية:** مهام توضيحية للموظف في الأسبوع الحالي، حتى لا تظهر «يومي» و«مهامي» فارغتين عند تجربة دور الموظف.
