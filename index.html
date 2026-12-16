@@ -699,6 +699,28 @@ kbd{font-family:inherit;font-size:11px;border:1px solid var(--line);border-botto
  [data-act=md-edit],[data-act=md-del],[data-act=md-toggle],[data-act=md-add],[data-act=pl-sched],[data-act=org-edit],[data-act=md-notif-perm],[data-act=arch-csv]{position:relative}
  [data-act=md-edit]::after,[data-act=md-del]::after,[data-act=md-toggle]::after,[data-act=md-add]::after,[data-act=pl-sched]::after,[data-act=org-edit]::after,[data-act=md-notif-perm]::after,[data-act=arch-csv]::after{content:'';position:absolute;inset:-8px -6px}
 }
+/* المرحلة 22: معاينة الشواهد */
+#layer .dlg.wide:has(.revgrid){width:min(1280px,96vw)}
+.revgrid{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media (max-width:860px){.revgrid{grid-template-columns:1fr}}
+.revgrid .preview.s22{min-height:min(62vh,640px);display:flex;flex-direction:column;gap:8px;padding:10px;align-items:stretch;justify-content:flex-start}
+.s22-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.s22-bar .num{color:var(--fg);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
+.s22-src{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--brand-deep,var(--brand));font-weight:700;font-size:11.5px}
+.s22-src.warn{background:rgba(201,130,31,.14);color:#8a5a12}
+.s22-box{flex:1;min-height:380px;background:var(--surface-2);border-radius:10px;overflow:auto;display:flex;align-items:center;justify-content:center;position:relative}
+.s22-box iframe{width:100%;height:100%;min-height:380px;border:0;background:#fff;align-self:stretch}
+.s22-box img{max-width:100%;max-height:70vh;object-fit:contain}
+.s22-box video{max-width:100%;max-height:70vh}
+.s22-pre{white-space:pre-wrap;text-align:start;margin:0;padding:14px;font-size:13px;line-height:1.7;width:100%;align-self:stretch;font-family:inherit}
+.s22-msg{padding:22px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.8;max-width:460px}
+.s22-msg b{display:block;color:var(--fg);font-size:15px;margin-bottom:6px}
+.s22-msg .btn{margin-top:10px}
+.evpv-body .s22-box{width:100%;height:100%;border-radius:0}
+.evpv-body .s22-box iframe{min-height:100%}
+.s22-file{display:inline-block;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--soft);color:var(--brand-deep,var(--brand))}
+.s22-file.miss{background:rgba(201,130,31,.14);color:#8a5a12}
+.s22-next{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-inline-start:auto}
 /* شريط النسخة التجريبية */
 .demo-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);color:var(--fg);border-bottom:1px solid var(--line);padding:8px 18px;font-size:13px}
 .demo-bar b{background:var(--brand);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px}
@@ -8677,6 +8699,222 @@ window.addEventListener('unhandledrejection',e=>{
     try{el.remove()}catch(_){}
   }
 });
+
+/* ============ المرحلة 22: معاينة الشواهد داخل المنصة (ديسمبر 2026) ============
+   كانت نافذة المراجعة تعرض صفحة رمزية لا تمثّل الملف إلا إذا اكتمل أرشيف SharePoint وكان الخادم محدَّثًا.
+   - نسخة من كل ملف يُرفع تُحفظ في متصفح الرافع، فتظهر معاينته فورًا، ويُعاد رفعها للأرشيف تلقائيًا إذا تعذّر الرفع.
+   - من الأرشيف: معاينة الخادم، وإن تعذّرت يُنزَّل الملف ويُعرض داخل المنصة (صورة، PDF، نص، CSV، Excel، Word، فيديو، صوت).
+   - رسالة صريحة بالسبب حين لا يتوفر الملف، مع زر يجهّز إرجاعه لطلب إعادة الرفع.
+   - طابور المراجعة: حالة الملف بدل «سليم» الثابت، وزر معاينة سريعة، وفتح الشاهد التالي بعد كل قرار. */
+const S22={db:null,urls:[],sync:0};
+function s22DB(){
+  if(!S22.db) S22.db=new Promise((res,rej)=>{try{const r=indexedDB.open('masar-files',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('f'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+  return S22.db;
+}
+async function s22Put(k,blob){try{const db=await s22DB(); await new Promise((res,rej)=>{const tx=db.transaction('f','readwrite');
+  tx.objectStore('f').put({blob,name:blob.name||'',type:blob.type||'',at:Date.now()},k); tx.oncomplete=res; tx.onerror=()=>rej(tx.error)}); return true}catch(e){return false}}
+async function s22Get(k){try{const db=await s22DB(); return await new Promise(res=>{const r=db.transaction('f').objectStore('f').get(k); r.onsuccess=()=>res(r.result||null); r.onerror=()=>res(null)})}catch(e){return null}}
+const s22EvKey=e=>'ev|'+e.id;
+const s22TfKey=(t,f)=>'tf|'+t.id+'|'+f.name+'|'+f.size+'|'+(f.ver||1);
+
+// أنواع الملفات
+function s22Kind(name,type){const n=String(name||'').toLowerCase(), t=String(type||'');
+  if(/^image\//.test(t)||/\.(png|jpe?g|gif|webp|bmp|svg)$/.test(n)) return 'image';
+  if(t==='application/pdf'||/\.pdf$/.test(n)) return 'pdf';
+  if(/^video\//.test(t)||/\.(mp4|webm|mov|m4v)$/.test(n)) return 'video';
+  if(/^audio\//.test(t)||/\.(mp3|wav|m4a|ogg)$/.test(n)) return 'audio';
+  if(/\.(csv)$/.test(n)||t==='text/csv') return 'csv';
+  if(/\.(xlsx|xlsm|xls|ods)$/.test(n)) return 'sheet';
+  if(/\.(docx)$/.test(n)) return 'docx';
+  if(/^text\//.test(t)||/\.(txt|md|json|log)$/.test(n)) return 'text';
+  return 'other';
+}
+function s22Size(b){const n=+b||0; return n>=1048576?(n/1048576).toFixed(1)+' م.ب':n>=1024?Math.round(n/1024)+' ك.ب':n+' بايت'}
+function s22Url(blob){const u=URL.createObjectURL(blob); S22.urls.push(u); if(S22.urls.length>30) URL.revokeObjectURL(S22.urls.shift()); return u}
+function s22Frame(html){const f=document.createElement('iframe'); f.setAttribute('sandbox',''); f.setAttribute('title','معاينة الشاهد');
+  f.srcdoc=`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Almarai,Tahoma,sans-serif;margin:0;padding:18px;color:#12333d;background:#fff;line-height:1.7;font-size:14px}table{border-collapse:collapse;font-size:12.5px}td,th{border:1px solid #dfe8eb;padding:4px 8px;text-align:start;vertical-align:top}img{max-width:100%}</style></head><body>${html}</body></html>`; return f}
+function s22Load(src){return new Promise((res,rej)=>{const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s)})}
+function s22Csv(text){const rows=[]; let row=[],cell='',q=false;
+  for(let i=0;i<text.length&&rows.length<300;i++){const c=text[i];
+    if(q){if(c==='"'){if(text[i+1]==='"'){cell+='"';i++}else q=false}else cell+=c}
+    else if(c==='"') q=true; else if(c===','){row.push(cell);cell=''} else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''} else if(c!=='\r') cell+=c}
+  if(cell||row.length){row.push(cell);rows.push(row)} return rows}
+
+// عرض ملف موجود في المتصفح
+async function s22RenderBlob(box,blob,name){
+  const k=s22Kind(name,blob.type); box.innerHTML='';
+  try{
+    if(k==='image'){const i=document.createElement('img'); i.src=s22Url(blob); i.alt=name||'شاهد'; box.appendChild(i); return}
+    if(k==='pdf'){const f=document.createElement('iframe'); f.src=s22Url(blob)+'#view=FitH'; f.title=name||'شاهد'; box.appendChild(f); return}
+    if(k==='video'||k==='audio'){const v=document.createElement(k); v.controls=true; v.src=s22Url(blob); box.appendChild(v); return}
+    if(k==='text'){const p=document.createElement('pre'); p.className='s22-pre'; p.textContent=(await blob.text()).slice(0,200000); box.appendChild(p); return}
+    if(k==='csv'){const rows=s22Csv((await blob.text()).replace(/^﻿/,''));
+      box.appendChild(s22Frame('<table>'+rows.map((r,i)=>'<tr>'+r.map(c=>`<${i?'td':'th'}>${esc(c)}</${i?'td':'th'}>`).join('')+'</tr>').join('')+'</table>')); return}
+    if(k==='sheet'){const X=await loadXLSX(); const wb=X.read(await blob.arrayBuffer(),{type:'array'});
+      const html=wb.SheetNames.slice(0,5).map(n=>`<h3>${esc(n)}</h3>`+X.utils.sheet_to_html(wb.Sheets[n],{header:'',footer:''})).join('');
+      box.appendChild(s22Frame(html.replace(/<script[\s\S]*?<\/script>/gi,''))); return}
+    if(k==='docx'){if(!window.mammoth) await s22Load('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+      const r=await window.mammoth.convertToHtml({arrayBuffer:await blob.arrayBuffer()}); box.appendChild(s22Frame(r.value||'<p>المستند فارغ.</p>')); return}
+  }catch(e){box.innerHTML=''}
+  const url=s22Url(blob);
+  box.innerHTML=`<div class="s22-msg"><b>لا تتوفر معاينة لهذا النوع من الملفات</b>${esc(name||'')}<br><a class="btn" href="${url}" download="${esc(name||'evidence')}">تنزيل الملف</a></div>`;
+}
+
+// عرض ملف من أرشيف SharePoint: معاينة الخادم، ثم التنزيل والعرض داخل المنصة
+async function s22RenderPath(box,path,name){
+  box.innerHTML='<div class="s22-msg">جارٍ تحميل المعاينة…</div>'; let why='';
+  try{const r=await fnCall('evidencePreview',{path}); if(!box.isConnected) return;
+    if(r.kind==='image'&&r.img){box.innerHTML=`<img src="${esc(r.img)}" alt="${esc(r.name||name||'')}">`; return}
+    if(r.kind==='embed'&&r.embed){box.innerHTML=`<iframe src="${esc(r.embed)}" title="${esc(r.name||name||'معاينة الشاهد')}" allow="fullscreen"></iframe>`; return}
+  }catch(e){why=/عملية غير معروفة/.test(e.message||'')?'خادم المنصة يحتاج تحديثًا (إعادة نشر worker.js في Cloudflare).':(e.message||'')}
+  try{const d=await fnCall('evidenceDownload',{path}); const url=d&&(d.url||'');
+    if(url&&/^https:/.test(url)){const res=await fetch(url); if(res.ok){const b=await res.blob(); if(box.isConnected) await s22RenderBlob(box,b,name||path.split('/').pop()); return}}
+  }catch(e){why=why||(e.message||'')}
+  if(box.isConnected) box.innerHTML=`<div class="s22-msg"><b>تعذّرت معاينة الملف من الأرشيف</b>${esc(why||'لم يستجب أرشيف SharePoint.')}</div>`;
+}
+
+// نموذج توضيحي في النسخة التجريبية (لا تحتفظ بملفات حقيقية)
+function s22Sample(box,info){
+  const k=s22Kind(info.name,'');
+  const body=k==='sheet'||k==='csv'
+    ?`<table><tr><th>م</th><th>البيان</th><th>العدد</th><th>التاريخ</th></tr>${[1,2,3,4,5].map(i=>`<tr><td>${i}</td><td>${esc(info.title)} – سجل ${i}</td><td>${i*3}</td><td>2026-09-${String(10+i).padStart(2,'0')}</td></tr>`).join('')}</table>`
+    :`<h2 style="margin:0 0 4px;color:#045d7c">${esc(info.title)}</h2><p style="margin:0;color:#5a7580">${esc(info.dept||'')}${info.q?' · الربع '+info.q:''}</p><hr style="border:0;border-top:1px solid #dfe8eb;margin:14px 0">
+      <p>نُفّذ النشاط وفق الخطة المعتمدة${info.qty?'، والكمية المنجزة '+esc(String(info.qty)):''}. يتضمن هذا الشاهد ملخص التنفيذ وقائمة الحضور وصورًا من الميدان.</p>
+      <table><tr><th>البند</th><th>القيمة</th></tr><tr><td>تاريخ التنفيذ</td><td>${esc(info.date||'')}</td></tr><tr><td>المسؤول</td><td>${esc(info.by||'')}</td></tr><tr><td>اعتماد مدير الإدارة</td><td>موقّع</td></tr></table>`;
+  box.innerHTML=''; box.appendChild(s22Frame(`<div style="background:#fff7e6;border:1px solid #f0d49b;color:#8a5a12;border-radius:8px;padding:8px 12px;margin-bottom:14px;font-size:12.5px">نموذج توضيحي: النسخة التجريبية لا تحتفظ بملفات حقيقية. ارفع ملفًا من «شواهدي» أو من مهمة لترى معاينته الفعلية.</div>${body}`));
+}
+function s22Missing(box,opts){opts=opts||{};
+  box.innerHTML=`<div class="s22-msg"><b>${opts.denied?'لا تملك صلاحية معاينة هذا الملف':'ملف هذا الشاهد غير متاح للمعاينة'}</b>${opts.denied?'معاينة ملفات الإدارة لمن يملك الوصول إليها.':
+    'لم يصل الملف إلى أرشيف SharePoint: إما أن الرفع لم يكتمل من جهاز الرافع، أو أن التخزين غير مربوط بخادم المنصة. سيُعاد رفعه تلقائيًا عند فتح الرافع للمنصة إن كان الملف ما زال على جهازه.'}
+    ${opts.ask?'<br><button class="btn" data-act="s22-ask">إرجاع لطلب إعادة الرفع</button>':''}</div>`}
+
+// الموزّع: النسخة المحلية ← الأرشيف ← النموذج التوضيحي ← رسالة السبب
+async function s22Fill(box,src){
+  const loc=src.key?await s22Get(src.key):null; if(!box.isConnected) return '';
+  if(loc&&loc.blob){await s22RenderBlob(box,loc.blob,src.name||loc.name); return 'local'}
+  if(src.sp&&typeof apiOn==='function'&&apiOn()){ if(!src.allowed){s22Missing(box,{denied:true}); return 'denied'} await s22RenderPath(box,src.sp,src.name); return 'archive'}
+  if(typeof DEMO_MODE!=='undefined'&&DEMO_MODE){s22Sample(box,src.info||{name:src.name,title:src.name}); return 'sample'}
+  s22Missing(box,{ask:src.ask}); return 'missing';
+}
+const S22_SRC={local:['نسخة على هذا الجهاز',''],archive:['من أرشيف SharePoint',''],sample:['نموذج توضيحي','warn'],missing:['الملف غير متاح','warn'],denied:['بلا صلاحية','warn']};
+function s22Bar(name,size,kind){const s=S22_SRC[kind]||['',''];return `<span class="num">${esc(name||'')}</span><span>${size?s22Size(size)+' · ':''}${s[0]?`<span class="s22-src ${s[1]}">${s[0]}</span>`:''}</span>`}
+function s22EvSrc(e,ask){const a=actById(e.act); return {key:s22EvKey(e),sp:e.sp,name:e.file,allowed:canOpenFile({dept:a.dept}),ask,
+  info:{name:e.file,title:a.title,dept:deptName(a.dept),q:e.q,qty:e.qty,by:e.by,date:fmtD?fmtD(e.at):String(e.at).slice(0,10)}}}
+function s22TfSrc(t,f){return {key:s22TfKey(t,f),sp:f.sp,name:f.name,allowed:canOpenFile({task:t,dept:t.dept}),
+  info:{name:f.name,title:t.title,dept:deptName(t.dept),by:f.by,date:String(f.at||'').slice(0,10)}}}
+
+// نافذة المعاينة المكبّرة (تستعمل إطار المعاينة وإغلاقه الموجودين)
+async function s22Open(src,size){
+  closePreview();
+  document.body.insertAdjacentHTML('beforeend',`<div id="evpv" class="evpv" data-pv="bg"><div class="evpv-dlg" role="dialog" aria-modal="true" aria-labelledby="evpvT"><header><b id="evpvT">${esc(src.name||'معاينة الشاهد')}</b><span style="display:flex;gap:6px;align-items:center"><span id="s22Src"></span>${src.sp&&src.allowed&&typeof apiOn==='function'&&apiOn()?`<button class="btn" data-act="ev-open" data-path="${esc(src.sp)}">${curU().role==='admin'?'فتح في SharePoint':'تنزيل'}</button>`:''}<button class="btn pri" data-pv="close">إغلاق</button></span></header><div class="evpv-body"><div class="s22-box" id="s22Big"></div></div></div></div>`);
+  const k=await s22Fill(document.getElementById('s22Big'),src); const sEl=document.getElementById('s22Src');
+  if(sEl&&S22_SRC[k]) sEl.innerHTML=`<span class="s22-src ${S22_SRC[k][1]}">${S22_SRC[k][0]}</span>`;
+  const c=document.querySelector('#evpv [data-pv="close"]'); c&&c.focus();
+}
+
+// نافذة المراجعة
+function s22Queue(){return S.ev.filter(e=>e.status==='submitted'&&!e.superseded).sort((a,b)=>String(a.at).localeCompare(String(b.at)))}
+{const _re=reviewEnhance; reviewEnhance=function(e){
+  _re(e);
+  const pv=document.querySelector('#layer .revgrid .preview'); if(!pv) return;
+  pv.className='preview s22'; const ask=canReviewEv(e);
+  pv.innerHTML=`<div class="s22-bar" id="s22RvBar">${s22Bar(e.file,0,'')}</div><div class="s22-box" id="s22Rv"></div><div style="display:flex;gap:6px"><button class="btn" data-act="s22-ev" data-id="${esc(e.id)}">تكبير المعاينة</button></div>`;
+  s22Fill(document.getElementById('s22Rv'),s22EvSrc(e,ask)).then(async k=>{const bar=document.getElementById('s22RvBar'); if(!bar) return;
+    const loc=k==='local'?await s22Get(s22EvKey(e)):null; bar.innerHTML=s22Bar(e.file,loc&&loc.blob&&loc.blob.size,k)});
+  const q=s22Queue().filter(x=>canReviewEv(x)); const i=q.findIndex(x=>x.id===e.id);
+  const head=document.querySelector('#layer .dlg .body > .muted'); if(head&&i>=0) head.insertAdjacentHTML('beforeend',` · <b>الشاهد ${N(i+1)} من ${N(q.length)}</b>`);
+  const foot=document.querySelector('#layer .dlg footer');
+  if(foot&&ask){let on=true; try{on=localStorage.getItem('masar-review-next')!=='0'}catch(_){}
+    foot.insertAdjacentHTML('beforeend',`<label class="s22-next"><input type="checkbox" id="s22Next" ${on?'checked':''}>افتح الشاهد التالي بعد القرار</label>`);
+    document.getElementById('s22Next').addEventListener('change',ev=>{try{localStorage.setItem('masar-review-next',ev.target.checked?'1':'0')}catch(_){}})}
+}}
+
+// قائمة شواهد المهمة: زر معاينة لكل ملف، أينما كان الملف
+taskFilesHTML=function(t,work){
+  const cur=t.files.map((f,i)=>({f,i})).filter(x=>!x.f.replaced), old=t.files.map((f,i)=>({f,i})).filter(x=>x.f.replaced);
+  const open=f=>f.sp&&canOpenFile({task:t,dept:t.dept})?`<button class="btn" data-act="ev-open" data-path="${esc(f.sp)}">${curU().role==='admin'?'فتح في SharePoint':'تنزيل'}</button>`:(f.sp?'<span class="tag">مؤرشف ✓</span>':'');
+  const row=({f,i},isOld)=>`<div class="f"><span><span class="num">${esc(f.name)}</span>${f.ver>1?` <span class="tag">النسخة ${N(f.ver)}</span>`:''}<span class="sub muted">${esc(f.by)} · ${fileChip(f,t,true)}${isOld&&f.replacedAt?' · استُبدلت '+fmtD(f.replacedAt):''}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" data-act="s22-tf" data-task="${esc(t.id)}" data-i="${i}">معاينة</button>${open(f)}${!isOld&&work?`<label class="btn" for="tv-${t.id}-${i}" style="cursor:pointer">رفع نسخة معدّلة<input id="tv-${t.id}-${i}" class="tver" data-task="${t.id}" data-i="${i}" type="file" hidden></label>`:''}</span></div>`;
+  return `<div class="files">${cur.map(x=>row(x,false)).join('')||'<span class="muted" style="font-size:12.5px">لا شواهد بعد.</span>'}</div>
+  ${old.length?`<details><summary style="cursor:pointer;font-size:12.5px">النسخ السابقة (${N(old.length)})</summary><div class="files">${old.map(x=>row(x,true)).join('')}</div></details>`:''}
+  ${work&&cur.length?'<p class="muted" style="font-size:11.5px;margin:4px 0 0">يمكنك رفع نسخة معدّلة من أي شاهد حتى تسجيل المهمة منجزة، وتبقى النسخة السابقة محفوظة في السجل.</p>':''}`;
+};
+// أزرار «معاينة» القديمة في الأرشيف وغيره تمر بالمعاينة الجديدة
+previewEvidence=function(path,box){ if(box) return s22RenderPath(box,path,String(path).split('/').pop()); return s22Open({sp:path,name:String(path).split('/').pop(),allowed:true}) };
+{const _r=render; render=function(k){_r(k); s22Resync()}}
+
+// طابور المراجعة: حالة الملف، وزر معاينة سريعة لكل شاهد
+{const _v=VIEWS.review; VIEWS.review=function(){
+  const h=_v.apply(this,arguments);
+  return h.replace(/<tr class="click" data-act="review" data-id="([^"]+)">([\s\S]*?)<td><button class="btn ?(pri)?">(مراجعة|عرض)<\/button><\/td><\/tr>/g,(m,id,mid,pri,label)=>{
+    const e=S.ev.find(x=>x.id===id); const st=e&&e.sp?'<span class="s22-file">مؤرشف</span>':(typeof DEMO_MODE!=='undefined'&&DEMO_MODE?'<span class="s22-file">تجريبي</span>':'<span class="s22-file miss" title="لم يصل الملف إلى أرشيف SharePoint">لم يُؤرشف</span>');
+    return `<tr class="click" data-act="review" data-id="${id}">${mid}<td style="white-space:nowrap">${st} <button class="btn" data-act="s22-ev" data-id="${id}">معاينة</button> <button class="btn ${pri||''}">${label}</button></td></tr>`;
+  });
+}}
+// «شواهدي»: زر معاينة لكل ملف مهمة
+function s22PatchMyev(){
+  document.querySelectorAll('#view tr').forEach(tr=>{
+    const nm=tr.querySelector('td.num'), to=tr.querySelector('td[data-act="task-open"]'); if(!nm||!to||tr.querySelector('[data-act="s22-tf"]')) return;
+    const t=S.tasks.find(x=>x.id===to.dataset.id); if(!t) return; const cells=tr.children, last=cells[cells.length-1];
+    const verCell=[...cells].find(c=>/^\s*\d+/.test(c.textContent)&&c!==nm&&c!==to&&!c.querySelector('.dlv'));
+    const ver=verCell?parseInt(verCell.textContent,10):1;
+    const i=t.files.findIndex(f=>f.name===nm.textContent&&(f.ver||1)===ver); if(i<0) return;
+    last.querySelectorAll('[data-act="ev-preview"]').forEach(x=>x.remove());
+    last.insertAdjacentHTML('afterbegin',`<button class="btn" data-act="s22-tf" data-task="${esc(t.id)}" data-i="${i}">معاينة</button> `);
+  });
+}
+{const _r=render; render=function(k){_r(k); try{if(route()==='myev') s22PatchMyev()}catch(e){}}}
+
+// الأزرار
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest&&ev.target.closest('[data-act="s22-ev"],[data-act="s22-tf"],[data-act="s22-ask"]'); if(!b) return;
+  ev.stopPropagation(); ev.preventDefault();
+  if(b.dataset.act==='s22-ev'){const e=S.ev.find(x=>x.id===b.dataset.id); if(e) s22Open(s22EvSrc(e,false))}
+  else if(b.dataset.act==='s22-tf'){const t=S.tasks.find(x=>x.id===b.dataset.task); const f=t&&t.files[+b.dataset.i]; if(f) s22Open(s22TfSrc(t,f))}
+  else if(b.dataset.act==='s22-ask'){const r=document.querySelector('input[name=dec][value=returned]'); if(r){r.checked=true; r.dispatchEvent(new Event('change',{bubbles:true}))}
+    setTimeout(()=>{const s=document.getElementById('rsn'); if(s){s.value='R5'} const n=document.getElementById('rnote'); if(n){n.value='ملف الشاهد لم يصل إلى الأرشيف، نرجو إعادة رفعه.'; n.focus()}},30)}
+},true);
+
+// بعد القرار: فتح الشاهد التالي
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest&&ev.target.closest('[data-act="decide"]'); if(!b) return;
+  const id=b.dataset.id, nx=document.getElementById('s22Next'), want=!nx||nx.checked;
+  setTimeout(()=>{const e=S.ev.find(x=>x.id===id); if(!want||!e||e.status==='submitted'||document.querySelector('#layer .dlg')) return;
+    const q=s22Queue().filter(x=>canReviewEv(x)); if(!q.length) return;
+    openReview(q[0].id); toast(`سُجّل القرار. التالي في الطابور: «${esc(actById(q[0].act).title)}» (${N(q.length)} متبقٍ).`)},60);
+},true);
+
+// حفظ نسخة محلية عند الرفع
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest&&ev.target.closest('[data-act="up-send"]'); if(!b) return;
+  const fo=up&&up.fileObj, n0=S.ev.length;
+  setTimeout(()=>{ if(!fo||S.ev.length<=n0) return; const ne=S.ev[S.ev.length-1]; if(ne.file!==fo.name) return;
+    s22Put(s22EvKey(ne),fo);
+    if(typeof FB!=='undefined'&&FB.on&&!spReady()) setTimeout(()=>toast('تنبيه: لم يُحفظ الملف في أرشيف SharePoint لأن التخزين غير مربوط بخادم المنصة، فلن يراه المراجع إلا من هذا الجهاز. أبلغ مدير النظام.'),3800);
+  },0);
+},true);
+{const _a=addTaskFiles; addTaskFiles=async function(t,files){
+  const arr=[...files], n0=t.files.length; const r=await _a.apply(this,arguments);
+  t.files.slice(n0).forEach(f=>{const b=arr.find(x=>x.name===f.name&&x.size===f.size); if(b) s22Put(s22TfKey(t,f),b)}); return r}}
+document.addEventListener('change',ev=>{
+  const inp=ev.target; if(!inp.classList||!inp.classList.contains('tver')||!inp.files||!inp.files[0]) return;
+  const t=S.tasks.find(x=>x.id===inp.dataset.task), f=inp.files[0], n0=t?t.files.length:0; if(!t) return; let tries=0;
+  const poll=()=>{const nf=t.files.slice(n0).find(x=>x.name===f.name&&x.size===f.size); if(nf){s22Put(s22TfKey(t,nf),f);return} if(++tries<40) setTimeout(poll,250)}; setTimeout(poll,50);
+},true);
+
+// إعادة رفع ما تعذّر أرشفته من جهاز الرافع (مرة كل دقيقة على الأكثر)
+async function s22Resync(){
+  if(typeof spReady!=='function'||!spReady()||Date.now()-S22.sync<60000) return; S22.sync=Date.now();
+  const me=curU(); if(!me) return; let n=0;
+  for(const e of S.ev){ if(e.sp||e.superseded||e.by!==me.name||e.status!=='submitted') continue;
+    const loc=await s22Get(s22EvKey(e)); if(!loc||!loc.blob) continue;
+    const r=await storeFile(loc.blob,evFolder(e),evDriveName(e)); if(r.real){e.sp=r.path;n++} }
+  for(const t of S.tasks||[]) for(const f of t.files||[]){ if(f.sp||f.replaced||f.by!==me.name||(f.ver||1)>1) continue;
+    const loc=await s22Get(s22TfKey(t,f)); if(!loc||!loc.blob) continue;
+    const parts=String(f.path||'').split('/').filter(Boolean); if(!parts.length) continue;
+    const r=await storeFile(loc.blob,parts,`${t.id}_${f.name}`); if(r.real){f.sp=r.path;n++} }
+  if(n){save(); toast(`أُكمل رفع ${N(n)} من ملفات الشواهد إلى الأرشيف.`)}
+}
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
