@@ -5,7 +5,7 @@ const path = require('path');
   const b = await chromium.launch(); let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
   const errs = [];
   const p = await b.newPage({ viewport: { width: 1366, height: 900 } }); p.on('pageerror', e => errs.push(e.message));
-  await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?demo'); await p.waitForTimeout(700);
+  await p.goto('file://' + path.resolve(__dirname, '../index.html') + '?demo&noshell'); // القائمة السابقة (الاحتياطية) تُختبر هنا، والجديدة في stage23 await p.waitForTimeout(700);
   const E = (f, a) => p.evaluate(f, a);
   const as = r => E(r => setUser(S.users.find(u => u.role === r).id), r);
   const asId = id => E(id => setUser(id), id);
