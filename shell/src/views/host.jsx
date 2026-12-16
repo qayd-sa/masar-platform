@@ -6,9 +6,10 @@ import { flushSync } from 'react-dom';
 import Review from './Review.jsx';
 import Dash from './Dash.jsx';
 import MyDay from './MyDay.jsx';
+import { MyWork, MyTasks, OpsTasks } from './Tasks.jsx';
 import { Legacy } from './common.jsx';
 
-export const REACT_VIEWS = { myday: MyDay, review: Review, dash: Dash };
+export const REACT_VIEWS = { myday: MyDay, review: Review, dash: Dash, mywork: MyWork, mytasks: MyTasks, tasks: OpsTasks };
 
 // إن تعطلت شاشة React لأي سبب تُعرض الشاشة السابقة بدلها ويُسجَّل الخطأ
 class Boundary extends Component {
