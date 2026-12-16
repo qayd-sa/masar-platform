@@ -1,5 +1,8 @@
-# نشر منصة مَسار على GitHub Pages: يبني واجهة React (shell/) ثم ينشر الموقع.
-# يعمل عند كل دمج في main، ويمكن تشغيله يدويًا من تبويب Actions.
+# بناء واجهة React (shell/) والتحقق منها عند كل دمج في main، ثم نشر الموقع على GitHub Pages.
+# النشر من هنا يعمل فقط بعد أن يضبط مالك المستودع مرة واحدة:
+#   1) Settings ← Pages ← Source: GitHub Actions
+#   2) Settings ← Secrets and variables ← Actions ← Variables: PAGES_FROM_ACTIONS = true
+# وحتى ذلك الحين يُنشر الموقع من فرع main كما هو (ملفا البناء محفوظان في assets/).
 name: نشر المنصة
 
 on:
@@ -38,17 +41,18 @@ jobs:
           cp index.html favicon.ico site.webmanifest .nojekyll _site/
           cp -r assets _site/
           test -s _site/assets/masar-shell.js && test -s _site/assets/masar-shell.css
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
   deploy:
     needs: build
+    if: vars.PAGES_FROM_ACTIONS == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4
