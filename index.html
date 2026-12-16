@@ -8953,7 +8953,7 @@ MasarBridge.legacyHTML=function(key){const v=this.views[key];return v&&v.legacy?
 MasarBridge.render=keep=>render(keep);
 MasarBridge._fill=function(){const slot=document.querySelector('#view .rv-slot');if(!slot)return;const v=this.views[slot.dataset.rv];
   if(v&&v.mount){try{v.mount(slot)}catch(e){console.error('[masar] React view',slot.dataset.rv,e);slot.outerHTML=v.legacy()}}};
-{const _r=render; render=function(){const out=_r.apply(this,arguments); try{MasarBridge._fill()}catch(e){} try{dispatchEvent(new Event('masar:chrome'))}catch(e){} return out}}
+{const _r=render; render=function(){const out=_r.apply(this,arguments); try{MasarBridge._fill()}catch(e){} try{if(typeof s21Keyable==='function')s21Keyable(document.getElementById('view'))}catch(e){} try{dispatchEvent(new Event('masar:chrome'))}catch(e){} return out}}
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>

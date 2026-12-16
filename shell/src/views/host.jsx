@@ -13,11 +13,18 @@ import { Gov, Decisions, Meetings, Risks, Coi, Ia, RevNotes, Audit } from './Gov
 import { Reports, Board, BoardArch, QRep, Annual, Exports } from './Reports.jsx';
 import { Org, Users, Accounts, Recurring, Storage, Config } from './Settings.jsx';
 import { Legacy } from './common.jsx';
+import { Dept, Inits, Gantt, MyEv, Changes, Depts, Exec, Pers, Critical, Plan, Snaps, Kpis, Strategy, PlanView, MidReview, Impact } from './Plan.jsx';
+import { Grants, MyGrant, Expenses, Awards, Attendance, Training, Team, Survey, Surveys, Support } from './Ops.jsx';
+import { Archive, Import, Inbox, Profile } from './Misc.jsx';
 
 export const REACT_VIEWS = { myday: MyDay, review: Review, dash: Dash, mywork: MyWork, mytasks: MyTasks, tasks: OpsTasks, planner: Planner, mail: Mail, teams: Teams,
   gov: Gov, decisions: Decisions, meetings: Meetings, risks: Risks, coi: Coi, ia: Ia, revnotes: RevNotes, audit: Audit,
   reports: Reports, board: Board, boardarch: BoardArch, qrep: QRep, annual: Annual, exports: Exports,
-  org: Org, users: Users, accounts: Accounts, recurring: Recurring, storage: Storage, config: Config };
+  org: Org, users: Users, accounts: Accounts, recurring: Recurring, storage: Storage, config: Config,
+  dept: Dept, inits: Inits, gantt: Gantt, myev: MyEv, changes: Changes, depts: Depts, exec: Exec, pers: Pers, critical: Critical,
+  plan: Plan, snaps: Snaps, kpis: Kpis, strategy: Strategy, planview: PlanView, midreview: MidReview, impact: Impact,
+  grants: Grants, mygrant: MyGrant, expenses: Expenses, awards: Awards, attendance: Attendance, training: Training, team: Team, survey: Survey, surveys: Surveys, support: Support,
+  archive: Archive, import: Import, inbox: Inbox, profile: Profile };
 
 // إن تعطلت شاشة React لأي سبب تُعرض الشاشة السابقة بدلها ويُسجَّل الخطأ
 class Boundary extends Component {
