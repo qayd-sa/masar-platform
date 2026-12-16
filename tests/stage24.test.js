@@ -16,7 +16,7 @@ const path = require('path');
     await as(role); await go(v);
     ok(await E(v => !!document.querySelector(`#view .rv-slot[data-rv="${v}"] .rv-root[data-view="${v}"]`), v), `${role}/${v}: rendered by React`);
   }
-  await as('sup'); await go('gov');
+  await as('sup'); await go('archive');
   ok(await E(() => !document.querySelector('#view .rv-root')), 'other screens unchanged');
 
   // طابور المراجعة: بحث وترتيب فوريان يبقيان بعد أي تحديث من المنصة

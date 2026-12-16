@@ -9,9 +9,15 @@ import MyDay from './MyDay.jsx';
 import { MyWork, MyTasks, OpsTasks } from './Tasks.jsx';
 import Planner from './Planner.jsx';
 import { Mail, Teams } from './Mail.jsx';
+import { Gov, Decisions, Meetings, Risks, Coi, Ia, RevNotes, Audit } from './Gov.jsx';
+import { Reports, Board, BoardArch, QRep, Annual, Exports } from './Reports.jsx';
+import { Org, Users, Accounts, Recurring, Storage, Config } from './Settings.jsx';
 import { Legacy } from './common.jsx';
 
-export const REACT_VIEWS = { myday: MyDay, review: Review, dash: Dash, mywork: MyWork, mytasks: MyTasks, tasks: OpsTasks, planner: Planner, mail: Mail, teams: Teams };
+export const REACT_VIEWS = { myday: MyDay, review: Review, dash: Dash, mywork: MyWork, mytasks: MyTasks, tasks: OpsTasks, planner: Planner, mail: Mail, teams: Teams,
+  gov: Gov, decisions: Decisions, meetings: Meetings, risks: Risks, coi: Coi, ia: Ia, revnotes: RevNotes, audit: Audit,
+  reports: Reports, board: Board, boardarch: BoardArch, qrep: QRep, annual: Annual, exports: Exports,
+  org: Org, users: Users, accounts: Accounts, recurring: Recurring, storage: Storage, config: Config };
 
 // إن تعطلت شاشة React لأي سبب تُعرض الشاشة السابقة بدلها ويُسجَّل الخطأ
 class Boundary extends Component {
