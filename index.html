@@ -8933,7 +8933,27 @@ window.MasarBridge={
   go(k){ if((location.hash||'').slice(1)===k){ try{render()}catch(e){} } else location.hash=k; },
   subscribe(fn){ const h=()=>fn(); addEventListener('masar:chrome',h); return ()=>removeEventListener('masar:chrome',h); }
 };
-{const _r=render; render=function(){const out=_r.apply(this,arguments); try{dispatchEvent(new Event('masar:chrome'))}catch(e){} return out}}
+/* ============ المرحلة 24: شاشات React داخل المنصة ============
+   شاشة React تُسجَّل باسم صفحتها (registerView)، فتُرجع المنصة مكانًا فارغًا (rv-slot) وتضع React فيه الشاشة بعد كل عرض.
+   الحاوية نفسها تنتقل بين العروض فتبقى حالة الشاشة (البحث، الترتيب، النص المكتوب) دون إعادة بناء.
+   البيانات والإجراءات تبقى في المنصة: الشاشات تقرأ عبر api وتستخدم data-act نفسها. ?noshell يعيد الشاشات السابقة. */
+{const MB_GET={},MB_SET={};
+ MasarBridge.api=new Proxy({},{
+   get(_,n){if(typeof n!=='string')return undefined; try{return (MB_GET[n]||(MB_GET[n]=new Function('return typeof '+n+'!=="undefined"?'+n+':undefined')))()}catch(e){return undefined}},
+   set(_,n,v){(MB_SET[n]||(MB_SET[n]=new Function('v',n+'=v')))(v);return true}});}
+MasarBridge.views={};
+MasarBridge.registerView=function(key,mount){
+  if(SHELL_OFF||typeof VIEWS[key]!=='function') return false;
+  if(!this.views[key]) this.views[key]={legacy:VIEWS[key]};
+  this.views[key].mount=mount;
+  VIEWS[key]=()=>'<div class="rv-slot" data-rv="'+key+'"></div>';
+  return true;
+};
+MasarBridge.legacyHTML=function(key){const v=this.views[key];return v&&v.legacy?v.legacy():''};
+MasarBridge.render=keep=>render(keep);
+MasarBridge._fill=function(){const slot=document.querySelector('#view .rv-slot');if(!slot)return;const v=this.views[slot.dataset.rv];
+  if(v&&v.mount){try{v.mount(slot)}catch(e){console.error('[masar] React view',slot.dataset.rv,e);slot.outerHTML=v.legacy()}}};
+{const _r=render; render=function(){const out=_r.apply(this,arguments); try{MasarBridge._fill()}catch(e){} try{dispatchEvent(new Event('masar:chrome'))}catch(e){} return out}}
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
