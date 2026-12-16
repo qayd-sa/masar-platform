@@ -1,0 +1,37 @@
+// تسجيل شاشات React في المنصة. كل شاشة لها حاوية ثابتة وجذر React واحد يبقى طوال الجلسة،
+// فتنتقل الحاوية إلى مكان الشاشة بعد كل عرض وتُحدَّث فورًا (flushSync) لتكون جاهزة قبل أي كود يقرأ الصفحة.
+import { Component } from 'react';
+import { createRoot } from 'react-dom/client';
+import { flushSync } from 'react-dom';
+import Review from './Review.jsx';
+import Dash from './Dash.jsx';
+import MyDay from './MyDay.jsx';
+import { Legacy } from './common.jsx';
+
+export const REACT_VIEWS = { myday: MyDay, review: Review, dash: Dash };
+
+// إن تعطلت شاشة React لأي سبب تُعرض الشاشة السابقة بدلها ويُسجَّل الخطأ
+class Boundary extends Component {
+  constructor(p) { super(p); this.state = { err: null }; }
+  static getDerivedStateFromError(err) { return { err }; }
+  componentDidCatch(err) { console.error('[masar] React view failed:', this.props.view, err); }
+  componentDidUpdate(prev) { if (this.state.err && prev.tick !== this.props.tick) this.setState({ err: null }); }
+  render() {
+    if (this.state.err) return <Legacy html={window.MasarBridge.legacyHTML(this.props.view)} />;
+    return this.props.children;
+  }
+}
+
+export function registerViews(B) {
+  const roots = {}; let tick = 0;
+  Object.entries(REACT_VIEWS).forEach(([key, View]) => {
+    B.registerView(key, slot => {
+      let r = roots[key];
+      if (!r) { const el = document.createElement('div'); el.className = 'rv-root'; el.dataset.view = key; r = roots[key] = { el, root: createRoot(el) }; }
+      if (r.el.parentNode !== slot) slot.appendChild(r.el);
+      const t = ++tick;
+      flushSync(() => r.root.render(<Boundary view={key} tick={t}><View tick={t} /></Boundary>));
+    });
+  });
+  B.render(true);   // الصفحة الحالية عُرضت قبل تحميل React؛ تُعرض الآن بنسختها الجديدة
+}
