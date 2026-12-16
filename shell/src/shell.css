@@ -100,3 +100,10 @@ body.landing #shellRail,body.landing #shellTabs{display:none}
 .rv-root .md-prog i,.rv-root .bar i,.rv-root .rv-grow{transition:width .45s ease,height .45s ease}
 @keyframes rv-in{from{opacity:0;transform:translateY(3px)}}
 @media (prefers-reduced-motion:reduce){.rv-root .rv-row{animation:none}.rv-root .md-it,.rv-root .md-prog i,.rv-root .bar i,.rv-root .rv-grow{transition:none}}
+
+/* «أسبوعي»: حِمل اليوم (المرحلة 26) */
+.pl-load{font-size:10.5px;padding:1px 6px;border-radius:8px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.pl-load.busy{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.rv-root .pl-c{transition:transform .12s,box-shadow .12s}
+.rv-root .pl-c:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){.rv-root .pl-c{transition:none}}
