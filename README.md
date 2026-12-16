@@ -344,5 +344,5 @@ npx firebase emulators:exec --only firestore --project masar-platform-12046 "nod
 - التواصل مع المنصة عبر `window.MasarBridge` فقط (`snapshot` و`go` و`subscribe`).
 - إذا لم يُحمَّل ملف الواجهة، أو أُضيف `?noshell` للرابط، تعمل القائمة السابقة كاحتياط.
 - **البناء محليًا:** `cd shell && npm ci && npm run build`. ملفا البناء محفوظان في المستودع حتى تعمل الاختبارات والملف مباشرة.
-- **النشر:** `.github/workflows/pages.yml` يبني الواجهة وينشر الموقع على GitHub Pages عند كل دمج في main. يحتاج ضبط مصدر النشر مرة واحدة: Settings ← Pages ← Source: GitHub Actions.
+- **النشر:** `.github/workflows/pages.yml` يبني الواجهة ويتحقق منها عند كل دمج في main. الموقع يُنشر حاليًا من فرع main مباشرة (ملفا البناء محفوظان في `assets/`). لنقل النشر إلى GitHub Actions يضبط مالك المستودع مرة واحدة: Settings ← Pages ← Source: GitHub Actions، ثم المتغير `PAGES_FROM_ACTIONS = true` في Settings ← Secrets and variables ← Actions ← Variables.
 - **الاختبارات:** `tests/stage23.test.js` (61 اختبارًا). اختبارات القائمة السابقة في stage14 وstage15 تعمل على `?noshell`.
