@@ -9,7 +9,7 @@ const fs = require('fs'), path = require('path');
   const errs = [];
   async function open(url, vp) {
     const p = await b.newPage({ viewport: vp || { width: 1366, height: 900 } }); p.on('pageerror', e => errs.push(e.message));
-    await p.route('https://masar.test/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: html }));
+    await p.route('https://masar.test/**', r => { const a = /\/assets\/(masar-shell\.(js|css))$/.exec(new URL(r.request().url()).pathname); return a ? r.fulfill({ status: 200, contentType: a[2] === 'js' ? 'application/javascript' : 'text/css', body: require('fs').readFileSync(require('path').resolve(__dirname, '../assets/' + a[1])) }) : r.fulfill({ status: 200, contentType: 'text/html', body: html }); });
     await p.route('https://cdn.jsdelivr.net/npm/@azure/msal-browser**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: fakeMsal }));
     await p.route('https://www.gstatic.com/**', r => r.abort()); await p.route('https://api.test/**', r => r.abort());
     await p.goto(url); await p.waitForTimeout(700); return p;

@@ -36,7 +36,7 @@ const fs = require('fs'), path = require('path');
   // النسخة التجريبية: قيم مؤشرات توضيحية وشريط تعريف
   const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
   const d = await b.newPage({ viewport: { width: 1366, height: 900 } }); d.on('pageerror', e => errs.push(e.message));
-  await d.route('https://masar.test/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: html }));
+  await d.route('https://masar.test/**', r => { const a = /\/assets\/(masar-shell\.(js|css))$/.exec(new URL(r.request().url()).pathname); return a ? r.fulfill({ status: 200, contentType: a[2] === 'js' ? 'application/javascript' : 'text/css', body: require('fs').readFileSync(require('path').resolve(__dirname, '../assets/' + a[1])) }) : r.fulfill({ status: 200, contentType: 'text/html', body: html }); });
   await d.route('https://cdn.jsdelivr.net/**', r => r.abort()); await d.route('https://www.gstatic.com/**', r => r.abort());
   await d.goto('https://masar.test/?demo'); await d.waitForTimeout(700);
   const dm = await d.evaluate(() => ({ vals: S.kpiVals.length, pend: S.kpiVals.filter(v => v.status === 'submitted').length, role: curU().role, idx: dashModel(dashScope()).idx, bar: !!document.getElementById('demoBar') }));

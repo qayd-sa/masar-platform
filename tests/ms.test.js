@@ -39,7 +39,7 @@ const fs = require('fs'), path = require('path'), { webcrypto: C } = require('cr
     p.on('pageerror', e => errs.push(who + ': ' + e.message));
     await p.exposeFunction('__sign', sign);
     await p.addInitScript(w => { window.__who = w; }, who);
-    await p.route('https://masar.test/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: html }));
+    await p.route('https://masar.test/**', r => { const a = /\/assets\/(masar-shell\.(js|css))$/.exec(new URL(r.request().url()).pathname); return a ? r.fulfill({ status: 200, contentType: a[2] === 'js' ? 'application/javascript' : 'text/css', body: require('fs').readFileSync(require('path').resolve(__dirname, '../assets/' + a[1])) }) : r.fulfill({ status: 200, contentType: 'text/html', body: html }); });
     await p.route('https://cdn.jsdelivr.net/npm/@azure/msal-browser**', r => r.fulfill({ status: 200, contentType: 'application/javascript', body: fakeMsal }));
     await p.route('https://www.gstatic.com/**', r => r.abort());
     await p.route('https://api.test/**', async r => { const q = r.request();

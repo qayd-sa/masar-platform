@@ -1061,6 +1061,7 @@ input.kf-auto{background:var(--soft);font-weight:700}
 .pz-win{background:color-mix(in srgb,var(--green) 14%,var(--surface));color:var(--green);font-weight:700;border-radius:var(--r-md,12px);padding:10px 14px;margin-top:8px}
 @media (max-width:640px){.pf-grid{grid-template-columns:minmax(0,1fr)}.pf-ck b{font-size:18px}}
 </style>
+<link rel="stylesheet" href="assets/masar-shell.css">
 </head><body>
 <div class="app">
   <aside class="side">
@@ -8915,7 +8916,26 @@ async function s22Resync(){
     const r=await storeFile(loc.blob,parts,`${t.id}_${f.name}`); if(r.real){f.sp=r.path;n++} }
   if(n){save(); toast(`أُكمل رفع ${N(n)} من ملفات الشواهد إلى الأرشيف.`)}
 }
+/* ============ المرحلة 23: جسر الواجهة الخارجية المبنية بـReact ============
+   الواجهة الخارجية (شريط الأقسام، لوحة القسم، المفضلة، التبويبات) تُبنى بـReact في shell/ وتُحمَّل من assets/masar-shell.js.
+   الشاشات الحالية تبقى كما هي داخلها. إذا لم يُحمَّل ملف React، أو أُضيف ?noshell للرابط، تبقى القائمة السابقة تعمل. */
+const SHELL_OFF=/[?&]noshell\b/.test(location.search);
+window.MasarBridge={
+  version:1,
+  off:SHELL_OFF,
+  snapshot(){
+    const u=(typeof curU==='function')?curU():null; let items=[];
+    if(u){const g=NAV_GROUPING; NAV_GROUPING=false; try{items=navItems().filter(x=>x[0]).map(([k,t])=>({k,t}))}catch(e){items=[]}finally{NAV_GROUPING=g}}
+    let r=''; try{r=u?route():''}catch(e){}
+    return {uid:u?u.id:'', role:u?u.role:'', roleName:u&&typeof ROLE7_NAME!=='undefined'?(ROLE7_NAME[u.role]||''):'', name:u?u.name:'',
+      items, route:r, landing:document.body.classList.contains('landing'), demo:typeof DEMO_MODE!=='undefined'&&!!DEMO_MODE};
+  },
+  go(k){ if((location.hash||'').slice(1)===k){ try{render()}catch(e){} } else location.hash=k; },
+  subscribe(fn){ const h=()=>fn(); addEventListener('masar:chrome',h); return ()=>removeEventListener('masar:chrome',h); }
+};
+{const _r=render; render=function(){const out=_r.apply(this,arguments); try{dispatchEvent(new Event('masar:chrome'))}catch(e){} return out}}
 
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
+<script src="assets/masar-shell.js"></script>
 </body></html>
