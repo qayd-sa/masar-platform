@@ -85,3 +85,18 @@ body.landing #shellRail,body.landing #shellTabs{display:none}
 }
 @media (prefers-reduced-motion:reduce){.mpan-anim,.msheet,.msheet-back{animation:none}.mrail-btn,.mtabs-tab,.mpan-star{transition:none}}
 @media print{#shellRail,#shellTabs,#shellSheet{display:none!important}}
+
+/* شاشات React داخل المنصة (المرحلة 24) */
+.rv-slot,.rv-root{display:contents}
+.rv-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 12px}
+.rv-search{flex:1 1 260px;min-width:0;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);font:inherit;font-size:13.5px}
+.rv-search:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.rv-sort{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.rv-sort select{height:38px;border-radius:10px}
+.rv-count{font-size:12.5px}
+.rv-root .rv-row{animation:rv-in .18s ease-out both}
+.rv-root .md-it{transition:background .15s,opacity .2s}
+.rv-root .md-it.done .tx{transition:color .2s}
+.rv-root .md-prog i,.rv-root .bar i,.rv-root .rv-grow{transition:width .45s ease,height .45s ease}
+@keyframes rv-in{from{opacity:0;transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){.rv-root .rv-row{animation:none}.rv-root .md-it,.rv-root .md-prog i,.rv-root .bar i,.rv-root .rv-grow{transition:none}}

@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import { Star, Search, PanelRightClose, PanelRightOpen, Ellipsis, X, History } from 'lucide-react';
 import { buildNav, sectionOf, entryKeys } from './nav.js';
+import { registerViews } from './views/host.jsx';
 import './shell.css';
 
 const LS = {
@@ -199,5 +200,6 @@ function mount() {
   const root = mk('div', 'shellRoot', { hidden: '' }); document.body.appendChild(root);
   app.classList.add('shell-on');
   createRoot(root).render(<App B={B} hosts={{ rail, panel, tabs, sheet }} />);
+  try { registerViews(B); } catch (e) { console.error('[masar] React views', e); }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
