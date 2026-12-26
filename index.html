@@ -8622,6 +8622,7 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); 
    - تعذّر تحميل مكوّن خارجي (مثل مكتبة Excel) يظهر برسالة بدل خطأ صامت.
    - مهام توضيحية للموظف في النسخة التجريبية حتى لا تظهر «يومي» و«مهامي» فارغة. */
 const S21={lastDeny:'',opener:null};
+const S21_AUTH=/(^|&)(code|error|state)=/; // رد Microsoft في الرابط، تقرأه مكتبة الدخول وحدها
 function s21Seed(){
   if(typeof DEMO_MODE==='undefined'||!DEMO_MODE||!S||!Array.isArray(S.tasks)||S.s21demo) return;
   const u=(S.users||[]).find(x=>x.id==='u_exc_1'); S.s21demo=1; if(!u) return;
@@ -8635,8 +8636,10 @@ function s21Seed(){
 function s21Title(k){const it=(typeof navItems==='function'?navItems():[]).find(x=>x[0]===k);return it?it[1]:''}
 function s21After(){
   const u=typeof curU==='function'&&curU(); if(!u||!document.querySelector('#nav a')) return;
+  // قبل اكتمال الدخول قد يحمل الرابط رمز Microsoft (‎#code=…‎) أو صفحة لم يُعرف دور صاحبها بعد: يُترك كما هو
+  if(!DEMO_MODE&&msOn()&&!(FB.ready&&FB.user)) return;
   const v=route(), h=(location.hash||'').slice(1);
-  if(h&&h!==v){
+  if(h&&h!==v&&!S21_AUTH.test(h)){
     try{history.replaceState(null,'',location.pathname+location.search+'#'+v)}catch(e){}
     if(S21.lastDeny!==h+'|'+u.id){S21.lastDeny=h+'|'+u.id; toast('هذه الصفحة غير متاحة لدورك، فعرضنا لك «'+esc(s21Title(v))+'».')}
   }
