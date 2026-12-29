@@ -124,7 +124,7 @@ async function verifyMsToken(tok, env) {
 }
 
 /* ---------- وضع Microsoft: البيانات في ملف على SharePoint ---------- */
-const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov', 'risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms', 'planVers', 'exports', 'ia', 'profiles', 'checkins'];
+const KEYS = ['users', 'acts', 'ev', 'tasks', 'recur', 'reqs', 'decisions', 'surveys', 'reports', 'changes', 'notifs', 'audit', 'snapshots', 'settings', 'imports', 'nextId', 'tId', 'rId', 'qId', 'dId', 'strategy', 'kpis', 'kpiVals', 'planner', 'tickets', 'budgets', 'fin', 'attendance', 'activity', 'leaves', 'awards', 'qreps', 'qsubs', 'gov', 'risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms', 'planVers', 'exports', 'ia', 'profiles', 'checkins', 'programs', 'donors', 'apps', 'clubs', 'social', 'jobs', 'dayck'];
 // يكتبها الخادم وحده: الحضور عند الدخول، وسجل النشاط عند كل حفظ
 const SERVER_ONLY = ['attendance', 'activity'];
 // بيانات شخصية: كل مستخدم يقرأ ويكتب سجله فقط (معرّف السجل = معرّف المستخدم)
@@ -132,7 +132,9 @@ const PERSONAL = ['planner'];
 // ملكية شخصية يراها الآخرون: الملف الشخصي (يقرؤه الجميع) والتحضير اليومي (يقرؤه من يرى الحضور). كلٌّ يكتب سجله فقط
 const OWN = ['profiles', 'checkins'];
 // معرّفات ثابتة يحددها المحتوى (دورة الربع وإدارتها): الإنشاء المتزامن يُدمج ولا يُكرّر
-const FIXED_ID = ['qreps', 'qsubs', 'coi', 'noms', 'annual'];
+const FIXED_ID = ['qreps', 'qsubs', 'coi', 'noms', 'annual', 'dayck'];
+// المرحلة 35: البرامج والمانحون والأندية والاستثمار الاجتماعي وبطاقات الوصف الوظيفي والروتين اليومي
+const P35 = ['programs', 'donors', 'apps', 'clubs', 'social', 'jobs', 'dayck'];
 const dataPath = env => [env.DATA_FOLDER || '_masar-data', 'state.json'].map(encodeURIComponent).join('/');
 let stCache = { etag: null, data: null };
 async function loadState(env) {
@@ -174,13 +176,13 @@ const WRITE = {
   exec: KEYS.filter(k => !['users', 'settings'].includes(k)),
   sup: KEYS.filter(k => !['users', 'settings'].includes(k)),
   head: KEYS.filter(k => !['users', 'settings', 'reports', 'snapshots', 'imports', 'strategy', 'kpis'].includes(k)),
-  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'gov', 'risks', 'coi', 'noms', 'impact', 'grants', 'notifs', 'audit', 'nextId', 'tId', 'qId', 'exports', ...PERSONAL, ...OWN],
+  member: ['tasks', 'reqs', 'ev', 'kpiVals', 'fin', 'tickets', 'qsubs', 'gov', 'risks', 'coi', 'noms', 'impact', 'grants', 'notifs', 'audit', 'nextId', 'tId', 'qId', 'exports', 'programs', 'donors', 'apps', 'clubs', 'social', 'dayck', ...PERSONAL, ...OWN],
   board: ['decisions', 'tasks', 'tickets', 'meetings', 'coi', 'notifs', 'audit', 'nextId', 'tId', 'dId', 'exports', ...PERSONAL, ...OWN],
   donor: ['surveys', 'tickets', 'notifs', 'audit', 'nextId', 'exports', ...PERSONAL, ...OWN],
   auditor: ['tasks', 'ev', 'kpiVals', 'fin', 'tickets', 'coi', 'notifs', 'audit', 'exports', 'ia', ...PERSONAL, ...OWN],
 };
 // ما لا تراه الأدوار الخارجية (المجلس والمانحون)
-const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'noms'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'gov', 'risks', 'meetings', 'coi', 'noms', 'planVers', 'annual', 'ia'] };
+const HIDE = { board: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'noms', 'donors', 'apps', 'social', 'jobs', 'dayck'], donor: ['audit', 'imports', 'reqs', 'changes', 'budgets', 'fin', 'gov', 'risks', 'meetings', 'coi', 'noms', 'planVers', 'annual', 'ia', ...P35] };
 function readView(me, data) {
   const out = {}; const hide = HIDE[me.role] || [];
   for (const k of KEYS) if (data && data[k] !== undefined && !hide.includes(k)) out[k] = data[k];
@@ -190,7 +192,13 @@ function readView(me, data) {
   if (!['admin', 'exec', 'auditor'].includes(me.role)) {
     const users = (data && data.users) || [], u = users.find(x => x && x.id === me.uid);
     const team = me.role === 'head' ? new Set([me.uid, ...users.filter(x => x && (uDepts(u).includes(x.dept) || subTree(users, me.uid).includes(x.id))).map(x => x.id)]) : new Set([me.uid]);
-    for (const k of ['attendance', 'activity', 'leaves', 'checkins']) if (Array.isArray(out[k])) out[k] = out[k].filter(x => x && team.has(x.uid));
+    for (const k of ['attendance', 'activity', 'leaves', 'checkins', ...(me.role === 'sup' || hrHead(u) ? [] : ['dayck'])]) if (Array.isArray(out[k])) out[k] = out[k].filter(x => x && team.has(x.uid));
+  }
+  // المانحون والاستثمار الاجتماعي: فريق تنمية الموارد والإدارة والمراجع. وبطاقة الوظيفة لشاغلها ومن يديرها
+  if (['head', 'member'].includes(me.role)) {
+    const u = ((data && data.users) || []).find(x => x && x.id === me.uid);
+    if (!uDepts(u).includes(GR_DEPT)) for (const k of ['donors', 'apps', 'social']) delete out[k];
+    if (Array.isArray(out.jobs) && !hrHead(u)) out.jobs = out.jobs.filter(j => j && ((j.users || []).includes(me.uid) || (me.role === 'head' && uDepts(u).includes(j.dept))));
   }
   if (['board', 'donor'].includes(me.role)) {   // التقرير الربعي: المنشور لهم فقط
     const sh = me.role === 'board' ? 'board' : 'donors';
@@ -216,6 +224,7 @@ function readView(me, data) {
     out.users = out.users.map(u => u && u.id === me.uid ? u : { id: u.id, name: u.name, title: u.title, role: u.role, dept: u.dept, depts: u.depts, manager: u.manager, active: u.active });
   return out;
 }
+const hrHead = u => !!u && u.active !== false && u.role === 'head' && uDepts(u).includes('hr');
 // فريق الدعم الفني: مدير النظام ومن يكلّفه في الإعدادات
 const isSupport = (me, data) => me.role === 'admin' || (((data && data.settings) || {}).support || []).includes(me.uid);
 const uDepts = u => u ? [u.dept, ...(u.depts || [])].filter(Boolean) : [];
@@ -252,6 +261,7 @@ function canItem(me, users, k, old, it, data) {
   if (PERSONAL.includes(k)) return (!old || old.id === me.uid) && (!it || it.id === me.uid);
   if (k === 'profiles') return me.role === 'admin' ? true : (!old || old.id === me.uid) && !!it && it.id === me.uid && profileOk(it);
   if (k === 'checkins') return me.role === 'admin' ? true : checkinOk(me, old, it, Date.now());
+  if (k === 'dayck') return me.role === 'admin' || dayckOk(me, old, it, Date.now());
   const r = me.role; if (r === 'admin') return true;
   const create = !old, del = !it;
   if (k === 'tickets') {
@@ -272,6 +282,7 @@ function canItem(me, users, k, old, it, data) {
     const F = ['ans', 'fin', 'at', 'by']; return !old || same(without(old, F), without(it, F));
   }
   if (['risks', 'meetings', 'coi', 'grants', 'impact', 'annual', 'noms'].includes(k)) return govCan(me, users, k, old, it, data);
+  if (P35.includes(k)) return p35Can(me, users, k, old, it, data);
   // سجل التصدير: إضافة فقط، وكل شخص يسجّل عملياته هو
   if (k === 'exports') return create && !!it && it.uid === me.uid && /^EX-[a-z0-9]+-/.test(String(it.id)) && String(it.id).endsWith('-' + me.uid) && typeof it.at === 'string';
   // المراجعة الداخلية والالتزام: يكتبها المراجع وحده، والتقرير المرسل للمجلس لا يُعدّل ولا يُحذف
@@ -284,7 +295,10 @@ function canItem(me, users, k, old, it, data) {
       if (r === 'exec' || r === 'sup') return true;
       // المهمة المشتركة: مسؤول الإدارة القائدة يُنشئ مهمة مشاركة غير مسندة في الإدارة الشريكة، ويتولاها مسؤولها
       if (r === 'head' && create && it.src === 'shared') { const lead = (data.tasks || []).find(x => x && x.id === it.lead); return !!lead && lead.src !== 'shared' && headScope(me, users, lead) && lead.dept !== it.dept && (!it.asg || users.some(x => x && x.id === it.asg && x.role === 'head' && uDepts(x).includes(it.dept))); }
+      if (create && autoTask(me, users, it, data)) return true;
+      if (r === 'head' && !create && old.prog && progTeam(me, users, (data.programs || []).find(p => p && p.id === old.prog)) && it.prog === old.prog && it.rk === old.rk) return true;
       if (r === 'head') return create ? headScope(me, users, it) : headScope(me, users, old) && headScope(me, users, it);
+      if (r === 'member' && !create && old.rk && autoTask(me, users, old, data) && same(without(old, AUTO_F), without(it, AUTO_F))) return true;
       if (r === 'member') return !create && ownTask(me, old) && ['asg', 'dept', 'due', 'src', 'rec', 'rk'].every(f => same(old[f], it[f]));
       if (r === 'board') return create && it.src === 'board';
       if (r === 'auditor') return !create && same(without(old, ['notes', 'hist']), without(it, ['notes', 'hist']))
@@ -318,6 +332,7 @@ function canItem(me, users, k, old, it, data) {
     case 'acts': case 'changes': case 'recur': {
       if (['exec', 'sup'].includes(r)) return true;
       const u = users.find(x => x.id === me.uid);
+      if (k === 'recur' && hrHead(u) && it.job && (create || old.job === it.job)) return (data.jobs || []).some(j => j && j.id === it.job) || create;   // تفعيل بطاقة وظيفية من الموارد البشرية
       return r === 'head' && uDepts(u).includes((it || old).dept) && (create || uDepts(u).includes(old.dept)) && (k !== 'changes' || create || same(old.status, it.status));
     }
     case 'reports': case 'snapshots': case 'kpis': return ['exec', 'sup'].includes(r);
@@ -360,6 +375,70 @@ function canItem(me, users, k, old, it, data) {
     }
     default: return ['exec', 'sup'].includes(r);
   }
+}
+// ---------- المرحلة 35 ----------
+// الروتين اليومي: سجل واحد لكل شخص في الشهر، ويُعدّل يومه الحالي فقط
+function dayckOk(me, old, it, now) {
+  const today = rDate(now), m = today.slice(0, 7), dd = today.slice(8);
+  if (!it || !['exec', 'sup', 'head', 'member'].includes(me.role) || it.uid !== me.uid || it.id !== me.uid + '|' + m || it.m !== m || !it.d || typeof it.d !== 'object') return false;
+  if (!Array.isArray(it.d[dd] || []) || JSON.stringify(it).length > 12000) return false;
+  return same(without((old && old.d) || {}, [dd]), without(it.d, [dd]));
+}
+const PG_FLOW = ['idea', 'charter', 'run', 'close', 'post', 'done'];
+const PG_MAN = { idea: ['age', 'bud', 'imp'], charter: ['sign', 'part', 'base', 'adv'], run: [], close: ['inv', 'ast'], post: [] };   // بنود يؤكدها مدير البرنامج
+const PG_GATE = ['stage', 'gates', 'hold', 'open', 'runAt', 'closeAt', 'postAt', 'by', 'at'];
+const PG_PLAN = ['steps', 'start', 'end', 'budget'];
+const AUTO_F = ['title', 'due', 'dept', 'asg', 'owner', 'status', 'doneAt', 'rej', 'hist'];
+const isMgr = r => ['exec', 'sup'].includes(r);
+const pmoHead = u => !!u && u.active !== false && u.role === 'head' && uDepts(u).includes('pmo');
+function progTeam(me, users, p) {
+  const u = users.find(x => x && x.id === me.uid); if (!p || !u || u.active === false) return false;
+  return isMgr(me.role) || pmoHead(u) || (['head', 'member'].includes(me.role) && p.manager === me.uid) || (me.role === 'head' && uDepts(u).includes(p.dept));
+}
+// مهام تولّدها البرامج والأندية وطلبات الدعم والفرص: يُنشئها من يملك السجل المصدر فقط، ورمزها يبدأ برقم السجل
+function autoTask(me, users, it, data) {
+  const u = users.find(x => x && x.id === me.uid); if (!u || u.active === false || !['head', 'member'].includes(me.role)) return false;
+  const from = String((it && it.rk) || '').split('|')[0]; if (!from || it.act) return false;
+  if (it.asg && !users.some(x => x && x.id === it.asg && x.active !== false)) return false;
+  if (it.src === 'program') return it.prog === from && progTeam(me, users, (data.programs || []).find(p => p && p.id === from));
+  if (it.src === 'club') { const c = (data.clubs || []).find(x => x && x.id === from); return it.club === from && (c ? c.owner === me.uid || (me.role === 'head' && uDepts(u).includes('prj')) : me.role === 'head' && uDepts(u).includes('prj')) && it.dept === 'prj'; }
+  if (it.src === 'app' || it.src === 'social') return it.dept === GR_DEPT && uDepts(u).includes(GR_DEPT) && (it.src === 'app' ? it.app : it.soc) === from;
+  return false;
+}
+function p35Can(me, users, k, old, it, data) {
+  const r = me.role, del = !it, u = users.find(x => x && x.id === me.uid), live = !!u && u.active !== false, mine = d => live && uDepts(u).includes(d);
+  if (k === 'programs') {
+    if (del) return r === 'exec' && ['idea', 'stopped'].includes(old.stage);
+    const gate = isMgr(r) || pmoHead(u);
+    if (!old) return it.stage === 'idea' && !(it.gates || []).length && (gate || (r === 'head' && mine(it.dept)));
+    if (!progTeam(me, users, old)) return false;
+    const a = PG_FLOW.indexOf(old.stage), b = PG_FLOW.indexOf(it.stage), hist = same((it.gates || []).slice(0, (old.gates || []).length), old.gates || []);
+    if (!gate) {   // فريق البرنامج: لا يغيّر المرحلة ولا القرارات، ولا الخطة بعد اعتمادها
+      if (!PG_GATE.every(f => same(old[f], it[f])) || (it.dept !== old.dept && !mine(it.dept))) return false;
+      if ((it.chg || []).some(c => { const o = (old.chg || []).find(x => x.id === c.id); return o ? !same(o, c) : c.st !== 'pending'; }) || (it.chg || []).length < (old.chg || []).length) return false;
+      if (['done', 'stopped'].includes(old.stage)) return false;
+      const openPlan = a <= 1 || (old.open && old.open >= rDate(Date.now()));
+      return openPlan || PG_PLAN.every(f => same(old[f], it[f]));
+    }
+    if (!hist) return false;
+    if (it.stage === old.stage) return true;
+    if ((it.gates || []).length !== (old.gates || []).length + 1) return false;
+    if (it.stage === 'stopped') return true;
+    const ck = (it.ck || {})[old.stage] || {};
+    return a >= 0 && b === a + 1 && PG_MAN[old.stage].every(x => ck[x] === true) && (old.stage !== 'charter' || ((it.steps || []).length >= 3 && (it.risks || []).length > 0 && !!it.manager));
+  }
+  if (['donors', 'apps', 'social'].includes(k)) {
+    if (k === 'donors' && it && it.cred && Object.keys(it.cred).some(f => !['acc', 'holder', 'chg', 'where'].includes(f))) return false;   // لا تُحفظ كلمات المرور في المنصة
+    if (isMgr(r)) return !del || r === 'exec';
+    return !del && ['head', 'member'].includes(r) && mine(GR_DEPT);
+  }
+  if (k === 'clubs') {
+    if (isMgr(r)) return !del || r === 'exec';
+    if (del) return false;
+    return (r === 'head' && mine('prj')) || (!!old && live && ['head', 'member'].includes(r) && old.owner === me.uid && it.owner === old.owner);
+  }
+  if (k === 'jobs') { if (isMgr(r)) return !del || r === 'exec'; if (del) return false; return hrHead(u) || (r === 'head' && !!it.dept && mine(it.dept) && (!old || mine(old.dept))); }
+  return false;
 }
 // المرحلة 15–17: سجل المخاطر، اجتماعات المجلس، تعارض المصالح، المنح، الأثر، التقرير السنوي، ترشيح الزملاء
 const GR_DEPT = 'frd';
@@ -903,7 +982,7 @@ async function escalate(env) {
 }
 
 export default {
-  _test: { checkinOk, profileOk, applyOps, readView, canItem, WRITE, escalate, KEYS, attendanceScan, workHoursSince, touch, qrepScan, qrCan, OPS },
+  _test: { dayckOk, checkinOk, profileOk, applyOps, readView, canItem, WRITE, escalate, KEYS, attendanceScan, workHoursSince, touch, qrepScan, qrCan, OPS },
   async scheduled(event, env, ctx) { ctx.waitUntil(escalate(env).then(() => attendanceScan(env)).then(() => qrepScan(env))); },
   async fetch(req, env, ctx) {
     const h = cors(env, req); const url = new URL(req.url);
