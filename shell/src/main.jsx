@@ -110,7 +110,7 @@ function App({ B, hosts }) {
         <nav className="mpan-group mpan-anim" key={shown.id} aria-label={shown.title} data-sec={shown.id}>
           <div className="mpan-h">{shown.title}</div>
           <ul>{shown.entries.map(e => row(e))}</ul>
-          {favEntries.length === 0 && <p className="mpan-tip">ثبّت الصفحات التي تستخدمها كثيرًا بالنجمة لتظهر هنا أولًا.</p>}
+          {favEntries.length === 0 && <p className="mpan-tip">ثبّت صفحة بالنجمة لتظهر هنا.</p>}
         </nav>
       )}
       {recentEntries.length > 0 && (
