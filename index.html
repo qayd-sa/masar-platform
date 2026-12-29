@@ -1061,7 +1061,7 @@ input.kf-auto{background:var(--soft);font-weight:700}
 .pz-win{background:color-mix(in srgb,var(--green) 14%,var(--surface));color:var(--green);font-weight:700;border-radius:var(--r-md,12px);padding:10px 14px;margin-top:8px}
 @media (max-width:640px){.pf-grid{grid-template-columns:minmax(0,1fr)}.pf-ck b{font-size:18px}}
 </style>
-<link rel="stylesheet" href="assets/masar-shell.css">
+<link rel="stylesheet" href="assets/masar-shell.css?v=11a9e3a4d2">
 </head><body>
 <div class="app">
   <aside class="side">
@@ -9345,7 +9345,7 @@ function jbSync(j){let n=0;const on=j.status==='active',want={};if(on)(j.users||
   Object.entries(want).forEach(([jk,w])=>{S.recur.push({id:'R'+(S.rId++),act:'',...w,from:TODAY_S,active:true,created:TODAY_S,job:j.id,jk});n++});genRecurring();return n}
 const jbDaily=uid=>(S.jobs||[]).filter(j=>j&&j.status==='active'&&(j.users||[]).includes(uid)).flatMap(j=>(j.items||[]).filter(i=>i.f==='d').map(i=>({...i,key:j.id+'.'+i.id,job:j.title})));
 const dkRec=(uid,d)=>(S.dayck||[]).find(x=>x&&x.id===uid+'|'+d.slice(0,7));
-const dkDone=(uid,d)=>((dkRec(uid,d)||{}).d||{})[d.slice(8)]||[];
+function dkDone(uid,d){return ((dkRec(uid,d)||{}).d||{})[d.slice(8)]||[]}
 const jbDays=n=>{const o=[];let d=TODAY_S;while(o.length<n){if(!isWE(d))o.unshift(d);d=addD(d,-1)}return o};
 const jbRate=(uid,ds)=>{const L=jbDaily(uid);if(!L.length)return null;return avg(ds.map(d=>dkDone(uid,d).filter(k=>L.some(i=>i.key===k)).length/L.length))};
 // ما ينتظر المستخدم فعلًا في صفحة التنفيذ، يظهر بجانب بند الروتين
@@ -9481,7 +9481,112 @@ VIEWS.tools=()=>'<div class="card empty"><p class="muted" style="margin:0">تع�
 if(typeof NAV_OF==='object')NAV_OF.tools='day';
 {const it=['tools','أدوات مساعدة','TL-01'],_ni=navItems;navItems=function(){const l=_ni(),u=curU();if(!u||u.role==='donor'||l.some(x=>x[0]==='tools'))return l;const i=l.findIndex(x=>x[0]==='planner'),o=l.slice();o.splice(i>=0?i+1:o.length,0,it);return o}}
 if(typeof GUIDE==='object')GUIDE.tools={p:'أدوات سريعة للعمل اليومي.',s:['الحاسبة تقبل الكتابة من لوحة المفاتيح، والنسبة تُحسب من الرقم السابق.','تحويل التاريخ بتقويم أم القرى في الاتجاهين.','أسعار العملات من مصدر عام وللاسترشاد، والمعتمد في القيود سعر البنك.','أيام العمل من الأحد إلى الخميس، ولا تستثني الإجازات الرسمية.']};
+/* ============ المرحلة 36: مساعد التنفيذ — المهمة تأتي ببياناتها وخطواتها ومسودتها بدل نموذج فارغ ============
+   نوع المهمة يُعرف من مصدرها وعنوانها. كل نوع يعرض ما يلزم فقط: مسودة تقرير جاهزة، أو قائمة ما يحتاج مراجعة، أو جدول أعمال اجتماع، أو خطوة البرنامج.
+   النتيجة تُحفظ في المهمة نفسها (t.res) فيراها المدير، وتظهر في المرة التالية. */
+const fRec=t=>t.rec&&S.recur.find(r=>r.id===t.rec);
+const fItem=t=>{const r=fRec(t);if(!r||!r.job)return null;const j=jbById(r.job);return j&&(j.items||[]).find(i=>r.jk&&r.jk.split('|')[1]===i.id)||null};
+const fPrev=t=>t.rec?S.tasks.filter(x=>x!==t&&x.rec===t.rec&&x.status==='done'&&x.res&&x.due<t.due).sort((a,b)=>b.due.localeCompare(a.due))[0]:null;
+// الفترة التي يغطيها التقرير: الأسبوع نفسه، أو الشهر السابق، أو الربع السابق
+function fPeriod(t){const r=fRec(t),f=r?r.freq:/أسبوع/.test(t.title)?'weekly':/ربع/.test(t.title)?'quarterly':/سنوي/.test(t.title)?'yearly':'monthly';
+  if(f==='weekly')return {f,from:addD(t.due,-6),to:t.due,l:'الأسبوع المنتهي في '+fmtD(t.due)};
+  if(f==='yearly'){const y=+t.due.slice(0,4)-(+t.due.slice(5,7)<=6?1:0);return {f,from:y+'-01-01',to:y+'-12-31',l:'سنة '+y}}
+  if(f==='quarterly'){let y=+t.due.slice(0,4),q=Math.ceil(+t.due.slice(5,7)/3)-(+t.due.slice(5,7)%3===0?0:1);if(q<1){q=4;y--}const a=y+'-'+String(q*3-2).padStart(2,'0')+'-01',e=isoD(mEnd(y+'-'+String(q*3).padStart(2,'0')));return {f,from:a,to:e<t.due?e:t.due,l:'الربع '+['الأول','الثاني','الثالث','الرابع'][q-1]+' '+y}}
+  const m=f==='bimonthly'||+t.due.slice(8)<=15?prevKey(t.due.slice(0,7)):t.due.slice(0,7),e=isoD(mEnd(m));return {f:'monthly',from:m+'-01',to:e<t.due?e:t.due,l:mLabel(m)}}
+const fWide=u=>['admin','exec','sup'].includes(u.role)||inDept5(u,'exc')||inDept5(u,'pmo');
+// مسودة التقرير من بيانات المنصة: يراجعها الموظف ويضيف رأيه بدل جمعها يدويًا
+function fReport(t,u){u=u||uById(t.asg)||curU();const P=fPeriod(t),wide=!t.dept||fWide(u),mine=d=>wide||d===t.dept,own=u.role==='member'&&!wide;const T=S.tasks.filter(x=>x!==t&&x.due>=P.from&&x.due<=P.to&&mine(x.dept)&&(!own||x.asg===u.id)&&!['proposed','rejected'].includes(x.status)),D=T.filter(x=>x.status==='done'),L=T.filter(x=>x.status==='open'&&x.due<TODAY_S),L5=(a,f)=>a.slice(0,5).map(x=>'- '+f(x)),O=[];
+  const sec=(h,l)=>{l=l.filter(Boolean);if(l.length)O.push(h,...l,'')};
+  O.push(`${t.title} · ${P.l}`,'');
+  sec('الإنجاز',[T.length?`أُنجزت ${D.length} من ${T.length} مهمة مستحقة (${pct(D.length/T.length,0)})، منها ${D.filter(x=>x.doneAt<=x.due).length} في موعدها.`:'لا مهام مستحقة في الفترة.',...L5(D.filter(x=>x.src!=='recurring').concat(D.filter(x=>x.src==='recurring')),x=>x.title)]);
+  sec('المتأخر',L.length?L5(L.sort((a,b)=>a.due.localeCompare(b.due)),x=>`${x.title} · ${uName(x.asg)} · منذ ${fmtD(x.due)}`):[]);
+  const PG=(S.programs||[]).filter(p=>p&&['run','close'].includes(p.stage)&&(wide||p.dept===t.dept||(p.steps||[]).some(s=>s.dept===t.dept))&&(!own||p.manager===u.id||S.tasks.some(x=>x.prog===p.id&&x.asg===u.id)));
+  sec('البرامج',PG.map(p=>{const g=pgProg(p),l=pgLight(p),b=(p.ben||{});return `- ${p.name}: ${PG_ST[p.stage]}، أُنجز ${pct(g.A,0)} والمخطط ${pct(g.P,0)}${l?'، '+l[0]:''}${g.late?`، ${g.late} خطوة متأخرة`:''}${b.uniq!=null?`، ${b.uniq} مستفيد`:''}`}));
+  const K=(S.kpis||[]).filter(k=>!k.archived&&k.dept&&mine(k.dept)&&(!own||k.owner===u.id)).map(kpiCalc).filter(c=>c.ach!=null);
+  sec('المؤشرات',K.sort((a,b)=>a.ach-b.ach).slice(0,6).map(c=>`- ${c.k.t}: تحقق ${pct(c.ach,0)} من المستهدف`));
+  if(wide||t.dept==='fin'){const X=FX().filter(x=>(x.date||'')>=P.from&&(x.date||'')<=P.to),s=f=>X.filter(f).reduce((a,x)=>a+(+x.amount||0),0),w=FX().filter(x=>['pending','escal'].includes(x.status)).length;sec('المالية',X.length||w?[`الإيراد المسجل ${sar(s(x=>x.kind==='in'))}، والمصروف ${sar(s(x=>x.kind==='out'&&x.status==='paid'))}.`,w?`${w} طلب صرف بانتظار الاعتماد.`:'']:[])}
+  if((wide||t.dept==='frd')&&grSee(u)){const E=dnEq(+P.to.slice(0,4)),A=(S.apps||[]).filter(x=>AP_OPEN.includes(x.status));sec('تنمية الموارد',[`المعتمد ${sar(E.appr)}، والمحصّل ${sar(E.got)}، والمتبقي ${sar(E.left)}.`,A.length?`${A.length} طلب دعم قائم بقيمة ${sar(A.reduce((s,x)=>s+(+x.ask||0),0))}.`:'',soYear(+P.to.slice(0,4))?`إيراد الاستثمار الاجتماعي ${sar(soYear(+P.to.slice(0,4)))}، وحصة الدخل غير المقيّد ${pct(soShare(+P.to.slice(0,4)),0)}.`:''])}
+  if(wide||t.dept==='prj'){const C=(S.clubs||[]).filter(c=>c.stage==='active'),R=C.flatMap(c=>(c.reps||[]).filter(r=>r.m>=P.from.slice(0,7)&&r.m<=P.to.slice(0,7)));sec('الأندية',C.length?[`${C.length} نادٍ نشط و${C.reduce((s,c)=>s+clMem(c),0)} عضوًا. في الفترة: ${R.reduce((s,r)=>s+(+r.act||0),0)} نشاطًا و${R.reduce((s,r)=>s+(+r.hrs||0),0)} ساعة تطوعية.`]:[])}
+  sec('المخاطر العالية',L5((S.risks||[]).filter(r=>r.status!=='closed'&&mine(r.dept)&&rkScore(r.p,r.i)>=10).sort((a,b)=>rkScore(b.p,b.i)-rkScore(a.p,a.i)),r=>`${r.t} · ${uName(r.owner)}`));
+  const N1=S.tasks.filter(x=>x.status==='open'&&x.due>TODAY_S&&x.due<=addD(TODAY_S,P.f==='weekly'?7:30)&&mine(x.dept)&&(!own||x.asg===u.id)&&x!==t).sort((a,b)=>a.due.localeCompare(b.due));
+  sec('القادم',L5(N1.filter(x=>x.src!=='recurring').concat(N1.filter(x=>x.src==='recurring')),x=>`${x.title} · ${fmtD(x.due)}`));
+  O.push('ملاحظات وما يحتاج قرارًا','- ');return O.join('\n')}
+// ما يحتاج نظر الموظف الآن في صفحة التنفيذ: صفوف حية بدل البحث عنها
+function fList(go,t,u){u=u||curU();const D=t.dept,wide=!D||fWide(u),mine=d=>wide||d===D,row=(l,s,act,id,x)=>({l,s,act,id,x});
+  if(go==='programs')return (S.programs||[]).filter(p=>p&&p.stage==='run'&&(wide||p.dept===D)).flatMap(p=>(p.steps||[]).filter(s=>pgStep(p,s)==='late').map(s=>row(s.t,p.name+' · منذ '+fmtD(s.due),'pg-open',p.id))).concat((S.programs||[]).filter(p=>p&&p.req&&pgGate(u)).map(p=>row('قرار بوابة: '+p.name,PG_ST[p.stage],'pg-open',p.id)));
+  if(go==='donors')return grSee(u)?apFollow().map(f=>row(f.what,dnName(f.x.donor)+' · '+fmtD(f.due),'ap-open',f.x.id)):[];
+  if(go==='grants')return grSee(u)?(S.grants||[]).filter(g=>g&&g.status==='active').flatMap(g=>[...grLateR(g),...grSoonR(g,14)].map(r=>row(r.t,g.name+' · '+fmtD(r.due),'gr-open',g.id)).concat((g.tranches||[]).filter(x=>!x.recv&&x.due<=addD(TODAY_S,14)).map(x=>row('دفعة '+sar(x.amt),g.name+' · '+fmtD(x.due),'gr-open',g.id)))):[];
+  if(go==='social')return grSee(u)?soToday().map(x=>row(x.next,x.t+' · '+fmtD(x.nd),'so-open',x.id)):[];
+  if(go==='risks')return (S.risks||[]).filter(r=>r&&r.status!=='closed'&&mine(r.dept)&&(rkStale(r)||rkLate(r))).map(r=>row(r.t,'لم يُراجع منذ 90 يومًا أو تجاوز موعده · '+uName(r.owner),'',''));
+  if(go==='expenses')return FX().filter(x=>canApproveFx(x,u)||canPayFx(x,u)).map(x=>row((x.party||'طلب صرف')+' · '+sar(x.amount),canPayFx(x,u)?'معتمد بانتظار الصرف':'بانتظار اعتمادك','',''));
+  if(go==='decisions')return (S.decisions||[]).filter(d=>['pending_exec'].includes(d.status)||decStatus(d).st==='overdue').map(d=>row(d.text,'الموعد '+fmtD(d.due),'',''));
+  if(go==='review')return (S.ev||[]).filter(e=>e.status==='submitted'&&!e.superseded).map(e=>row((acts().find(a=>a.id===e.act)||{}).title||'شاهد','رُفع '+fmtD(e.at.slice(0,10)),'',''));
+  if(go==='kpis')return (S.kpis||[]).filter(k=>!k.archived&&mine(k.dept)).map(kpiCalc).filter(c=>c.ach==null||c.ach<.8).map(c=>row(c.k.t,c.ach==null?'لا قيمة مسجلة':'تحقق '+pct(c.ach,0),'kpi-open',c.k.id));
+  if(go==='impact')return (S.impact||[]).filter(x=>x&&x.kind==='ind'&&mine(x.dept)&&imChange(x)==null).map(x=>row(x.t,'ينقصه القياس البعدي','im-edit',x.id));
+  if(go==='clubs')return (S.clubs||[]).filter(clLateRep).map(c=>row(c.name,'ينقصه التقرير الشهري','cl-open',c.id));
+  if(['mytasks','tasks','depts','exec'].includes(go))return S.tasks.filter(x=>x!==t&&x.status==='open'&&x.due<TODAY_S&&mine(x.dept)).sort((a,b)=>a.due.localeCompare(b.due)).map(x=>row(x.title,uName(x.asg)+' · منذ '+fmtD(x.due),'task-open',x.id));
+  return null}
+const fPage=k=>{const n=[NAV.exec,NAV.sup,NAV.dept,NAV.admin,NAV.member].flat().find(x=>x&&x[0]===k)||navItems().find(x=>x[0]===k);return n?n[1]:''};
+function fKind(t){if(t.status!=='open')return t.res?'done':'';const i=fItem(t);if(t.src==='program'&&t.prog&&pgById(t.prog))return 'prog';if(t.src==='app'||t.src==='social'||t.src==='club')return 'src';
+  if(/^(ال)?(تقرير|إعداد تقرير|رفع التقرير|التقرير|رفع تقرير)|تقرير (الأداء|المحفظة|العائد|الموارد)/.test(t.title))return 'report';if(/اجتماع/.test(t.title))return 'meet';if(i&&i.go&&fList(i.go,t))return 'list';return i?'step':''}
+const fRows=L=>`<div class="list">${L.slice(0,8).map(r=>`<div class="it"><span><b>${esc(r.l||'')}</b><span class="sub">${esc(r.s||'')}</span></span>${r.act?`<button class="btn" data-act="${r.act}" data-id="${r.id}">فتح</button>`:''}</div>`).join('')}</div>${L.length>8?`<p class="muted" style="margin:6px 0 0">و${N(L.length-8)} غيرها في الصفحة.</p>`:''}`;
+const fGo=(k,l)=>k&&navItems().some(x=>x[0]===k)?`<a class="btn" href="#${k}" data-act="close">${l||'فتح '+fPage(k)}</a>`:'';
+const fRes=(t,ph)=>`<div class="field" style="margin-top:10px"><label for="fxR">النتيجة</label><textarea id="fxR" rows="2" placeholder="${ph||'سطر واحد يكفي: ما الذي تم أو تقرر؟'}">${esc(t.res&&t.res.x||'')}</textarea></div>`;
+// جزء المساعد أعلى نافذة المهمة
+function fPanel(t){const k=fKind(t),w=canWork(t);if(!k)return '';const i=fItem(t),pv=fPrev(t),box=(h,b)=>`<section class="f5" data-flow="${k}"><h3>${h}</h3>${b}</section>`,prev=pv?`<details><summary>ما كُتب في المرة السابقة (${fmtD(pv.due)})</summary><div class="f5-pre">${esc(pv.res.x)}</div></details>`:'';
+  if(k==='done')return box('النتيجة المسجلة',`<div class="f5-pre">${esc(t.res.x)}</div><p class="muted" style="margin:6px 0 0">${esc(uName(t.res.by))} · ${fmtD(t.res.at)}</p>`);
+  if(!w)return '';
+  if(k==='report')return box('مسودة التقرير جاهزة',`<p class="muted" style="margin:0 0 8px">جُمعت من بيانات المنصة عن ${fPeriod(t).l}. راجعها وأضف رأيك في آخرها، ثم اعتمدها.</p><textarea id="fxR" class="f5-rep" rows="14" aria-label="نص التقرير">${esc(t.draft||fReport(t))}</textarea><div class="f5-a"><button class="btn pri" data-act="f5-finish" data-id="${t.id}">اعتماد التقرير وإنهاء المهمة</button><button class="btn" data-act="f5-print" data-id="${t.id}">طباعة أو PDF</button><button class="btn" data-act="f5-save" data-id="${t.id}">حفظ المسودة</button></div>${prev}`);
+  if(k==='meet'){const L=(fList('mytasks',t)||[]).concat(fList('programs',t)||[]).slice(0,6),mk=can('task.create')||curU().role==='admin';return box('جدول الأعمال المقترح',`${L.length?fRows(L):'<p class="muted">لا متأخرات تحتاج نقاشًا.</p>'}<h3 style="margin-top:14px">ما خرج به الاجتماع</h3>${mk?`<div id="fxM">${[1,2,3].map(n=>`<div class="f5-m"><input aria-label="القرار أو المهمة ${n}" placeholder="القرار أو المهمة"><select aria-label="المكلّف ${n}"><option value="">المكلّف</option>${assignable(curU()).map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><input type="date" aria-label="الموعد ${n}" value="${addD(TODAY_S,7)}"></div>`).join('')}</div><p class="muted" style="margin:4px 0 0">كل سطر مكتمل يصبح مهمة تصل إلى صاحبها.</p>`:''}${fRes(t,'خلاصة الاجتماع')}<div class="f5-a"><button class="btn pri" data-act="f5-finish" data-id="${t.id}">حفظ المخرجات وإنهاء المهمة</button></div>${prev}`)}
+  if(k==='list'){const L=fList(i.go,t);return box(L.length?'يحتاج نظرك الآن':'لا شيء معلق الآن',`${L.length?fRows(L):`<p style="margin:0">راجعت المنصة «${fPage(i.go)}» ولم تجد ما يحتاج إجراء. يمكنك إنهاء المهمة مباشرة.</p>`}${fRes(t)}<div class="f5-a"><button class="btn pri" data-act="f5-finish" data-id="${t.id}">إنهاء المهمة</button>${fGo(i.go)}</div>${prev}`)}
+  if(k==='prog'){const p=pgById(t.prog),c=String(t.rk).split('|'),b=[`<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">${esc(p.name)}</span>${p.start?`<span class="tag">${fmtD(p.start)} – ${fmtD(p.end)}</span>`:''}${p.aud?`<span class="tag">${esc(p.aud)}</span>`:''}${(p.ben||{}).target?`<span class="tag">المستهدف ${p.ben.target}</span>`:''}</div>`];let h='ما تحتاجه لهذه المهمة',fin='إنهاء المهمة';
+    if(c[1]==='w'&&pgEdit(p))return box('التحديث الأسبوعي',b[0]+`<div class="f5-a"><button class="btn pri" data-act="pg-wk" data-id="${p.id}">كتابة التحديث</button></div>`);
+    if(c[1]==='o'&&pgEdit(p))return box('تسليم المخرج',b[0]+`<p style="margin:8px 0 0">أرفق دليل التسليم أدناه ثم سجّل التسليم.</p><div class="f5-a"><button class="btn pri" data-act="f5-out" data-id="${t.id}">تسجيل التسليم</button></div>`);
+    if(c[1]==='f'&&c[2]==='0'){const g=pgProg(p),x=p.ben||{},tx=[`التقرير الختامي · ${p.name}`,'',`المدة: ${fmtD(p.start)} – ${fmtD(p.end)}`,`خطوات الخطة: أُنجز ${g.d} من ${g.n}.`,'','المخرجات',...(p.outs||[]).map(o=>`- ${o.t}${o.qty?' ('+o.qty+')':''}: ${o.done?'سُلّم '+fmtD(o.done):'لم يُسلّم'}`),'','المستفيدون والقياس',`المستهدف ${x.target||'—'}، والفعلي ${x.uniq??'—'}.`,x.pre!=null&&x.post!=null?`متوسط القياس ${x.pre} قبل البرنامج و${x.post} بعده.`:'القياس القبلي أو البعدي غير مكتمل.','','الدروس المستفادة',...(p.les||[]).map(l=>`- ${l.t}${l.rec?' · '+l.rec:''}`),'','التحديات والتوصيات','- '].join('\n');
+      return box('مسودة التقرير الختامي جاهزة',`<textarea id="fxR" class="f5-rep" rows="14" aria-label="نص التقرير">${esc(t.draft||tx)}</textarea><div class="f5-a"><button class="btn pri" data-act="f5-finish" data-id="${t.id}">اعتماد التقرير وإنهاء المهمة</button><button class="btn" data-act="f5-print" data-id="${t.id}">طباعة أو PDF</button><button class="btn" data-act="f5-save" data-id="${t.id}">حفظ المسودة</button></div>`)}
+    const s=c[1]==='s'&&(p.steps||[]).find(q=>q.id===c[2]),nx=s&&(p.steps||[]).filter(q=>q.start>=s.due&&q!==s).sort((a,z)=>a.start.localeCompare(z.start))[0];if(nx)b.push(`<p style="margin:8px 0 0"><b>الخطوة التالية بعدك:</b> ${esc(nx.t)} · ${deptName(nx.dept||p.dept)} · تبدأ ${fmtD(nx.start)}</p>`);if(p.why)b.push(`<details><summary>عن البرنامج</summary><div class="f5-pre">${esc(p.why)}</div></details>`);
+    return box(h,b.join('')+fRes(t)+`<div class="f5-a"><button class="btn pri" data-act="f5-finish" data-id="${t.id}">${fin}</button><button class="btn" data-act="pg-open" data-id="${p.id}">فتح البرنامج</button></div>`)}
+  if(k==='src'){const m=t.src==='app'?['ap-open',t.app,'تسجيل المتابعة']:t.src==='social'?['so-open',t.soc,'تحديث الفرصة']:['cl-open',t.club,'فتح النادي'];return box('التنفيذ من مصدرها',`<p style="margin:0">سجّل ما تم من البطاقة نفسها، فتُغلق هذه المهمة وتُجدول الخطوة التالية.</p><div class="f5-a"><button class="btn pri" data-act="${m[0]}" data-id="${m[1]}">${m[2]}</button></div>`)}
+  return box('التنفيذ',`${fRes(t)}<div class="f5-a"><button class="btn pri" data-act="f5-finish" data-id="${t.id}">إنهاء المهمة</button>${i&&i.go?fGo(i.go):''}</div>${prev}`)}
+// نافذة المهمة: المساعد أولًا، وأربعة أزرار الطلب تحت «أحتاج دعمًا»
+{const _ot=openTask;openTask=function(id,pane){_ot(id,pane);const t=taskById(id),dl=document.querySelector('#layer .dlg, .modal .dlg');if(!t||!dl||!canSeeTask(t))return;const bd=dl.querySelector('.body'),ft=dl.querySelector('footer'),h=fPanel(t);
+  if(h){const d=document.createElement('div');d.innerHTML=h;bd.prepend(d.firstChild);const tg=[...bd.children].find(x=>x.querySelector&&x.querySelector(':scope>.tag')&&!x.classList.contains('f5'));if(tg)bd.prepend(tg);const old=ft&&ft.querySelector('[data-act="t-done"]');if(bd.querySelector('.f5 .btn.pri')){if(old)old.remove();if(ft)ft.querySelectorAll('.btn.pri').forEach(x=>x.classList.remove('pri'))}}
+  if(ft){const S4=[...ft.querySelectorAll('[data-act="t-pane"]')].filter(b=>b.dataset.p!=='assign');if(S4.length){const b=document.createElement('button');b.className='btn';b.dataset.act='f5-help';b.dataset.id=t.id;b.setAttribute('aria-expanded',pane?'true':'false');b.textContent='أحتاج دعمًا';ft.insertBefore(b,S4[0]);const w=document.createElement('div');w.className='f5-help';w.hidden=!pane;const L={ext:['وقت إضافي','تمديد الموعد بسبب واضح'],collab:['زميل يساعدني','تبقى المهمة لديك'],share:['إحالة لمن ينفذها','وتبقى متابعًا لها'],inq:['قرار أو دعم من الإدارة','استفسار أو مورد أو قرار']};S4.forEach(x=>{const q=L[x.dataset.p];if(q)x.innerHTML=`<b>${q[0]}</b><small>${q[1]}</small>`;w.appendChild(x)});bd.insertBefore(w,document.getElementById('taskPane'))}}
+  const f=bd.querySelector('#fxR');if(f&&fKind(t)==='report')f.scrollTop=0}}
+const fPane=drawPane;drawPane=function(id,p){fPane(id,p);const t=taskById(id),w=document.getElementById('pWhy'),r=document.getElementById('fxR');if(!t||!w||w.value||p==='assign'||!w.matches('textarea'))return;const c=t.prog&&pgById(t.prog);w.placeholder=p==='ext'?'مثال: بانتظار بيانات من إدارة أخرى':'ما المطلوب بالضبط، ومتى تحتاجه؟';if(c&&p==='inq')w.value=`بخصوص «${t.title}» (الموعد ${fmtD(t.due)}): `};
+function fFinish(t){const x=document.getElementById('fxR'),v=x?x.value.trim():'',k=fKind(t),u=curU();if((k==='report')&&v.length<40){toast('التقرير فارغ. راجع المسودة أولًا.');return}
+  let n=0;const M=[...document.querySelectorAll('#fxM .f5-m')];for(const r of M){const [a,b,c]=r.children;if(!a.value.trim())continue;if(!b.value||!c.value){toast('اختر المكلّف والموعد لكل سطر كتبته.');return}}
+  M.forEach(r=>{const [a,b,c]=r.children;if(!a.value.trim())return;const to=uById(b.value);const q={id:'T'+(S.tId++),title:a.value.trim(),dept:to.dept||t.dept,owner:to.name,asg:to.id,act:'',due:c.value,status:'open',src:'manual',files:[],collab:[],sup:[],hist:[],from:t.id};S.tasks.push(q);hist(q,'من مخرجات «'+t.title+'»');if(to.id!==u.id)notify('u:'+to.id,`مهمة من «${t.title}»: «${q.title}» · الاستحقاق ${fmtD(q.due)}`,{task:q.id});n++});
+  if(v)t.res={x:v.slice(0,6000),by:u.id,at:TODAY_S};delete t.draft;completeTask(t);
+  if(k==='report'){const h=headOf(t.dept),to=h&&h.id!==u.id?'u:'+h.id:'exec';notify(to,`${u.name} اعتمد «${t.title}». التقرير جاهز للاطلاع.`,{task:t.id})}
+  save();closeModal();render(true);toast(n?`أُنهيت المهمة، ووُزعت ${n} مهمة من مخرجاتها.`:'أُنهيت المهمة.')}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b||!/^f5-/.test(b.dataset.act))return;ev.preventDefault();const a=b.dataset.act.slice(3),t=taskById(b.dataset.id);if(!t)return;
+  if(a==='help'){const w=document.querySelector('.f5-help');w.hidden=!w.hidden;b.setAttribute('aria-expanded',String(!w.hidden));if(!w.hidden)w.scrollIntoView({block:'nearest'});return}
+  if(a==='print'){const x=document.getElementById('fxR').value,f=window.open('','_blank');if(!f){toast('اسمح بالنوافذ المنبثقة للطباعة.');return}f.document.write(`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>${esc(t.title)}</title><style>body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;margin:20mm;line-height:1.9;font-size:12pt;white-space:pre-line}</style><h2>جمعية التنمية الإيجابية</h2>${esc(x)}</html>`);f.document.close();f.focus();setTimeout(()=>f.print(),300);log('طباعة تقرير مهمة',t.title,'');save();return}
+  if(!canWork(t))return;
+  if(a==='save'){t.draft=document.getElementById('fxR').value.slice(0,6000);save();toast('حُفظت المسودة.');return}
+  if(a==='out'){const p=pgById(t.prog),o=p&&(p.outs||[]).find(x=>x.id===String(t.rk).split('|')[2]);if(!o||!pgEdit(p))return;o.done=TODAY_S;completeTask(t);log('تسليم مخرج',p.name,o.t);save();closeModal();render(true);toast('سُجل التسليم.');return}
+  if(a==='finish')fFinish(t)});
+
+/* --- «ابدأ بهذه»: أهم ما على الموظف الآن، مرتبًا بالأثر لا بالتاريخ وحده --- */
+function fFocus(u){u=u||curU();const O=[];S.tasks.forEach(t=>{if(t.status!=='open'||![t.asg,...(t.collab||[])].includes(u.id))return;const d=Math.round((dOf(TODAY_S)-dOf(t.due))/DAY);if(d<-3)return;let s=d>0?40+Math.min(20,d*2):d===0?35:10+d*3,w=d>0?`متأخرة ${d===1?'يومًا':d===2?'يومين':d<=10?d+' أيام':d+' يومًا'}`:d===0?'تستحق اليوم':'تستحق '+fmtD(t.due);
+    if(t.src==='board'){s+=20;w='قرار من المجلس · '+w}if(t.src==='program'&&/\|s\|/.test(t.rk||'')){const p=pgById(t.prog),me=p&&(p.steps||[]).find(x=>p.id+'|s|'+x.id===t.rk),nx=me&&(p.steps||[]).some(x=>x!==me&&x.start>=me.due&&x.start<=addD(TODAY_S,7));if(nx){s+=15;w+=' · تنتظرها خطوة بعدك'}}O.push({s,t,w})});
+  const A=(S.reqs||[]).filter(q=>canDecide(q,u)).length;if(A)O.push({s:45,go:'inbox',l:`${A===1?'طلب واحد ينتظر':A+' طلبات تنتظر'} قرارك`,w:'زملاؤك متوقفون عليها'});
+  const F=FX().filter(x=>canApproveFx(x,u)).length;if(F&&navItems().some(x=>x[0]==='expenses'))O.push({s:44,go:'expenses',l:`${F===1?'طلب صرف ينتظر':F+' طلبات صرف تنتظر'} اعتمادك`,w:'لا يُصرف قبل قرارك'});
+  const G=(S.programs||[]).filter(p=>p.req&&pgGate(u)).length;if(G)O.push({s:43,go:'programs',l:`${G===1?'برنامج ينتظر':G+' برامج تنتظر'} قرار البوابة`,w:'لا ينتقل للمرحلة التالية قبل قرارك'});
+  return O.sort((a,b)=>b.s-a.s).slice(0,3)}
+// الروتين: البند الذي له صفحة حية ولا شيء ينتظر فيها يُحتسب منجزًا آليًا
+const fAuto=i=>!!JB_LIVE[i.go]&&!/^(تسجيل|إعداد|تجهيز|رفع|كتابة|التواصل|تحديث)/.test(i.t)&&jbLive(i.go)===0;
+{const _dk=dkDone;dkDone=function(uid,d){const r=dkRec(uid,d),A=uid===S.uid&&d===TODAY_S?jbDaily(uid).filter(fAuto).map(i=>i.key):((r||{}).a||{})[d.slice(8)]||[];return [...new Set([..._dk(uid,d),...A])]}}
+function fAutoTick(){const u=curU(),K=jbDaily(u.id).filter(fAuto).map(i=>i.key);if(!K.length||isWE(TODAY_S))return 0;const m=TODAY_S.slice(0,7),dd=TODAY_S.slice(8);let r=dkRec(u.id,TODAY_S);if(!r){r={id:u.id+'|'+m,uid:u.id,m,d:{}};g15Arr('dayck').push(r)}if(JSON.stringify((r.a||{})[dd])===JSON.stringify(K))return 0;r.a={...(r.a||{}),[dd]:K};return 1}
+/* --- التذكير: قبل الموعد بيوم، ويوم الاستحقاق، ثم تصعيد للمدير بعد يومين من التأخر --- */
+function fRemind(){const u=curU();if(!u||!['admin','exec','sup','head','member'].includes(u.role))return 0;let n=0;S.tasks.forEach(t=>{if(t.status!=='open'||!t.asg)return;const mine=t.asg===u.id,d=Math.round((dOf(TODAY_S)-dOf(t.due))/DAY);
+    if(mine&&(d===-1||d===0)&&t.rem!==TODAY_S&&(t.src!=='recurring'||(fRec(t)||{}).freq!=='weekly'||d===0)){t.rem=TODAY_S;notify('u:'+u.id,d===0?`اليوم موعد «${t.title}»`:`غدًا موعد «${t.title}»`,{task:t.id});n++}
+    if(d>=2&&d<=14&&!t.escM&&(mine||(u.role==='head'&&uDepts(u).includes(t.dept)))){t.escM=TODAY_S;const o=uById(t.asg),h=o&&(o.manager||(o.role==='head'?'':(headOf(t.dept)||{}).id));if(h&&h!==t.asg)notify('u:'+h,`«${t.title}» متأخرة ${d} أيام لدى ${uName(t.asg)}. هل يحتاج دعمًا؟`,{task:t.id});n++}});return n}
+{const _s=scan5;scan5=function(){const r=_s.apply(this,arguments);const k='masar-rem|'+TODAY_S+'|'+S.uid;let done=false;try{done=sessionStorage.getItem(k)}catch(e){}if(!done&&!S.seeding){try{sessionStorage.setItem(k,'1')}catch(e){}const x=fRemind()+fAutoTick();if(x)save()}return r}}
+if(typeof GUIDE==='object'&&GUIDE.myday&&GUIDE.myday.s)GUIDE.myday.s.push('«ابدأ بهذه» ترتب أهم ثلاثة أمور عليك الآن: المتأخر، وما ينتظره غيرك، وما ينتظر قرارك.','افتح أي مهمة لتجد مسودتها أو قائمتها جاهزة، و«أحتاج دعمًا» إن توقفت.');
+
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
-<script src="assets/masar-shell.js"></script>
+<script src="assets/masar-shell.js?v=7faa13c691"></script>
 </body></html>

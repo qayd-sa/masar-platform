@@ -24,7 +24,7 @@ const {chromium}=require('playwright');
  // Flow 1: member extension via UI
  await as('u_vol_1'); await E(()=>location.hash='mywork'); await p.waitForTimeout(80);
  const tid=await E(()=>{const t=S.tasks.find(t=>t.asg==='u_vol_1'&&t.status==='open'&&!S.reqs.some(q=>q.task===t.id&&q.status==='pending'));return t.id});
- await E(id=>openTask(id),tid); await p.click('[data-act=t-pane][data-p=ext]'); await p.fill('#pWhy','سبب'); await p.click('[data-act=t-send]');
+ await E(id=>openTask(id),tid); await p.click('[data-act=f5-help]'); await p.click('[data-act=t-pane][data-p=ext]'); await p.fill('#pWhy','سبب'); await p.click('[data-act=t-send]');
  ok(await E(id=>S.reqs.some(q=>q.task===id&&q.type==='ext'&&q.appr==='u_vol_h'&&q.status==='pending'),tid),'ext created to head');
  ok(await E(()=>S.notifs.some(n=>n.to==='u:u_vol_h'&&/طلب تمديد/.test(n.t))),'head notified ext');
  // reassign button not shown to member
