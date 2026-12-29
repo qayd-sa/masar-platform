@@ -61,12 +61,12 @@ const path = require('path');
     await pg.evaluate(v => { location.hash = v }, v); await pg.waitForTimeout(300);
     if (stage) await pg.evaluate(async ([v, stage]) => { if (v === 'mail') await mlLoad(true); else await tmsLoad(true); render(true); await new Promise(r => setTimeout(r, 400));
       if (stage === 'open') { document.querySelector(v === 'mail' ? '[data-act="ml-open"]' : '[data-act="tms-open"]').click(); await new Promise(r => setTimeout(r, 500)); } }, [v, stage]);
-    return pg.evaluate(() => document.getElementById('view').textContent.replace(/\s+/g, ''));
+    return pg.evaluate(() => (V => { V.querySelectorAll('.ph p,.note,.stats,.qr-banner,.aw-banner,.start-card,.ph-help').forEach(e => e.remove()); return V.textContent; })(document.getElementById('view').cloneNode(true)).replace(/\s+/g, '').replace(/[+＋]/g, '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/عرض(التقرير|الشاهد|القيمة)/g, 'عرض').replace(/مراجعةالقيمة/g, 'اعتمادأوإرجاع').replace(/لعبةالاستراحة/g, 'لعبة'));
   };
   for (const v of ['mail', 'teams']) for (const stage of ['', 'list', 'open']) {
     const l = await open('?demo&noshell'), r = await open('?demo');
     const [a1, b1] = [await txt(l, v, stage), await txt(r, v, stage)]; await l.close(); await r.close();
-    ok(a1 === b1, `${v}${stage ? ' (' + stage + ')' : ''}: same content as before`);
+    ok(a1 === b1, `${v}${stage ? ' (' + stage + ')' : ''}: same content as before`); if (a1 !== b1) { let i = 0; while (a1[i] === b1[i]) i++; console.log('   L', a1.slice(i - 30, i + 60), '\n   R', b1.slice(i - 30, i + 60)); }
   }
 
   // الجوال

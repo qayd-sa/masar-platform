@@ -1,6 +1,6 @@
 // «يومي» بـReact. التخطيط والمؤقت والصلاة والتذكيرات تبقى في محرك المنصة (plGet، plTm…)، وReact يعرضها.
 // الساعة والعد التنازلي والمؤقت يحدّثها مؤقّت المنصة مباشرة عبر المعرّفات mdClock وmdCd وmdArc وmdTmVal.
-import { api, Legacy, N } from './common.jsx';
+import { api, Legacy, N, Ic } from './common.jsx';
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -56,7 +56,7 @@ export default function MyDay() {
       </div>
       <div className="md-grid">
         {/* مهام اليوم */}
-        <div className="card md-card"><h2><span className="md-ic" style={{ background: 'var(--pink)' }}>✓</span>مهام اليوم<small>{N(done)} من {N(tot)}</small><button className="btn" data-act="md-add" data-type="task" data-d={day}>+ مهمة</button></h2>
+        <div className="card md-card"><h2><span className="md-ic" style={{ background: 'var(--pink)' }}>✓</span>مهام اليوم<small>{N(done)} من {N(tot)}</small><button className="btn" data-act="md-add" data-type="task" data-d={day}>مهمة</button></h2>
           <div className="md-prog"><i style={{ width: pct0 + '%' }} /></div>
           <div className="md-list">
             {[...pTasks].sort(a.plSort).map(i => (
@@ -72,7 +72,7 @@ export default function MyDay() {
             {!(tot + overdue.length) && <div className="md-empty">لا مهام لليوم… أضف أول مهمة</div>}
           </div></div>
         {/* جدول اليوم */}
-        <div className="card md-card"><h2><span className="md-ic" style={{ background: 'var(--orange)' }}>◷</span>جدول اليوم<small>{timed.length ? <>متبقٍ {N(timed.filter(i => a.plMin(i.t) > nm).length)} من {N(timed.length)}</> : ''}</small><button className="btn" data-act="md-add" data-type="meet" data-d={day}>+ موعد</button></h2>
+        <div className="card md-card"><h2><span className="md-ic" style={{ background: 'var(--orange)' }}>◷</span>جدول اليوم<small>{timed.length ? <>متبقٍ {N(timed.filter(i => a.plMin(i.t) > nm).length)} من {N(timed.length)}</> : ''}</small><button className="btn" data-act="md-add" data-type="meet" data-d={day}>موعد</button></h2>
           <div className="md-list">
             {timed.map((i, k) => {
               const m = a.plMin(i.t), end = m + (+i.dur || (i.type === 'rem' ? 0 : 30)), now = m <= nm && nm < end, past = end <= nm && !now;
@@ -93,7 +93,7 @@ export default function MyDay() {
             <span className="num md-cd" id="mdCd">{[Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(pad).join(':')}</span></div>
           <div className="md-pl">{P.l.map(p => <div key={p.n} className={P.next === p ? 'on' : p.d <= P.now ? 'past' : ''}><span>{p.n}</span><b className="num">{plHM(pad(p.d.getHours()) + ':' + pad(p.d.getMinutes()), false)}</b></div>)}</div></div>
         {/* مهام الأسبوع */}
-        <div className="card md-card md-week"><h2><span className="md-ic" style={{ background: 'var(--brand-deep)' }}>▦</span>مهام الأسبوع الحالي<small>{a.fmtD(ws)} – {a.fmtD(we)}</small><a className="btn pri" href="#planner">افتح أسبوعي</a></h2>
+        <div className="card md-card md-week"><h2><span className="md-ic" style={{ background: 'var(--brand-deep)' }}>▦</span>مهام الأسبوع الحالي<small>{a.fmtD(ws)} – {a.fmtD(we)}</small><a className="btn" href="#planner">افتح أسبوعي</a></h2>
           <div className="md-wk"><div><b>{N(wk.length)}</b><span>تستحق هذا الأسبوع</span></div><div><b>{N(wkS.length)}</b><span>مجدولة في وقت محدد</span></div><div><b style={{ color: 'var(--over)' }}>{N(overdue.length)}</b><span>متأخرة</span></div></div>
           <div className="md-list">
             {[...wk].sort((x, y) => x.due.localeCompare(y.due)).slice(0, 6).map(t => (
@@ -103,7 +103,7 @@ export default function MyDay() {
             {!wk.length && <div className="md-empty">لا مهام مستحقة هذا الأسبوع</div>}
           </div></div>
         {/* التذكيرات */}
-        <div className="card md-card"><h2><span className="md-ic" style={{ background: 'var(--cyan)' }}>🔔</span>التذكيرات<button className="btn" data-act="md-add" data-type="rem" data-d={day}>+ تذكير</button></h2>
+        <div className="card md-card"><h2><span className="md-ic" style={{ background: 'var(--cyan)' }}><Ic n="bell" /></span>التذكيرات<button className="btn" data-act="md-add" data-type="rem" data-d={day}>تذكير</button></h2>
           <div className="md-list">
             {rems.map(i => <div className="md-it" key={i.id}><span className="md-time">{i.d === day ? 'اليوم' : a.fmtD(i.d)} {plHM(i.t)}</span><span className="tx">{i.x}</span><button className="md-x" data-act="md-edit" data-id={i.id}>✎</button></div>)}
             {!rems.length && <div className="md-empty">لا تذكيرات قادمة</div>}
@@ -123,7 +123,7 @@ export default function MyDay() {
               <div style={{ display: 'flex', gap: 6 }}>
                 <button className="btn pri" data-act="md-tm-go" id="mdTmGo" style={{ flex: 1 }}>{tm.run ? 'إيقاف مؤقت' : tm.left < tm.total ? 'متابعة' : 'ابدأ'}</button>
                 <button className="btn" data-act="md-tm-reset">إعادة</button>
-                {tm.mode === '5' && <button className="btn" data-act="md-pz" title="لعبة الاستراحة">🧩 لعبة</button>}
+                {tm.mode === '5' && <button className="btn" data-act="md-pz" title="لعبة الاستراحة">لعبة الاستراحة</button>}
               </div>
             </div>
           </div></div>

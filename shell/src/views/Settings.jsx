@@ -1,9 +1,8 @@
 // صفحات الإعداد بـReact: الهيكل التنظيمي، والأدوار والصلاحيات، وحسابات الدخول، والمهام المتكررة، والتخزين، والعتبات والمهل.
 // النماذج غير متحكَّم بها (defaultValue) لأن المنصة تقرأ حقولها بالمعرّفات عند الحفظ، والإجراءات كلها data-act كما هي.
-import { api, N } from './common.jsx';
+import { api, N, Stat, HelpBtn } from './common.jsx';
 
 const H = ({ html }) => <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
-function Stat({ v, l, color }) { return <div className="stat"><span className="v" style={color ? { color } : undefined}>{N(v)}</span><span className="l">{l}</span></div>; }
 
 /* ---------------- الهيكل التنظيمي A-02 ---------------- */
 export function Org() {
@@ -14,8 +13,8 @@ export function Org() {
   );
   return (
     <>
-      <div className="ph"><div><h1>الهيكل التنظيمي والمستخدمون<span className="scr">A-02</span></h1><p>كل مستخدم له إدارة ودور ومدير مباشر، ومنها تُشتق صلاحياته ومن يعتمد طلباته ومن يصله كل إشعار</p></div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className="btn" data-act="org-tpl">تنزيل قالب الهيكل</button><label className="btn" htmlFor="orgFile" style={{ cursor: 'pointer' }}>استيراد الهيكل من Excel<input id="orgFile" type="file" accept=".xlsx,.xls,.csv" hidden /></label><button className="btn pri" data-act="org-add">+ مستخدم</button></div></div>
+      <div className="ph"><div><h1>الهيكل التنظيمي والمستخدمون<span className="scr">A-02</span><HelpBtn /></h1><p>كل مستخدم له إدارة ودور ومدير مباشر، ومنها تُشتق صلاحياته ومن يعتمد طلباته ومن يصله كل إشعار</p></div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className="btn" data-act="org-tpl">تنزيل قالب الهيكل</button><label className="btn" htmlFor="orgFile" style={{ cursor: 'pointer' }}>استيراد الهيكل من Excel<input id="orgFile" type="file" accept=".xlsx,.xls,.csv" hidden /></label><button className="btn pri" data-act="org-add">مستخدم</button></div></div>
       {S.users.some(u => u.demo) && <div className="warnbox"><b>بيانات افتراضية:</b> الأسماء الحالية للتجربة فقط. استورد ملف الهيكل الفعلي (الاسم، المسمى، الإدارة، الدور، المدير المباشر، البريد) وستُستبدل.</div>}
       <div className="grid g2">{a.DEPTS.map(d => { const h = a.headOf(d.id), st = a.staffOf(d.id); return (
         <div className="card" key={d.id}><h2>{d.name} <small>{N(st.length)} موظفين</small></h2>
@@ -23,7 +22,7 @@ export function Org() {
       <div className="card"><h2>المستخدمون الآخرون</h2><div className="tbl-wrap"><table><thead><tr><th>الاسم</th><th>الدور</th><th>المسمى</th><th>البريد الرسمي</th><th /></tr></thead><tbody>
         {sys.map(u => <tr key={u.id}><td><b>{u.name}</b></td><td>{a.ROLE7_NAME[u.role]}</td><td>{u.title}</td><td className="num">{u.email || '—'}</td><td><button className="btn" data-act="org-edit" data-id={u.id}>تعديل</button></td></tr>)}
       </tbody></table></div>
-        <p className="note" style={{ margin: '12px 0 0' }}>يدخل كل مستخدم باسم مستخدم وكلمة مرور يُصدرها النظام من صفحة «حسابات الدخول»، ويُدخل بريده الرسمي عند أول دخول لتصله الإشعارات.</p></div>
+        <p className="note hint" style={{ margin: '12px 0 0' }}>يدخل كل مستخدم باسم مستخدم وكلمة مرور يُصدرها النظام من صفحة «حسابات الدخول»، ويُدخل بريده الرسمي عند أول دخول لتصله الإشعارات.</p></div>
     </>
   );
 }
@@ -34,7 +33,7 @@ export function Users() {
   const a = api(); const S = a.S;
   return (
     <>
-      <div className="ph"><div><h1>الأدوار والصلاحيات<span className="scr">A-01</span></h1><p>ثمانية أدوار، ومدير النظام يملك كل الصلاحيات ويستطيع العرض بصفة أي دور. المصفوفة أدناه هي نفسها التي تفحص بها المنصة كل إجراء، فلا يختلف المعروض عن المطبّق</p></div></div>
+      <div className="ph"><div><h1>الأدوار والصلاحيات<span className="scr">A-01</span><HelpBtn /></h1><p>ثمانية أدوار، ومدير النظام يملك كل الصلاحيات ويستطيع العرض بصفة أي دور. المصفوفة أدناه هي نفسها التي تفحص بها المنصة كل إجراء، فلا يختلف المعروض عن المطبّق</p></div></div>
       <div className="stats">{a.ROLES7.map(r => <Stat key={r} v={S.users.filter(u => u.role === r && u.active !== false).length} l={a.ROLE7_NAME[r]} />)}</div>
       <div className="card"><h2>مصفوفة الصلاحيات</h2><div className="tbl-wrap"><table className="matrix"><thead><tr><th>الصلاحية</th>{a.ROLES7.map(r => <th key={r}>{a.ROLE7_NAME[r]}</th>)}</tr></thead><tbody>
         {a.PERMS.map((p, i) => <tr key={i}><td>{p[1]}{p[3] && <span className="sub">{p[3]}</span>}</td>{[...p[2]].map((c, j) => <td key={j}>{SYM[c]}</td>)}</tr>)}
@@ -60,7 +59,7 @@ export function Accounts() {
   const state = u => u.active === false ? <span className="pill e-returned">موقوف</span> : u.acct ? (u.email ? <span className="pill e-accepted">مفعّل</span> : <span className="pill e-submitted">بانتظار أول دخول</span>) : <span className="pill e-due">بلا حساب</span>;
   return (
     <>
-      <div className="ph"><div><h1>حسابات الدخول<span className="scr">A-07</span></h1><p>ينشئ النظام اسم المستخدم وكلمة مرور مؤقتة آليًا. عند أول دخول يغيّر المستخدم كلمة المرور ويُدخل بريده الرسمي إلزاميًا لتصله الإشعارات</p></div>
+      <div className="ph"><div><h1>حسابات الدخول<span className="scr">A-07</span><HelpBtn /></h1><p>ينشئ النظام اسم المستخدم وكلمة مرور مؤقتة آليًا. عند أول دخول يغيّر المستخدم كلمة المرور ويُدخل بريده الرسمي إلزاميًا لتصله الإشعارات</p></div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><a className="btn" href="#org">الهيكل التنظيمي</a>{none.length > 0 && <button className="btn pri" data-act="acct-all">إنشاء حسابات لكل من ليس له حساب ({N(none.length)})</button>}</div></div>
       {!FB.on && <div className="warnbox"><b>وضع التجربة:</b> المنصة مفتوحة من ملف محلي، فالحسابات تُنشأ هنا شكليًا فقط. من الرابط المنشور تُنشأ حسابات فعلية في Firebase.</div>}
       <div className="stats"><Stat v={S.users.filter(u => u.acct).length} l="لهم حساب" /><Stat v={none.length} l="بلا حساب" color="var(--over)" /><Stat v={S.users.filter(u => u.email).length} l="أدخلوا بريدهم الرسمي" /></div>
@@ -71,7 +70,7 @@ export function Accounts() {
             <td>{u.active === false ? '' : u.acct ? <button className="btn" data-act="acct-reset" data-id={u.id}>إعادة تعيين كلمة المرور</button> : <button className="btn pri" data-act="acct-one" data-id={u.id}>إنشاء حساب</button>}</td></tr>
         ))}
       </tbody></table></div>
-        <p className="note" style={{ margin: '12px 0 0' }}>لإضافة موظفين جدد دفعة واحدة: استورد قالب الهيكل التنظيمي من صفحة «الهيكل التنظيمي»، ثم اضغط «إنشاء حسابات لكل من ليس له حساب» ونزّل ملف بيانات الدخول. إيقاف المستخدم من الهيكل يمنعه من الدخول فورًا.</p></div>
+        <p className="note hint" style={{ margin: '12px 0 0' }}>لإضافة موظفين جدد دفعة واحدة: استورد قالب الهيكل التنظيمي من صفحة «الهيكل التنظيمي»، ثم اضغط «إنشاء حسابات لكل من ليس له حساب» ونزّل ملف بيانات الدخول. إيقاف المستخدم من الهيكل يمنعه من الدخول فورًا.</p></div>
     </>
   );
 }
@@ -81,7 +80,7 @@ export function Recurring() {
   const a = api(); const S = a.S, T = a.TODAY_S, list = [...S.recur].sort((x, y) => x.dept.localeCompare(y.dept));
   return (
     <>
-      <div className="ph"><div><h1>المهام المتكررة<span className="scr">S-10</span></h1><p>عرّف المهمة مرة واحدة، وتتولد مواعيدها تلقائيًا حتى نهاية الشهر الجاري وتظهر للإدارة في «مهام الإدارة»</p></div></div>
+      <div className="ph"><div><h1>المهام المتكررة<span className="scr">S-10</span><HelpBtn /></h1><p>عرّف المهمة مرة واحدة، وتتولد مواعيدها تلقائيًا حتى نهاية الشهر الجاري وتظهر للإدارة في «مهام الإدارة»</p></div></div>
       <div className="card"><h2>قالب متكرر جديد</h2>
         {/* نموذج غير متحكَّم به: المنصة تقرأ الحقول عند الإرسال وتحدّث قائمة الأنشطة والتلميح عند تغيير الإدارة أو التكرار */}
         <form id="recForm" className="grid g3">
@@ -100,7 +99,7 @@ export function Recurring() {
               <td><H html={a.freqText(r)} /></td><td>{nx ? a.fmtD(nx) : <span className="muted">موقوف</span>}</td><td>{N(g.length)}</td>
               <td>{st.total ? N(Math.round(st.ontime / st.total * 100) + '%') : '—'}</td><td><button className="btn" data-act="rec-toggle" data-id={r.id}>{r.active ? 'إيقاف' : 'استئناف'}</button></td></tr>); })}
         </tbody></table></div>
-        <p className="note" style={{ margin: '12px 0 0' }}>الإيقاف لا يحذف المهام المولّدة سابقًا. التوليد يتم يوميًا في التشغيل الفعلي، وفي النموذج الأولي عند كل فتح للمنصة.</p></div>
+        <p className="note hint" style={{ margin: '12px 0 0' }}>الإيقاف لا يحذف المهام المولّدة سابقًا. التوليد يتم يوميًا في التشغيل الفعلي، وفي النموذج الأولي عند كل فتح للمنصة.</p></div>
     </>
   );
 }
@@ -111,7 +110,7 @@ export function Storage() {
   const mgr = a.can('acct.manage'), live = FB.on && FB.user;
   return (
     <>
-      <div className="ph"><div><h1>التخزين والأرشفة<span className="scr">A-04</span></h1><p>تُحفظ الشواهد في SharePoint الخاص بالجمعية، مرتبة حسب الإدارة والشهر. الموظف يرفع الملف من المنصة ولا يرى رابط التخزين</p></div></div>
+      <div className="ph"><div><h1>التخزين والأرشفة<span className="scr">A-04</span><HelpBtn /></h1><p>تُحفظ الشواهد في SharePoint الخاص بالجمعية، مرتبة حسب الإدارة والشهر. الموظف يرفع الملف من المنصة ولا يرى رابط التخزين</p></div></div>
       <form id="stoForm" className="grid" key={st.root + st.order + st.naming}><input type="radio" name="sto" value="sharepoint" defaultChecked hidden />
         <div className="grid g2">
           <div className="card"><h2>الترتيب والتسمية</h2><div className="grid">
@@ -145,16 +144,16 @@ export function Config() {
   const a = api(); const s = a.S.settings;
   return (
     <>
-      <div className="ph"><div><h1>العتبات والمهل<span className="scr">A-03</span></h1><p>الأبعاد والأوزان والعتبات والمهل تُعدَّل من الإعدادات دون برمجة، استعدادًا لاستراتيجية 2027</p></div></div>
+      <div className="ph"><div><h1>العتبات والمهل<span className="scr">A-03</span><HelpBtn /></h1><p>الأبعاد والأوزان والعتبات والمهل تُعدَّل من الإعدادات دون برمجة، استعدادًا لاستراتيجية 2027</p></div></div>
       <form id="cfgForm" className="grid g2" key={JSON.stringify([s.on, s.slight, s.resub, s.weights, a.slaHours()])}>
         <div className="card"><h2>عتبات حالة النشاط (الالتزام الزمني)</h2><div className="grid g2">
           <div className="field"><label htmlFor="cOn">على المسار من (%)</label><input id="cOn" type="number" min="50" max="100" defaultValue={s.on} /></div>
           <div className="field"><label htmlFor="cSl">تأخر طفيف من (%)</label><input id="cSl" type="number" min="10" max="99" defaultValue={s.slight} /></div></div>
-          <p className="note" style={{ margin: '10px 0 0' }}>أقل من عتبة «تأخر طفيف» يُعد متأخرًا، وبعد أسبوع النهاية دون اكتمال يصبح متجاوزًا للموعد.</p></div>
+          <p className="note hint" style={{ margin: '10px 0 0' }}>أقل من عتبة «تأخر طفيف» يُعد متأخرًا، وبعد أسبوع النهاية دون اكتمال يصبح متجاوزًا للموعد.</p></div>
         <div className="card"><h2>المهل والتصعيد</h2><div className="grid g2">
           <div className="field"><label htmlFor="cSlaH">مهلة المراجعة والاعتماد قبل التصعيد (ساعة)</label><input id="cSlaH" type="number" min="12" max="240" step="12" defaultValue={a.slaHours()} /></div>
           <div className="field"><label htmlFor="cRes">مهلة إعادة الرفع بعد الإرجاع (أيام عمل)</label><input id="cRes" type="number" min="1" max="15" defaultValue={s.resub} /></div></div>
-          <p className="note" style={{ margin: '10px 0 0' }}>إذا مضت المهلة على شاهد أو قيمة مؤشر دون مراجعة أو اعتماد، يُنبَّه تلقائيًا كلٌّ من الإدارة التنفيذية والمشرف والمراجع داخل المنصة وبالبريد، ويحق لهم المراجعة.</p></div>
+          <p className="note hint" style={{ margin: '10px 0 0' }}>إذا مضت المهلة على شاهد أو قيمة مؤشر دون مراجعة أو اعتماد، يُنبَّه تلقائيًا كلٌّ من الإدارة التنفيذية والمشرف والمراجع داخل المنصة وبالبريد، ويحق لهم المراجعة.</p></div>
         <div className="card" style={{ gridColumn: '1/-1' }}><h2>أوزان الأبعاد في مؤشر الجمعية <small>متساوية افتراضيًا كما في ملف الخطة</small></h2><div className="grid g5">
           {a.PERS.map(p => <div className="field" key={p.id}><label htmlFor={'w_' + p.id}>{p.name}</label><input id={'w_' + p.id} type="number" min="0" max="5" step="0.5" defaultValue={s.weights[p.id]} /></div>)}</div></div>
         <div><button className="btn pri" type="submit">حفظ وإعادة الاحتساب</button></div>

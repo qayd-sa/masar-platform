@@ -1,12 +1,9 @@
 // صفحات المهام بـReact: «مهامي» (الموظف)، و«مهام الإدارة» (مسؤول الإدارة)، و«المهام التشغيلية» (المشرف والتنفيذية ومدير النظام والمراجع).
 // إنشاء المهام واعتمادها وتوزيعها والتصدير تبقى إجراءات المنصة (data-act ونماذجها)، وReact يعرض ويضيف البحث الفوري.
 import { useState } from 'react';
-import { api, N } from './common.jsx';
+import { api, N, Stat, HelpBtn } from './common.jsx';
 import { TaskTable, UserLabel } from './tasks-common.jsx';
 
-function Stat({ v, l, color }) {
-  return <div className="stat"><span className="v" style={color ? { color } : undefined}>{N(v)}</span><span className="l">{l}</span></div>;
-}
 
 // M-01 مهامي
 export function MyWork() {
@@ -18,7 +15,7 @@ export function MyWork() {
   const ms = a.tStats(mine.filter(t => a.mKey(t.due) === a.CUR_M));
   return (
     <>
-      <div className="ph"><div><h1>مهامي<span className="scr">M-01</span></h1><p>{u.name} · {u.title} · {a.deptName(u.dept)} · المدير المباشر: {a.uName(u.manager)}</p></div></div>
+      <div className="ph"><div><h1>مهامي<span className="scr">M-01</span><HelpBtn /></h1><p className="ctx">{u.name} · {u.title} · {a.deptName(u.dept)} · المدير المباشر: {a.uName(u.manager)}</p></div></div>
       <div className="stats">
         <Stat v={cur.filter(t => a.tState(t) === 'open').length} l="مفتوحة" />
         <Stat v={cur.filter(t => a.tState(t) === 'overdue').length} l="متأخرة" color="var(--over)" />
@@ -45,8 +42,8 @@ export function MyTasks() {
   const ms = a.tStats(a.monthTasks(a.CUR_M, S.dept)); const team = [u.id, ...a.subTree(u.id)].map(a.uById);
   return (
     <>
-      <div className="ph"><div><h1>مهام الإدارة<span className="scr">D-08</span></h1><p>{a.deptName(S.dept)} · تسند لموظفيك مباشرة، وتقترح مهامًا جديدة يعتمدها مدير النظام أو الإدارة التنفيذية</p></div>
-        <button className="btn pri" data-act="task-add">+ إسناد مهمة لفريقي</button></div>
+      <div className="ph"><div><h1>مهام الإدارة<span className="scr">D-08</span><HelpBtn /></h1><p className="ctx">{a.deptName(S.dept)}</p><p>تسند لموظفيك مباشرة، وتقترح مهامًا جديدة يعتمدها مدير النظام أو الإدارة التنفيذية</p></div>
+        <button className="btn pri" data-act="task-add">إسناد مهمة لفريقي</button></div>
       <DistCard />
       <div className="stats">
         <Stat v={all.filter(t => a.tState(t) === 'open').length} l="مفتوحة" />
@@ -71,7 +68,7 @@ export function MyTasks() {
                 <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: a.freqFields('pp') }} />
                 <div className="field"><label htmlFor="ppAct">النشاط المرتبط</label><select id="ppAct" dangerouslySetInnerHTML={{ __html: a.actOptions(S.dept) }} /></div>
               </div>
-              <div><button className="btn pri" type="submit">إرسال للاعتماد</button></div>
+              <div><button className="btn" type="submit">إرسال للاعتماد</button></div>
             </form></div>
           <div className="card"><h2>عدة مهام دفعة واحدة <small>سطر لكل مهمة</small></h2>
             <div className="field"><label htmlFor="ppBulk">المهمة | التاريخ | المسؤول</label><textarea id="ppBulk" rows="4" placeholder={'ورشة توعوية للمتطوعين | 2026-10-20 | ' + (team[1] ? team[1].name : '')} /></div>
@@ -121,10 +118,10 @@ export function OpsTasks() {
   const selKey = tF.dept + '|' + tF.month + '|' + tF.state;
   return (
     <>
-      <div className="ph"><div><h1>المهام التشغيلية<span className="scr">{code}</span></h1><p>{a.can('task.route') ? 'توجيه المهام لأي موظف في أي إدارة من صلاحيتك' : 'متابعة للقراءة: التوجيه من صلاحية الإدارة التنفيذية ومدير النظام ومسؤولي الإدارات'}</p></div>
+      <div className="ph"><div><h1>المهام التشغيلية<span className="scr">{code}</span><HelpBtn /></h1><p>{a.can('task.route') ? 'توجيه المهام لأي موظف في أي إدارة من صلاحيتك' : 'متابعة للقراءة: التوجيه من صلاحية الإدارة التنفيذية ومدير النظام ومسؤولي الإدارات'}</p></div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {a.can('task.import') && S.role === 'admin' && <><a className="btn" href="#import">استيراد من Excel</a><a className="btn" href="#recurring">المهام المتكررة</a></>}
-          {a.can('task.create') && <button className="btn pri" data-act="task-add">+ مهمة</button>}
+          {a.can('task.create') && <button className="btn pri" data-act="task-add">مهمة</button>}
         </div></div>
       <div className="stats">
         <Stat v={ms.total} l={'مستحقة في ' + a.mShort(a.CUR_M)} />

@@ -107,3 +107,71 @@ body.landing #shellRail,body.landing #shellTabs{display:none}
 .rv-root .pl-c{transition:transform .12s,box-shadow .12s}
 .rv-root .pl-c:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){.rv-root .pl-c{transition:none}}
+
+/* ===== المرحلة 34: قواعد الواجهة (قل الشيء مرة، اطرح ما لا معنى له، مسار واضح، سلوك متوقَّع) ===== */
+/* شرح الصفحة وملاحظاتها خلف زر «؟»، ويبقى سطر السياق القصير ظاهرًا */
+.rv-root .ph p:not(.ctx){display:none}
+#view.help-on .rv-root .ph p:not(.ctx){display:block}
+.rv-root .note.hint{display:none}
+#view.help-on .rv-root .note.hint{display:block}
+.ph-help{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-inline-start:8px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font-size:13px;font-weight:400;line-height:1;vertical-align:middle;cursor:pointer}
+.ph-help::before{content:"؟"}
+.ph-help:hover,#view.help-on .ph-help{border-color:var(--brand);color:var(--brand)}
+.ph-help:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+/* بطاقات الأرقام: صف واحد مضغوط، أرقام محايدة، والقابلة للنقر تصفّي الجدول */
+.rv-root .stats{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.rv-root .stats:empty{display:none}
+.rv-root .stat{padding:10px 14px;box-shadow:none;border-radius:12px;gap:2px}
+.rv-root .stat .v{font-size:22px;line-height:28px;color:var(--fg)}
+.rv-root .stat .l{font-weight:400}
+.rv-root .stat.act{cursor:pointer}
+.rv-root .stat.act:hover{border-color:var(--brand)}
+.rv-root .stat.on{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 7%,var(--surface))}
+.rv-root .stat.act:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+/* الشارات: بلا نقطة زخرفية، والحالة العادية نص لا شارة */
+.pill::before{display:none}
+.pill.e-due,.pill.s-notyet,.pill.e-replaced{background:none;border-color:transparent;padding-inline:0;font-weight:400;color:var(--muted)}
+/* لا حدود جانبية ملونة: المعنى بخلفية خفيفة أو بحد كامل */
+.askbox{border-inline-start:0;border:1px solid color-mix(in srgb,var(--orange) 30%,transparent)}
+.pl-c{border-inline-start-width:1px;border-color:color-mix(in srgb,var(--pc) 45%,var(--line));background:color-mix(in srgb,var(--pc) 7%,var(--surface))}
+.qr-rem{border-inline-start:0;background:color-mix(in srgb,var(--warn) 8%,var(--surface))}
+.qr-rem.ok{background:color-mix(in srgb,var(--ok) 8%,var(--surface))}
+.qr-f,.gv-q1{border-inline-start:0}
+.pv-init{border-inline-start-width:1px}
+.ml-it.late{border-inline-start:0;background:color-mix(in srgb,var(--over) 6%,var(--surface))}
+.tms-next{border-inline-start:0}
+.tms-it.pend{border-inline-start:0;background:color-mix(in srgb,var(--warn) 7%,var(--surface))}
+.tms-it.live{border-inline-start:0;background:color-mix(in srgb,var(--ok) 7%,var(--surface))}
+.gv-auto.ok{border-inline-start:0;background:color-mix(in srgb,var(--ok) 7%,var(--surface))}
+.gv-auto.no{border-inline-start:0;background:color-mix(in srgb,var(--warn) 7%,var(--surface))}
+.qr-story{border-inline-start:0;padding:4px 0;font-style:italic}
+/* لا تدرجات زخرفية: ألوان مسطحة من الهوية (تبقى الحلقات والأشرطة البيانية) */
+.rep-cover,.pv-hero,.md-hero,.aw-win{background:var(--brand-deep)}
+.aw-win{box-shadow:none}
+.md-quote{background:var(--brand)}
+.md-next{background:#943793}
+.md-prog i{background:var(--pink)}
+.pr-band{background:var(--brand)}
+.lp-hero{background:var(--brand-deep)}
+.qr-cover,.start-card,.aw-banner{background:var(--surface)}
+/* لا تغيير في سماكة الخط عند التحديد (يمنع اهتزاز التخطيط) */
+.nav a.on,.seg button.on,.steps span.on,.mx-f.on,.mrail-btn.on,.mpan-row a.on,.mtabs-tab.on{font-weight:inherit}
+/* الصف القابل للنقر: سهم ظاهر قبل التمرير */
+.rv-root tr[data-act]>td:last-child:not(:has(button,a,select,input,.btn))::after{content:"‹";color:var(--muted);margin-inline-start:8px;font-size:16px}
+/* الخط الأحادي للرموز فقط */
+.code,.pv-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;direction:ltr;unicode-bidi:isolate}
+/* هيكل تحميل يطابق شكل الصفحة */
+.sk{display:grid;gap:14px}
+.sk i{display:block;background:var(--soft);border-radius:12px;animation:sk-pulse 1.2s ease-in-out infinite alternate}
+.sk .sk-h{height:30px;width:38%}.sk .sk-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sk .sk-row i{height:64px}.sk .sk-card{height:260px}
+@keyframes sk-pulse{from{opacity:.55}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sk i{animation:none}}
+svg.ic{vertical-align:-3px;flex:none}
+.aw-medal svg.ic,.ml-ic svg.ic{width:28px;height:28px}
+.pv-dico svg.ic{width:22px;height:22px}
+/* زر ممتلئ واحد لكل صفحة: أزرار الصفوف والقوائم والدروس ثانوية، والتبويب المختار ليس زرًا ممتلئًا */
+.rv-root td .btn.pri,.rv-root .it .btn.pri,.rv-root details .btn.pri,.rv-root .aw-mine .btn.pri{background:var(--surface);color:var(--brand-deep);border-color:color-mix(in srgb,var(--brand) 45%,var(--line))}
+.rv-root .qr-tabs .btn.pri,.rv-root [data-act="aw-t"].btn.pri{background:color-mix(in srgb,var(--brand) 10%,var(--surface));color:var(--brand-deep);border-color:var(--brand)}
+.rv-root .seg[role="radiogroup"] .btn.pri{background:color-mix(in srgb,var(--brand) 10%,var(--surface));color:var(--brand-deep);border-color:var(--brand)}
+.rv-root .md-modes .btn.pri{background:color-mix(in srgb,var(--brand) 10%,var(--surface));color:var(--brand-deep);border-color:var(--brand)}
+.rv-root tr[data-act]>td:last-child:not(:has(button,a,select,input,.btn)){white-space:nowrap}

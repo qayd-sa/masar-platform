@@ -2,14 +2,10 @@
 // ومتابعة الإدارات، واللوحة التنفيذية، والأبعاد الخمسة، والأنشطة الحرجة، وبناء الخطة، والمؤشرات، والخطة الاستراتيجية،
 // واستعراض الخطة، ومراجعة منتصف المدة، واللقطات، وقياس الأثر.
 // الإجراءات والحفظ والصلاحيات تبقى في المنصة (data-act ومستمعات التغيير)، والحقول غير متحكَّم بها حتى تقرأها المنصة كما هي.
-import { api, N, Legacy } from './common.jsx';
+import { api, N, Legacy, Stat, Ph } from './common.jsx';
 
 const H = ({ html }) => <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
 const Div = ({ html }) => <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
-function Stat({ v, l, color, raw }) {
-  return <div className="stat"><span className="v" style={color ? { color } : undefined}>{raw || N(v)}</span><span className="l">{l}</span></div>;
-}
-const Ph = ({ t, scr, p, children }) => <div className="ph"><div><h1>{t}<span className="scr">{scr}</span></h1><p>{p}</p></div>{children}</div>;
 
 // جدول الأنشطة المشترك (actTable)
 function ActTable({ rows, showDept }) {
@@ -33,7 +29,7 @@ export function Dept() {
   const inits = a.INITS.filter(i => i.d === S.dept).map(i => ({ i, m: M.inits.find(x => x.id === i.id) }));
   return (
     <>
-      <Ph t="لوحتي الأسبوعية" scr="D-01" p={a.deptName(S.dept) + ' · ما هو مستحق هذا الأسبوع وما تأخر وما أُرجع'}><button className="btn pri" data-act="upload-any">+ رفع شاهد</button></Ph>
+      <Ph t="لوحتي الأسبوعية" scr="D-01" ctx={a.deptName(S.dept)} p="ما هو مستحق هذا الأسبوع وما تأخر وما أُرجع"><button className="btn pri" data-act="upload-any">رفع شاهد</button></Ph>
       <div className="stats">
         <Stat v={a.pct(d.A)} l="المنجز الفعلي (بالشواهد المقبولة)" /><Stat v={a.pct(d.P)} l={'المخطط له حتى الأسبوع ' + a.CUR_WEEK} />
         <Stat v={a.pct(d.C, 0)} l="الالتزام الزمني" color={a.STATUS_COLOR[a.stOfC(d.C)]} /><Stat v={pend} l="بانتظار المراجعة" /><Stat v={ret} l="مُرجع للتعديل" color="var(--bad)" />
@@ -41,10 +37,9 @@ export function Dept() {
       <div className="split">
         <div className="card"><h2>مهام هذا الأسبوع والمتأخرة <small>{N(tasks.length)} مهمة</small></h2>
           <div className="tbl-wrap"><table><thead><tr><th>النشاط والمخرج المطلوب</th><th>الربع</th><th>الكمية</th><th>الحالة</th><th></th></tr></thead><tbody>
-            {tasks.map((t, i) => <tr key={i}><td><b>{t.a.title}</b><span className="sub">{t.a.output}</span></td><td>{'ر' + t.q}</td><td>{N(t.qty)}{t.a.unit ? ' ' + t.a.unit : ''}</td><td><H html={t.badge} /></td><td><H html={t.btn} /></td></tr>)}
+            {tasks.map((t, i) => <tr key={i}><td><b>{t.a.title}</b><span className="sub">{t.a.output}</span></td><td>{'ر' + t.q}</td><td>{N(t.qty)}{t.a.unit ? ' ' + t.a.unit : ''}</td><td><H html={t.badge} /></td><td><H html={t.btn.replace('btn pri', 'btn')} /></td></tr>)}
             {!tasks.length && <tr><td colSpan="5" className="muted">لا مهام مستحقة هذا الأسبوع.</td></tr>}
           </tbody></table></div>
-          <p className="note" style={{ margin: '12px 0 0' }}>قواعد الشاشة: لا يرى مسؤول الإدارة إلا أنشطة إدارته، وزر «رفع شاهد» يظهر فقط للأنشطة المستحقة أو المرتجعة، والنسب للقراءة فقط تُحسب من الشواهد المقبولة.</p>
         </div>
         <div className="grid">
           <div className="card"><h2>مبادرات الإدارة</h2>{inits.map(({ i, m }) => (
@@ -64,7 +59,7 @@ export function Inits() {
   const a = api(), S = a.S, M = a.compute();
   return (
     <>
-      <Ph t="مبادراتي" scr="D-02" p={a.deptName(S.dept) + ' · كل نشاط مربوط بمبادرة وبُعد، وكل مبادرة بهدف ومؤشر'} />
+      <Ph t="مبادراتي" scr="D-02" ctx={a.deptName(S.dept)} p="كل نشاط مربوط بمبادرة وبُعد، وكل مبادرة بهدف ومؤشر" />
       {a.INITS.filter(i => i.d === S.dept).map(i => { const m = M.inits.find(x => x.id === i.id), g = a.GOALS.find(x => x.id === i.g); return (
         <div className="card" key={i.id}><h2><span>{i.t}</span><small>الهدف: {g.t}</small></h2>
           <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap', marginBottom: 10, fontSize: 13 }}><span>المنجز {N(a.pct(m.A))}</span><span>المخطط له {N(a.pct(m.P))}</span><span>الالتزام {N(a.pct(m.C, 0))}</span><H html={m.C == null ? a.pill('notyet') : a.pill(a.stOfC(m.C))} /></div>
@@ -78,7 +73,7 @@ export function Gantt() {
   const a = api(), S = a.S, M = a.compute(), rows = M.acts.filter(x => x.dept === S.dept), W = a.CUR_WEEK, weeks = Array.from({ length: 52 }, (_, i) => i + 1);
   return (
     <>
-      <Ph t="الشبكة الزمنية" scr="D-05" p={a.deptName(S.dept) + ' · فترة تنفيذ كل نشاط من أسبوع البداية إلى أسبوع النهاية، ملونة بحالته المحسوبة'} />
+      <Ph t="الشبكة الزمنية" scr="D-05" ctx={a.deptName(S.dept)} p="فترة تنفيذ كل نشاط من أسبوع البداية إلى أسبوع النهاية، ملونة بحالته المحسوبة" />
       <div className="card"><div className="legend" style={{ marginBottom: 10 }}>{['complete', 'ontrack', 'slight', 'late', 'overdue', 'notyet'].map(k => <span key={k}><i style={{ background: a.STATUS_COLOR[k] }} />{a.STATUS[k]}</span>)}
         <span><i style={{ background: 'color-mix(in srgb,var(--cyan) 30%,transparent)' }} />الأسبوع الحالي ({W})</span><span><i style={{ border: '2px solid var(--fg)', borderRadius: '50%' }} />لقطة نهاية ربع بمستهدف</span></div>
         <div className="tbl-wrap"><div className="gantt">
@@ -90,7 +85,7 @@ export function Gantt() {
               const br = w === x.s ? '0 6px 6px 0' : w === x.e ? '6px 0 0 6px' : undefined;
               return <div key={x.id + w} className={'c ' + (qe ? 'qe' : '') + ' ' + (w === W ? 'now' : '')}>{inR && <span className="run" style={{ background: a.STATUS_COLOR[x.st], borderRadius: w === x.s && w === x.e ? '6px 0 0 6px' : br }} />}{snap && <span className="snap" style={{ background: 'var(--surface)', border: '2px solid var(--fg)' }} />}</div>; })]; })}
         </div></div>
-        <p className="note" style={{ margin: '12px 0 0' }}>الأسابيع من الأحد إلى الخميس بتوقيت الرياض، والأسبوع 1 يبدأ {a.fmtG(a.W1, { day: 'numeric', month: 'long', year: 'numeric' })}. الخطوط الرأسية الغامقة نهايات الأرباع (13، 26، 39، 52).</p></div>
+        <p className="note hint" style={{ margin: '12px 0 0' }}>الأسابيع من الأحد إلى الخميس بتوقيت الرياض، والأسبوع 1 يبدأ {a.fmtG(a.W1, { day: 'numeric', month: 'long', year: 'numeric' })}. الخطوط الرأسية الغامقة نهايات الأرباع (13، 26، 39، 52).</p></div>
     </>
   );
 }
@@ -167,7 +162,7 @@ export function Depts() {
   const a = api(), S = a.S, M = a.compute(), rows = [...M.depts].sort((x, y) => (y.C || 0) - (x.C || 0)), gapRows = M.depts.map(d => ({ d, gap: d.gap || 0 })).sort((x, y) => y.gap - x.gap), ex = S.role === 'exec';
   return (
     <>
-      <Ph t={ex ? 'ترتيب الإدارات' : 'متابعة الإدارات'} scr={ex ? 'E-03' : 'S-03'} p={'الإدارات حسب الالتزام الزمني (المنجز ÷ المخطط له)، والأسبوع ' + a.CUR_WEEK} />
+      <Ph t={ex ? 'ترتيب الإدارات' : 'متابعة الإدارات'} scr={ex ? 'E-03' : 'S-03'} ctx={'الأسبوع ' + a.CUR_WEEK} p="الإدارات حسب الالتزام الزمني (المنجز ÷ المخطط له)" />
       <div className="split"><div className="card"><h2>الإدارات حسب الالتزام الزمني</h2>
         <div className="tbl-wrap"><table><thead><tr><th>الإدارة</th><th>المنجز</th><th>المخطط له</th><th>الالتزام</th><th>الأنشطة الجارية</th><th>الحالة</th></tr></thead><tbody>
           {rows.map(d => { const c = a.STATUS_COLOR[a.stOfC(d.C)]; return (
@@ -176,7 +171,7 @@ export function Depts() {
         </tbody></table></div></div>
         <div className="card"><h2>فجوة التحقق <small>المرفوع مقابل المقبول</small></h2>
           {gapRows.map(({ d, gap }) => <div className="hbar" key={d.id}><span>{a.deptName(d.id)}</span><div className="bar"><i style={{ width: Math.min(100, gap * 400) + '%', background: 'var(--orange)' }} /></div><span className="num">{a.pct(gap)}</span></div>)}
-          <p className="note" style={{ margin: '10px 0 0' }}>الفجوة = نسبة المرفوع − نسبة المقبول. تقيس ما ينتظر المراجعة أو أُرجع، وتكشف أي «منجز مسجّل» أعلى من الفعلي.</p></div></div>
+          <p className="note hint" style={{ margin: '10px 0 0' }}>الفجوة = نسبة المرفوع − نسبة المقبول. تقيس ما ينتظر المراجعة أو أُرجع، وتكشف أي «منجز مسجّل» أعلى من الفعلي.</p></div></div>
     </>
   );
 }
@@ -188,13 +183,13 @@ export function Exec() {
   const ranked = [...M.depts].sort((x, y) => (y.C || 0) - (x.C || 0)), order = ['complete', 'ontrack', 'slight', 'late', 'overdue', 'notyet', 'suspended'];
   return (
     <>
-      <Ph t="اللوحة التنفيذية" scr="E-01" p={(snap ? `لقطة ${snap.label} (مقفلة في ${a.fmtG(new Date(snap.lockedAt), { day: 'numeric', month: 'long' })})` : 'قراءة حيّة حتى الأسبوع ' + a.CUR_WEEK) + ' · الخطة التشغيلية 2026'}>
+      <Ph t="اللوحة التنفيذية" scr="E-01" ctx={(snap ? `لقطة ${snap.label} (مقفلة في ${a.fmtG(new Date(snap.lockedAt), { day: 'numeric', month: 'long' })})` : 'قراءة حيّة حتى الأسبوع ' + a.CUR_WEEK) + ' · الخطة التشغيلية 2026'}>
         <div className="seg" role="group" aria-label="الفترة">{[['live', 'الأسبوع الحالي']].concat(S.snapshots.map(s => [s.id, s.label])).map(([k, t]) => <button key={k} className={per === k ? 'on' : ''} data-act="period" data-v={k}>{t}</button>)}</div></Ph>
       <div className="split">
         <div className="card"><h2>الجمعية ككل</h2><div className="ring"><H html={a.ring(o.A, o.P)} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><div className="legend"><span><i style={{ background: 'var(--brand)' }} />المنجز الفعلي {N(a.pct(o.A))}</span><span><i style={{ background: 'var(--cyan)' }} />المخطط له {N(a.pct(o.P))}</span></div>
             <div style={{ fontSize: 28, fontWeight: 800, color: a.STATUS_COLOR[a.stOfC(o.C)] }}>{N(a.pct(o.C, 0))}</div><div className="muted" style={{ fontSize: 12 }}>الالتزام الزمني · <H html={a.pill(a.stOfC(o.C))} /></div>
-            <div className="note" style={{ maxWidth: 340 }}>طريقة احتساب واحدة معلنة: متوسط الأنشطة حسب حقل البُعد في كل نشاط، ثم متوسط الأبعاد الخمسة بالأوزان المعتمدة.</div></div></div></div>
+            <div className="note hint" style={{ maxWidth: 340 }}>طريقة احتساب واحدة معلنة: متوسط الأنشطة حسب حقل البُعد في كل نشاط، ثم متوسط الأبعاد الخمسة بالأوزان المعتمدة.</div></div></div></div>
         <div className="card"><h2>حالات الأنشطة <small>{N(total)} نشاطًا</small></h2>
           <div className="stack">{order.map(k => M.counts[k] ? <i key={k} style={{ width: M.counts[k] / total * 100 + '%', background: a.STATUS_COLOR[k] }} title={a.STATUS[k] + ' ' + M.counts[k]} /> : null)}</div>
           <div className="legend" style={{ marginTop: 10 }}>{order.filter(k => M.counts[k]).map(k => <span key={k}><i style={{ background: a.STATUS_COLOR[k] }} />{a.STATUS[k]} {N(M.counts[k])}</span>)}</div>
@@ -231,7 +226,7 @@ export function Critical() {
   const rows = M.acts.filter(x => x.st in o).sort((x, y) => (o[x.st] - o[y.st]) || (x.C - y.C));
   return (
     <>
-      <Ph t="الأنشطة الحرجة" scr="E-04" p={<>{N(rows.length)} نشاطًا متجاوزًا للموعد أو متأخرًا أو بتأخر طفيف، مرتبة بالأولوية</>} />
+      <Ph t="الأنشطة الحرجة" scr="E-04" ctx={<>{N(rows.length)} نشاطًا متجاوزًا للموعد أو متأخرًا أو بتأخر طفيف</>} p="مرتبة بالأولوية: المتجاوز للموعد ثم المتأخر ثم التأخر الطفيف" />
       <div className="card"><ActTable rows={rows} showDept /></div>
     </>
   );
@@ -242,7 +237,7 @@ export function Plan() {
   const a = api(), S = a.S, M = a.compute(), K = a.KPIS;
   return (
     <>
-      <Ph t="بناء الخطة" scr="S-04" p="من الرؤية إلى الشاهد: سلسلة واحدة غير منقطعة · دورة الخطة 2026 (مفتوحة) · 2027 (جاهزة للتحميل)">
+      <Ph t="بناء الخطة" scr="S-04" ctx="دورة الخطة 2026 (مفتوحة) · 2027 (جاهزة للتحميل)" p="من الرؤية إلى الشاهد: سلسلة واحدة غير منقطعة">
         <div className="legend"><span>{N(a.PERS.length)} أبعاد</span><span>{N(a.GOALS.length)} أهداف</span><span>{N(K.length)} مؤشرًا</span><span>{N(a.INITS.length)} مبادرة</span><span>{N(S.acts.length)} نشاطًا</span></div></Ph>
       <div className="warnbox">لا يُفعَّل مؤشر قبل تعريف أداة قياسه وخط أساسه. {N(K.filter(k => !k.tool || !k.base).length)} مؤشرات غير مفعّلة بانتظار الاستكمال.</div>
       <div className="card tree">{a.PERS.map(p => (
@@ -273,7 +268,7 @@ export function Snaps() {
         {[...S.snapshots].reverse().map(s => { const m = s.model; return (
           <tr key={s.id}><td><b>{s.label}</b></td><td>{{ quarter: 'ربعية', week: 'أسبوعية', month: 'شهرية' }[s.type]}</td><td>{a.fmtG(new Date(s.lockedAt), { day: 'numeric', month: 'short', year: 'numeric' })}</td>
             <td>{N(a.pct(m.org.A))}</td><td>{N(a.pct(m.org.P))}</td><td>{N(a.pct(m.org.C, 0))}</td><td>{N(m.counts.complete)}</td><td>{N(m.counts.late + m.counts.overdue)}</td></tr>); })}
-      </tbody></table></div><p className="note" style={{ margin: '12px 0 0' }}>تقنيًا: جدول snapshots بقيم JSON موقعة بتاريخ الإقفال. بعد إقفال الشهر لا يُعدَّل قرار إلا بإعادة فتح معتمدة.</p></div>
+      </tbody></table></div><p className="note hint" style={{ margin: '12px 0 0' }}>بعد إقفال الشهر لا يُعدَّل قرار إلا بإعادة فتح معتمدة.</p></div>
       <div className="card"><h2>الإيقاع التشغيلي</h2><div className="grid g5" style={{ fontSize: 12.5 }}>
         {[['الأحد 08:00', 'إشعار «مهام الأسبوع» لكل إدارة'], ['الاثنين–الأربعاء', 'تنفيذ ورفع الشواهد، ومراجعة المشرف'], ['الثلاثاء 10:00', 'تذكير بالشواهد المستحقة'], ['الخميس 14:00', 'تذكير أخير ثم إقفال الأسبوع 23:59'], ['اليوم 5 من الشهر', 'توليد مسودة التقرير الشهري آليًا']].map(([t, d]) => <div key={t}><b>{t}</b><div className="muted">{d}</div></div>)}</div></div>
     </>
@@ -295,12 +290,12 @@ export function Kpis() {
     <>
       <Ph t={owner ? (u.role === 'head' ? 'مؤشرات إدارتي' : 'مؤشراتي') : 'المؤشرات الاستراتيجية'} scr={code} p={owner ? 'حدّث القيمة الفعلية لكل مؤشر في نهاية فترة قياسه مع الشاهد، فتُعتمد ويُحسب الإنجاز تلقائيًا مقابل المستهدف' : 'نتائج مؤشرات الخطة مقابل مستهدفاتها. القيم المعتمدة فقط تدخل في الحساب'}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{a.canEditPlan() && <><a className="btn" href="#strategy">الخطة الاستراتيجية</a><a className="btn" href="#import">الاستيراد من Excel</a></>}</div></Ph>
-      <div className="stats"><Stat v={all.length} l="مؤشرًا" /><Stat v={cnt('ontrack')} l="محقق" color="var(--ok)" /><Stat v={cnt('slight')} l="قريب من المستهدف" color="var(--warn)" /><Stat v={cnt('late')} l="دون المستهدف" color="var(--bad)" /><Stat v={cnt('notyet') + cnt('nodef')} l="لم يُقس أو تعريفه ناقص" /><Stat v={pend.length} l="قيم بانتظار الاعتماد" color="var(--brand)" /></div>
+      <div className="stats"><Stat v={all.length} l="مؤشرًا" />{['ontrack', 'slight', 'late'].map(s => <Stat key={s} v={cnt(s)} l={{ ontrack: 'محقق', slight: 'قريب من المستهدف', late: 'دون المستهدف' }[s]} color={{ slight: 'var(--warn)', late: 'var(--bad)' }[s]} on={kF.st === s} onPick={() => { kF.st = kF.st === s ? 'all' : s; a.render(true); }} />)}<Stat v={cnt('notyet') + cnt('nodef')} l="لم يُقس أو تعريفه ناقص" /><Stat v={pend.length} l="قيم بانتظار الاعتماد" color="var(--brand)" /></div>
       {approver && pend.length > 0 && <div className="card" style={{ borderColor: 'var(--brand)' }}><h2>قيم بانتظار الاعتماد <small>الأقدم أولًا · مهلة {N(sla)} ساعة</small></h2><div className="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>الفترة</th><th>القيمة</th><th>أدخلها</th><th>منذ</th><th></th></tr></thead><tbody>
         {pend.map(v => { const k = a.kpiById(v.kpi), h = a.evHours(v), ok = a.canApproveKv(v); return (
-          <tr key={v.id} className="click" data-act="kpi-open" data-id={k.id}><td><b>{k.t}</b><span className="sub">{k.id} · {a.deptName(k.dept)}</span></td><td>{a.kpiPeriodLabel(k, v.period)}</td>
+          <tr key={v.id} className="click" data-act="kpi-open" data-id={k.id}><td><b>{k.t}</b><span className="sub"><span className="code">{k.id}</span> · {a.deptName(k.dept)}</span></td><td>{a.kpiPeriodLabel(k, v.period)}</td>
             <td><b>{a.kfmtN(a.numOr(v.value), k)}</b>{(v.files || []).length > 0 && <span className="sub">{N(v.files.length)} شاهد</span>}</td><td><H html={a.uLabel(v.by)} /></td>
-            <td>{h < 48 ? <>{N(Math.max(1, Math.round(h)))} ساعة</> : <>{N(Math.round(h / 24))} يوم</>}{h >= sla && <> <span className="pill s-overdue">تجاوز المهلة</span></>}</td><td><button className={'btn ' + (ok ? 'pri' : '')}>{ok ? 'اعتماد أو إرجاع' : 'عرض'}</button></td></tr>); })}
+            <td>{h < 48 ? <>{N(Math.max(1, Math.round(h)))} ساعة</> : <>{N(Math.round(h / 24))} يوم</>}{h >= sla && <> <span className="pill s-overdue">تجاوز المهلة</span></>}</td><td><button className={'btn ' + (ok ? 'pri' : '')}>{ok ? 'مراجعة القيمة' : 'عرض القيمة'}</button></td></tr>); })}
       </tbody></table></div></div>}
       {need.length > 0 && <div className="card" style={{ borderColor: 'var(--warn)' }}><h2>بحاجة لتحديثك <small>فترات انتهت دون قيمة، أو قيم مُرجعة للتصحيح</small></h2><div className="list">{need.map(c => (
         <div key={c.k.id} className="it click" data-act="kpi-open" data-id={c.k.id} style={{ cursor: 'pointer' }}><span><b>{c.k.t}</b><span className="sub muted">{c.missing ? <>{N(c.missing)} فترة بلا قيمة</> : ''}{c.rows.some(r => r.v && r.v.status === 'returned') ? ' · قيمة مُرجعة' : ''}</span></span><button className="btn pri">تحديث</button></div>))}</div></div>}
@@ -311,12 +306,12 @@ export function Kpis() {
           <div className="field"><label htmlFor="kfS">الحالة</label><select id="kfS" defaultValue={kF.st}><option value="all">الكل</option>{Object.entries(a.KST).map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select></div></div>
         <div className="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>الإدارة</th><th>الدورية</th><th>خط الأساس</th><th>المستهدف حتى الآن</th><th>الفعلي</th><th style={{ minWidth: 130 }}>الإنجاز</th><th>الحالة</th></tr></thead><tbody>
           {list.map(c => { const k = c.k, g = a.goalById(k.g); return (
-            <tr key={k.id} className="click" data-act="kpi-open" data-id={k.id}><td><b>{k.t}</b><span className="sub">{k.id}{g ? ' · ' + g.t : ''}</span></td><td>{k.dept ? a.deptName(k.dept) : '—'}</td><td>{a.KFREQ[k.freq] || '—'}</td>
+            <tr key={k.id} className="click" data-act="kpi-open" data-id={k.id}><td><b>{k.t}</b><span className="sub"><span className="code">{k.id}</span>{g ? ' · ' + g.t : ''}</span></td><td>{k.dept ? a.deptName(k.dept) : '—'}</td><td>{a.KFREQ[k.freq] || '—'}</td>
               <td>{a.kfmtN(a.numOr(k.base), k)}</td><td>{a.kfmtN(c.target, k)}</td><td><b>{a.kfmtN(c.actual, k)}</b>{c.pending ? <span className="sub">{N(c.pending)} بانتظار الاعتماد</span> : null}</td>
               <td>{c.ach != null ? <>{N(a.pct(c.ach, 0))}<div className="bar"><i style={{ width: Math.min(100, c.ach * 100) + '%', background: a.KST_COLOR[c.st] }} /></div></> : <span className="muted">—</span>}</td><td><H html={a.kpill(c.st)} /></td></tr>); })}
           {!list.length && <tr><td colSpan="8" className="muted">لا مؤشرات بهذه المعايير.</td></tr>}
         </tbody></table></div>
-        <p className="note" style={{ margin: '12px 0 0' }}><b>طريقة الحساب:</b> الإنجاز = الفعلي ÷ المستهدف (أو المستهدف ÷ الفعلي إذا كان الأقل أفضل)، بحد أقصى 150%. التراكمي يجمع الفترات ويقارنها بمستهدفات الأرباع حتى آخر فترة مقيسة، و«آخر قيمة» يقارن أحدث قيمة بمستهدف فترتها. الحالة: محقق من {N(S.settings.on + '%')}، قريب من {N(S.settings.slight + '%')}.</p></div>
+        <p className="note hint" style={{ margin: '12px 0 0' }}><b>طريقة الحساب:</b> الإنجاز = الفعلي ÷ المستهدف (أو المستهدف ÷ الفعلي إذا كان الأقل أفضل)، بحد أقصى 150%. التراكمي يجمع الفترات ويقارنها بمستهدفات الأرباع حتى آخر فترة مقيسة، و«آخر قيمة» يقارن أحدث قيمة بمستهدف فترتها. الحالة: محقق من {N(S.settings.on + '%')}، قريب من {N(S.settings.slight + '%')}.</p></div>
     </>
   );
 }
@@ -327,7 +322,7 @@ export function Strategy() {
   const W = S.settings.weights || {}, ed = a.canEditPlan(), vals = st.values || [];
   return (
     <>
-      <Ph t="الخطة الاستراتيجية" scr={{ admin: 'A-08', exec: 'E-15', sup: 'S-14', auditor: 'R-10' }[a.curU().role] || ''} p={<>{st.name || 'الخطة الاستراتيجية'}{st.from ? <> · {N(st.from)}–{N(st.to || '')}</> : ''} · من الرؤية إلى المهمة في سلسلة واحدة</>}>
+      <Ph t="الخطة الاستراتيجية" scr={{ admin: 'A-08', exec: 'E-15', sup: 'S-14', auditor: 'R-10' }[a.curU().role] || ''} ctx={<>{st.name || 'الخطة الاستراتيجية'}{st.from ? <> · {N(st.from)}–{N(st.to || '')}</> : ''}</>} p="من الرؤية إلى المهمة في سلسلة واحدة">
         {ed && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><a className="btn" href="assets/masar-plan-template.xlsx" download>تنزيل القالب الفارغ</a><button className="btn" data-act="plan-export">تصدير الخطة الحالية (Excel)</button><a className="btn pri" href="#import">استيراد الخطة من Excel</a></div>}</Ph>
       {st.vision || st.mission || vals.length ? <div className="grid g3">
         {st.vision && <div className="card"><h2>الرؤية</h2><p style={{ margin: 0 }}>{st.vision}</p></div>}
@@ -339,11 +334,11 @@ export function Strategy() {
         <details open key={p.id}><summary><span className="lvl">البُعد</span><span className="chip" style={{ '--pc': p.color }}>{p.name}</span><span className="tag">الوزن {N(W[p.id] ?? 1)}</span><span className="tag">إنجاز الأنشطة {N(a.pct(pm.A))}</span></summary>
           {a.GOALS.filter(g => g.p === p.id).map(g => { const ks = byG(g.id); return (
             <details key={g.id}><summary><span className="lvl">الهدف {g.id}</span><b>{g.t}</b>{ks.length > 0 && <> <span className="tag">{N(ks.filter(c => c.st === 'ontrack').length)} من {N(ks.length)} مؤشرات محققة</span></>}</summary>
-              {ks.map(c => <div key={c.k.id} className="click" data-act="kpi-open" data-id={c.k.id} style={{ cursor: 'pointer', padding: '6px 0', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', fontSize: 12.5 }}><span className="lvl">المؤشر {c.k.id}</span>{c.k.t} <span className="tag">المستهدف {a.kfmtN(a.numOr(c.k.target), c.k)}</span><span className="tag">الفعلي {a.kfmtN(c.actual, c.k)}</span><H html={a.kpill(c.st)} /></div>)}
+              {ks.map(c => <div key={c.k.id} className="click" data-act="kpi-open" data-id={c.k.id} style={{ cursor: 'pointer', padding: '6px 0', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', fontSize: 12.5 }}><span className="lvl">المؤشر <span className="code">{c.k.id}</span></span>{c.k.t} <span className="tag">المستهدف {a.kfmtN(a.numOr(c.k.target), c.k)}</span><span className="tag">الفعلي {a.kfmtN(c.actual, c.k)}</span><H html={a.kpill(c.st)} /></div>)}
               {a.INITS.filter(i => i.g === g.id).map(i => { const m = M.inits.find(x => x.id === i.id) || {}; return (
                 <details key={i.id}><summary><span className="lvl">المبادرة</span>{i.t} <span className="tag">{a.deptName(i.d)}</span>{N(a.pct(m.A))}</summary>
                   {i.desc && <p className="muted" style={{ fontSize: 12, margin: '4px 0' }}>{i.desc}</p>}
-                  {S.acts.filter(x => x.init === i.id).map(x => <div key={x.id} className="click" data-act="act" data-id={x.id} style={{ cursor: 'pointer', padding: '5px 0', fontSize: 12.5, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}><span className="lvl">النشاط {x.id}</span>{x.title} <span className="tag">المخرج: {x.output || '—'}</span><span className="tag">{N(S.tasks.filter(t => t.act === x.id).length)} مهمة</span></div>)}
+                  {S.acts.filter(x => x.init === i.id).map(x => <div key={x.id} className="click" data-act="act" data-id={x.id} style={{ cursor: 'pointer', padding: '5px 0', fontSize: 12.5, display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}><span className="lvl">النشاط <span className="code">{x.id}</span></span>{x.title} <span className="tag">المخرج: {x.output || '—'}</span><span className="tag">{N(S.tasks.filter(t => t.act === x.id).length)} مهمة</span></div>)}
                 </details>); })}
             </details>); })}
         </details>); })}</div>
@@ -381,8 +376,8 @@ export function PlanView() {
           ['المسؤول', (k.dept ? a.deptName(k.dept) : '') + (k.owner ? ' · ' + a.uName(k.owner) : '')], ['الإنجاز الحالي', c.ach != null ? a.pct(Math.min(1.5, c.ach), 0) : '']].filter(x => x[1] != null && x[1] !== '');
         return <div className="pv-kcard" key={k.id}><div className="pv-kh"><b>{k.id} · {k.t}</b><H html={a.kpill(c.st)} /></div><dl>{rows.map(([x, y]) => <div key={x}><dt>{x}</dt><dd>{String(y)}</dd></div>)}</dl></div>; })}</section>); })}</article></>;
   else { const docs = (st.docs || []).slice().sort((x, y) => (x.order || 0) - (y.order || 0)), can = a.pvCanDocs();
-    body = <>{can && <div className="qr-acts"><button className="btn pri" data-act="pv-doc-add">＋ إضافة ملف أو رابط</button></div>}<div className="pv-docs">{docs.map(d => (
-      <div className="pv-doc" key={d.id}><span className="pv-dico">{{ plan: '📘', kpi: '📊', ops: '🗂️', gov: '🏛️', other: '📄' }[d.kind] || '📄'}</span><div><b>{d.title}</b><span className="muted">{a.PV_DK[d.kind] || 'ملف'}{d.size ? ' · ' + Math.max(1, Math.round(d.size / 1024)).toLocaleString('en-US') + ' ك.ب' : ''}{d.at ? ' · ' + a.fmtD(d.at) : ''}</span>{d.note && <p>{d.note}</p>}</div>
+    body = <>{can && <div className="qr-acts"><button className="btn pri" data-act="pv-doc-add">إضافة ملف أو رابط</button></div>}<div className="pv-docs">{docs.map(d => (
+      <div className="pv-doc" key={d.id}><span className="pv-dico"><H html={a.IC.file} /></span><div><b>{d.title}</b><span className="muted">{a.PV_DK[d.kind] || 'ملف'}{d.size ? ' · ' + Math.max(1, Math.round(d.size / 1024)).toLocaleString('en-US') + ' ك.ب' : ''}{d.at ? ' · ' + a.fmtD(d.at) : ''}</span>{d.note && <p>{d.note}</p>}</div>
         <span className="pv-dact">{d.url ? <a className="btn" href={d.url} target="_blank" rel="noopener">فتح</a> : d.sp ? <button className="btn" data-act="pv-doc-open" data-path={d.sp}>فتح</button> : <span className="tag">محفوظ محليًا</span>}{can && <button className="btn" data-act="pv-doc-del" data-id={d.id} aria-label="حذف">×</button>}</span></div>))}
       {!docs.length && <div className="card empty">لا ملفات بعد. يضيف المشرف وثيقة الخطة الاستراتيجية ودليل المؤشرات والخطة التشغيلية هنا ليطّلع عليها الجميع.</div>}</div></>; }
   return (
@@ -414,7 +409,7 @@ export function MidReview() {
         <Stat v={a.pct(c.org.A, 0)} l="المنجز الفعلي" color={c.org.A >= c.org.P * .9 ? 'var(--ok)' : 'var(--warn)'} /><Stat v={behind.length} l="مؤشر دون 60% من مستهدفه" color={behind.length ? 'var(--over)' : 'var(--ok)'} /></div>
       <div className="grid g2"><div className="card"><h2>المخطط مقابل المنجز حسب البُعد</h2>{(c.pers || []).map(p => { const pp = a.PERS.find(x => x.id === p.id) || { name: p.id }; return (
         <div className="mr-row" key={p.id}><span>{pp.name}</span><div className="mr-bars"><div className="bar"><i style={{ width: (p.P || 0) * 100 + '%', background: 'var(--idle)' }} /></div><div className="bar"><i style={{ width: (p.A || 0) * 100 + '%' }} /></div></div><small className="muted">{N(a.pct(p.A, 0))} / {N(a.pct(p.P, 0))}</small></div>); })}
-        <p className="note" style={{ margin: '8px 0 0' }}>الشريط الرمادي المخطط له حتى اليوم، والملون المنجز الفعلي.</p></div>
+        <p className="note hint" style={{ margin: '8px 0 0' }}>الشريط الرمادي المخطط له حتى اليوم، والملون المنجز الفعلي.</p></div>
         <div className="card"><h2>مرشحة للمراجعة <small>المؤشرات الأبعد عن مستهدفها{nom.length ? <> · و{N(nom.length)} لم تُقس بعد</> : ''}</small></h2><div className="list">
           {behind.slice(0, 8).map(({ k, r }) => <div className="it" key={k.id}><span><b>{k.t}</b><span className="sub">{a.deptName(k.dept)} · المستهدف {a.kfmtN(k.target, k)} · المتحقق {a.kfmtN(r.actual, k)}</span></span><H html={a.achBar(r.ach)} /></div>)}
           {!behind.length && <p className="muted">كل المؤشرات المقيسة فوق 60%.</p>}</div></div></div>
@@ -423,7 +418,7 @@ export function MidReview() {
       </tbody></table></div> : <p className="muted" style={{ margin: 0 }}>لا نسخ بعد. {mgr ? 'احفظ نسخة قبل أول تعديل على المستهدفات.' : ''}</p>}</div>
       {v && <div className="card"><h2>المقارنة: «{v.label}» والخطة الحالية <small>{N(cmp.filter(x => x.chg === 'chg').length)} مستهدف تغيّر · {N(cmp.filter(x => x.chg === 'new').length)} مؤشر جديد · {N(gone.length)} حُذف · المبادرات +{N(iAdd.length)} / −{N(iGone.length)}</small></h2>
         <div className="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>المستهدف في النسخة</th><th>المستهدف الآن</th><th>المتحقق وقتها</th><th>المتحقق الآن</th><th>التغيير</th></tr></thead><tbody>
-          {shown.map(({ k, r, o, chg }) => <tr key={k.id}><td>{k.t}<span className="sub">{k.id}</span></td><td>{o ? a.kfmtN(o.target, k) : '—'}</td><td><b>{a.kfmtN(k.target, k)}</b></td><td>{o ? a.kfmtN(o.actual, k) : '—'}</td><td>{a.kfmtN(r.actual, k)}</td>
+          {shown.map(({ k, r, o, chg }) => <tr key={k.id}><td>{k.t}<span className="sub code">{k.id}</span></td><td>{o ? a.kfmtN(o.target, k) : '—'}</td><td><b>{a.kfmtN(k.target, k)}</b></td><td>{o ? a.kfmtN(o.actual, k) : '—'}</td><td>{a.kfmtN(r.actual, k)}</td>
             <td>{chg === 'new' ? <H html={a.g15Pill('جديد', 'var(--brand)')} /> : chg === 'chg' ? <H html={a.g15Pill('عُدّل', 'var(--orange)')} /> : <span className="muted">—</span>}</td></tr>)}
           {!shown.length && <tr><td colSpan="6" className="muted">لم يتغير أي مستهدف منذ هذه النسخة.</td></tr>}
           {gone.map(o => <tr key={'g' + o.id}><td>{o.t}<span className="sub">{o.id}</span></td><td>{o.target ?? '—'}</td><td>—</td><td>{o.actual ?? '—'}</td><td>—</td><td><H html={a.g15Pill('حُذف', 'var(--over)')} /></td></tr>)}
@@ -441,7 +436,7 @@ export function Impact() {
   return (
     <>
       <Ph t="قياس الأثر" scr="IM-01" p="ما تغيّر فعلًا لدى المستفيدين: قياس قبلي وبعدي لكل برنامج، وقصص نجاح موثقة بموافقة أصحابها">
-        {ed && !ext && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className={'btn ' + (tab === 'ind' ? 'pri' : '')} data-act="im-new">+ مؤشر أثر</button><button className={'btn ' + (tab === 'story' ? 'pri' : '')} data-act="im-snew">+ قصة نجاح</button></div>}</Ph>
+        {ed && !ext && <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className={'btn ' + (tab === 'ind' ? 'pri' : '')} data-act="im-new">مؤشر أثر</button><button className={'btn ' + (tab === 'story' ? 'pri' : '')} data-act="im-snew">قصة نجاح</button></div>}</Ph>
       <div className="stats"><Stat v={I.length} l="مؤشر أثر" /><Stat v={meas.length} l="قِيس قبلي وبعدي" /><Stat v={a.pct(ach.length ? a.avg(ach.map(x => Math.min(1, x))) : null, 0)} l="متوسط تحقق المستهدف" /><Stat v={St.filter(s => s.status === 'approved').length} l="قصة نجاح معتمدة" /></div>
       <div className="qr-tabs" role="tablist">{[['ind', 'مؤشرات الأثر'], ['story', 'قصص النجاح']].map(([k, l]) => <button key={k} className={'btn ' + (tab === k ? 'pri' : '')} role="tab" aria-selected={tab === k} data-act="im-tab" data-t={k}>{l}</button>)}</div>
       {tab === 'story' ? <>
@@ -451,7 +446,7 @@ export function Impact() {
               {!ext && mgr && s.status !== 'approved' && <button className="btn pri" data-act="im-app" data-id={s.id}>اعتماد للنشر</button>}
               {!ext && a.imCanDept(s.dept, u) && (s.status !== 'approved' || mgr) && <button className="btn" data-act="im-sedit" data-id={s.id}>تعديل</button>}</footer></article>))}
           {!St.length && <div className="card empty"><p className="muted" style={{ margin: 0 }}>لا قصص بعد.</p></div>}</div>
-        <p className="note">القصص المعتمدة تدخل تلقائيًا في التقرير الربعي لربعها، وفي التقرير السنوي. لا تُنشر قصة دون موافقة المستفيد، ويُستخدم اسم مستعار عند الحاجة.</p></>
+        <p className="note hint">القصص المعتمدة تدخل تلقائيًا في التقرير الربعي لربعها، وفي التقرير السنوي. لا تُنشر قصة دون موافقة المستفيد، ويُستخدم اسم مستعار عند الحاجة.</p></>
       : <div className="card"><div className="tbl-wrap"><table><thead><tr><th>المؤشر</th><th>الفئة المستفيدة</th><th>قبل</th><th>بعد</th><th>التغير</th><th>تحقق المستهدف</th></tr></thead><tbody>
           {I.map(x => { const c = a.imChange(x), ini = a.INITS.find(i => i.id === x.init), click = !ext && a.imCanDept(x.dept, u); return (
             <tr key={x.id} {...(click ? { className: 'click', 'data-act': 'im-edit', 'data-id': x.id } : {})}><td><b>{x.t}</b><span className="sub">{a.deptName(x.dept)}{ini ? ' · ' + ini.t : ''}{x.method ? ' · ' + x.method : ''}</span></td>
@@ -459,7 +454,7 @@ export function Impact() {
               <td>{c == null ? <span className="muted">لم يُقس بعد</span> : <b style={{ color: (c > 0) === (x.dir !== 'down') ? 'var(--ok)' : 'var(--bad)' }}>{c > 0 ? '+' : ''}{a.imFmt(c, x)}</b>}</td><td style={{ minWidth: 140 }}><H html={a.achBar(a.imAch(x))} /></td></tr>); })}
           {!I.length && <tr><td colSpan="6" className="muted">لا مؤشرات أثر بعد.</td></tr>}
         </tbody></table></div>
-        <p className="note" style={{ margin: '10px 0 0' }}>مؤشر الأثر يقيس التغير على المستفيد نفسه: قياس قبل البرنامج وقياس بعده بالأداة نفسها. تحقق المستهدف = (بعد − قبل) ÷ (المستهدف − قبل).</p></div>}
+        <p className="note hint" style={{ margin: '10px 0 0' }}>مؤشر الأثر يقيس التغير على المستفيد نفسه: قياس قبل البرنامج وقياس بعده بالأداة نفسها. تحقق المستهدف = (بعد − قبل) ÷ (المستهدف − قبل).</p></div>}
     </>
   );
 }

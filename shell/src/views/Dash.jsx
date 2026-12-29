@@ -1,6 +1,6 @@
 // لوحة المؤشرات بـReact. الأرقام من نموذج المنصة نفسه (dashModel)، والتصفية تبقى في dashF كما هي.
 // قوائم التصفية غير متحكَّم بها: المنصة تقرأ القيمة عند التغيير ثم تعيد العرض، وReact يبني القائمة بالقيمة الجديدة.
-import { api, Legacy, AchBar, KPill, DualBar, Donut, MiniBars, sum, N } from './common.jsx';
+import { api, Legacy, AchBar, KPill, DualBar, Donut, MiniBars, sum, N, HelpBtn } from './common.jsx';
 
 const STAFF_WEEK = ['admin', 'exec', 'sup', 'head', 'auditor'];
 
@@ -15,8 +15,8 @@ export default function Dash() {
   return (
     <>
       <div className="ph">
-        <div><h1>لوحة المؤشرات الاستراتيجية<span className="scr">{code}</span></h1>
-          <p>{st.name || 'الخطة الاستراتيجية'} · {sc.label} · قراءة حية حتى {a.fmtG(a.TODAY, { day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
+        <div><h1>لوحة المؤشرات الاستراتيجية<span className="scr">{code}</span><HelpBtn /></h1>
+          <p className="ctx">{st.name || 'الخطة الاستراتيجية'} · {sc.label} · قراءة حية حتى {a.fmtG(a.TODAY, { day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
         {!ext && (
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
             <div className="field"><label htmlFor="dfP">البُعد</label>
@@ -27,9 +27,6 @@ export default function Dash() {
           </div>
         )}
       </div>
-      <Legacy html={a.startCard()} />
-      <Legacy html={a.awBanner()} />
-      <Legacy html={a.qrBanner()} />
       <div className="grid g4">
         <div className="card"><h2>مؤشر الأداء الاستراتيجي</h2>
           <div className="rv-big" style={{ fontSize: 40, fontWeight: 800, color: color(D.idx, a.stOfK, KC) }}>{D.idx == null ? '—' : N(pct(D.idx, 0))}</div>
@@ -60,6 +57,10 @@ export default function Dash() {
             </div>
           )}</div>
       </div>
+      {/* المحتوى الرئيسي أولًا، ثم التنبيهات وبطاقة البداية */}
+      <Legacy html={a.startCard()} />
+      <Legacy html={a.awBanner()} />
+      <Legacy html={a.qrBanner()} />
       {STAFF_WEEK.includes(u.role) && <WeekTasks />}
       <div className="card"><h2>الأبعاد</h2><div className="grid g5">
         {D.pers.map(x => (
@@ -111,7 +112,7 @@ export default function Dash() {
         {!D.inits.length && <p className="muted">لا مبادرات في هذا النطاق.</p>}
       </div>
       {D.trend.length > 1 && <div className="card"><h2>اتجاه الالتزام التشغيلي <small>من اللقطات المقفلة</small></h2><MiniBars list={D.trend} /></div>}
-      <p className="note">مؤشر الأداء الاستراتيجي يُحسب من قيم المؤشرات المعتمدة فقط (إنجاز كل مؤشر بحد 100%، ثم متوسط البُعد، ثم أوزان الأبعاد). الالتزام التشغيلي من الشواهد المقبولة للأنشطة. {ext ? '' : 'اضغط أي مؤشر أو نشاط لتفاصيله.'}</p>
+      <p className="note hint">مؤشر الأداء الاستراتيجي يُحسب من قيم المؤشرات المعتمدة فقط (إنجاز كل مؤشر بحد 100%، ثم متوسط البُعد، ثم أوزان الأبعاد). الالتزام التشغيلي من الشواهد المقبولة للأنشطة. {ext ? '' : 'اضغط أي مؤشر أو نشاط لتفاصيله.'}</p>
     </>
   );
 }
@@ -181,7 +182,7 @@ function MemberDash() {
   const months = a.taskMonths().filter(m => m <= a.CUR_M).slice(-6).map(m => { const s = a.tStats(mine.filter(t => a.mKey(t.due) === m)); return { l: a.mShort(m), C: s.total ? s.done / s.total : 0 }; });
   return (
     <>
-      <div className="ph"><div><h1>لوحتي<span className="scr">M-00</span></h1><p>{u.name} · {u.title || ''} · {a.deptName(u.dept)}</p></div></div>
+      <div className="ph"><div><h1>لوحتي<span className="scr">M-00</span><HelpBtn /></h1><p className="ctx">{u.name} · {u.title || ''} · {a.deptName(u.dept)}</p></div></div>
       <Legacy html={a.startCard()} />
       <div className="stats">
         <div className="stat"><span className="v">{N(open.length)}</span><span className="l">مهام مفتوحة</span></div>

@@ -2,13 +2,10 @@
 // وإقرارات تعارض المصالح، والمراجعة الداخلية، وملاحظات المراجعة، وسجل التدقيق.
 // الإجراءات والنماذج والحفظ والصلاحيات تبقى في المنصة (data-act ومستمعات التغيير). قوائم الاختيار والحقول غير متحكَّم بها
 // (defaultValue مع مفتاح يتغير بالقيمة) حتى تقرأها المنصة كما هي ثم يعيد React بناءها بالقيمة الجديدة.
-import { api, N, AchBar } from './common.jsx';
+import { api, N, AchBar, Stat, HelpBtn, Ic } from './common.jsx';
 
 const H = ({ html }) => <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
 const Opts = ({ html, ...p }) => <select {...p} dangerouslySetInnerHTML={{ __html: html }} />;
-function Stat({ v, l, color, raw }) {
-  return <div className="stat"><span className="v" style={color ? { color } : undefined}>{raw || N(v)}</span><span className="l">{l}</span></div>;
-}
 
 /* ---------------- الحوكمة GV-01 ---------------- */
 export function Gov() {
@@ -18,7 +15,7 @@ export function Gov() {
   if (!tabs.some(t => t[0] === govSel.tab)) govSel.tab = 'over';
   return (
     <>
-      <div className="ph"><div><h1>الحوكمة<span className="scr">GV-01</span></h1><p>خطة الحوكمة السنوية محوّلة إلى مهام أسبوعية موزعة على الإدارات بجدولة مبكرة، وتقييم ذاتي لمعايير الامتثال والشفافية والسلامة المالية يقيس جاهزية الجمعية</p></div>
+      <div className="ph"><div><h1>الحوكمة<span className="scr">GV-01</span><HelpBtn /></h1><p>خطة الحوكمة السنوية محوّلة إلى مهام أسبوعية موزعة على الإدارات بجدولة مبكرة، وتقييم ذاتي لمعايير الامتثال والشفافية والسلامة المالية يقيس جاهزية الجمعية</p></div>
         <div className="qr-tools no-print"><div className="field"><label htmlFor="govY">السنة</label><select id="govY" key={'y' + y} defaultValue={y}>{a.govYears().map(x => <option key={x} value={x}>{x}</option>)}</select></div>
           {plan && !p && <button className="btn pri" data-act="gov-gen">إنشاء خطة {y}</button>}{plan && p && <button className="btn" data-act="gov-set">الإعدادات ومسؤولو الحوكمة</button>}</div></div>
       <div className="qr-tabs" role="tablist">{tabs.map(([k, l]) => <button key={k} className={'btn ' + (govSel.tab === k ? 'pri' : '')} role="tab" aria-selected={govSel.tab === k} data-act="gov-tab" data-t={k}>{l}</button>)}</div>
@@ -46,7 +43,7 @@ function GovOver({ y, p }) {
       <div className="grid g2">
         <div className="card"><h2>المعايير <small>نسبة الجاهزية لكل معيار</small></h2>
           {a.GOV_STDS.map(([k, l]) => { const s = k === 'fperf' ? a.govFinScore(y) : a.govStdScore(y, k); return <div className="gv-std" key={k}><span>{l}</span><AchBar x={s.pct} /><small className="muted">{N(s.done)} من {N(s.tot)} {k === 'fperf' ? 'مدخلات' : 'مجاب'}</small></div>; })}
-          <p className="note" style={{ margin: '10px 0 0' }}>الدرجة الكلية = الامتثال 40% + الشفافية 20% + السلامة المالية 40% (التنظيم المالي والأداء المالي مناصفة).</p></div>
+          <p className="note hint" style={{ margin: '10px 0 0' }}>الدرجة الكلية = الامتثال 40% + الشفافية 20% + السلامة المالية 40% (التنظيم المالي والأداء المالي مناصفة).</p></div>
         <div className="card"><h2>تقدم الخطة حسب الفترة</h2><div className="gv-qs">
           {['pre', 'Q1', 'Q2', 'Q3', 'Q4'].map(q => { const l = acts.filter(x => x.per === q), d = l.filter(x => ['done', 'donelate'].includes(a.govActSt(p, x))).length, lv2 = l.filter(x => !['past', 'none'].includes(a.govActSt(p, x))).length;
             return <div className="gv-q" key={q}><b>{a.GOV_PER[q]}</b><span>{N(d)} / {N(lv2 || l.length)}</span><div className="bar"><i style={{ width: (lv2 ? d / lv2 * 100 : 0) + '%' }} /></div></div>; })}
@@ -82,7 +79,7 @@ function GovPlan({ y, p }) {
       {['pre', 'Q1', 'Q2', 'Q3', 'Q4'].map(q => { const l = acts.filter(x => x.per === q); if (!l.length) return null; return (
         <div className="card" key={q}><h2>{a.GOV_PER[q]} <small>{N(l.length)} نشاط</small></h2><div className="tbl-wrap"><table><thead><tr><th>#</th><th>النشاط</th><th>النوع</th><th>الإدارة</th><th>الأسبوع</th><th>الحالة</th></tr></thead><tbody>
           {l.map(x => { const t = a.govTask(p, x), s = a.govActSt(p, x); return (
-            <tr key={x.id}><td className="muted">{x.id.slice(1)}</td><td><b>{x.title}</b>{t && <span className="sub">{a.uName(t.asg)}{(t.files || []).length ? <> · 📎 {N(t.files.length)}</> : ''}</span>}</td>
+            <tr key={x.id}><td className="muted">{x.id.slice(1)}</td><td><b>{x.title}</b>{t && <span className="sub">{a.uName(t.asg)}{(t.files || []).length ? <> · <Ic n="clip" /> {N(t.files.length)}</> : ''}</span>}</td>
               <td>{x.type === 'opt' ? <span className="tag">اختياري</span> : <span className="tag gv-req">إلزامي</span>}</td>
               <td>{plan && !['done', 'donelate'].includes(s) ? <select data-gov-dept={x.id} aria-label="إدارة النشاط" key={x.id + x.dept} defaultValue={x.dept}>{a.DEPTS.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select> : a.deptName(x.dept)}</td>
               <td>{a.fmtD(x.due)}<span className="sub">الأسبوع {N(a.weekOfDate(x.due))}</span></td>
@@ -175,7 +172,7 @@ export function Decisions() {
   const actTitle = d => (a.actById(d.act) || { title: d.act }).title;
   return (
     <>
-      <div className="ph"><div><h1>قرارات مجلس الإدارة<span className="scr">{code}</span></h1><p>يصدر المجلس القرار، فتُسنده الإدارة التنفيذية لموظفين وتحدد التزمين، ثم يُتابع تنفيذه حتى الإنجاز</p></div>{a.can('board.decide') && <a className="btn pri" href="#board">إصدار قرار من التقرير</a>}</div>
+      <div className="ph"><div><h1>قرارات مجلس الإدارة<span className="scr">{code}</span><HelpBtn /></h1><p>يصدر المجلس القرار، فتُسنده الإدارة التنفيذية لموظفين وتحدد التزمين، ثم يُتابع تنفيذه حتى الإنجاز</p></div>{a.can('board.decide') && <a className="btn pri" href="#board">إصدار قرار من التقرير</a>}</div>
       <div className="stats">
         <Stat v={list.length} l="قرارًا" /><Stat v={pend.length} l="بانتظار الإسناد" color="var(--orange)" />
         <Stat v={act.filter(d => a.decStatus(d).st === 'complete').length} l="منفذ" color="var(--done)" />
@@ -215,8 +212,8 @@ export function Meetings() {
   const yc = a.mtYearCount(y);
   return (
     <>
-      <div className="ph"><div><h1>اجتماعات مجلس الإدارة<span className="scr">GV-03</span></h1><p>جدول أعمال، وحضور ونصاب، ومحضر يعتمده الأعضاء، وتتحول قراراته مباشرة إلى «قرارات المجلس» لتسندها الإدارة التنفيذية</p></div>
-        {sec && <button className="btn pri" data-act="mt-new">+ جدولة اجتماع</button>}</div>
+      <div className="ph"><div><h1>اجتماعات مجلس الإدارة<span className="scr">GV-03</span><HelpBtn /></h1><p>جدول أعمال، وحضور ونصاب، ومحضر يعتمده الأعضاء، وتتحول قراراته مباشرة إلى «قرارات المجلس» لتسندها الإدارة التنفيذية</p></div>
+        {sec && <button className="btn pri" data-act="mt-new">جدولة اجتماع</button>}</div>
       {toSign.length > 0 && (
         <div className="card" style={{ borderColor: 'var(--orange)' }}><h2>محاضر بانتظار اعتمادك <small>{N(toSign.length)}</small></h2><div className="list">
           {toSign.map(m => <div className="it" key={m.id}><span><b>{m.title}</b><span className="sub">{a.fmtD(m.date)} · {N(a.mtSigns(m))} من {N(a.mtNeed(m))} توقيعات لازمة</span></span><button className="btn pri" data-act="mt-open" data-id={m.id} data-tab="sign">مراجعة واعتماد</button></div>)}
@@ -250,8 +247,8 @@ export function Risks() {
   const fkey = [f.dept, f.cat, f.lv, f.st].join('|');
   return (
     <>
-      <div className="ph"><div><h1>سجل المخاطر<span className="scr">GV-02</span></h1><p>لكل خطر احتمالية وأثر ومالك وخطة معالجة، مرتبط بالمبادرات، ويغذي سؤال تقييم المخاطر في التقييم الذاتي للحوكمة{ext ? '. للاطلاع فقط.' : ''}</p></div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{edit && <button className="btn pri" data-act="rk-new">+ خطر جديد</button>}<button className="btn" data-act="rk-print">طباعة السجل</button></div></div>
+      <div className="ph"><div><h1>سجل المخاطر<span className="scr">GV-02</span><HelpBtn /></h1><p>لكل خطر احتمالية وأثر ومالك وخطة معالجة، مرتبط بالمبادرات، ويغذي سؤال تقييم المخاطر في التقييم الذاتي للحوكمة{ext ? '. للاطلاع فقط.' : ''}</p></div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{edit && <button className="btn pri" data-act="rk-new">خطر جديد</button>}<button className="btn" data-act="rk-print">طباعة السجل</button></div></div>
       <div className="stats">
         <Stat v={open.length} l="خطر قائم" /><Stat v={hi.length} l="حرج أو عالٍ" color="var(--over)" />
         <Stat v={late.length} l="خطط معالجة متأخرة" color={late.length ? 'var(--over)' : 'var(--ok)'} /><Stat v={stale.length} l="لم تُراجع منذ 90 يومًا" color={stale.length ? 'var(--warn)' : 'var(--ok)'} />
@@ -263,7 +260,7 @@ export function Risks() {
           {Object.entries(a.RK_CAT).map(([k, l]) => { const x = open.filter(r => r.cat === k); if (!x.length) return null; const h = x.filter(r => sc(r.p, r.i) >= 10).length;
             return <div className="gv-std" key={k}><span>{l} <small className="muted">{N(x.length)}{h ? <> · {N(h)} عالٍ</> : ''}</small></span><div className="bar" style={{ flex: 1 }}><i style={{ width: x.length / Math.max(1, open.length) * 100 + '%', background: h ? 'var(--bad)' : 'var(--brand)' }} /></div></div>; })}
           {!open.length && <p className="muted">لا مخاطر مسجلة.</p>}
-          <p className="note" style={{ margin: '10px 0 0' }}>المستوى = الاحتمالية × الأثر (1–25): منخفض حتى 4، متوسط 5–9، عالٍ 10–14، حرج 15 فأكثر. يُراجع كل خطر قائم مرة كل 90 يومًا على الأقل.</p></div>
+          <p className="note hint" style={{ margin: '10px 0 0' }}>المستوى = الاحتمالية × الأثر (1–25): منخفض حتى 4، متوسط 5–9، عالٍ 10–14، حرج 15 فأكثر. يُراجع كل خطر قائم مرة كل 90 يومًا على الأقل.</p></div>
       </div>
       <div className="card"><div className="gv-flt" key={fkey}>
         <div className="field"><label htmlFor="rkFD">الإدارة</label><select id="rkFD" defaultValue={f.dept || ''}><option value="">الكل</option>{a.DEPTS.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
@@ -294,7 +291,7 @@ export function Coi() {
   const grp = [['مجلس الإدارة', x => x.role === 'board'], ['الإدارة التنفيذية والمشرف والمراجع الداخلي', x => ['exec', 'sup', 'auditor'].includes(x.role)], ...a.DEPTS.map(dp => [dp.name, x => ['head', 'member'].includes(x.role) && x.dept === dp.id])];
   return (
     <>
-      <div className="ph"><div><h1>إقرارات تعارض المصالح<span className="scr">GV-04</span></h1><p>إقرار سنوي يوقّعه أعضاء المجلس والموظفون، يُفصح فيه كل منهم عن أي مصلحة قد تتعارض مع عمله في الجمعية</p></div>
+      <div className="ph"><div><h1>إقرارات تعارض المصالح<span className="scr">GV-04</span><HelpBtn /></h1><p>إقرار سنوي يوقّعه أعضاء المجلس والموظفون، يُفصح فيه كل منهم عن أي مصلحة قد تتعارض مع عمله في الجمعية</p></div>
         <div className="qr-tools no-print"><div className="field"><label htmlFor="coiYr">السنة</label><select id="coiYr" key={'y' + y} defaultValue={y}>{years.map(x => <option key={x} value={x}>{x}</option>)}</select></div>
           {mgr && <button className={'btn ' + (c ? '' : 'pri')} data-act="coi-camp">{c ? 'إعدادات الإقرار' : 'فتح إقرارات ' + y}</button>}</div></div>
       {!c && <div className="card empty"><p style={{ margin: 0 }}><b>لم تُفتح إقرارات {y} بعد.</b> {mgr ? 'افتحها ليصل كل عضو وموظف تذكير بالتوقيع.' : 'تفتحها الإدارة التنفيذية.'}</p></div>}
@@ -305,7 +302,7 @@ export function Coi() {
           {d.has && <>
             <div className="tbl-wrap" style={{ marginTop: 10 }}><table><thead><tr><th>الجهة أو الشخص</th><th>صلة القرابة أو العلاقة</th><th>طبيعة المصلحة</th><th /></tr></thead><tbody>
               {d.items.map((x, i) => <tr key={i + '-' + d.items.length}><td><input data-coi={i} data-f="party" defaultValue={x.party || ''} aria-label="الجهة" /></td><td><input data-coi={i} data-f="rel" defaultValue={x.rel || ''} aria-label="العلاقة" /></td><td><input data-coi={i} data-f="nature" defaultValue={x.nature || ''} aria-label="طبيعة المصلحة" /></td><td><button className="btn" data-act="coi-rm" data-i={i}>حذف</button></td></tr>)}
-            </tbody></table></div><button className="btn" data-act="coi-add" style={{ marginTop: 6 }}>+ إضافة مصلحة</button></>}
+            </tbody></table></div><button className="btn" data-act="coi-add" style={{ marginTop: 6 }}>إضافة مصلحة</button></>}
           <label className="qr-chk" style={{ marginTop: 10 }}><input type="checkbox" id="coiAck" key={'ack' + !!mine} defaultChecked={!!mine} /> اطلعت على سياسة تعارض المصالح المعتمدة، وأتعهد بالإفصاح عن أي تعارض يطرأ خلال السنة.</label>
           <div style={{ marginTop: 10 }}><button className="btn pri" data-act="coi-sign">{mine ? 'تحديث الإقرار' : 'توقيع الإقرار'}</button>{c.due && <> <span className="muted" style={{ fontSize: 12.5 }}>آخر موعد {a.fmtD(c.due)}</span></>}</div></div>
       )}
@@ -337,7 +334,7 @@ export function Ia() {
     const sel = a.iaSel && sentReps.find(x => x.q === a.iaSel) || sentReps[0];
     return (
       <>
-        <div className="ph no-print"><div><h1>تقارير المراجعة الداخلية والالتزام<span className="scr">IA-02</span></h1><p>تقارير دورية يرفعها المراجع الداخلي ومسؤول الالتزام إلى المجلس عن تنفيذ الخطة والالتزام</p></div>{sel && <button className="btn" data-act="print">طباعة / حفظ PDF</button>}</div>
+        <div className="ph no-print"><div><h1>تقارير المراجعة الداخلية والالتزام<span className="scr">IA-02</span><HelpBtn /></h1><p>تقارير دورية يرفعها المراجع الداخلي ومسؤول الالتزام إلى المجلس عن تنفيذ الخطة والالتزام</p></div>{sel && <button className="btn" data-act="print">طباعة / حفظ PDF</button>}</div>
         {sentReps.length ? <>
           <div className="seg ia-tools" role="group" aria-label="التقرير">{sentReps.map(x => <button key={x.q} className={sel && x.q === sel.q ? 'on' : ''} data-act="ia-pick" data-q={x.q}>{a.awLabel(x.q)}</button>)}</div>
           <div style={{ height: 12 }} /><H html={a.iaDoc(sel.q, sel, false)} /></>
@@ -350,7 +347,7 @@ export function Ia() {
   if (tab === 'tasks') {
     if (!T.length) body = <div className="card empty"><p style={{ margin: '0 0 10px' }}>لا توجد خطة مراجعة لسنة {y} بعد.</p><p className="muted" style={{ margin: '0 0 12px', fontSize: 13 }}>تُبنى الخطة من الخطة الاستراتيجية: مراجعة تنفيذ أنشطة كل إدارة في كل ربع، وفحوص الالتزام، ومتابعة الملاحظات، والتقرير الدوري لمجلس الإدارة بعد نهاية كل ربع.</p>{ed && <button className="btn pri" data-act="ia-gen">توليد خطة المراجعة لسنة {y}</button>}</div>;
     else body = (
-      <div className="card"><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><h2 style={{ margin: 0 }}>خطة المراجعة والالتزام {N(y)}</h2>{ed && <button className="btn pri ia-tools" data-act="ia-new">+ مهمة</button>}</div>
+      <div className="card"><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}><h2 style={{ margin: 0 }}>خطة المراجعة والالتزام {N(y)}</h2>{ed && <button className="btn pri ia-tools" data-act="ia-new">مهمة</button>}</div>
         {a.iaQs(y).map(q => { const L = T.filter(x => x.q === q).sort((x, z) => (x.due || '').localeCompare(z.due || '')); if (!L.length) return null; const cur = q === a.qOf(T0);
           const open = cur || L.some(x => x.status !== 'done' && x.due < T0);
           return (
@@ -381,7 +378,7 @@ export function Ia() {
   const yr = +T0.slice(0, 4);
   return (
     <>
-      <div className="ph"><div><h1>المراجعة الداخلية والالتزام<span className="scr">IA-01</span></h1><p>{ed ? 'خطة مهامك السنوية المبنية على الخطة الاستراتيجية، وتقاريرك الدورية لمجلس الإدارة عن تنفيذ الخطة والالتزام' : 'خطة المراجع الداخلي ومسؤول الالتزام وتقاريره الدورية لمجلس الإدارة'}</p></div>
+      <div className="ph"><div><h1>المراجعة الداخلية والالتزام<span className="scr">IA-01</span><HelpBtn /></h1><p>{ed ? 'خطة مهامك السنوية المبنية على الخطة الاستراتيجية، وتقاريرك الدورية لمجلس الإدارة عن تنفيذ الخطة والالتزام' : 'خطة المراجع الداخلي ومسؤول الالتزام وتقاريره الدورية لمجلس الإدارة'}</p></div>
         <div className="field ia-tools"><label htmlFor="iaYr">السنة</label><select id="iaYr" key={'y' + y} defaultValue={y}>{[yr + 1, yr, yr - 1].map(x => <option key={x} value={x}>{x}</option>)}</select></div></div>
       <div className="stats ia-tools">
         <Stat v={T.length} l="مهمة في الخطة" /><Stat v={done} l="منجزة" />
@@ -400,7 +397,7 @@ export function RevNotes() {
   S.tasks.forEach(t => (t.notes || []).forEach(n => all.push({ t, n }))); all.sort((x, y) => y.n.at.localeCompare(x.n.at));
   return (
     <>
-      <div className="ph"><div><h1>ملاحظات المراجعة<span className="scr">R-03</span></h1><p>ملاحظات المراجع على المهام والشواهد. تصل لمسؤول الإدارة والمكلّف والإدارة التنفيذية فور تسجيلها</p></div></div>
+      <div className="ph"><div><h1>ملاحظات المراجعة<span className="scr">R-03</span><HelpBtn /></h1><p>ملاحظات المراجع على المهام والشواهد. تصل لمسؤول الإدارة والمكلّف والإدارة التنفيذية فور تسجيلها</p></div></div>
       <div className="stats"><Stat v={all.length} l="ملاحظة" /><Stat v={new Set(all.map(x => x.t.dept)).size} l="إدارات" /></div>
       <div className="card"><h2>كل الملاحظات</h2><div className="tbl-wrap"><table><thead><tr><th>المهمة</th><th>الإدارة</th><th>الملاحظة</th><th>المراجع</th><th>التاريخ</th></tr></thead><tbody>
         {all.map(({ t, n }, i) => <tr key={i} className="click" data-act="task-open" data-id={t.id}><td><b>{t.title}</b></td><td>{a.deptName(t.dept)}</td><td>{n.text}</td><td>{a.uName(n.by)}</td><td>{a.fmtD(n.at)}</td></tr>)}
@@ -415,7 +412,7 @@ export function Audit() {
   const a = api(); const rows = [...a.S.audit].sort((x, y) => y.at.localeCompare(x.at));
   return (
     <>
-      <div className="ph"><div><h1>سجل التدقيق<span className="scr">A-06</span></h1><p>سجل لا يُعدَّل لكل إنشاء وتعديل وقرار</p></div></div>
+      <div className="ph"><div><h1>سجل التدقيق<span className="scr">A-06</span><HelpBtn /></h1><p>سجل لا يُعدَّل لكل إنشاء وتعديل وقرار</p></div></div>
       <div className="card"><div className="tbl-wrap"><table><thead><tr><th>الوقت</th><th>المنفّذ</th><th>الإجراء</th><th>الكيان</th><th>التفاصيل</th></tr></thead><tbody>
         {rows.map((l, i) => <tr key={i}><td>{a.fmtG(new Date(l.at), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td><td>{l.actor}</td><td><b>{l.action}</b></td><td>{l.entity}</td><td className="muted">{l.detail || ''}</td></tr>)}
       </tbody></table></div></div>
