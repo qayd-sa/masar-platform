@@ -173,7 +173,12 @@ export function Jobs() {
   );
 }
 
-/* ---------------- بطاقة الروتين اليومي داخل «يومي» ---------------- */
+/* ---------------- «ابدأ بهذه» والروتين اليومي داخل «يومي» ---------------- */
+export function Focus() {
+  const a = api(); if (typeof a.fFocus !== 'function') return null;
+  const L = a.fFocus(a.curU()); if (!L.length) return null;
+  return <div className="card fc5" data-focus=""><h2>ابدأ بهذه</h2><ol>{L.map((x, i) => <li key={i}>{x.t ? <button type="button" data-act="task-open" data-id={x.t.id}><b>{x.t.title}</b><small>{x.w}</small></button> : <a href={'#' + x.go}><b>{x.l}</b><small>{x.w}</small></a>}</li>)}</ol></div>;
+}
 export function Routine() {
   const a = api(), u = a.curU(); if (typeof a.jbDaily !== 'function') return null;
   const L = a.jbDaily(u.id); if (!L.length || a.isWE(a.TODAY_S)) return null;
@@ -181,7 +186,7 @@ export function Routine() {
   return (
     <div className="card md-card" data-routine=""><h2><span className="md-ic" style={{ background: 'var(--brand)' }}>☰</span>روتيني اليومي<small>{N(n)} من {N(L.length)}</small><a className="btn" href="#jobs">بطاقتي</a></h2>
       <div className="md-prog"><i style={{ width: n / L.length * 100 + '%' }} /></div>
-      <div className="md-list">{L.map(i => { const ok = D.includes(i.key), w = ok ? 0 : a.jbLive(i.go); return (
-        <div className={'md-it ' + (ok ? 'done' : '')} key={i.key}><button className="md-chk" role="checkbox" aria-checked={ok} data-act="jb-tick" data-k={i.key} aria-label={i.t}>{ok ? '✓' : ''}</button><span className="tx">{i.t}{w ? <> <span className="tag">{w} بانتظارك</span></> : null}</span>{i.go && a.navItems().some(x => x[0] === i.go) && <a className="md-x" href={'#' + i.go} aria-label={'فتح صفحة: ' + i.t} title="فتح الصفحة">‹</a>}</div>); })}</div></div>
+      <div className="md-list">{L.map(i => { const au = a.fAuto(i), ok = au || D.includes(i.key), w = ok ? 0 : a.jbLive(i.go); return (
+        <div className={'md-it ' + (ok ? 'done' : '')} key={i.key}><button className="md-chk" role="checkbox" aria-checked={ok} disabled={au} data-act="jb-tick" data-k={i.key} aria-label={i.t}>{ok ? '✓' : ''}</button><span className="tx">{i.t}{au ? <> <span className="tag">لا شيء ينتظرك</span></> : w ? <> <span className="tag">{w} بانتظارك</span></> : null}</span>{i.go && a.navItems().some(x => x[0] === i.go) && <a className="md-x" href={'#' + i.go} aria-label={'فتح صفحة: ' + i.t} title="فتح الصفحة">‹</a>}</div>); })}</div></div>
   );
 }

@@ -1,7 +1,7 @@
 // «يومي» بـReact. التخطيط والمؤقت والصلاة والتذكيرات تبقى في محرك المنصة (plGet، plTm…)، وReact يعرضها.
 // الساعة والعد التنازلي والمؤقت يحدّثها مؤقّت المنصة مباشرة عبر المعرّفات mdClock وmdCd وmdArc وmdTmVal.
 import { api, Legacy, N, Ic } from './common.jsx';
-import { Routine } from './Programs.jsx';
+import { Focus, Routine } from './Programs.jsx';
 
 const pad = n => String(n).padStart(2, '0');
 
@@ -55,6 +55,7 @@ export default function MyDay() {
           <div className="md-qf"><span>{q[2] ? '— ' + q[2] : ''}</span><button className="md-qb" data-act="md-q" aria-label="العبارة التالية">‹</button></div></div>
         <button className="md-set" data-act="md-settings" title="إعدادات يومي">⚙</button>
       </div>
+      <Focus />
       <div className="md-grid">
         <Routine />
         {/* مهام اليوم */}
