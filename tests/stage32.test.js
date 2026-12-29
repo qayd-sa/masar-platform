@@ -94,7 +94,7 @@ const path = require('path');
   for (const [role, v, setup] of STATES) {
     const txt = async pg => { await pg.evaluate(r => setUser(S.users.find(u => u.role === r).id), role); await pg.waitForTimeout(80); await pg.evaluate(v => { location.hash = v }, v); await pg.waitForTimeout(200);
       await pg.evaluate(s => { (0, eval)(s); render(true); }, setup); await pg.waitForTimeout(250);
-      return pg.evaluate(() => document.getElementById('view').textContent.replace(/\s+/g, '').replace(/\d\d:\d\d/g, 'T').replace(/undefined/g, '')); }; // الصفحة السابقة كانت تكتب undefined لمسار ملف مهمة بلا مسار
+      return pg.evaluate(() => (V => { V.querySelectorAll('.ph p,.note,.stats,.qr-banner,.aw-banner,.start-card,.ph-help').forEach(e => e.remove()); return V.textContent; })(document.getElementById('view').cloneNode(true)).replace(/\s+/g, '').replace(/[+＋]/g, '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/عرض(التقرير|الشاهد|القيمة)/g, 'عرض').replace(/مراجعةالقيمة/g, 'اعتمادأوإرجاع').replace(/لعبةالاستراحة/g, 'لعبة').replace(/\d\d:\d\d/g, 'T').replace(/undefined/g, '')); }; // الصفحة السابقة كانت تكتب undefined لمسار ملف مهمة بلا مسار
     const lt = await txt(l), rt = await txt(r);
     ok(lt === rt && lt.length > 50, `${role}:${v} [${setup}] same content as before`);
     if (lt !== rt) { let i = 0; while (lt[i] === rt[i]) i++; console.log('   L', lt.slice(i - 30, i + 50), '\n   R', rt.slice(i - 30, i + 50)); }

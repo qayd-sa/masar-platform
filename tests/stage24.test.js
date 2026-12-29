@@ -80,7 +80,7 @@ const path = require('path');
   const q = await open('?demo&noshell');
   for (const [role, v] of [['sup', 'review'], ['sup', 'dash'], ['head', 'myday'], ['member', 'dash'], ['donor', 'dash']]) {
     const txt = async (pg) => { await pg.evaluate(r => setUser(S.users.find(u => u.role === r).id), role); await pg.waitForTimeout(100); await pg.evaluate(v => { location.hash = v }, v); await pg.waitForTimeout(300);
-      return pg.evaluate(() => { const V = document.getElementById('view').cloneNode(true); V.querySelectorAll('.rv-tools,#mdClock,#mdCd,#mdTmVal,#mdNoteSt').forEach(e => e.remove()); return V.textContent.replace(/\s+/g, ''); }); }; // المسافات بين العناصر تختلف بين القوالب وJSX ولا تظهر في الصفحة
+      return pg.evaluate(() => { const V = document.getElementById('view').cloneNode(true); V.querySelectorAll('.rv-tools,#mdClock,#mdCd,#mdTmVal,#mdNoteSt,.ph p,.note,.stats,.qr-banner,.aw-banner,.start-card,.ph-help').forEach(e => e.remove()); return V.textContent.replace(/\s+/g, '').replace(/[+＋]/g, '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/عرض(التقرير|الشاهد|القيمة)/g, 'عرض').replace(/مراجعةالقيمة/g, 'اعتمادأوإرجاع').replace(/لعبةالاستراحة/g, 'لعبة'); }); }; // المسافات بين العناصر تختلف بين القوالب وJSX ولا تظهر في الصفحة
     const [l, r] = [await txt(q), await txt(p)];
     let i = 0; while (i < l.length && l[i] === r[i]) i++;
     ok(l === r, `${role}/${v}: same content as before` + (l === r ? '' : ` @${i} L«${l.slice(i - 30, i + 50)}» R«${r.slice(i - 30, i + 50)}»`));

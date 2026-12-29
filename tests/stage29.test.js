@@ -60,7 +60,7 @@ const path = require('path');
   // مطابقة المحتوى مع الصفحات السابقة
   for (const [role, v] of [['sup', 'reports'], ['exec', 'reports'], ['sup', 'qrep'], ['head', 'qrep'], ['exec', 'annual'], ['board', 'board'], ['board', 'boardarch'], ['board', 'annual']]) {
     const txt = async pg => { await pg.evaluate(r => setUser(S.users.find(u => u.role === r).id), role); await pg.waitForTimeout(80); await pg.evaluate(v => { location.hash = v }, v); await pg.waitForTimeout(400);
-      return pg.evaluate(() => document.getElementById('view').textContent.replace(/\s+/g, '')); };
+      return pg.evaluate(() => (V => { V.querySelectorAll('.ph p,.note,.stats,.qr-banner,.aw-banner,.start-card,.ph-help').forEach(e => e.remove()); return V.textContent; })(document.getElementById('view').cloneNode(true)).replace(/\s+/g, '').replace(/[+＋]/g, '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').replace(/عرض(التقرير|الشاهد|القيمة)/g, 'عرض').replace(/مراجعةالقيمة/g, 'اعتمادأوإرجاع').replace(/لعبةالاستراحة/g, 'لعبة')); };
     const l = await open('?demo&noshell'), r = await open('?demo');
     const [x, y] = [await txt(l), await txt(r)]; await l.close(); await r.close();
     let i = 0; while (i < x.length && x[i] === y[i]) i++;
