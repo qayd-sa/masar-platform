@@ -1,6 +1,6 @@
 // «أسبوعي» بـReact. السحب والإفلات يبقى في المنصة (dragstart/drop على .pl-c و.pl-col)، لذا تبقى سماتهما كما هي.
 // الجديد: حِمل كل يوم في رأس العمود (عدد العناصر ومجموع الوقت المخطط) ليظهر اليوم المزدحم قبل الجدولة فيه.
-import { api, N } from './common.jsx';
+import { api, N, HelpBtn } from './common.jsx';
 
 function Card({ i }) {
   const a = api(); const col = a.PL_TCOL[i.type] || a.PL_TCOL.plat;
@@ -30,7 +30,7 @@ export default function Planner() {
   const lbl = off === 0 ? 'هذا الأسبوع' : off === 1 ? 'الأسبوع القادم' : off === -1 ? 'الأسبوع الماضي' : '';
   return (
     <>
-      <div className="ph"><div><h1>أسبوعي<span className="scr">PL-01</span></h1><p>نظّم مهامك بصريًا: اسحب مهام المنصة إلى اليوم المناسب أو حدد لها وقتًا، وأضف اجتماعاتك ومهامك الشخصية وتذكيراتك</p></div>
+      <div className="ph"><div><h1>أسبوعي<span className="scr">PL-01</span><HelpBtn /></h1><p>نظّم مهامك بصريًا: اسحب مهام المنصة إلى اليوم المناسب أو حدد لها وقتًا، وأضف اجتماعاتك ومهامك الشخصية وتذكيراتك</p></div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <button className="btn" data-act="pl-week" data-o="-1">‹ السابق</button>
           <b style={{ minWidth: 150, textAlign: 'center' }}>{lbl || a.fmtD(ws) + ' – ' + a.fmtD(we)}<br /><span className="muted num" style={{ fontSize: 12, fontWeight: 400 }}>{a.fmtD(ws)} – {a.fmtD(we)}</span></b>
@@ -63,7 +63,7 @@ export default function Planner() {
           );
         })}
       </div>
-      <p className="note">الجدولة خاصة بك ولا تغيّر موعد استحقاق المهمة. يصلك تذكير قبل كل موعد حسب ما تختاره.</p>
+      <p className="note hint">الجدولة خاصة بك ولا تغيّر موعد استحقاق المهمة. يصلك تذكير قبل كل موعد حسب ما تختاره.</p>
     </>
   );
 }

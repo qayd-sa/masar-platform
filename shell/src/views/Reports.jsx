@@ -1,11 +1,10 @@
 // صفحات التقارير بـReact: الشهرية، والربعي، والسنوي، وسجل التصدير، وبوابة المجلس وأرشيفها.
 // وثيقة التقرير الشهري (repHTML) ونماذج التقرير الربعي ومتابعته (qrForm وqrTrack وqrReport وqrStrip) تبقى من المنصة داخل الإطار،
 // لأنها مشتركة مع الطباعة والتصدير. التقرير السنوي وسجل التصدير مبنيان بالكامل هنا.
-import { api, N, AchBar } from './common.jsx';
+import { api, N, AchBar, Stat, HelpBtn } from './common.jsx';
 
 const H = ({ html }) => <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
 const Block = ({ html }) => <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
-function Stat({ v, l, raw }) { return <div className="stat"><span className="v">{raw || N(v)}</span><span className="l">{l}</span></div>; }
 
 /* ---------------- التقارير الشهرية S-07 / E-05 ---------------- */
 export function Reports() {
@@ -15,7 +14,7 @@ export function Reports() {
   const stepIx = { draft: 0, pending: 1, approved: 2, shared: 3 }[rs];
   return (
     <>
-      <div className="ph"><div><h1>{isExec ? 'اعتماد التقارير الشهرية' : 'التقارير الشهرية'}<span className="scr">{isExec ? 'E-05' : 'S-07'}</span></h1><p>نموذج دوري واحد يُولَّد آليًا من لقطة نهاية الشهر، ثم يُعتمد ويُشارك مع مجلس الإدارة والجهات المانحة بنسخة مخصصة لكل جهة</p></div>
+      <div className="ph"><div><h1>{isExec ? 'اعتماد التقارير الشهرية' : 'التقارير الشهرية'}<span className="scr">{isExec ? 'E-05' : 'S-07'}</span><HelpBtn /></h1><p>نموذج دوري واحد يُولَّد آليًا من لقطة نهاية الشهر، ثم يُعتمد ويُشارك مع مجلس الإدارة والجهات المانحة بنسخة مخصصة لكل جهة</p></div>
         <div className="rep-actions"><H html={a.repPill(r)} />
           {!isExec && r.status === 'draft' && <button className="btn pri" data-act="rep-send">إرسال للاعتماد</button>}
           {isExec && r.status === 'pending' && <><button className="btn ok" data-act="rep-ok">اعتماد</button><button className="btn" data-act="rep-back">إعادة للمشرف</button></>}
@@ -35,12 +34,12 @@ export function Reports() {
 /* ---------------- بوابة المجلس P-01 وأرشيفها P-02 ---------------- */
 export function Board() {
   const a = api(); const aud = a.S.aud || 'board', list = a.sharedFor(aud);
-  if (!list.length) return <><div className="ph"><div><h1>التقرير الشهري<span className="scr">P-01</span></h1><p>{a.AUD[aud]}</p></div></div><div className="card empty">لم يُنشر تقرير لهذه الجهة بعد.</div></>;
+  if (!list.length) return <><div className="ph"><div><h1>التقرير الشهري<span className="scr">P-01</span><HelpBtn /></h1><p className="ctx">{a.AUD[aud]}</p></div></div><div className="card empty">لم يُنشر تقرير لهذه الجهة بعد.</div></>;
   if (!list.includes(a.boardMonth)) a.boardMonth = list[list.length - 1];
   const bm = a.boardMonth;
   return (
     <>
-      <div className="ph"><div><h1>التقرير الشهري<span className="scr">P-01</span></h1><p>{a.AUD[aud]} · نسخة للاطلاع، معتمدة من الإدارة التنفيذية</p></div>
+      <div className="ph"><div><h1>التقرير الشهري<span className="scr">P-01</span><HelpBtn /></h1><p className="ctx">{a.AUD[aud]} · نسخة للاطلاع، معتمدة من الإدارة التنفيذية</p></div>
         <div className="rep-actions"><div className="seg" role="group" aria-label="الشهر">{list.map(m => <button key={m} className={m === bm ? 'on' : ''} data-act="board-m" data-v={m}>{a.mLabel(m)}</button>)}</div>
           <button className="btn" data-act="copy-link">نسخ الرابط</button><button className="btn pri" data-act="print">طباعة / حفظ PDF</button></div></div>
       <Block html={a.repHTML(bm, aud)} />
@@ -51,10 +50,10 @@ export function BoardArch() {
   const a = api(); const aud = a.S.aud || 'board', list = a.sharedFor(aud).reverse();
   return (
     <>
-      <div className="ph"><div><h1>أرشيف التقارير<span className="scr">P-02</span></h1><p>{a.AUD[aud]} · كل التقارير الشهرية المنشورة لكم</p></div></div>
+      <div className="ph"><div><h1>أرشيف التقارير<span className="scr">P-02</span><HelpBtn /></h1><p className="ctx">{a.AUD[aud]}</p><p>كل التقارير الشهرية المنشورة لكم</p></div></div>
       <div className="card"><div className="tbl-wrap"><table><thead><tr><th>الشهر</th><th>المنجز الفعلي</th><th>الالتزام الزمني</th><th>تاريخ النشر</th><th /></tr></thead><tbody>
         {list.map(k => { const M = a.monthModel(k); return (
-          <tr key={k} className="click" data-act="board-open" data-v={k}><td><b>{a.mLabel(k)}</b></td><td>{N(a.pct(M.org.A))}</td><td><b style={{ color: a.STATUS_COLOR[a.stOfC(M.org.C)] }}>{N(a.pct(M.org.C, 0))}</b></td><td>{a.fmtD(a.S.reports[k].sharedAt)}</td><td><button className="btn">عرض</button></td></tr>); })}
+          <tr key={k} className="click" data-act="board-open" data-v={k}><td><b>{a.mLabel(k)}</b></td><td>{N(a.pct(M.org.A))}</td><td><b style={{ color: a.STATUS_COLOR[a.stOfC(M.org.C)] }}>{N(a.pct(M.org.C, 0))}</b></td><td>{a.fmtD(a.S.reports[k].sharedAt)}</td><td><button className="btn">عرض التقرير</button></td></tr>); })}
         {!list.length && <tr><td colSpan="5" className="muted">لا تقارير منشورة بعد.</td></tr>}
       </tbody></table></div></div>
     </>
@@ -69,7 +68,7 @@ export function QRep() {
   if (!list.some(r => r.id === qs.id)) { qs.id = (list.find(r => r.status === 'open') || list[0] || {}).id || null; qs.tab = null; }
   const r = a.qrCur();
   const head = (
-    <div className="ph"><div><h1>التقرير الربعي<span className="scr">QR-01</span></h1><p>{ext ? 'التقارير الربعية المعتمدة والمنشورة لكم' : <>يُفتح تلقائيًا قبل نهاية كل ربع بـ{N(t.lead)} يومًا، وتعبّئ كل إدارة متطلباتها، فتتجمع في تقرير واحد مع المرفقات والصور، مع متابعة آلية وتذكير أسبوعي للإدارات المتبقية</>}</p></div>
+    <div className="ph"><div><h1>التقرير الربعي<span className="scr">QR-01</span><HelpBtn /></h1><p>{ext ? 'التقارير الربعية المعتمدة والمنشورة لكم' : <>يُفتح تلقائيًا قبل نهاية كل ربع بـ{N(t.lead)} يومًا، وتعبّئ كل إدارة متطلباتها، فتتجمع في تقرير واحد مع المرفقات والصور، مع متابعة آلية وتذكير أسبوعي للإدارات المتبقية</>}</p></div>
       <div className="qr-tools no-print">
         {list.length > 0 && <div className="field"><label htmlFor="qrQsel">الربع</label><select id="qrQsel" key={'q' + qs.id} defaultValue={qs.id}>{list.map(x => <option key={x.id} value={x.id}>{a.awLabel(x.q)}</option>)}</select></div>}
         {mgr && <button className="btn" data-act="qr-tpl">المتطلبات والمواعيد</button>}
@@ -99,7 +98,7 @@ export function QRep() {
 /* ---------------- التقرير السنوي AR-01 ---------------- */
 export function Annual() {
   const a = api(); const u = a.curU(), S = a.S, T = a.TODAY_S, y = a.arY || +T.slice(0, 4) - (+T.slice(5, 7) < 3 ? 1 : 0), rec = a.arRec(y) || {}, ext = u.role === 'board', ed = a.arEdit(u) && rec.status !== 'approved';
-  if (ext && rec.status !== 'approved') return <><div className="ph"><div><h1>التقرير السنوي<span className="scr">AR-01</span></h1></div></div><div className="card empty"><p className="muted" style={{ margin: 0 }}>يُنشر التقرير السنوي لسنة {y} هنا بعد اعتماده من الإدارة التنفيذية.</p></div></>;
+  if (ext && rec.status !== 'approved') return <><div className="ph"><div><h1>التقرير السنوي<span className="scr">AR-01</span><HelpBtn /></h1></div></div><div className="card empty"><p className="muted" style={{ margin: 0 }}>يُنشر التقرير السنوي لسنة {y} هنا بعد اعتماده من الإدارة التنفيذية.</p></div></>;
   const qs = [1, 2, 3, 4].map(i => (S.qreps || []).find(r => r && r.id === 'QR-' + y + '-Q' + i));
   const nums = {};
   qs.filter(Boolean).forEach(r => (r.depts || []).forEach(d => { const s = (S.qsubs || []).find(x => x && x.id === r.id + '|' + d); if (!s || !['accepted', 'submitted'].includes(s.status)) return;
@@ -115,7 +114,7 @@ export function Annual() {
   const QStat = ({ v, l }) => <div className="qr-stat"><b>{v}</b><span>{l}</span></div>;
   return (
     <>
-      <div className="ph no-print"><div><h1>التقرير السنوي<span className="scr">AR-01</span></h1><p>يجمع الأرباع الأربعة والتقييم الذاتي للحوكمة ومؤشرات الأثر والمنح في تقرير واحد يُعرض على الجمعية العمومية</p></div>
+      <div className="ph no-print"><div><h1>التقرير السنوي<span className="scr">AR-01</span><HelpBtn /></h1><p>يجمع الأرباع الأربعة والتقييم الذاتي للحوكمة ومؤشرات الأثر والمنح في تقرير واحد يُعرض على الجمعية العمومية</p></div>
         <div className="qr-tools"><div className="field"><label htmlFor="arYr">السنة</label><select id="arYr" key={'y' + y} defaultValue={y}>{[+T.slice(0, 4), +T.slice(0, 4) - 1].map(x => <option key={x} value={x}>{x}</option>)}</select></div>
           <button className="btn" data-act="ar-print">طباعة / حفظ PDF</button>{['admin', 'exec'].includes(u.role) && rec.status !== 'approved' && <button className="btn pri" data-act="ar-approve">اعتماد ونشر للمجلس</button>}
           {rec.status === 'approved' && <H html={a.g15Pill('معتمد ' + a.fmtD(rec.appAt || T), 'var(--ok)')} />}</div></div>
@@ -163,7 +162,7 @@ export function Exports() {
   const tm = new Date().toISOString().slice(0, 7);
   return (
     <>
-      <div className="ph"><div><h1>سجل تصدير التقارير<span className="scr">EX-01</span></h1><p>كل تقرير طُبع أو حُفظ PDF أو نُزّل Excel/CSV من المنصة: من صدّره، وماذا صدّر، ومتى. يحمل كل تقرير مطبوع رقمه المرجعي من هذا السجل</p></div>
+      <div className="ph"><div><h1>سجل تصدير التقارير<span className="scr">EX-01</span><HelpBtn /></h1><p>كل تقرير طُبع أو حُفظ PDF أو نُزّل Excel/CSV من المنصة: من صدّره، وماذا صدّر، ومتى. يحمل كل تقرير مطبوع رقمه المرجعي من هذا السجل</p></div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><button className="btn" data-act="ex-csv">تنزيل السجل (CSV)</button><button className="btn" data-act="print">طباعة السجل</button></div></div>
       <div className="stats"><Stat v={all.length} l="عملية تصدير" /><Stat v={people.length} l="شخصًا صدّروا تقارير" /><Stat v={all.filter(x => x.at.startsWith(tm)).length} l="هذا الشهر" /><Stat v={all.filter(x => x.kind === 'pdf').length} l="طباعة / PDF" /></div>
       <div className="card"><h2>حسب الشخص</h2><div className="tbl-wrap"><table><thead><tr><th>الشخص</th><th>عدد التقارير المصدّرة</th><th>آخر تصدير</th><th /></tr></thead><tbody>

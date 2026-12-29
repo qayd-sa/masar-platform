@@ -2,14 +2,10 @@
 // وتقييم التنفيذ ورضا المانحين، والدعم الفني.
 // الإجراءات والحفظ والصلاحيات تبقى في المنصة (data-act ومستمعات التغيير)، والحقول غير متحكَّم بها حتى تقرأها المنصة كما هي.
 // أجزاء المصروفات الداخلية (التبويبات وتفاصيل البند) وبطاقات المنح والإجازات والتحضير ما زالت تُبنى بالمنصة داخل الإطار.
-import { api, N } from './common.jsx';
+import { api, N, Stat, Ph, Ic } from './common.jsx';
 
 const H = ({ html }) => <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
 const Div = ({ html }) => <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
-function Stat({ v, l, color, raw }) {
-  return <div className="stat"><span className="v" style={color ? { color } : undefined}>{raw || N(v)}</span><span className="l">{l}</span></div>;
-}
-const Ph = ({ t, scr, p, children }) => <div className="ph"><div><h1>{t}<span className="scr">{scr}</span></h1><p>{p}</p></div>{children}</div>;
 
 /* ---------------- المنح GR-01 ومنحتي GR-02 ---------------- */
 export function Grants() {
@@ -18,7 +14,7 @@ export function Grants() {
   const late = L.flatMap(g => a.grLateR(g).map(r => ({ g, r }))), soon = L.flatMap(g => a.grSoonR(g, 30).map(r => ({ g, r }))).sort((x, y) => x.r.due.localeCompare(y.r.due));
   return (
     <>
-      <Ph t="إدارة المنح" scr="GR-01" p="اتفاقية كل منحة ومؤشراتها ومواعيد تقاريرها ودفعاتها في مكان واحد، ولكل مانح لوحة يرى فيها منحته فقط">{ed && <button className="btn pri" data-act="gr-new">+ منحة جديدة</button>}</Ph>
+      <Ph t="إدارة المنح" scr="GR-01" p="اتفاقية كل منحة ومؤشراتها ومواعيد تقاريرها ودفعاتها في مكان واحد، ولكل مانح لوحة يرى فيها منحته فقط">{ed && <button className="btn pri" data-act="gr-new">منحة جديدة</button>}</Ph>
       <div className="stats"><Stat v={act.length} l="منحة سارية" /><Stat v={a.sar(tot)} l="قيمة المنح السارية" /><Stat v={a.pct(tot ? rv / tot : null, 0)} l="المستلم منها" /><Stat v={late.length} l="تقارير متأخرة للمانحين" color={late.length ? 'var(--over)' : 'var(--ok)'} /></div>
       {(soon.length > 0 || late.length > 0) && <div className="card"><h2>تقارير المانحين القادمة <small>خلال 30 يومًا</small></h2><div className="list">{[...late, ...soon].map(({ g, r }, i) => (
         <div className="it" key={i}><span><b>{r.t}</b><span className="sub">{g.name} · {a.grDonorName(g)}</span></span><span>{r.due < a.TODAY_S && <b style={{ color: 'var(--over)' }}>متأخر · </b>}{a.fmtD(r.due)}</span></div>))}</div></div>}
@@ -59,10 +55,10 @@ export function Expenses() {
   const bud = a.canBudget(), body = ({ over: a.fxOverview, depts: a.fxDepts, bgs: a.fxBudgets, req: a.fxRequests, feed: a.fxFeed, tx: a.fxLedger, month: a.fxMonthly }[FS.tab] || a.fxOverview)();
   return (
     <>
-      <Ph t={ttl} scr="F-01" p={(sc === 'dept' ? 'موازنة الإدارة المعتمدة وما صُرف منها وطلبات الصرف' : 'الموازنة المعتمدة للبرامج والأنشطة والمصاريف التشغيلية: المرصود والإيراد والمصروف الفعلي') + ' · ' + scopeTxt + ' · المبالغ بالريال السعودي'}>
+      <Ph t={ttl} scr="F-01" ctx={scopeTxt + ' · بالريال السعودي'} p={sc === 'dept' ? 'موازنة الإدارة المعتمدة وما صُرف منها وطلبات الصرف' : 'الموازنة المعتمدة للبرامج والأنشطة والمصاريف التشغيلية: المرصود والإيراد والمصروف الفعلي'}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{bud && <button className="btn pri" data-act="fx-annual">رفع الموازنة السنوية</button>}
           {BG.some(x => a.canSeeBg(x) && a.canRequest(x)) && <button className={'btn' + (bud ? '' : ' pri')} data-act="fx-feed">رفع تغذية الحساب</button>}
-          {bud && <button className="btn" data-act="fx-newbg">+ بند</button>}{(FX.length || BG.length) ? <button className="btn" data-act="fx-xlsx">تصدير Excel</button> : null}</div></Ph>
+          {bud && <button className="btn" data-act="fx-newbg">بند</button>}{(FX.length || BG.length) ? <button className="btn" data-act="fx-xlsx">تصدير Excel</button> : null}</div></Ph>
       <div className="fx-tools" key={'fx' + y + '|' + FS.dept + '|' + FS.type}>
         <div className="seg" role="tablist" aria-label="أقسام متابعة المصروفات">{tabs.map(([k, t]) => <button key={k} className={FS.tab === k ? 'on' : ''} data-act="fx-tab" data-v={k} role="tab" aria-selected={FS.tab === k}>{t}</button>)}</div>
         <span style={{ flex: 1 }} />
@@ -81,9 +77,9 @@ export function Awards() {
   if (!sel.p || a.awType(sel.p) !== sel.t) sel.p = P[sel.t][sel.t === 'm' && P.m.length > 1 ? 1 : 0];
   const p = sel.p, ext = ['board', 'donor'].includes(u.role), all = a.awCanSeeAll(u), head = u.role === 'head', ae = a.awFind('emp', p), ad = a.awFind('dept', p), L = a.AW_LBL, appr = a.awCanApprove(u);
   const kindL = k => k === 'emp' ? 'الموظف المثالي' : 'الإدارة المثالية';
-  const Win = ({ x, kind }) => x ? <div className="aw-win"><div className="aw-medal">🏆</div><div><span className="aw-k">{kindL(kind)} · {a.awLabel(p)}</span><b>{kind === 'emp' ? a.uName(x.uid) : a.deptName(x.dept)}</b>
+  const Win = ({ x, kind }) => x ? <div className="aw-win"><div className="aw-medal"><Ic n="award" /></div><div><span className="aw-k">{kindL(kind)} · {a.awLabel(p)}</span><b>{kind === 'emp' ? a.uName(x.uid) : a.deptName(x.dept)}</b>
     <span className="aw-s">{kind === 'emp' && x.dept ? a.deptName(x.dept) + ' · ' : ''}{x.score != null ? 'النتيجة ' + Math.round(x.score * 100) + '%' : ''}{x.note ? ' · ' + x.note : ''}</span></div></div>
-    : <div className="aw-win empty"><div className="aw-medal">🏅</div><div><span className="aw-k">{kindL(kind)} · {a.awLabel(p)}</span><b className="muted">لم يُعلن بعد</b></div></div>;
+    : <div className="aw-win empty"><div className="aw-medal"><Ic n="award" /></div><div><span className="aw-k">{kindL(kind)} · {a.awLabel(p)}</span><b className="muted">لم يُعلن بعد</b></div></div>;
   const wall = (S.awards || []).slice().sort((x, y) => y.at.localeCompare(x.at)).slice(0, 8), nm = a.nmCard();
   const total = r => <><b>{r.total == null ? '—' : N(Math.round(r.total * 100) + '%')}</b></>;
   const hl = on => on ? { background: 'color-mix(in srgb,var(--orange) 12%,transparent)' } : undefined;
@@ -120,9 +116,9 @@ export function Awards() {
       {nm && <Div html={nm} />}
       <div className="grid g2"><Win x={ae} kind="emp" /><Win x={ad} kind="dept" /></div>{body}
       <div className="card"><h2>لوحة الشرف <small>آخر التكريمات المعلنة</small></h2><div className="aw-wall">{wall.map((x, i) => (
-        <div className="aw-chip" key={i}><span>{x.type === 'emp' ? '👤' : '🏢'}</span><div><b>{x.type === 'emp' ? a.uName(x.uid) : a.deptName(x.dept)}</b><small>{kindL(x.type)} · {a.awLabel(x.period)}</small></div></div>))}
+        <div className="aw-chip" key={i}><span><Ic n={x.type === 'emp' ? 'user' : 'org'} /></span><div><b>{x.type === 'emp' ? a.uName(x.uid) : a.deptName(x.dept)}</b><small>{kindL(x.type)} · {a.awLabel(x.period)}</small></div></div>))}
         {!wall.length && <span className="muted">لا تكريمات معلنة بعد.</span>}</div></div>
-      {!ext && <p className="note">المعادلة: {Object.entries(a.awW('emp')).map(([k, v]) => L[k] + ' ' + v + '%').join('، ')} للموظف؛ و{Object.entries(a.awW('dept')).map(([k, v]) => L[k] + ' ' + v + '%').join('، ')} للإدارة. المكوّن الذي لا تتوفر بياناته لا يُحتسب وتُوزّع أوزانه على البقية. الإنجاز في الموعد من المهام المستحقة في الفترة، وجودة الشواهد من قبولها من أول مرة وإرفاقها، والانتظام من سجل الدخول للمنصة بعد استبعاد العطل والإجازات.</p>}
+      {!ext && <p className="note hint">المعادلة: {Object.entries(a.awW('emp')).map(([k, v]) => L[k] + ' ' + v + '%').join('، ')} للموظف؛ و{Object.entries(a.awW('dept')).map(([k, v]) => L[k] + ' ' + v + '%').join('، ')} للإدارة. المكوّن الذي لا تتوفر بياناته لا يُحتسب وتُوزّع أوزانه على البقية. الإنجاز في الموعد من المهام المستحقة في الفترة، وجودة الشواهد من قبولها من أول مرة وإرفاقها، والانتظام من سجل الدخول للمنصة بعد استبعاد العطل والإجازات.</p>}
     </>
   );
 }
@@ -162,7 +158,7 @@ export function Attendance() {
   return (
     <>
       <Ph t={u.role === 'head' ? 'نشاط الفريق على المنصة' : 'النشاط على المنصة'} scr={code} p={<>يُسجَّل النشاط تلقائيًا في الخادم عند الدخول للمنصة (مؤشر على الاستخدام، لا بديل عن نظام الحضور الرسمي)، ويصل تنبيه إذا مضت {N(c.hours)} ساعة عمل دون دخول (لا تُحتسب {c.weekend.map(w => a.ATT_DAYS[w]).join(' و')} والعطل والإجازات)</>}>
-        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{mgr && <button className="btn" data-act="att-leave">+ إجازة</button>}{u.role === 'admin' && <button className="btn" data-act="att-settings">إعدادات النشاط</button>}</div></Ph>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{mgr && <button className="btn" data-act="att-leave">إجازة</button>}{u.role === 'admin' && <button className="btn" data-act="att-settings">إعدادات النشاط</button>}</div></Ph>
       <div className="stats"><Stat v={rows.length} l="مشمولون بالمتابعة" /><Stat v={cnt('in')} l="حاضرون اليوم" color="var(--ok)" /><Stat v={cnt('out')} l="لم يدخلوا بعد" color="var(--orange)" /><Stat v={cnt('leave')} l="في إجازة" color="var(--cyan)" /><Stat v={rows.filter(r => r.alert).length} l={<>بلا دخول {N(c.hours)} ساعة عمل فأكثر</>} color="var(--over)" /></div>
       <div className="card"><div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 8 }}><h2 style={{ margin: 0, flex: 1 }}>الموظفون</h2>
         <div className="field"><label htmlFor="attM">الشهر</label><select id="attM" key={'m' + am} defaultValue={am}>{months.map(m => <option key={m} value={m}>{a.fmtG(a.dOf(m + '-01'), { month: 'long', year: 'numeric' })}</option>)}</select></div></div>
@@ -176,7 +172,7 @@ export function Attendance() {
               <td><button className="btn" data-act="att-user" data-id={r.x.id}>السجل</button></td></tr>))}
           {!rows.length && <tr><td colSpan="7" className="muted">لا موظفين مشمولين.</td></tr>}</tbody></table></div></div>
       <Div html={a.attLeavesCard(list, mgr)} />
-      <p className="note">النشاط يسجله الخادم من دخول الموظف الفعلي للمنصة، ولا يمكن تعديله من المتصفح. يُنبَّه {c.alertTo.map(r => ({ exec: 'الإدارة التنفيذية', admin: 'مدير النظام', head: 'مسؤول الإدارة', sup: 'المشرف' }[r] || r)).join(' و')} داخل المنصة وبالبريد{c.email ? '، ويصل الموظف بريد تذكير' : ''}، مرة واحدة لكل غياب.</p>
+      <p className="note hint">النشاط يسجله الخادم من دخول الموظف الفعلي للمنصة، ولا يمكن تعديله من المتصفح. يُنبَّه {c.alertTo.map(r => ({ exec: 'الإدارة التنفيذية', admin: 'مدير النظام', head: 'مسؤول الإدارة', sup: 'المشرف' }[r] || r)).join(' و')} داخل المنصة وبالبريد{c.email ? '، ويصل الموظف بريد تذكير' : ''}، مرة واحدة لكل غياب.</p>
       <CheckIns />
     </>
   );
@@ -190,13 +186,13 @@ export function Training() {
   const show = lessons.filter(l => !q || (l.t + l.g.p + l.g.s.join(' ')).includes(q)), first = lessons.find(x => !done[x.k]);
   return (
     <>
-      <Ph t="مركز التدريب" scr="H-02" p={'دليل إجرائي خطوة بخطوة لكل صفحة في دورك: ' + (a.ROLE7_NAME[u.role] || '')}><button className="btn" data-act="tk-new" data-page="مركز التدريب">سؤال لم تجد إجابته؟</button></Ph>
+      <Ph t="مركز التدريب" scr="H-02" ctx={a.ROLE7_NAME[u.role] || ''} p="دليل إجرائي خطوة بخطوة لكل صفحة في دورك"><button className="btn" data-act="tk-new" data-page="مركز التدريب">سؤال لم تجد إجابته؟</button></Ph>
       <div className="card"><div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}><div style={{ flex: 1, minWidth: 240 }}><h2 style={{ margin: '0 0 6px' }}>مسار تعلمك</h2><p className="muted" style={{ margin: 0 }}>{a.ROLE_INTRO[u.role] || ''}</p></div>
         <div style={{ minWidth: 220 }}><div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}><span>التقدم</span><b>{N(n)} / {N(lessons.length)} · {N(pc + '%')}</b></div><div className="md-prog" style={{ margin: '6px 0 0' }}><i style={{ width: pc + '%' }} /></div></div></div>
         <div className="field" style={{ marginTop: 12 }}><label htmlFor="trQ">ابحث في الدليل</label><input id="trQ" defaultValue={q} placeholder="مثال: رفع شاهد، تمديد، اعتماد" /></div></div>
       <div className="tr-list">{show.map(l => (
         <details key={l.k + (q ? '|q' : '')} className="card tr-l" open={(!q && !done[l.k] && first === l) || !!q}><summary><span className={'tr-n ' + (done[l.k] ? 'ok' : '')}>{done[l.k] ? '✓' : N(l.i + 1)}</span><b>{l.t}</b><span className="muted">{l.g.p}</span></summary>
-          <ol>{l.g.s.map((s, i) => <li key={i}>{s}</li>)}</ol>{l.g.tip && <p className="note" style={{ margin: '8px 0' }}>💡 {l.g.tip}</p>}
+          <ol>{l.g.s.map((s, i) => <li key={i}>{s}</li>)}</ol>{l.g.tip && <p className="note" style={{ margin: '8px 0' }}>{l.g.tip}</p>}
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><a className="btn" href={'#' + l.k}>انتقل إلى الصفحة</a><button className={'btn ' + (done[l.k] ? '' : 'pri')} data-act="tr-done" data-k={l.k}>{done[l.k] ? 'إلغاء الإتمام' : 'أتممت هذا الدرس'}</button></div></details>))}
         {!show.length && <p className="muted">لا نتائج.</p>}</div>
     </>
@@ -208,7 +204,7 @@ export function Team() {
   const a = api(), S = a.S, u = a.curU(), team = [u.id, ...a.subTree(u.id)].map(a.uById).filter(Boolean), cm = a.CUR_M;
   return (
     <>
-      <Ph t="فريق الإدارة" scr="D-10" p={a.deptName(u.dept) + ' · الموظفون تحت إدارتك في الهيكل، ولك توجيه المهام إليهم مباشرة'}><button className="btn pri" data-act="task-add">+ إسناد مهمة</button></Ph>
+      <Ph t="فريق الإدارة" scr="D-10" ctx={a.deptName(u.dept)} p="الموظفون تحت إدارتك في الهيكل، ولك توجيه المهام إليهم مباشرة"><button className="btn pri" data-act="task-add">إسناد مهمة</button></Ph>
       <div className="card"><div className="tbl-wrap"><table><thead><tr><th>الموظف</th><th>المسمى</th><th>المدير المباشر</th><th>مفتوحة</th><th>متأخرة</th><th>منجزة في {a.mShort(cm)}</th><th>يتعاون في</th></tr></thead><tbody>
         {team.map(m => { const ts = S.tasks.filter(t => t.asg === m.id && t.status !== 'proposed'); return (
           <tr key={m.id}><td><b>{m.name}</b>{m.id === u.id && <> <span className="tag">أنت</span></>}</td><td>{m.title}</td><td>{a.uName(m.manager)}</td>
@@ -224,7 +220,7 @@ export function Survey() {
   const sv = a.svMonth, Q = a.SURVEY_Q, mine = S.surveys.filter(s => s.by === u.id).sort((x, y) => y.month.localeCompare(x.month)), ex = S.surveys.find(s => s.by === u.id && s.month === sv);
   return (
     <>
-      <Ph t="تقييم التنفيذ" scr="P-04" p={u.name + ' · قيّم تنفيذ الشهر من 1 (ضعيف جدًا) إلى 10 (ممتاز). يصل تقييمك للإدارة التنفيذية مباشرة'} />
+      <Ph t="تقييم التنفيذ" scr="P-04" ctx={u.name} p="قيّم تنفيذ الشهر من 1 (ضعيف جدًا) إلى 10 (ممتاز). يصل تقييمك للإدارة التنفيذية مباشرة" />
       {months.length ? <div className="card"><h2>تقييم شهر <span className="seg">{months.map(m => <button key={m} className={m === sv ? 'on' : ''} data-act="sv-m" data-v={m}>{a.mLabel(m)}</button>)}</span></h2>
         {ex && <div className="note" style={{ marginBottom: 12 }}>قيّمت هذا الشهر في {a.fmtD(ex.at)}. يمكنك تعديل التقييم.</div>}
         <form id="svForm" className="grid" key={sv + '|' + (ex ? ex.at : '')}>{Q.map((q, i) => (
@@ -263,9 +259,9 @@ export function Support() {
   return (
     <>
       <Ph t="الدعم الفني" scr="H-01" p={sup ? 'طابور طلبات المستخدمين: المشكلات التقنية وطلبات التعديل واقتراحات التطوير' : 'أبلغ عن مشكلة، أو اطلب تعديلًا، أو اقترح تطويرًا للمنصة، وتابع الرد هنا'}>
-        <div style={{ display: 'flex', gap: 6 }}>{sup && u.role === 'admin' && <button className="btn" data-act="tk-team">فريق الدعم</button>}<button className="btn pri" data-act="tk-new">+ طلب جديد</button></div></Ph>
-      {sup && <div className="stats"><Stat v={l.filter(open).length} l="طلبات مفتوحة" /><Stat v={l.filter(t => t.status === 'new').length} l="جديدة بلا رد" color="var(--orange)" /><Stat v={l.filter(t => open(t) && ['high', 'urgent'].includes(t.prio)).length} l="أولوية عالية أو عاجلة" color="var(--over)" />
-        <Stat v={l.filter(t => t.status === 'done').length} l="مكتملة" /><Stat raw={resp.length ? <>{N(Math.round(a.avg(resp)))} س</> : '—'} l="متوسط زمن الرد الأول" /></div>}
+        <div style={{ display: 'flex', gap: 6 }}>{sup && u.role === 'admin' && <button className="btn" data-act="tk-team">فريق الدعم</button>}<button className="btn pri" data-act="tk-new">طلب جديد</button></div></Ph>
+      {sup && <div className="stats"><Stat v={l.filter(open).length} l="طلبات مفتوحة" on={tkF.st === 'open'} onPick={() => { tkF.st = 'open'; a.render(true); }} /><Stat v={l.filter(t => t.status === 'new').length} l="جديدة بلا رد" color="var(--orange)" /><Stat v={l.filter(t => open(t) && ['high', 'urgent'].includes(t.prio)).length} l="أولوية عالية أو عاجلة" color="var(--over)" />
+        <Stat v={l.filter(t => t.status === 'done').length} l="مكتملة" on={tkF.st === 'closed'} onPick={() => { tkF.st = 'closed'; a.render(true); }} /><Stat raw={resp.length ? <>{N(Math.round(a.avg(resp)))} س</> : '—'} l="متوسط زمن الرد الأول" /></div>}
       <div className="card"><div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end', marginBottom: 10 }} key={'tk' + tkF.st + tkF.type}>
         <div className="field"><label htmlFor="tkFst">الحالة</label><select id="tkFst" defaultValue={tkF.st}><option value="open">المفتوحة</option><option value="closed">المغلقة</option><option value="all">الكل</option></select></div>
         <div className="field"><label htmlFor="tkFty">النوع</label><select id="tkFty" defaultValue={tkF.type}><option value="all">كل الأنواع</option>{Object.entries(a.TK_TYPE).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div></div>
@@ -275,7 +271,7 @@ export function Support() {
               {sup && <td>{a.uName(t.by)}<span className="sub">{a.ROLE7_NAME[(a.uById(t.by) || {}).role] || ''}</span></td>}
               <td>{t.prio === 'urgent' || t.prio === 'high' ? <b style={{ color: 'var(--over)' }}>{a.TK_PRIO[t.prio]}</b> : a.TK_PRIO[t.prio] || 'عادية'}</td><td>{a.fmtD((t.up || t.at).slice(0, 10))}</td><td><span className={'pill ' + (a.TK_STC[t.status] || '')}>{a.TK_ST[t.status] || t.status}</span></td></tr>))}
           {!f.length && <tr><td colSpan={sup ? 6 : 5} className="muted">لا طلبات{tkF.st === 'open' ? ' مفتوحة' : ''}.</td></tr>}</tbody></table></div></div>
-      <p className="note">يصل كل طلب جديد إلى {sup ? 'فريق الدعم' : 'فريق الدعم الفني (مدير النظام ومن يكلّفه)'} بإشعار وبريد، ويصلك إشعار عند كل رد أو تغيير في الحالة. لا يرى طلبك غيرك وفريق الدعم.</p>
+      <p className="note hint">يصل كل طلب جديد إلى {sup ? 'فريق الدعم' : 'فريق الدعم الفني (مدير النظام ومن يكلّفه)'} بإشعار وبريد، ويصلك إشعار عند كل رد أو تغيير في الحالة. لا يرى طلبك غيرك وفريق الدعم.</p>
     </>
   );
 }

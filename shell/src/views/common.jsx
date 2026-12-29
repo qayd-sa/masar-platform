@@ -62,3 +62,35 @@ export function MiniBars({ list }) {
 export const N = x => <span className="num">{x}</span>;
 
 export const sum = l => l.reduce((s, x) => s + (+x || 0), 0);
+
+// بطاقة رقم موحدة لكل الصفحات (المرحلة 34):
+// - تختفي إذا كانت قيمتها صفرًا ولا إجراء عليها (keep لإبقائها).
+// - اللون للمعنى فقط: يبقى لون التنبيه (متأخر، مرفوض، تحذير) إذا كانت القيمة أكبر من صفر، وتكون بقية الأرقام محايدة.
+// - onPick يجعلها تصفّي الجدول تحتها، وon تميّز التصفية المختارة.
+const ALERT = /var\(--(bad|over|warn)\)/;
+export function Stat({ v, l, color, raw, keep, onPick, on }) {
+  if (!keep && !raw && (v === 0 || v === '0')) return null;
+  const c = color && ALERT.test(color) && !(v === 0 || v === '0') ? color : undefined;
+  const p = onPick ? { role: 'button', tabIndex: 0, 'aria-pressed': !!on, onClick: onPick, onKeyDown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(); } } } : {};
+  return <div className={'stat' + (onPick ? ' act' : '') + (on ? ' on' : '')} {...p}><span className="v" style={c ? { color: c } : undefined}>{raw || N(v)}</span><span className="l">{l}</span></div>;
+}
+
+// زر «؟» بجانب عنوان الصفحة: يُظهر شرح الصفحة وملاحظاتها (المخفية افتراضيًا) ويخفيها
+export function HelpBtn() {
+  return <button type="button" className="ph-help" aria-label="شرح الصفحة" title="شرح الصفحة" aria-expanded="false"
+    onClick={e => { const on = document.getElementById('view').classList.toggle('help-on'); e.currentTarget.setAttribute('aria-expanded', on); }} />;
+}
+
+// رأس الصفحة: العنوان، وسطر سياق قصير ظاهر (ctx)، والشرح خلف زر «؟» (p)
+export function Ph({ t, scr, p, ctx, children, extra }) {
+  return <div className="ph"><div><h1>{t}{scr ? <span className="scr">{scr}</span> : null}<HelpBtn /></h1>{ctx ? <p className="ctx">{ctx}</p> : null}{p ? <p>{p}</p> : null}{extra}</div>{children}</div>;
+}
+
+// أيقونة خطية من مجموعة المنصة الموحدة (IC)
+export const Ic = ({ n }) => <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: api().IC[n] || '' }} />;
+
+// يُغلق شرح الصفحة عند الانتقال إلى صفحة أخرى
+if (typeof window !== 'undefined') addEventListener('hashchange', () => {
+  const v = document.getElementById('view'); if (v) v.classList.remove('help-on');
+  document.querySelectorAll('.ph-help').forEach(b => b.setAttribute('aria-expanded', 'false'));
+});

@@ -1,12 +1,12 @@
 // «بريدي» و«اجتماعات Teams» بـReact: رأس الصفحة والمؤشرات والمجلدات وقائمة الرسائل والاجتماعات.
 // قارئ الرسالة وتفاصيل الاجتماع تبقى من المنصة داخل الإطار (mlReader وtmsDetail)، والمنشئ والنماذج نوافذ المنصة نفسها.
 // الربط مع Outlook وTeams، والتحميل، والإرسال، والردود كلها في المنصة دون تغيير.
-import { api, N } from './common.jsx';
+import { api, N, HelpBtn, Ic } from './common.jsx';
 
 const html = h => ({ __html: h });
 
 function Head({ title, code, desc, tools }) {
-  return <div className="ph"><div><h1>{title}<span className="scr">{code}</span></h1><p>{desc}</p></div>{tools}</div>;
+  return <div className="ph"><div><h1>{title}<span className="scr">{code}</span><HelpBtn /></h1><p>{desc}</p></div>{tools}</div>;
 }
 function Connect({ ico, title, desc, err, act, loading, label }) {
   return (
@@ -21,7 +21,7 @@ function NeedMs({ what }) {
 export function Mail() {
   const a = api(); const ML = a.ML, avail = a.mlAvail(), f = ML.folder;
   const head = <Head title="بريدي" code="ML-01" desc={<>بريدك في Outlook داخل المنصة: أنشئ الرسائل وأرفق الملفات، ورد على الكل، وأعد التوجيه والإرسال، مع ما ينتظر ردك أولًا وتنبيه بعد {N(a.ML_HOURS)} ساعة عمل</>}
-    tools={ML.on && <div className="qr-tools"><button className="btn pri" data-act="mc-open" data-mode="new">+ رسالة جديدة</button><button className="btn" data-act="mx-reload">{ML.loading || ML.flLoading ? 'جارٍ التحديث…' : 'تحديث'}</button></div>} />;
+    tools={ML.on && <div className="qr-tools"><button className="btn pri" data-act="mc-open" data-mode="new">رسالة جديدة</button><button className="btn" data-act="mx-reload">{ML.loading || ML.flLoading ? 'جارٍ التحديث…' : 'تحديث'}</button></div>} />;
   if (!avail) return <>{head}<NeedMs what="يعمل البريد" /></>;
   if (!ML.on) return <>{head}<Connect ico="✉️" title="اربط بريدك في Outlook" desc="تُقرأ رسائلك من حسابك مباشرة ولا تُحفظ في المنصة ولا يراها غيرك. يُحفظ فقط ما يلزم لتذكيرك بالرد." err={ML.err} act="ml-connect" loading={ML.loading} label="ربط البريد" /></>;
   const L = ML.list, need = L.filter(a.mlNeeds), late = L.filter(a.mlLate), unread = L.filter(m => m.unread), inbox = f === 'inbox';
@@ -58,7 +58,7 @@ export function Mail() {
           {ML.flLoading === f ? <p className="muted" style={{ padding: 10 }}>جارٍ التحميل…</p> : list.map(m => (
             <button key={m.id} className={`ml-it ${m.unread && inbox ? 'unread' : ''} ${m.id === ML.sel ? 'on' : ''} ${inbox && a.mlLate(m) ? 'late' : ''}`} data-act="ml-open" data-id={m.id}>
               <span className="ml-from">{who(m)}{m.imp ? <> <span className="ml-imp" title="مهمة">!</span></> : null}</span>
-              <span className="ml-ago">{m.hasAtt ? <><span title="فيها مرفقات">📎</span> </> : null}{m.flag ? <><span className="mx-flg" title="للمتابعة">⚑</span> </> : null}{ago(m)}</span>
+              <span className="ml-ago">{m.hasAtt ? <><span title="فيها مرفقات"><Ic n="clip" /></span> </> : null}{m.flag ? <><span className="mx-flg" title="للمتابعة">⚑</span> </> : null}{ago(m)}</span>
               <b className="ml-sub">{f === 'drafts' ? <><span className="mx-dr">مسودة</span> </> : null}{m.subject}</b>
               <span className="ml-pre" dangerouslySetInnerHTML={html(a.esc(m.preview).slice(0, 120))} />
               {inbox ? (a.mlNeeds(m) ? <span className={'ml-tag ' + (a.mlLate(m) ? 'late' : '')}>{a.mlLate(m) ? 'متأخر الرد' : 'بانتظار ردك'}</span> : m.replied || a.mlMeta().replied[m.id] ? <span className="ml-tag ok">رُدّ عليها</span> : null) : null}
@@ -68,7 +68,7 @@ export function Mail() {
         </div>
         <div className="card ml-read" id="mlRead" dangerouslySetInnerHTML={html(sel ? a.mlReader(sel) : '<div class="empty muted">اختر رسالة لقراءتها، أو أنشئ رسالة جديدة.</div>')} />
       </div>
-      {inbox && <p className="note">الرسالة «تنتظر ردك» إذا وصلتك مباشرة (لا نسخة)، من شخص لا من نظام آلي، ولم تردّ عليها من المنصة أو من Outlook. يُحسب التأخير بساعات العمل دون الجمعة والسبت.</p>}
+      {inbox && <p className="note hint">الرسالة «تنتظر ردك» إذا وصلتك مباشرة (لا نسخة)، من شخص لا من نظام آلي، ولم تردّ عليها من المنصة أو من Outlook. يُحسب التأخير بساعات العمل دون الجمعة والسبت.</p>}
     </>
   );
 }
@@ -92,9 +92,9 @@ function MeetingItem({ e }) {
 export function Teams() {
   const a = api(); const TMS = a.TMS, avail = a.mlAvail();
   const head = <Head title="اجتماعات Teams" code="TM-01" desc="استقبل دعوات الاجتماعات ورد عليها، وانضم إلى اجتماع Teams بضغطة، وجدول اجتماعًا جديدًا يصل الحضور برابط Teams من تقويمك في Outlook"
-    tools={TMS.on && <div className="qr-tools"><button className="btn pri" data-act="tms-new">+ جدولة اجتماع</button><button className="btn" data-act="tms-refresh">{TMS.loading ? 'جارٍ التحديث…' : 'تحديث'}</button></div>} />;
+    tools={TMS.on && <div className="qr-tools"><button className="btn pri" data-act="tms-new">جدولة اجتماع</button><button className="btn" data-act="tms-refresh">{TMS.loading ? 'جارٍ التحديث…' : 'تحديث'}</button></div>} />;
   if (!avail) return <>{head}<NeedMs what="تعمل الاجتماعات" /></>;
-  if (!TMS.on) return <>{head}<Connect ico="📅" title="اربط تقويمك في Outlook وTeams" desc="تُقرأ اجتماعاتك من حسابك مباشرة ولا تُحفظ في المنصة ولا يراها غيرك. الدعوات التي ترسلها من هنا تخرج من تقويمك كما لو أرسلتها من Outlook." err={TMS.err} act="tms-connect" loading={TMS.loading} label="ربط التقويم" /></>;
+  if (!TMS.on) return <>{head}<Connect ico={<Ic n="cal" />} title="اربط تقويمك في Outlook وTeams" desc="تُقرأ اجتماعاتك من حسابك مباشرة ولا تُحفظ في المنصة ولا يراها غيرك. الدعوات التي ترسلها من هنا تخرج من تقويمك كما لو أرسلتها من Outlook." err={TMS.err} act="tms-connect" loading={TMS.loading} label="ربط التقويم" /></>;
   const L = TMS.list, t = a.tmsTodayL(), [ws, we] = a.tmsRange('week'), live = L.filter(e => !e.cancel && !e.allDay), now = a.tmsNowL();
   const today = live.filter(e => e.s.slice(0, 10) === t), week = live.filter(e => e.s.slice(0, 10) >= ws && e.s.slice(0, 10) <= we), pend = L.filter(a.tmsPending), teams = week.filter(e => e.online);
   const next = live.filter(e => e.e > now && e.resp !== 'declined').sort((x, y) => x.s.localeCompare(y.s))[0];
@@ -137,7 +137,7 @@ export function Teams() {
         </div>
         <div className="card ml-read" id="tmsRead" dangerouslySetInnerHTML={html(sel ? a.tmsDetail(sel) : '<div class="empty muted">اختر اجتماعًا لعرض تفاصيله والرد عليه، أو جدول اجتماعًا جديدًا.</div>')} />
       </div>
-      <p className="note">الاجتماعات من تقويمك في Outlook لأسبوعين ماضيين وخمسة أسابيع قادمة. تُحدَّث كل 5 دقائق، ويصلك تنبيه قبل كل اجتماع بعشر دقائق ما دامت المنصة مفتوحة.</p>
+      <p className="note hint">الاجتماعات من تقويمك في Outlook لأسبوعين ماضيين وخمسة أسابيع قادمة. تُحدَّث كل 5 دقائق، ويصلك تنبيه قبل كل اجتماع بعشر دقائق ما دامت المنصة مفتوحة.</p>
     </>
   );
 }

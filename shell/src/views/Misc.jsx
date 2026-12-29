@@ -1,10 +1,9 @@
 // أرشيف الشواهد، والاستيراد من Excel، والطلبات والاعتمادات، والملف الشخصي بـReact.
 // الحقول غير متحكَّم بها (تقرؤها المنصة عند الحفظ)، ومعاينة استيراد الخطة وبطاقة التحضير تُبنى بالمنصة داخل الإطار.
-import { api, N } from './common.jsx';
+import { api, N, Ph } from './common.jsx';
 
 const H = ({ html }) => <span style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
 const Div = ({ html }) => <div style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
-const Ph = ({ t, scr, p, children, extra }) => <div className="ph"><div><h1>{t}<span className="scr">{scr}</span></h1><p>{p}</p>{extra}</div>{children}</div>;
 
 /* ---------------- أرشيف الشواهد S-08 ---------------- */
 export function Archive() {
@@ -32,7 +31,7 @@ export function Archive() {
                     <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}>{e.sp && a.canOpenFile({ dept: x.dept }) && <H html={a.previewBtn(e.sp)} />}{e.superseded && <span className="tag">نسخة سابقة</span>}<H html={a.epill(e.status)} /></span></div>); })}</div></details>); })}
           </details>))}
           {!groups.length && <p className="muted">لا شواهد في هذا الشهر.</p>}</div>
-        <p className="note" style={{ margin: '12px 0 0' }}>يرفع خادم المنصة الملف إلى SharePoint الخاص بالجمعية في مجلد الإدارة والشهر، وينشئ المجلد إن لم يوجد. لا يظهر رابط التخزين للموظف. التنزيل كملف ZIP يتم من Drive مباشرة لأي مجلد إدارة أو شهر.</p></div>
+        <p className="note hint" style={{ margin: '12px 0 0' }}>يرفع خادم المنصة الملف إلى SharePoint الخاص بالجمعية في مجلد الإدارة والشهر، وينشئ المجلد إن لم يوجد. لا يظهر رابط التخزين للموظف. التنزيل كملف ZIP يتم من Drive مباشرة لأي مجلد إدارة أو شهر.</p></div>
       <div className="card"><h2>شواهد المهام <small>{N(sel.length)} ملفًا</small></h2><div className="tbl-wrap"><table><thead><tr><th>الملف</th><th>المهمة</th><th>الإدارة</th><th>رفعه</th><th>تاريخ ووقت التسليم</th><th>المسار</th><th></th></tr></thead><tbody>
         {sel.map(({ t, f }, i) => (
           <tr key={i} className="click" data-act="task-open" data-id={t.id}><td className="num">{f.name}</td><td>{t.title}</td><td>{a.deptName(t.dept)}</td><td>{f.by}</td><td><H html={a.fileChip(f, t)} /></td>
@@ -57,7 +56,7 @@ export function Import() {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}><a className="btn pri" href="assets/masar-plan-template.xlsx" download>تنزيل القالب الشامل (Excel)</a>{ed && <button className="btn" data-act="plan-export">تصدير الخطة الحالية</button>}<button className="btn" data-act="tpl-dl">قالب المهام فقط (CSV)</button></div></Ph>
       <Div html={a.planPreviewHTML()} />
       <div className="card"><h2>القالب الشامل <small>9 أوراق، تُعبّأ بالترتيب</small></h2><div className="grid g3" style={{ fontSize: 12.5 }}>{SHEETS.map(([t, d], i) => <div key={t}><b>{N(i + 1)}. {t}</b><div className="muted">{d}</div></div>)}</div>
-        <p className="note" style={{ margin: '10px 0 0' }}>الصفوف التي يبدأ أول عمود فيها بكلمة «مثال» تُتجاهل. القوائم المنسدلة في القالب تضمن قيمًا صحيحة للاتجاه والتجميع والدورية والتكرار. {ed ? '' : 'استيراد أوراق الخطة من صلاحية المشرف والإدارة التنفيذية ومدير النظام، وتستطيع استيراد ورقة المهام.'}</p></div>
+        <p className="note hint" style={{ margin: '10px 0 0' }}>الصفوف التي يبدأ أول عمود فيها بكلمة «مثال» تُتجاهل. القوائم المنسدلة في القالب تضمن قيمًا صحيحة للاتجاه والتجميع والدورية والتكرار. {ed ? '' : 'استيراد أوراق الخطة من صلاحية المشرف والإدارة التنفيذية ومدير النظام، وتستطيع استيراد ورقة المهام.'}</p></div>
       <div className="grid g2">
         <div className="card"><h2>1. جهّز الملف</h2>
           <p className="muted" style={{ margin: '0 0 10px' }}>نزّل القالب وافتحه في Excel. الأعمدة بالترتيب:</p>
@@ -106,7 +105,7 @@ export function Inbox() {
       {S.role !== 'member' && <div className="card"><h2>بانتظار قرارك <small>{N(mine.length)}</small></h2><div className="tbl-wrap"><table><Head /><tbody>{mine.map(q => <Row key={q.id} q={q} act />)}{!mine.length && <tr><td colSpan="6" className="muted">لا طلبات بانتظارك.</td></tr>}</tbody></table></div></div>}
       {S.role !== 'exec' && <div className="card"><h2>طلباتي <small>{N(sent.length)}</small></h2><div className="tbl-wrap"><table><Head /><tbody>{sent.map(q => <Row key={q.id} q={q} />)}{!sent.length && <tr><td colSpan="6" className="muted">لم ترسل طلبات. افتح أي مهمة من «مهامي» لطلب تمديد أو تعاون أو استفسار.</td></tr>}</tbody></table></div></div>}
       {decided.length > 0 && <div className="card"><h2>آخر قراراتك</h2><div className="tbl-wrap"><table><Head /><tbody>{decided.map(q => <Row key={q.id} q={q} />)}</tbody></table></div></div>}
-      <div className="note"><b>مسار الاعتماد:</b> التمديد يعتمده المدير المباشر في الهيكل، وتعتمده الإدارة التنفيذية إن كان مقدمه مسؤول إدارة. التعاون والمشاركة تعتمدهما الإدارة التنفيذية قبل ظهورهما للموظف المختار، إلا إذا كان ضمن فريق مسؤول الإدارة نفسه. الاستفسارات وطلبات القرار تبت فيها الإدارة التنفيذية وتوجّه التنفيذ بموعد جديد.</div>
+      <div className="note hint"><b>مسار الاعتماد:</b> التمديد يعتمده المدير المباشر في الهيكل، وتعتمده الإدارة التنفيذية إن كان مقدمه مسؤول إدارة. التعاون والمشاركة تعتمدهما الإدارة التنفيذية قبل ظهورهما للموظف المختار، إلا إذا كان ضمن فريق مسؤول الإدارة نفسه. الاستفسارات وطلبات القرار تبت فيها الإدارة التنفيذية وتوجّه التنفيذ بموعد جديد.</div>
     </>
   );
 }
@@ -140,7 +139,7 @@ export function Profile() {
           <div className="field"><label htmlFor="pfLink">رابط LinkedIn أو الملف المهني</label><input id="pfLink" dir="ltr" defaultValue={p.link || ''} placeholder="https://" /></div>
           <div className="field"><label htmlFor="pfCv">الملف التعريفي (السيرة الذاتية) PDF أو Word</label><input id="pfCv" type="file" accept=".pdf,.doc,.docx" />
             {p.cv ? <span className="sub muted">المرفوع: {p.cv.name} · {a.fmtD(p.cv.at)}</span> : <span className="sub muted">يُحفظ في أرشيف الجمعية على SharePoint.</span>}</div>
-          <div><button className="btn pri" data-act="pf-save">حفظ البيانات</button></div></div>
+          <div><button className="btn" data-act="pf-save">حفظ البيانات</button></div></div>
         <div className="pf-col">
           <div className="card pf-card" key={kSt}><h2>حالة التوفر</h2><div className="grid g2"><div className="field"><label htmlFor="pfSt">الحالة</label><select id="pfSt" defaultValue={p.status || ''}><option value="">بدون</option>{Object.entries(a.PF_ST).map(([k, [t]]) => <option key={k} value={k}>{t}</option>)}</select></div>
             <div className="field"><label htmlFor="pfStN">ملاحظة (اختياري)</label><input id="pfStN" maxLength="80" defaultValue={p.statusNote || ''} placeholder="أعود الساعة 1 ظهرًا" /></div></div>
@@ -158,7 +157,7 @@ export function Profile() {
             {notif === 'granted' ? <span className="pill s-ontrack">مفعّلة</span> : notif === 'denied' ? <span className="pill s-late">محجوبة من إعدادات المتصفح</span> : notif === 'na' ? <span className="muted">غير مدعومة</span> : <button className="btn" data-act="pf-notif">تفعيل</button>}</div>
             <div className="it"><span>مدينة مواقيت الصلاة والمواقع المثبتة <span className="sub muted">{pp.city || ''}</span></span><button className="btn" data-act="md-settings">إعدادات يومي</button></div>
             {FB.on && FB.user && <div className="it"><span>الخروج من المنصة على هذا الجهاز</span><button className="btn" data-act="fb-out">خروج</button></div>}</div>
-          <div><button className="btn pri" data-act="pf-prefs">حفظ التفضيلات</button></div></div>
+          <div><button className="btn" data-act="pf-prefs">حفظ التفضيلات</button></div></div>
       </div>
     </>
   );
