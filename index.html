@@ -1651,7 +1651,7 @@ const TSRC={recurring:'متكررة',import:'مستوردة',dept:'من الإد
 const TSTATE={done:['منجزة في موعدها','s-complete'],donelate:['منجزة متأخرة','s-slight'],overdue:['متأخرة','s-overdue'],open:['مفتوحة','e-due'],proposed:['بانتظار الاعتماد','e-submitted'],rejected:['مرفوضة','e-returned']};
 function tState(t){if(t.status==='done')return t.doneAt<=t.due?'done':'donelate';if(t.status==='open')return t.due<TODAY_S?'overdue':'open';return t.status}
 const tpill=t=>{const[x,c]=TSTATE[tState(t)];return `<span class="pill ${c}">${x}</span>`};
-const freqText=r=>r.freq==='weekly'?'أسبوعي · كل '+WDAYS[r.wd]:r.freq==='monthly'?'شهري · يوم '+r.day:r.freq==='quarterly'?'ربعي · يوم '+r.day+' من آخر شهر في الربع':'لا يتكرر';
+const freqText=r=>r.freq==='weekly'?'أسبوعي · كل '+WDAYS[r.wd]:r.freq==='monthly'?'شهري · يوم '+r.day:r.freq==='quarterly'?'ربعي · يوم '+r.day+' من آخر شهر في الربع':r.freq==='bimonthly'?'كل شهرين · يوم '+r.day:r.freq==='yearly'?'سنوي · '+fmtD('2026-'+String((+r.mon||0)+1).padStart(2,'0')+'-'+String(r.day).padStart(2,'0')):'لا يتكرر';
 const FOLDER='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
 
 /* --- توليد المهام المتكررة --- */
@@ -1683,8 +1683,8 @@ function seedTaskStatus(t){
   if(h<70-late){t.status='done';t.doneAt=addD(t.due,-(h%3))}
   else if(h<90-late/2||t.due<'2026-09-01'){t.status='done';let d=addD(t.due,2+h%5);if(d>TODAY_S)d=TODAY_S;t.doneAt=d}
 }
-function mkRecur(x){const d=dOf(x.due);return {id:'R'+(S.rId++),title:x.title,dept:x.dept,owner:x.owner||'—',asg:x.asg||'',act:x.act||'',freq:x.freq,day:Math.min(28,d.getUTCDate()),wd:d.getUTCDay(),from:x.due<TODAY_S?TODAY_S:x.due,active:true,created:TODAY_S}}
-function nextDue(r){if(!r.active)return null;return occurrences(r,r.from>TODAY_S?r.from:TODAY_S,'2027-12-31')[0]||null}
+function mkRecur(x){const d=dOf(x.due);return {id:'R'+(S.rId++),title:x.title,dept:x.dept,owner:x.owner||'—',asg:x.asg||'',act:x.act||'',freq:x.freq,day:Math.min(28,d.getUTCDate()),wd:d.getUTCDay(),mon:d.getUTCMonth(),from:x.due<TODAY_S?TODAY_S:x.due,active:true,created:TODAY_S}}
+function nextDue(r){if(!r.active)return null;return occurrences(r,r.from>TODAY_S?r.from:TODAY_S,addD(TODAY_S,400))[0]||null}
 
 function seedOps(){
   S.tId=1;S.rId=1;S.tasks=[];S.imports=[];
@@ -1769,7 +1769,7 @@ const repPill=r=>{const[x,c]=REP_ST[repState(r)];return `<span class="pill ${c}"
 function svSec(k,sec,tag){const x=(S.surveys||[]).filter(s=>s.month===k);if(!x.length)return '';const q=SURVEY_Q.map((_,i)=>avg(x.map(s=>s.a[i])));
   return sec('رضا الجهات المانحة',`<div class="legend" style="font-size:13px;margin-bottom:8px"><span>المتوسط العام <b class="num">${avg(x.map(s=>avg(s.a))).toFixed(1)}</b> من 10</span><span>${N(x.length)} تقييم</span></div>${SURVEY_Q.map((t,i)=>`<div class="hbar" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 46px"><span>${t}</span><div class="bar"><i style="width:${q[i]*10}%"></i></div><b class="num">${q[i].toFixed(1)}</b></div>`).join('')}`,tag)}
 function decSec(k,sec){const l=(S.decisions||[]).filter(d=>d.at<=isoD(mEnd(k)));if(!l.length)return '';
-  return sec('متابعة قرارات المجلس',`<div class="list">${l.map(d=>{const s=decStatus(d);return `<div class="it"><span>${esc(d.text)}<span class="sub muted">${deptName(d.dept)} · ${d.emps.map(uName).join('، ')} · الانتهاء المتوقع ${fmtD(d.due)}</span></span><span>${N(s.done+' / '+s.ts.length)} ${pill(s.st,{complete:'منفذ',ontrack:'جارٍ',overdue:'تجاوز الموعد'}[s.st])}</span></div>`}).join('')}</div>`)}
+  return sec('متابعة قرارات المجلس',`<div class="list">${l.map(d=>{const s=decStatus(d);return `<div class="it"><span>${esc(d.text)}<span class="sub muted">${deptName(d.dept)} · ${d.emps.map(uName).join('، ')} · الانتهاء المتوقع ${fmtD(d.due)}</span></span><span>${N(s.done+' / '+s.ts.length)} ${pill(s.st,{complete:'منفذ',ontrack:'جارٍ',overdue:'تجاوز الموعد'}[s.st]||'بانتظار الإسناد')}</span></div>`}).join('')}</div>`)}
 function repHTML(k,mode){
   const r=S.reports[k]; const M=monthModel(k); const PM=monthModel(prevKey(k)); const o=M.org;
   const internal=mode==='internal'; const edit=internal&&S.role==='sup'&&r.status==='draft';
@@ -2050,7 +2050,7 @@ VIEWS.recurring=()=>{
    <div class="field"><label for="rcTitle">اسم المهمة</label><input id="rcTitle" required placeholder="مثال: رفع التقرير الشهري للبرامج"></div>
    <div class="field"><label for="rcDept">الإدارة</label><select id="rcDept">${DEPTS.map(d=>`<option value="${d.id}">${d.name}</option>`).join('')}</select></div>
    <div class="field"><label for="rcOwner">المسؤول</label><input id="rcOwner" placeholder="مسؤول الإدارة"></div>
-   <div class="field"><label for="rcFreq">التكرار</label><select id="rcFreq" data-freq="rc">${['monthly','weekly','quarterly'].map(k=>`<option value="${k}">${FREQ[k]}</option>`).join('')}</select><span class="muted" style="font-size:11.5px" id="rcFreqHint">${FREQ_HINT.monthly}</span></div>
+   <div class="field"><label for="rcFreq">التكرار</label><select id="rcFreq" data-freq="rc">${['monthly','weekly','bimonthly','quarterly','yearly'].map(k=>`<option value="${k}">${FREQ[k]}</option>`).join('')}</select><span class="muted" style="font-size:11.5px" id="rcFreqHint">${FREQ_HINT.monthly}</span></div>
    <div class="field"><label for="rcDue">أول موعد</label><input id="rcDue" type="date" value="${addD(TODAY_S,3)}" required></div>
    <div class="field"><label for="rcAct">النشاط المرتبط</label><select id="rcAct">${actOptions(DEPTS[0].id)}</select></div>
    <div><button class="btn pri" type="submit">إنشاء وتوليد المواعيد</button></div></form></div>
@@ -8974,6 +8974,513 @@ function urlSync(){if(S21_AUTH.test((location.hash||'').slice(1))) return; const
 {const _r=render; render=function(){try{urlApply()}catch(e){} const out=_r.apply(this,arguments); try{urlSync()}catch(e){} return out}}
 
 
+/* ============ المرحلة 35: التشغيل الفعلي — البرامج من الفكرة إلى الإغلاق، والمانحون، والأندية، والاستثمار الاجتماعي، وبطاقات الوصف الوظيفي ============
+   كل وحدة تولّد مهامها بنفسها في S.tasks برمز ثابت (rk) فلا تتكرر، وتُحسب النسب من حالة المهام لا من إدخال يدوي. */
+['programs','donors','apps','clubs','social','jobs','dayck'].forEach(k=>{if(!FB_KEYS.includes(k))FB_KEYS.push(k)});
+Object.assign(TSRC,{program:'برنامج',app:'طلب دعم',club:'نادٍ',social:'استثمار اجتماعي'});
+Object.assign(FREQ,{bimonthly:'كل شهرين',yearly:'سنوي'});
+const isWE=s=>[5,6].includes(dOf(s).getUTCDay());
+{const _oc=occurrences;occurrences=function(r,from,to){let out;
+  if(r.freq==='yearly'||r.freq==='bimonthly'){out=[];for(let y=+from.slice(0,4),e=+to.slice(0,4);y<=e;y++)(r.freq==='yearly'?[+r.mon||0]:[1,3,5,7,9,11]).forEach(m=>{const x=isoD(new Date(Date.UTC(y,m,+r.day)));if(x>=from&&x<=to)out.push(x)})}
+  else out=_oc(r,from,to);
+  return r.job?[...new Set(out.map(x=>{while(isWE(x))x=addD(x,-1);return x}))].filter(x=>x>=from):out}}
+const f5=(id,l,inner)=>`<div class="field"><label for="${id}">${l}</label>${inner}</div>`;
+const i5=(id,l,v,type,x)=>f5(id,l,`<input id="${id}" ${type?`type="${type}"`:''} value="${esc(v??'')}" ${x||''}>`);
+const t5=(id,l,v,rows,ph)=>f5(id,l,`<textarea id="${id}" rows="${rows||3}" placeholder="${esc(ph||'')}">${esc(v||'')}</textarea>`);
+const s5=(id,l,o,v,blank)=>f5(id,l,`<select id="${id}">${blank!=null?`<option value="">${blank}</option>`:''}${g15Opts(o,v)}</select>`);
+const dlg5=(title,body,foot,wide)=>modal(`<header><h3>${title}</h3><button class="btn" data-act="close">إغلاق</button></header><div class="body">${body}</div>${foot?`<footer>${foot}</footer>`:''}`,wide!==false);
+const sv5=(act,id,l)=>`<button class="btn pri" data-act="${act}" data-id="${id||''}">${l||'حفظ'}</button><button class="btn" data-act="close">إلغاء</button>`;
+const staff5=()=>S.users.filter(u=>u.active!==false&&(isStaff(u)||['exec','sup'].includes(u.role)));
+const us5=(id,l,v,blank,flt)=>f5(id,l,`<select id="${id}"><option value="">${blank||'—'}</option>${staff5().filter(flt||(()=>true)).map(u=>`<option value="${u.id}" ${u.id===v?'selected':''}>${esc(u.name)}${u.dept?' · '+esc(deptName(u.dept)):''}</option>`).join('')}</select>`);
+const depO5=()=>Object.fromEntries(DEPTS.map(d=>[d.id,d.name]));
+const mgr5=u=>['admin','exec','sup'].includes((u||curU()).role);
+const inDept5=(u,d,headOnly)=>!!u&&u.active!==false&&(u.role==='head'||(!headOnly&&u.role==='member'))&&uDepts(u).includes(d);
+const task5=rk=>S.tasks.find(t=>t.rk===rk);
+const addWD=(s,n)=>{while(n>0){s=addD(s,1);if(!isWE(s))n--}while(isWE(s))s=addD(s,1);return s};
+const thu5=s=>addD(s,(4-dOf(s).getUTCDay()+7)%7);
+// مهمة مولّدة: تُنشأ مرة واحدة، ويتبع موعدها ومكلّفها وعنوانها المصدر ما دامت مفتوحة
+function mkTask5(o){const ex=task5(o.rk);
+  if(ex){let ch=0;if(ex.status==='open'){['title','due','dept'].forEach(k=>{if(o[k]&&ex[k]!==o[k]){ex[k]=o[k];ch=1}});if(o.asg&&o.asg!==ex.asg&&!ex.reasg){ex.asg=o.asg;ch=1}}return ch}
+  const asg=o.asg||resolveAsg(o.dept,'');const t={id:'T'+(S.tId++),title:o.title,dept:o.dept,owner:uName(asg),asg,act:'',due:o.due,status:'open',src:o.src,rk:o.rk,files:[],collab:[],sup:[],hist:[]};['prog','app','club','soc'].forEach(k=>{if(o[k])t[k]=o[k]});
+  S.tasks.push(t);if(!S.seeding&&asg&&asg!==(curU()||{}).id)notify('u:'+asg,`مهمة جديدة: «${t.title}» · الاستحقاق ${fmtD(t.due)}`,{task:t.id});return 1}
+const doneTask5=(rk,txt)=>{const t=task5(rk);if(t&&t.status==='open'){t.status='done';t.doneAt=TODAY_S;hist(t,txt||'أُنجزت من صفحتها')}};
+const dropTask5=(rk,why)=>{const t=task5(rk);if(t&&t.status==='open'){t.status='rejected';t.rej=why;hist(t,why)}};
+
+/* --- 1) البرامج والمشاريع: مراحل وبوابات قرار، وخطة تولّد مهام الإدارات، ومخرجات ومخاطر وقياس وإغلاق --- */
+const PG_ST={idea:'الفكرة',charter:'الميثاق والتخطيط',run:'التنفيذ',close:'الإغلاق',post:'ما بعد المشروع',done:'مكتمل',stopped:'موقوف'};
+const PG_FLOW=['idea','charter','run','close','post','done'];
+const PG_DEC={go:'انطلق',recycle:'إعادة للمراجعة',hold:'تعليق',resume:'استئناف',stop:'إيقاف'};
+// بنود البوابة: ما له دالة يُتحقق منه آليًا من بيانات البرنامج، والباقي يؤكده مدير البرنامج
+const PG_CK={
+ idea:[['goal','يخدم هدفًا استراتيجيًا محددًا',p=>!!p.goal],['age','يناسب الفئة العمرية المستهدفة'],['bud','موازنته التقديرية ممكنة ومصدرها معروف'],['imp','أثره قابل للقياس']],
+ charter:[['mgr','مدير البرنامج وتاريخا البداية والنهاية محددة',p=>!!(p.manager&&p.start&&p.end)],['plan','خطة تنفيذ من ثلاث خطوات على الأقل',p=>(p.steps||[]).length>=3],['outs','المخرجات وكمياتها محددة',p=>(p.outs||[]).length>0],['risk','سجل المخاطر معبأ',p=>(p.risks||[]).length>0],['sign','الميثاق موقّع من الراعي ومدير البرنامج'],['part','اتفاقيات الشركاء موقعة'],['base','أداة القياس القبلي جاهزة'],['adv','الدفعة الأولى مصروفة']],
+ run:[['steps','كل خطوات الخطة منجزة',p=>pgProg(p).left===0],['outs','كل المخرجات مسلّمة',p=>(p.outs||[]).every(o=>o.done)],['post','القياس البعدي مسجّل',p=>numOr((p.ben||{}).post)!=null]],
+ close:[['fin','التقرير الختامي مكتمل',p=>PG_FIN.every((x,i)=>(task5(p.id+'|f|'+i)||{}).status==='done')],['les','درسان مستفادان على الأقل',p=>(p.les||[]).length>=2],['inv','الفواتير مرفقة والسلف مسوّاة'],['ast','العهد والأصول معادة']],
+ post:[['aft','قياس استمرار الأثر بعد ثلاثة أشهر',p=>(task5(p.id+'|p|1')||{}).status==='done']]};
+// أيام عمل بعد نهاية التنفيذ
+const PG_FIN=[['تسليم التقرير الأولي',5],['المراجعة الأولى للتقرير',8],['استكمال ملاحظات المراجعة',11],['المراجعة الثانية',13],['الاعتماد الداخلي',15],['الإرسال إلى المانح',16],['مكتمل بانتظار الإغلاق',20]];
+// ما يُطلب من بقية الإدارات تلقائيًا عند انطلاق البرنامج ونهايته: [رمز، الإدارة، العنوان، من أي تاريخ، كم يومًا]
+const PG_LINK=[['vol1','vol','توفير متطوعي','s',-3],['com1','com','الخطة الإعلامية لـ','s',-3],['fin1','fin','فتح بند الموازنة وجدول الصرف لـ','s',0],['hr1','hr','تجهيز المقر والاحتياجات لـ','s',-2],['exc1','exc','اعتماد مؤشرات القياس لـ','s',5],
+ ['vol2','vol','رفع الساعات التطوعية وإصدار الشهادات لـ','e',5],['com2','com','تقرير التغطية الإعلامية لـ','e',5],['fin2','fin','تسوية السلف وإقفال مصروفات','e',5],['exc2','exc','مراجعة جودة إغلاق','e',12]];
+const pgById=id=>(S.programs||[]).find(p=>p&&p.id===id);
+const pgGate=u=>{u=u||curU();return mgr5(u)||inDept5(u,'pmo',true)};
+const pgEdit=(p,u)=>{u=u||curU();return pgGate(u)||(!!p&&(p.manager===u.id||inDept5(u,p.dept,true)))};
+const pgNew=u=>{u=u||curU();return pgGate(u)||u.role==='head'};
+const pgSee=u=>{u=u||curU();return u.role!=='donor'};
+const pgOpenPlan=p=>['idea','charter'].includes(p.stage)||(p.open&&p.open>=TODAY_S);
+const pgPlanEdit=(p,u)=>pgEdit(p,u)&&!['done','stopped'].includes(p.stage)&&(pgOpenPlan(p)||pgGate(u));
+function pgStep(p,s){const t=task5(p.id+'|s|'+s.id);if(p.stage==='stopped'||p.hold)return 'stop';if(t&&t.status==='done')return 'done';if(!t)return 'plan';if(s.due<TODAY_S)return 'late';return (s.start||s.due)<=TODAY_S?'doing':'plan'}
+const PG_SST={plan:['لم يبدأ','var(--idle)'],doing:['تحت التنفيذ','var(--brand)'],done:['تم','var(--ok)'],late:['متأخرة','var(--over)'],stop:['متوقفة','var(--idle)']};
+function pgProg(p){const L=p.steps||[],n=L.length,st=L.map(s=>pgStep(p,s)),d=st.filter(x=>x==='done').length,late=st.filter(x=>x==='late').length,pl=L.filter(s=>s.due<=TODAY_S).length;return {n,d,late,left:n-d,A:n?d/n:null,P:n?pl/n:null}}
+function pgLight(p){if(p.stage!=='run')return null;if(p.hold)return ['معلّق','var(--idle)'];const g=pgProg(p),gap=(g.P||0)-(g.A||0);return gap>.2?['متعثر','var(--over)']:gap>.05||g.late?['يحتاج متابعة','var(--warn)']:['على المسار','var(--ok)']}
+const pgCk=p=>(PG_CK[p.stage]||[]).map(([k,l,f])=>({k,l,auto:!!f,ok:f?!!f(p):!!((p.ck||{})[p.stage]||{})[k]}));
+const pgSpent=p=>{const b=p.bg&&bgById(p.bg);return b?FX().filter(x=>x.bg===b.id&&x.kind==='out'&&x.status==='paid').reduce((s,x)=>s+(+x.amount||0),0):null};
+const pgWeeks=p=>p.start&&p.end?Math.max(1,Math.ceil((dOf(p.end)-dOf(p.start))/(7*DAY))):0;
+const pgWave=(p,s)=>pgWeeks(p)>15?Math.floor(Math.max(0,(dOf(s.due)-dOf(p.start))/(56*DAY)))+1:0; // موجات من ثمانية أسابيع
+const pgFund=p=>{const g=(S.grants||[]).find(x=>x&&x.prog===p.id);return g?grDonorName(g):p.funder||''};
+function pgDocs(p){if(!p.start||!p.end)return [];const out=[['الخطة التشغيلية',addWD(p.start,5)]];let m=p.start.slice(0,7);while(m<=p.end.slice(0,7)&&out.length<16){const e=isoD(mEnd(m));out.push(['صور التوثيق · '+mLabel(m),e>p.end?p.end:e]);m=isoD(new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),1))).slice(0,7)}out.push(['الدروس المستفادة',addWD(p.end,5)]);return out.map(([t,due],i)=>({id:'d'+i,t,due}))}
+// يولّد مهام البرنامج حسب مرحلته. آمن للتكرار من أي جهاز
+function pgSync(p){if(!p||p.hold||!['run','close','post'].includes(p.stage))return 0;let n=0;const T=(rk,title,due,asg,dept)=>{n+=mkTask5({rk:p.id+'|'+rk,title,due,asg:asg||(dept&&dept!==p.dept?'':p.manager),dept:dept||p.dept,src:'program',prog:p.id})};
+  (p.steps||[]).forEach(s=>T('s|'+s.id,s.t+' · '+p.name,s.due,s.asg,s.dept||p.dept));
+  (p.outs||[]).forEach(o=>{if(!o.done&&o.due)T('o|'+o.id,`تسليم مخرج: ${o.t} · ${p.name}`,o.due)});
+  pgDocs(p).forEach(d=>T('d|'+d.id,`${d.t} · ${p.name}`,d.due));
+  if(p.link!==false)PG_LINK.forEach(([k,d,t,b,off])=>{if(d===p.dept||(b==='e'&&p.stage==='run'))return;let due=b==='s'?addD(p.start,off):addWD(p.closeAt&&p.closeAt>p.end?p.closeAt:p.end,off);if(b==='s'&&due<p.runAt)due=addWD(p.runAt,2);T('x|'+k,`${t} «${p.name}»`,due,'',d)});
+  if(p.stage==='run'&&p.start<=TODAY_S)T('w|'+thu5(TODAY_S),`التحديث الأسبوعي وشواهد التنفيذ · ${p.name}`,thu5(TODAY_S));
+  if(p.stage!=='run')PG_FIN.forEach(([t,w],i)=>T('f|'+i,`${t} · ${p.name}`,addWD(p.closeAt||p.end,w)));
+  if(p.stage==='post')T('p|1',`قياس استمرار الأثر · ${p.name}`,addD(p.postAt||TODAY_S,90));
+  return n}
+// خطة أولية موزعة على مدة البرنامج، يعدّلها مدير البرنامج
+const PG_TPL=[['اجتماع الانطلاق وتوزيع الأدوار',0,.03],['استكمال الاتفاقيات والموافقات',0,.1,'exc'],['التجهيزات والمشتريات',.03,.15,'hr'],['الإعلان وفتح التسجيل',.08,.2,'com'],['تهيئة المتطوعين والمشرفين',.12,.22,'vol'],['القياس القبلي للمستفيدين',.2,.26],['تنفيذ الأنشطة: الجزء الأول',.25,.5],['مراجعة منتصف المدة وتصحيح المسار',.5,.54],['تنفيذ الأنشطة: الجزء الثاني',.54,.88],['القياس البعدي واستطلاع الرضا',.86,.93],['الحفل الختامي وتكريم المتميزين',.92,.97],['حصر الفواتير وإعادة العهد',.95,1]];
+function pgTemplate(p){const a=dOf(p.start),len=dOf(p.end)-a,at=f=>{let s=isoD(new Date(a.getTime()+len*f));while(isWE(s)&&s>p.start)s=addD(s,-1);return s};return PG_TPL.map(([t,x,y,d],i)=>({id:'s'+(i+1),t,start:at(x),due:at(y),dept:d||p.dept,asg:''}))}
+let pgSel={id:'',tab:'card'};
+const pgTab=()=>pgSel.tab;
+function pgForm(p){const u=curU(),nw=!p;p=p||{dept:uDepts(u)[0]||'prj',link:true};const bg=Object.fromEntries(BG().map(b=>[b.id,b.name||b.id]));
+  dlg5(nw?'برنامج جديد':'بطاقة البرنامج',`${i5('pgN','اسم البرنامج',p.name)}
+   <div class="grid g3">${s5('pgD','الإدارة المنفذة',depO5(),p.dept)}${us5('pgM','مدير البرنامج',p.manager)}${s5('pgG','الهدف الاستراتيجي',Object.fromEntries(GOALS.map(g=>[g.id,g.t])),p.goal,'اختر الهدف')}</div>
+   <div class="grid g3">${i5('pgS','البداية',p.start,'date')}${i5('pgE','النهاية',p.end,'date')}${i5('pgB','الموازنة (ريال)',p.budget,'number','min="0"')}</div>
+   <div class="grid g3">${i5('pgA','الفئة المستهدفة',p.aud,'','placeholder="الشباب من 15 إلى 24 سنة"')}${i5('pgT','المستهدف من المستفيدين',(p.ben||{}).target,'number','min="0"')}${i5('pgF','الجهة الداعمة',p.funder)}</div>
+   ${bg&&Object.keys(bg).length?s5('pgBg','بند الموازنة',bg,p.bg,'غير مرتبط ببند'):''}
+   ${t5('pgW','الاحتياج والأثر المتوقع',p.why,3)}
+   <label class="qr-chk"><input type="checkbox" id="pgL" ${p.link===false?'':'checked'}> إنشاء مهام الإدارات المساندة تلقائيًا عند الانطلاق (التطوع، الاتصال، المالية، الموارد البشرية، التميز)</label>`,sv5('pg-save',p.id))}
+const r5=(rows,empty,heads)=>`<div class="tbl-wrap"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${heads.length}" class="muted">${empty}</td></tr>`}</tbody></table></div>`;
+function pgSteps(p){const v=(p.steps||[]).map(s=>[s.start||'',s.due,deptName(s.dept||p.dept),s.t].join(' | ')).join('\n');
+  dlg5('خطة التنفيذ',`<p class="muted" style="margin:0 0 8px">سطر لكل خطوة: البداية | الاستحقاق | الإدارة | الخطوة. اترك الإدارة فارغة إن كانت إدارة البرنامج.</p><div class="field"><label for="pgSt">الخطوات</label><textarea id="pgSt" rows="14" dir="rtl" placeholder="2027-01-03 | 2027-01-10 | التطوع | تهيئة المتطوعين">${esc(v)}</textarea></div>`,`${sv5('pg-steps-save',p.id,'حفظ الخطة')}${p.start&&p.end?`<button class="btn" data-act="pg-tpl" data-id="${p.id}">تعبئة خطة أولية</button>`:''}`)}
+function pgParse(p,txt){const bad=[],out=[],old=p.steps||[];let nid=Math.max(0,...old.map(s=>+String(s.id).slice(1)||0));
+  txt.split('\n').map(x=>x.trim()).filter(Boolean).forEach((l,i)=>{const c=l.split('|').map(x=>x.trim());const due=normDate(c[1]||''),st=normDate(c[0]||'')||due,t=c.slice(3).join(' ')||'';const d=c[2]?DEPTS.find(x=>normAr(x.name)===normAr(c[2])||normAr(x.name).includes(normAr(c[2]))):null;
+    if(!due||!t||(c[2]&&!d)||st>due){bad.push(i+1);return}const e=old.find(s=>s.t===t&&!out.some(o=>o.id===s.id));const dept=(d&&d.id)||p.dept;out.push({...(e||{}),id:e?e.id:'s'+(++nid),t,start:st,due,dept,asg:e&&(e.dept||p.dept)===dept?e.asg||'':''})});return {out,bad}}
+const PG_ROW={
+ out:{t:'مخرج',f:p=>`${i5('rwT','المخرج','')}<div class="grid g2">${i5('rwQ','الكمية المستهدفة','','number','min="0"')}${i5('rwD','موعد التسليم',p.end,'date')}</div>`,g:()=>({t:g15Val('rwT'),qty:+g15Val('rwQ')||0,due:g15Val('rwD')}),k:'outs'},
+ risk:{t:'خطر',f:()=>`${i5('rwT','الخطر','')}<div class="grid g2">${s5('rwP','الاحتمالية',Object.fromEntries(RK_P.map((x,i)=>[i,x]).slice(1)),'3')}${s5('rwI','الأثر',Object.fromEntries(RK_I.map((x,i)=>[i,x]).slice(1)),'3')}</div>${t5('rwR','خطة المعالجة','',2)}`,g:()=>({t:g15Val('rwT'),p:+g15Val('rwP'),i:+g15Val('rwI'),resp:g15Val('rwR'),st:'open'}),k:'risks'},
+ les:{t:'درس مستفاد',f:()=>`${s5('rwK','النوع',{win:'نجاح يُكرر',fix:'تحسين مطلوب'},'win')}${t5('rwT','ما الذي تعلمناه؟','',2)}${t5('rwR','التوصية للبرامج القادمة','',2)}`,g:()=>({t:g15Val('rwT'),kind:g15Val('rwK'),rec:g15Val('rwR'),at:TODAY_S,by:curU().id}),k:'les'},
+ chg:{t:'طلب تغيير',f:()=>`${i5('rwT','التغيير المطلوب','')}${t5('rwR','السبب','',2)}${i5('rwX','أثره على الوقت أو التكلفة أو النطاق','')}`,g:()=>({t:g15Val('rwT'),why:g15Val('rwR'),impact:g15Val('rwX'),st:'pending',at:TODAY_S,by:curU().id}),k:'chg'}};
+function pgWeek(p){dlg5('التحديث الأسبوعي · '+esc(p.name),`${t5('wkD','ما أُنجز هذا الأسبوع','',3)}${t5('wkN','المخطط للأسبوع القادم','',2)}${t5('wkB','معوق يحتاج قرارًا (إن وجد)','',2)}<p class="muted" style="margin:0">أرفق الصور والشواهد من مهمة «التحديث الأسبوعي» نفسها.</p>`,sv5('pg-wk-save',p.id))}
+function pgBen(p){const b=p.ben||{};dlg5('المستفيدون والقياس',`<div class="grid g3">${i5('bnT','المستهدف',b.target,'number','min="0"')}${i5('bnU','المستفيدون الفعليون (بلا تكرار)',b.uniq,'number','min="0"')}${i5('bnN','حجم عينة القياس',b.n,'number','min="0"')}</div>
+   <div class="grid g3">${i5('bnA','متوسط القياس القبلي',b.pre,'','inputmode="decimal"')}${i5('bnB','متوسط القياس البعدي',b.post,'','inputmode="decimal"')}${i5('bnM','أداة القياس',b.tool,'','placeholder="مقياس من 100 درجة"')}</div>
+   <div class="field"><label for="bnF">فحص تكرار المستفيدين (ملفات CSV)</label><input id="bnF" type="file" accept=".csv,.txt,.tsv" multiple></div>
+   <p class="muted" style="margin:0" id="bnR">يُفحص الملف في متصفحك فقط برقم الهوية أو الجوال، ولا تُرفع الأسماء ولا الأرقام. يُحفظ العدد وحده.</p>`,sv5('pg-ben-save',p.id))}
+// عدّ المستفيدين الفريدين: الهوية أولًا ثم الجوال. لا يخرج أي بيان شخصي من هذه الدالة
+function benCount(texts){const ids=new Set(),mob=new Set();let rows=0,uniq=0,dup=0,bad=0;texts.forEach(tx=>parseCSV(tx).forEach((r,ri)=>{const c=r.map(x=>toEn(x).replace(/[\s\-+()]/g,''));if(!c.some(Boolean))return;const id=c.find(x=>/^[12]\d{9}$/.test(x)),m=(c.map(x=>/^(?:00966|966|0)?(5\d{8})$/.exec(x)).find(Boolean)||[])[1];if(!id&&!m){if(ri)bad++,rows++;return}rows++;if((id&&ids.has(id))||(m&&!id&&mob.has(m)))dup++;else uniq++;if(id)ids.add(id);if(m)mob.add(m)}));return {rows,uniq,dup,bad}}
+function pgDecide(p,dec,note){const u=curU(),from=p.stage;p.gates=[...(p.gates||[]),{stage:from,dec,by:u.id,at:g15Now(),note:note||''}];p.req=null;
+  if(dec==='go'){p.stage=PG_FLOW[PG_FLOW.indexOf(from)+1];if(p.stage==='run'){p.runAt=TODAY_S;p.open=null}if(p.stage==='close')p.closeAt=TODAY_S;if(p.stage==='post')p.postAt=TODAY_S;
+    if(p.stage==='run'&&rkManager(u))(p.risks||[]).filter(r=>r.p*r.i>=10&&!(S.risks||[]).some(x=>x.prog===p.id&&x.t===r.t)).forEach(r=>g15Arr('risks').push({id:g15Id(S.risks,'RK'),t:r.t,cat:'ops',dept:p.dept,init:'',prog:p.id,p:r.p,i:r.i,resp:'reduce',plan:r.resp||'',status:'treating',owner:p.manager,due:p.end,by:u.id,at:g15Now(),hist:[]}))}
+  if(dec==='recycle'&&from!=='idea'&&from!=='charter')p.open=addD(TODAY_S,7);
+  if(dec==='hold')p.hold=true;if(dec==='resume')p.hold=false;if(dec==='stop'){p.stage='stopped';p.hold=false;S.tasks.filter(t=>t.prog===p.id&&t.status==='open').forEach(t=>dropTask5(t.rk,'أُوقف البرنامج'))}
+  const n=pgSync(p);if(p.manager&&p.manager!==u.id)notify('u:'+p.manager,`قرار بوابة «${p.name}»: ${PG_DEC[dec]}${note?' · '+note:''}`,{hash:'programs'});log('قرار بوابة برنامج',p.name,PG_ST[from]+' · '+PG_DEC[dec]);return n}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^pg-/.test(t.dataset.act))return;ev.preventDefault();const a=t.dataset.act.slice(3),u=curU(),p=pgById(t.dataset.id||pgSel.id),done=m=>{save();closeModal();render(true);if(m)toast(m)};
+  if(a==='open'){pgSel={id:t.dataset.id,tab:'card'};if(route()!=='programs')location.hash='programs';render();return}
+  if(a==='back'){pgSel.id='';render();return}
+  if(a==='tab'){pgSel.tab=t.dataset.t;render(true);return}
+  if(a==='new'){if(pgNew(u))pgForm(null);return}
+  if(a==='import'){if(mgr5(u))imp5Form();return}
+  if(a==='save'){const name=g15Val('pgN'),s=g15Val('pgS'),e=g15Val('pgE'),dept=g15Val('pgD');if(!name){toast('اكتب اسم البرنامج.');return}if(s&&e&&s>e){toast('تاريخ النهاية قبل البداية.');return}const ex=t.dataset.id&&pgById(t.dataset.id);if(ex?!pgEdit(ex,u):!(pgGate(u)||inDept5(u,dept,true))){toast('تُنشئ البرامج في إدارتك فقط.');return}
+    const o=ex||{id:g15Id(S.programs,'PG'),stage:'idea',by:u.id,at:g15Now(),steps:[],outs:[],risks:[],chg:[],les:[],gates:[],wk:[],ck:{}};if(ex&&!pgPlanEdit(ex,u)&&(ex.start!==s||ex.end!==e||(+ex.budget||0)!==(+g15Val('pgB')||0))){toast('الخطة معتمدة. ارفع طلب تغيير لتعديل المدة أو الموازنة.');return}
+    Object.assign(o,{name,dept,manager:g15Val('pgM'),goal:g15Val('pgG'),start:s,end:e,budget:+g15Val('pgB')||0,aud:g15Val('pgA'),funder:g15Val('pgF'),why:g15Val('pgW'),link:document.getElementById('pgL').checked,ben:{...(o.ben||{}),target:+g15Val('pgT')||0}});if(document.getElementById('pgBg'))o.bg=g15Val('pgBg');
+    if(!ex){g15Arr('programs').push(o);pgSel={id:o.id,tab:'card'}}pgSync(o);log(ex?'تعديل برنامج':'إضافة برنامج',name,PG_ST[o.stage]);done('حُفظ البرنامج.');return}
+  if(!p)return;const ed=pgEdit(p,u);
+  if(a==='edit'&&ed)pgForm(p);
+  else if(a==='ck'&&ed){const c=p.ck=p.ck||{},s=c[p.stage]=c[p.stage]||{};s[t.dataset.k]=!s[t.dataset.k];save();render(true)}
+  else if(a==='req'&&ed){p.req={by:u.id,at:g15Now()};notify('dept:pmo',`«${p.name}» جاهز لقرار بوابة مرحلة ${PG_ST[p.stage]}`,{hash:'programs'});notify('exec',`«${p.name}» جاهز لقرار بوابة مرحلة ${PG_ST[p.stage]}`,{hash:'programs'});log('رفع برنامج للبوابة',p.name,PG_ST[p.stage]);done('رُفع البرنامج لمكتب المشاريع والإدارة التنفيذية.')}
+  else if(a==='gate'&&pgGate(u)){const d=t.dataset.d;if(d==='go'&&pgCk(p).some(c=>!c.ok)){toast('أكمل بنود البوابة أولًا.');return}
+    if(d==='go'||d==='resume'){const n=pgDecide(p,d,'');done(n?`${PG_DEC[d]}: ${PG_ST[p.stage]}. أُنشئت ${n} مهمة ووُزعت على الإدارات.`:`${PG_DEC[d]}: ${PG_ST[p.stage]}.`)}else dlg5(PG_DEC[d]+' · '+esc(p.name),t5('gtN','السبب والمطلوب','',3),`<button class="btn pri" data-act="pg-gate-save" data-d="${d}" data-id="${p.id}">تأكيد القرار</button><button class="btn" data-act="close">إلغاء</button>`,false)}
+  else if(a==='gate-save'&&pgGate(u)){const n=g15Val('gtN');if(!n){toast('اكتب السبب.');return}pgDecide(p,t.dataset.d,n);done('سُجل القرار.')}
+  else if(a==='steps'&&pgPlanEdit(p,u))pgSteps(p);
+  else if(a==='tpl'){document.getElementById('pgSt').value=pgTemplate(p).map(s=>[s.start,s.due,deptName(s.dept),s.t].join(' | ')).join('\n')}
+  else if(a==='steps-save'&&pgPlanEdit(p,u)){const {out,bad}=pgParse(p,document.getElementById('pgSt').value);if(bad.length){toast('راجع السطر '+bad.slice(0,5).join('، ')+': التاريخان بصيغة 2027-01-10، واسم الإدارة كما في المنصة.');return}(p.steps||[]).filter(s=>!out.some(o=>o.id===s.id)).forEach(s=>dropTask5(p.id+'|s|'+s.id,'حُذفت الخطوة من خطة البرنامج'));p.steps=out;pgSync(p);log('تحديث خطة برنامج',p.name,out.length+' خطوة');done('حُفظت الخطة.')}
+  else if(a==='asg'&&pgPlanEdit(p,u)){const s=p.steps.find(x=>x.id===t.dataset.s);if(s)dlg5('المكلّف بالخطوة',us5('asU',esc(s.t),s.asg,'مسؤول الإدارة',x=>uDepts(x).includes(s.dept||p.dept)),`<button class="btn pri" data-act="pg-asg-save" data-id="${p.id}" data-s="${s.id}">حفظ</button>`,false)}
+  else if(a==='asg-save'&&pgPlanEdit(p,u)){const s=p.steps.find(x=>x.id===t.dataset.s);s.asg=g15Val('asU');pgSync(p);done()}
+  else if(a==='row'&&ed){const R=PG_ROW[t.dataset.t];if(['out'].includes(t.dataset.t)&&!pgPlanEdit(p,u)){toast('الخطة معتمدة. ارفع طلب تغيير.');return}dlg5(R.t,R.f(p),`<button class="btn pri" data-act="pg-row-save" data-t="${t.dataset.t}" data-id="${p.id}">إضافة</button><button class="btn" data-act="close">إلغاء</button>`,false)}
+  else if(a==='row-save'&&ed){const R=PG_ROW[t.dataset.t],o=R.g();if(!o.t){toast('اكتب الوصف.');return}const L=p[R.k]=p[R.k]||[];o.id=R.k[0]+(1+Math.max(0,...L.map(x=>+String(x.id).slice(1)||0)));L.push(o);if(t.dataset.t==='chg'){notify('dept:pmo',`طلب تغيير على «${p.name}»: ${o.t}`,{hash:'programs'});notify('exec',`طلب تغيير على «${p.name}»: ${o.t}`,{hash:'programs'})}if(t.dataset.t==='les')doneTask5(p.id+'|d|d'+(pgDocs(p).length-1),'سُجل درس مستفاد');pgSync(p);log('إضافة '+R.t,p.name,o.t);done()}
+  else if(a==='out-done'&&ed){const o=p.outs.find(x=>x.id===t.dataset.r);o.done=o.done?null:TODAY_S;if(o.done)doneTask5(p.id+'|o|'+o.id,'سُلّم المخرج');log('تسليم مخرج',p.name,o.t);save();render(true)}
+  else if(a==='risk-st'&&ed){const r=p.risks.find(x=>x.id===t.dataset.r);r.st=r.st==='closed'?'open':'closed';save();render(true)}
+  else if(a==='chg-ok'&&pgGate(u)){const c=p.chg.find(x=>x.id===t.dataset.r);c.st=t.dataset.d==='1'?'approved':'rejected';c.decBy=u.id;c.decAt=TODAY_S;if(c.st==='approved')p.open=addD(TODAY_S,3);if(p.manager)notify('u:'+p.manager,`طلب التغيير «${c.t}»: ${c.st==='approved'?'اعتُمد، والخطة مفتوحة للتعديل حتى '+fmtD(p.open):'لم يُعتمد'}`,{hash:'programs'});log('قرار طلب تغيير',p.name,c.t+' · '+c.st);save();render(true)}
+  else if(a==='wk'&&ed)pgWeek(p);
+  else if(a==='wk-save'&&ed){const d=g15Val('wkD');if(!d){toast('اكتب ما أُنجز.');return}const b=g15Val('wkB');(p.wk=p.wk||[]).push({at:TODAY_S,by:u.id,d,n:g15Val('wkN'),b});doneTask5(p.id+'|w|'+thu5(TODAY_S),'سُجل التحديث الأسبوعي');if(b)notify('exec',`معوق في «${p.name}»: ${b}`,{hash:'programs'});log('تحديث أسبوعي',p.name,'');done('حُفظ التحديث.')}
+  else if(a==='treat'&&ed)dlg5('خطة المعالجة',t5('trT','كيف يعود البرنامج إلى مساره، ومتى؟',p.treat,3),sv5('pg-treat-save',p.id),false);
+  else if(a==='treat-save'&&ed){p.treat=g15Val('trT');done()}
+  else if(a==='ben'&&ed)pgBen(p);
+  else if(a==='ben-save'&&ed){const b=p.ben=p.ben||{};Object.assign(b,{target:+g15Val('bnT')||0,uniq:g15Val('bnU')===''?null:+g15Val('bnU'),n:+g15Val('bnN')||null,pre:numOr(g15Val('bnA')),post:numOr(g15Val('bnB')),tool:g15Val('bnM'),at:TODAY_S});if(pgBen.last){b.chk={...pgBen.last,at:TODAY_S};pgBen.last=null}
+    if(b.pre!=null&&imCanDept(p.dept,u)){let x=(S.impact||[]).find(y=>y&&y.prog===p.id);if(!x){x={id:g15Id(S.impact,'IM'),kind:'ind',prog:p.id,by:u.id,at:g15Now()};g15Arr('impact').push(x)}Object.assign(x,{t:'التغير لدى المستفيدين · '+p.name,dept:p.dept,init:x.init||'',pop:p.aud||'',unit:x.unit||'درجة',dir:'up',n:b.n,pre:b.pre,post:b.post,target:x.target??null,method:b.tool,period:qOf(TODAY_S),up:g15Now()})}
+    log('تحديث قياس برنامج',p.name,'');done('حُفظ القياس، وانتقل إلى صفحة قياس الأثر.')}
+  else if(a==='del'&&['admin','exec'].includes(u.role)&&['idea','stopped'].includes(p.stage)){S.programs=S.programs.filter(x=>x!==p);pgSel.id='';log('حذف برنامج',p.name,'');save();render()}
+});
+document.addEventListener('change',ev=>{if(ev.target.id!=='bnF')return;const fs=[...ev.target.files];Promise.all(fs.map(f=>f.text())).then(tx=>{const r=benCount(tx);pgBen.last=r;const e=document.getElementById('bnU');if(e)e.value=r.uniq;const o=document.getElementById('bnR');if(o)o.innerHTML=`${N(r.rows)} سجل: ${N(r.uniq)} مستفيد فريد، و${N(r.dup)} مكرر${r.bad?`، و${N(r.bad)} بلا هوية ولا جوال صحيح`:''}. لم يُحفظ الملف.`})});
+
+/* --- 2) المانحون وطلبات الدعم: دليل الجهات، ومسار الطلب من المسودة إلى الدعم، ومعادلة الدعم والتحصيل من سجل المنح نفسه --- */
+const AP_ST={draft:'مسودة',submitted:'مُقدَّم',study:'تحت الدراسة',promised:'وعد بالدعم',supported:'مدعوم',rejected:'معتذر عنه'};
+const AP_COL={draft:'var(--idle)',submitted:'var(--brand)',study:'var(--warn)',promised:'var(--cyan)',supported:'var(--ok)',rejected:'var(--bad)'};
+const AP_OPEN=['submitted','study','promised'];
+const DN_TYPE={found:'مؤسسة مانحة',waqf:'وقف',corp:'شركة',gov:'جهة حكومية',plat:'منصة تبرعات',ind:'فرد'};
+const dnById=id=>(S.donors||[]).find(x=>x&&x.id===id),apById=id=>(S.apps||[]).find(x=>x&&x.id===id);
+const dnName=id=>(dnById(id)||{}).name||'—';
+const apGrant=x=>(S.grants||[]).find(g=>g&&g.app===x.id);
+let dnSel={tab:'over',st:'open',q:''};
+// المعادلة: المرحّل من سنوات سابقة + المعتمد هذه السنة − المحصّل = المتبقي
+function dnEq(y){const G=(S.grants||[]).filter(g=>g&&g.status!=='draft'),yr=d=>String(d||'').slice(0,4),ys=String(y);let carry=0,appr=0,got=0;
+  G.forEach(g=>{const before=(g.tranches||[]).filter(t=>t.recv&&yr(t.recv)<ys).reduce((s,t)=>s+(+t.amt||0),0),now=(g.tranches||[]).filter(t=>t.recv&&yr(t.recv)===ys).reduce((s,t)=>s+(+t.amt||0),0);
+    if(yr(g.start)===ys)appr+=+g.amount||0;else if(yr(g.start)<ys)carry+=Math.max(0,(+g.amount||0)-before);got+=now});
+  return {carry,appr,got,left:Math.max(0,carry+appr-got),rate:carry+appr?got/(carry+appr):null}}
+const apNext=x=>{const l=(x.log||[]).filter(e=>e.nd&&(task5(x.id+'|n|'+e.id)||{}).status!=='done');return l.length?l[l.length-1]:null};
+const apFollow=()=>(S.apps||[]).filter(x=>x&&AP_OPEN.includes(x.status)).map(x=>{const n=apNext(x);return {x,due:n?n.nd:x.exp||addD(x.at||TODAY_S,14),what:n?n.next:'متابعة الرد'}}).filter(f=>f.due<=addD(TODAY_S,7)).sort((a,b)=>a.due.localeCompare(b.due));
+function apSync(x){if(!AP_OPEN.includes(x.status))return 0;let n=0;if(x.at&&!(x.log||[]).some(e=>e.nd))n+=mkTask5({rk:x.id+'|f|1',title:`متابعة رد ${dnName(x.donor)} · ${x.t}`,due:x.exp||addD(x.at,14),asg:x.owner,dept:'frd',src:'app',app:x.id});
+  (x.log||[]).filter(e=>e.nd).forEach(e=>{n+=mkTask5({rk:x.id+'|n|'+e.id,title:`${e.next||'متابعة'} · ${dnName(x.donor)}`,due:e.nd,asg:x.owner,dept:'frd',src:'app',app:x.id})});return n}
+function dnForm(d){const nw=!d;d=d||{type:'found'};const c=d.cred||{};
+  dlg5(nw?'جهة مانحة جديدة':esc(d.name),`<div class="grid g2">${i5('dnN','اسم الجهة',d.name)}${s5('dnT','النوع',DN_TYPE,d.type)}</div>
+   <div class="grid g3">${i5('dnU','رابط المنصة',d.link,'url','dir="ltr"')}${i5('dnC','مسؤول التواصل لديهم',d.contact)}${us5('dnO','المسؤول لدينا',d.owner,'—',u=>uDepts(u).includes('frd')||mgr5(u))}</div>
+   <div class="grid g2">${i5('dnW','مواعيد التقديم',d.win,'','placeholder="يفتح في يناير ويغلق في مارس"')}${i5('dnF','مجالات الدعم',d.fields)}</div>
+   <h3 style="margin:12px 0 6px">بيانات الدخول إلى منصة المانح</h3>
+   <div class="grid g3">${i5('dnA','الحساب المستخدم',c.acc,'','dir="ltr" placeholder="grants@…"')}${us5('dnH','حائز كلمة المرور',c.holder)}${i5('dnX','آخر تغيير لها',c.chg,'date')}</div>
+   ${i5('dnV','مكان حفظها',c.where,'','placeholder="مدير كلمات المرور: خزنة المانحين"')}
+   <p class="muted" style="margin:0">لا تكتب كلمة المرور هنا. تُسجَّل مكانها وحائزها وتاريخ تغييرها فقط.</p>`,sv5('dn-save',d.id))}
+function apForm(x){const nw=!x;x=x||{status:'draft',year:+TODAY_S.slice(0,4),owner:grTeam(curU())?curU().id:''};
+  dlg5(nw?'طلب دعم جديد':'تعديل الطلب',`${i5('apT','عنوان الطلب',x.t)}
+   <div class="grid g3">${s5('apD','الجهة المانحة',Object.fromEntries((S.donors||[]).map(d=>[d.id,d.name])),x.donor,'اختر الجهة')}${s5('apP','البرنامج',Object.fromEntries((S.programs||[]).map(p=>[p.id,p.name])),x.prog,'دون برنامج')}${us5('apO','المسؤول',x.owner,'—',u=>uDepts(u).includes('frd')||mgr5(u))}</div>
+   <div class="grid g3">${i5('apA','المبلغ المطلوب (ريال)',x.ask,'number','min="0"')}${i5('apY','السنة',x.year,'number')}${i5('apE','الرد المتوقع',x.exp,'date')}</div>${i5('apL','رابط ملف الطلب',x.url,'url','dir="ltr"')}`,sv5('ap-save',x.id))}
+function apView(x){const u=curU(),ed=grCan(u),g=apGrant(x),n=apNext(x);
+  dlg5(esc(x.t),`<div style="display:flex;gap:8px;flex-wrap:wrap">${g15Pill(AP_ST[x.status],AP_COL[x.status])}<span class="tag">${esc(dnName(x.donor))}</span>${x.prog&&pgById(x.prog)?`<span class="tag">${esc(pgById(x.prog).name)}</span>`:''}<span class="tag">المطلوب ${sar(x.ask)}</span>${x.at?`<span class="tag">قُدّم ${fmtD(x.at)}</span>`:''}</div>
+   ${g?`<div class="card" style="margin:12px 0"><b>المنحة:</b> ${sar(g.amount)} · المحصّل ${sar(grRecv(g))} · المتبقي ${sar((+g.amount||0)-grRecv(g))} <button class="btn" data-act="gr-open" data-id="${g.id}">فتح المنحة</button></div>`:''}
+   ${x.why?`<p><b>سبب الاعتذار:</b> ${esc(x.why)}</p>`:''}
+   <h3 style="margin:14px 0 6px">سجل المتابعة</h3><div class="list">${(x.log||[]).slice().reverse().map(e=>`<div class="it"><span><b>${esc(e.t)}</b><span class="sub">${fmtD(e.at)} · ${esc(uName(e.by))}${e.next?' · التالي: '+esc(e.next)+(e.nd?' ('+fmtD(e.nd)+')':''):''}</span></span></div>`).join('')||'<p class="muted">لا متابعات بعد.</p>'}</div>
+   ${ed&&x.status!=='rejected'?`<h3 style="margin:14px 0 6px">تسجيل متابعة</h3>${i5('lgT','ما الذي تم؟','')}<div class="grid g3">${i5('lgN','الخطوة التالية','')}${i5('lgD','موعدها','','date')}${s5('lgS','حالة الطلب',AP_ST,x.status)}</div><div id="lgX"></div>`:''}`,
+   ed?`${x.status!=='rejected'?`<button class="btn pri" data-act="ap-log" data-id="${x.id}">حفظ المتابعة</button>`:''}<button class="btn" data-act="ap-edit" data-id="${x.id}">تعديل الطلب</button>`:'')}
+document.addEventListener('change',ev=>{if(ev.target.id!=='lgS')return;const v=ev.target.value,o=document.getElementById('lgX');o.innerHTML=v==='supported'?`<div class="grid g3">${i5('sgA','مبلغ الدعم المعتمد','','number','min="0"')}${i5('sgS','بداية المنحة',TODAY_S,'date')}${i5('sgE','نهايتها',addD(TODAY_S,365),'date')}</div>`:v==='rejected'?i5('sgW','سبب الاعتذار',''):''});
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^(dn|ap)-/.test(t.dataset.act))return;ev.preventDefault();const a=t.dataset.act,u=curU(),ed=grCan(u),done=m=>{save();closeModal();render(true);if(m)toast(m)};
+  if(a==='dn-tab'){dnSel.tab=t.dataset.t;render(true);return}
+  if(a==='ap-open'){const x=apById(t.dataset.id);if(x)apView(x);return}
+  if(!ed)return;const x=t.dataset.id&&(a[0]==='d'?dnById(t.dataset.id):apById(t.dataset.id));
+  if(a==='dn-new')dnForm(null);else if(a==='dn-edit'&&x)dnForm(x);
+  else if(a==='dn-save'){const name=g15Val('dnN');if(!name){toast('اكتب اسم الجهة.');return}const link=g15Val('dnU');if(link&&!/^https?:\/\//i.test(link)){toast('الرابط يبدأ بـ https://');return}if((S.donors||[]).some(d=>d!==x&&normAr(d.name)===normAr(name))){toast('هذه الجهة مسجلة من قبل.');return}
+    const o=x||{id:g15Id(S.donors,'DN'),by:u.id,at:g15Now()};Object.assign(o,{name,type:g15Val('dnT'),link,contact:g15Val('dnC'),owner:g15Val('dnO'),win:g15Val('dnW'),fields:g15Val('dnF'),cred:{acc:g15Val('dnA'),holder:g15Val('dnH'),chg:g15Val('dnX'),where:g15Val('dnV')}});if(!x)g15Arr('donors').push(o);log(x?'تعديل جهة مانحة':'إضافة جهة مانحة',name,'');done('حُفظت الجهة.')}
+  else if(a==='ap-new'){if(!(S.donors||[]).length){toast('أضف الجهة المانحة أولًا من تبويب «دليل المانحين».');return}apForm(null)}
+  else if(a==='ap-edit'&&x)apForm(x);
+  else if(a==='ap-save'){const ti=g15Val('apT'),dn=g15Val('apD'),pr=g15Val('apP'),y=+g15Val('apY');if(!ti||!dn){toast('اكتب العنوان واختر الجهة.');return}if(pr&&(S.apps||[]).some(o=>o!==x&&o.donor===dn&&o.prog===pr&&o.year===y&&o.status!=='rejected')){toast('يوجد طلب قائم للبرنامج نفسه عند هذه الجهة في السنة نفسها.');return}
+    const o=x||{id:g15Id(S.apps,'AP'),status:'draft',log:[],by:u.id};Object.assign(o,{t:ti,donor:dn,prog:pr,owner:g15Val('apO'),ask:+g15Val('apA')||0,year:y,exp:g15Val('apE'),url:g15Val('apL')});if(!x)g15Arr('apps').push(o);apSync(o);log(x?'تعديل طلب دعم':'طلب دعم جديد',ti,dnName(dn));done('حُفظ الطلب.')}
+  else if(a==='ap-log'&&x){const tx=g15Val('lgT'),st=g15Val('lgS'),nx=g15Val('lgN'),nd=g15Val('lgD'),ch=st!==x.status;if(!tx&&!ch){toast('اكتب ما تم أو غيّر الحالة.');return}if(nx&&!nd){toast('حدد موعد الخطوة التالية.');return}
+    if(ch&&st==='supported'){const amt=+g15Val('sgA');if(!amt){toast('اكتب مبلغ الدعم المعتمد.');return}if(!apGrant(x)){const p=pgById(x.prog),s=g15Val('sgS'),e=g15Val('sgE');g15Arr('grants').push({id:g15Id(S.grants,'GR'),by:u.id,at:g15Now(),dept:GR_DEPT,name:x.t,ref:'',donor:'',donorName:dnName(x.donor),status:'active',amount:amt,start:s,end:e,manager:x.owner||u.id,inits:[],kpis:[],reports:[{id:'r1_'+e.replace(/-/g,''),t:'التقرير الختامي',due:e,status:'due'}],tranches:[],app:x.id,prog:x.prog||''});if(p&&!p.funder&&pgEdit(p,u))p.funder=dnName(x.donor);if(p&&p.manager)notify('u:'+p.manager,`اعتُمد دعم «${p.name}» من ${dnName(x.donor)}`,{hash:'programs'});notify('dept:fin',`دعم جديد معتمد من ${dnName(x.donor)}: ${sar(amt)}`,{hash:'grants'})}}
+    if(ch&&st==='rejected')x.why=g15Val('sgW');if(ch&&st==='submitted'&&!x.at)x.at=TODAY_S;
+    (x.log||[]).forEach(e=>doneTask5(x.id+'|n|'+e.id,'سُجلت متابعة جديدة'));doneTask5(x.id+'|f|1','سُجلت متابعة');x.status=st;(x.log=x.log||[]).push({id:'l'+((x.log||[]).length+1),at:TODAY_S,by:u.id,t:tx||AP_ST[st],next:nx,nd});apSync(x);log('متابعة طلب دعم',x.t,AP_ST[st]);done(ch&&st==='supported'?'اعتُمد الدعم وأُنشئت المنحة. أضف مواعيد دفعاتها من صفحة المنح.':'حُفظت المتابعة.')}
+});
+
+/* --- 3) الأندية: خمس خطوات تأسيس، ومستويات عضوية، وتقرير شهري، ومعايير النادي الفعال --- */
+const CL_TYPE={school:'مدرسة',uni:'جامعة',mosque:'مسجد',hood:'حي',ngo:'جمعية أهلية',gov:'جهة حكومية',corp:'شركة',season:'رمضان والصيف',girls:'فتيات',gifted:'موهوبون',biz:'رواد أعمال',cult:'مركز ثقافي',camp:'معسكر شبابي',values:'قيمي',skills:'مهارات',vol:'تطوعي',fam:'أسري',youth:'مركز شباب'};
+const CL_FND=[['تقديم الطلب',3],['دراسة الطلب واعتماده',10],['مقابلة مدير النادي وفريقه',17],['تجهيز المقر والخطة التشغيلية',31],['الموافقة النهائية والانطلاق',38]];
+const CL_ST={found:'قيد التأسيس',active:'نشط',paused:'متوقف',closed:'مغلق'};
+const CL_TIER={b:'برونزية',s:'فضية',g:'ذهبية',l:'قائد شاب'};
+const CL_CRIT=['زمن التشغيل','المكان والسلامة','البرامج والأنشطة','المستفيد','الصورة الذهنية','القائد وفريقه','متطلبات المانحين'];
+const CL_PACK={base:'تأسيس',plus:'تأسيس + تمكين'};
+const clById=id=>(S.clubs||[]).find(x=>x&&x.id===id);
+const clCan=(c,u)=>{u=u||curU();return mgr5(u)||inDept5(u,'prj',true)||(!!c&&c.owner===u.id)};
+const clNew=u=>{u=u||curU();return mgr5(u)||inDept5(u,'prj',true)};
+const clMem=c=>Object.values(c.mem||{}).reduce((s,x)=>s+(+x||0),0);
+const clScore=c=>{const v=CL_CRIT.map((_,i)=>numOr((c.crit||{})[i])).filter(x=>x!=null);return v.length?v.reduce((s,x)=>s+x,0)/(v.length*4):null};
+const clStep=c=>(c.fnd||[]).length;
+const prevM5=()=>prevKey(CUR_M);
+const clRep=(c,m)=>(c.reps||[]).find(r=>r.m===m);
+const clLateRep=c=>c.stage==='active'&&(c.act||'')<=prevM5()+'-28'&&!clRep(c,prevM5());
+const clSum=(c,k)=>(c.reps||[]).reduce((s,r)=>s+(+r[k]||0),0);
+function clSync(c){let n=0;const T=(rk,t,due)=>{n+=mkTask5({rk:c.id+'|'+rk,title:`${t} · ${c.name}`,due,asg:c.owner,dept:'prj',src:'club',club:c.id})};
+  if(c.stage==='found')CL_FND.forEach(([t,d],i)=>{if(i>=clStep(c))T('f|'+i,t,addD(c.at,d))});
+  if(clLateRep(c))T('r|'+prevM5(),'التقرير الشهري '+mLabel(prevM5()),CUR_M+'-05');return n}
+function clForm(c){const nw=!c;c=c||{type:'school',pack:'base',ages:'13–23'};
+  dlg5(nw?'نادٍ جديد':'بيانات النادي',`<div class="grid g3">${i5('clN','اسم النادي',c.name)}${s5('clT','النوع',CL_TYPE,c.type)}${s5('clP','الباقة',CL_PACK,c.pack)}</div>
+   <div class="grid g3">${i5('clH','الجهة المستضيفة',c.host)}${i5('clC','المدينة والحي',c.city)}${i5('clA','الفئة العمرية',c.ages)}</div>
+   <div class="grid g3">${i5('clM','مدير النادي',c.mgr)}${us5('clO','المنسق من الجمعية',c.owner,'مدير البرامج',u=>uDepts(u).includes('prj')||mgr5(u))}${s5('clG','البرنامج',Object.fromEntries((S.programs||[]).map(p=>[p.id,p.name])),c.prog,'—')}</div>
+   ${i5('clX','المستهدف من الأعضاء',c.target,'number','min="0"')}${nw?'':s5('clS','الحالة',CL_ST,c.stage)}`,sv5('cl-save',c.id))}
+function clView(c){const ed=clCan(c),k=clStep(c),L=(c.reps||[]).slice().sort((a,b)=>b.m.localeCompare(a.m));
+  dlg5(esc(c.name),`<div style="display:flex;gap:8px;flex-wrap:wrap">${g15Pill(CL_ST[c.stage],c.stage==='active'?'var(--ok)':'var(--idle)')}<span class="tag">${CL_TYPE[c.type]||''}</span><span class="tag">${esc(c.host||'—')}</span><span class="tag">باقة ${CL_PACK[c.pack]||''}</span><span class="tag">المدير: ${esc(c.mgr||'—')}</span></div>
+   ${c.stage==='found'?`<h3 style="margin:14px 0 6px">خطوات التأسيس</h3><div class="list">${CL_FND.map(([t,d],i)=>`<div class="it"><span><b>${i+1}. ${t}</b><span class="sub">${i<k?'اكتملت '+fmtD(c.fnd[i]):'الموعد '+fmtD(addD(c.at,d))}</span></span>${i<k?'<span class="tag">تم</span>':i===k&&ed?`<button class="btn pri" data-act="cl-step" data-id="${c.id}">إتمام الخطوة</button>`:''}</div>`).join('')}</div>`:''}
+   <h3 style="margin:14px 0 6px">الأعضاء ${c.target?`<small>${N(clMem(c))} من ${N(c.target)}</small>`:''}</h3><div class="grid g4">${Object.entries(CL_TIER).map(([q,l])=>i5('mm_'+q,l,(c.mem||{})[q]||0,'number','min="0" '+(ed?'':'disabled'))).join('')}</div>
+   <h3 style="margin:14px 0 6px">معايير النادي الفعال ${clScore(c)!=null?`<small>${pct(clScore(c),0)}</small>`:''}</h3><div class="grid g4">${CL_CRIT.map((l,i)=>s5('cr_'+i,l,{0:'غير متحقق',1:'بداية',2:'جزئي',3:'متحقق',4:'متميز'},(c.crit||{})[i]==null?'':String(c.crit[i]),'لم يُقيَّم')).join('')}</div>
+   ${c.stage!=='found'?`<h3 style="margin:14px 0 6px">التقارير الشهرية</h3>${r5(L.map(r=>`<tr><td>${mLabel(r.m)}</td><td>${N(r.act)}</td><td>${N(r.att)}</td><td>${N(r.hrs)}</td><td>${N(r.ini||0)}</td><td>${esc(r.note||'—')}</td></tr>`).join(''),'لا تقارير بعد.',['الشهر','الأنشطة','الحضور','الساعات التطوعية','المبادرات','ملاحظات'])}`:''}`,
+   ed?`<button class="btn ${c.stage==='found'?'':'pri'}" data-act="cl-upd" data-id="${c.id}">حفظ الأعضاء والتقييم</button>${c.stage==='active'?`<button class="btn" data-act="cl-rep" data-id="${c.id}">تقرير شهري</button>`:''}<button class="btn" data-act="cl-edit" data-id="${c.id}">بيانات النادي</button>`:'')}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^cl-/.test(t.dataset.act))return;ev.preventDefault();const a=t.dataset.act.slice(3),u=curU(),c=t.dataset.id&&clById(t.dataset.id);
+  if(a==='open'){if(c)clView(c);return}if(a==='new'){if(clNew(u))clForm(null);return}
+  if(a==='save'){if(c?!clCan(c,u):!clNew(u))return;const name=g15Val('clN');if(!name){toast('اكتب اسم النادي.');return}const o=c||{id:g15Id(S.clubs,'CL'),stage:'found',at:TODAY_S,by:u.id,fnd:[],mem:{},crit:{},reps:[]};Object.assign(o,{name,type:g15Val('clT'),pack:g15Val('clP'),host:g15Val('clH'),city:g15Val('clC'),ages:g15Val('clA'),mgr:g15Val('clM'),owner:g15Val('clO'),prog:g15Val('clG'),target:+g15Val('clX')||0});if(c){const s=g15Val('clS');if(s==='active'&&c.stage!=='active'&&!c.act)c.act=TODAY_S;c.stage=s}
+    if(!c)g15Arr('clubs').push(o);clSync(o);log(c?'تعديل نادٍ':'إضافة نادٍ',name,'');save();closeModal();render(true);toast(c?'حُفظ النادي.':'أُضيف النادي، وأُنشئت مهام التأسيس الخمس.');return}
+  if(!c||!clCan(c,u))return;
+  if(a==='edit')clForm(c);
+  else if(a==='step'){const i=clStep(c);c.fnd.push(TODAY_S);doneTask5(c.id+'|f|'+i,'اكتملت خطوة التأسيس');if(c.fnd.length===CL_FND.length){c.stage='active';c.act=TODAY_S;notify('dept:com',`انطلق ${c.name}. جهّز الهوية والتغطية.`,{hash:'clubs'})}log('خطوة تأسيس نادٍ',c.name,CL_FND[i][0]);save();clView(c);render(true)}
+  else if(a==='upd'){c.mem={};Object.keys(CL_TIER).forEach(q=>c.mem[q]=+g15Val('mm_'+q)||0);c.crit={};CL_CRIT.forEach((_,i)=>{const v=g15Val('cr_'+i);if(v!=='')c.crit[i]=+v});log('تحديث نادٍ',c.name,'');save();closeModal();render(true);toast('حُفظ التحديث.')}
+  else if(a==='rep')dlg5('التقرير الشهري · '+esc(c.name),`<div class="grid g3">${i5('rpM','الشهر',clRep(c,prevM5())?CUR_M:prevM5(),'month')}${i5('rpA','عدد الأنشطة','','number','min="0"')}${i5('rpT','إجمالي الحضور','','number','min="0"')}</div><div class="grid g2">${i5('rpH','الساعات التطوعية','','number','min="0"')}${i5('rpI','المبادرات المنفذة','','number','min="0"')}</div>${t5('rpN','أبرز النتائج والاحتياجات','',2)}`,sv5('cl-rep-save',c.id),false);
+  else if(a==='rep-save'){const m=g15Val('rpM');if(!/^\d{4}-\d{2}$/.test(m)){toast('اختر الشهر.');return}c.reps=(c.reps||[]).filter(r=>r.m!==m).concat({m,act:+g15Val('rpA')||0,att:+g15Val('rpT')||0,hrs:+g15Val('rpH')||0,ini:+g15Val('rpI')||0,note:g15Val('rpN'),by:u.id,at:TODAY_S});doneTask5(c.id+'|r|'+m,'رُفع التقرير الشهري');log('تقرير شهري لنادٍ',c.name,m);save();closeModal();render(true);toast('حُفظ التقرير.')}
+});
+
+/* --- 4) الاستثمار الاجتماعي (تنمية الموارد المالية): مسار الفرص، والعائد غير المقيّد، والمتابعة اليومية --- */
+const SO_KIND={csr:'شراكة مسؤولية مجتمعية',spons:'رعاية',service:'برنامج أو خدمة مدفوعة',asset:'وقف أو أصل مدر للدخل',inkind:'دعم عيني'};
+const SO_ST={idea:'فرصة',study:'دراسة جدوى',nego:'تفاوض',signed:'موقّعة',live:'قيد التنفيذ',closed:'مغلقة',lost:'لم تتم'};
+const SO_P={idea:.1,study:.25,nego:.5,signed:.9,live:1,closed:1,lost:0};
+const SO_OPEN=['idea','study','nego','signed','live'];
+const soById=id=>(S.social||[]).find(x=>x&&x.id===id);
+const soGot=x=>(x.got||[]).reduce((s,g)=>s+(+g.amt||0),0);
+const soYear=y=>(S.social||[]).filter(Boolean).reduce((s,x)=>s+(x.got||[]).filter(g=>String(g.at).slice(0,4)===String(y)).reduce((a,g)=>a+(+g.amt||0),0),0);
+// حصة الدخل غير المقيّد = إيراد الاستثمار الاجتماعي ÷ (إيراده + المحصّل من المنح)
+const soShare=y=>{const a=soYear(y),b=dnEq(y).got;return a+b?a/(a+b):null};
+const soToday=()=>(S.social||[]).filter(x=>x&&SO_OPEN.includes(x.st)&&x.nd&&x.nd<=addD(TODAY_S,7)).sort((a,b)=>a.nd.localeCompare(b.nd));
+const soSync=x=>SO_OPEN.includes(x.st)&&x.nd?mkTask5({rk:x.id+'|n|'+x.nn,title:`${x.next||'متابعة'} · ${x.t}`,due:x.nd,asg:x.owner,dept:'frd',src:'social',soc:x.id}):0;
+function soForm(x){const nw=!x;x=x||{kind:'csr',st:'idea',owner:grTeam(curU())?curU().id:''};
+  dlg5(nw?'فرصة جديدة':esc(x.t),`<div class="grid g3">${i5('soT','عنوان الفرصة',x.t)}${s5('soK','النوع',SO_KIND,x.kind)}${i5('soP','الشريك أو العميل',x.partner)}</div>
+   <div class="grid g3">${i5('soV','القيمة المتوقعة (ريال)',x.val,'number','min="0"')}${i5('soC','التكلفة المتوقعة (ريال)',x.cost,'number','min="0"')}${s5('soS','المرحلة',SO_ST,x.st)}</div>
+   <div class="grid g3">${i5('soN','الخطوة التالية',x.next)}${i5('soD','موعدها',x.nd,'date')}${us5('soO','المسؤول',x.owner,'—',u=>uDepts(u).includes('frd')||mgr5(u))}</div>${t5('soW','القيمة الاجتماعية وملاحظات',x.note,2)}
+   ${nw?'':`<h3 style="margin:14px 0 6px">الإيراد المحصّل <small>${sar(soGot(x))}</small></h3><div class="list">${(x.got||[]).map(g=>`<div class="it"><span>${fmtD(g.at)}</span><b>${sar(g.amt)}</b></div>`).join('')||'<p class="muted">لا إيراد مسجل بعد.</p>'}</div><div class="grid g2">${i5('soGA','إضافة إيراد (ريال)','','number','min="0"')}${i5('soGD','تاريخه',TODAY_S,'date')}</div>`}`,sv5('so-save',x.id))}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^so-/.test(t.dataset.act))return;ev.preventDefault();const a=t.dataset.act,u=curU(),x=t.dataset.id&&soById(t.dataset.id);if(!grCan(u))return;
+  if(a==='so-new')soForm(null);else if(a==='so-open'&&x)soForm(x);
+  else if(a==='so-save'){const ti=g15Val('soT'),nx=g15Val('soN'),nd=g15Val('soD'),st=g15Val('soS');if(!ti){toast('اكتب عنوان الفرصة.');return}if(SO_OPEN.includes(st)&&(!nx||!nd)){toast('لكل فرصة مفتوحة خطوة تالية وموعد.');return}
+    const o=x||{id:g15Id(S.social,'SO'),got:[],nn:0,by:u.id,at:TODAY_S,hist:[]};if(o.next!==nx||o.nd!==nd){if(o.nn)doneTask5(o.id+'|n|'+o.nn,'انتقلت الفرصة إلى خطوة تالية');o.nn=(o.nn||0)+1}if(o.st!==st)(o.hist=o.hist||[]).push({at:TODAY_S,st,by:u.id});
+    Object.assign(o,{t:ti,kind:g15Val('soK'),partner:g15Val('soP'),val:+g15Val('soV')||0,cost:+g15Val('soC')||0,st,next:nx,nd,owner:g15Val('soO'),note:g15Val('soW')});const ga=+g15Val('soGA');if(ga){o.got.push({at:g15Val('soGD')||TODAY_S,amt:ga,by:u.id});notify('dept:fin',`إيراد استثمار اجتماعي: ${sar(ga)} من «${ti}»`,{hash:'social'})}
+    if(!SO_OPEN.includes(st))doneTask5(o.id+'|n|'+o.nn,'أُغلقت الفرصة');if(!x)g15Arr('social').push(o);soSync(o);log(x?'تحديث فرصة استثمار اجتماعي':'فرصة استثمار اجتماعي',ti,SO_ST[st]);save();closeModal();render(true);toast('حُفظت الفرصة.')}
+});
+
+/* --- 5) بطاقات الوصف الوظيفي المعتمدة لعام 2026، محوّلة إلى روتين يومي ومهام دورية ومسؤوليات تُفعَّل عند الحاجة ---
+   الرمز: d يومي، w4 أسبوعي (الخميس)، m25 شهري (يوم 25)، b10 كل شهرين، q20 ربعي (آخر شهر في الربع)، y04-30 سنوي. وبعد ~ صفحة التنفيذ في المنصة */
+const JD_TPL=[
+{k:'exec',title:'المدير التنفيذي',unit:'الإدارة التنفيذية',dept:'',role:'exec',rep:'مجلس الإدارة',m:'^المدير التنفيذي',p:'قيادة الجهاز التنفيذي وتسيير العمل اليومي وتنفيذ قرارات المجلس',
+ r:['d~متابعة سير العمل ومعالجة ما تأخر من مهام الإدارات~exec','d~البت في الطلبات والاعتمادات الواردة~inbox','d~الاطلاع على المراسلات الواردة وتوجيه الرد عليها~mail','w0~اجتماع متابعة الإدارات: البرامج والمؤشرات والمعوقات~programs','w4~متابعة تنفيذ قرارات مجلس الإدارة~decisions','m5~رفع التقرير الدوري لأعمال الجمعية إلى المجلس: الإنجازات والمعوقات والحلول~reports','m10~مراجعة التقرير المالي الدوري وتوقيعه مع المحاسب~expenses','m25~اعتماد تقارير الأداء وإجازات المنسوبين~leaves','q15~إعداد جدول أعمال المجلس وتوثيق محضره~meetings','q20~تحديث بيانات الجمعية لدى المركز الوطني~gov','y02-15~التوقيع على القوائم المالية والحساب الختامي~expenses','y11-15~المشاركة في إعداد الموازنة التقديرية للسنة الجديدة~expenses','y12-01~إعداد التقويم الوظيفي للعاملين ورفعه للاعتماد~jobs'],
+ e:['الرد على ما يطلبه المركز الوطني خلال عشرة أيام','ترشيح القياديين ومتابعة العقود والاستقالات','إصدار التعاميم وتفويض صلاحيات رؤساء الأقسام','انتداب المنسوبين بما لا يتجاوز شهرًا في السنة']},
+{k:'plan',title:'التخطيط الاستراتيجي',unit:'الإدارة العليا',dept:'exc',role:'sup',rep:'المدير التنفيذي',m:'مشرف الأداء|التخطيط',p:'إعداد الخطة الاستراتيجية ومتابعة تنفيذها وقياس الأداء المؤسسي',
+ r:['d~مراجعة الشواهد الواردة من الإدارات~review','d~رصد تقدم المبادرات والأنشطة ومعالجة المتأخر منها~depts','w1~متابعة الملاحظات والفرص التحسينية مع الإدارات~depts','w4~تحديث حالة المبادرات والمشاريع المدرجة في الخطة~programs','m3~تحديث مؤشرات الأداء ومراجعة قيمها~kpis','m6~إعداد تقرير مستوى الإنجاز ورفعه للمدير التنفيذي~reports','q10~مراجعة مواءمة الخطط التشغيلية مع الخطة الاستراتيجية~planview','q20~تحليل المخاطر الاستراتيجية واقتراح معالجتها~risks','q25~المشاركة في تقرير الأثر للمبادرات~impact','y10-15~تحليل البيئة الداخلية والخارجية~strategy','y11-20~تنسيق الخطط التشغيلية السنوية واعتمادها قبل الرفع~plan','y01-20~المساهمة في تقارير الحوكمة والتقرير السنوي~annual'],
+ e:['ورش بناء الخطط وتحسين الأداء','نماذج المتابعة والتقييم','دعم الإدارات فنيًا في التخطيط والقياس']},
+{k:'sec',title:'السكرتير التنفيذي',unit:'مكتب المدير التنفيذي',dept:'exc',role:'member',rep:'المدير التنفيذي',m:'السكرتير',p:'إدارة أعمال مكتب المدير التنفيذي ومراسلاته ومواعيده',
+ r:['d~تسجيل المراسلات الواردة وتصنيفها وعرض العاجل منها~mail','d~تجهيز الردود وتدقيقها قبل الاعتماد~mail','d~مراجعة مواعيد المدير التنفيذي وتنبيهه بها~teams','d~استقبال الاتصالات والزوار وتوجيههم','d~تجهيز البريد الصادر وحفظ الملفات','w0~تأكيد مواعيد الأسبوع وإشعار الجهات المعنية~teams','w3~متابعة التقارير والبيانات المطلوبة من الإدارات~tasks','m20~تحديث دليل الجهات وأرقام التواصل','b10~تجهيز اجتماع اللجنة التنفيذية: الدعوة قبل خمسة أيام، والوثائق، والمحضر~meetings','q5~ترتيب اجتماع مجلس الإدارة: الدعوات والمواد والمحضر والضيافة~meetings'],
+ e:['بطاقات التهنئة والتعزية في المناسبات','الدعوة للاجتماع الطارئ قبل ثلاثة أيام على الأقل']},
+{k:'volh',title:'مدير إدارة التطوع',unit:'إدارة التطوع',dept:'vol',role:'head',rep:'المدير التنفيذي',m:'مدير التطوع',p:'تنظيم العمل التطوعي من الاستقطاب إلى توثيق الساعات',
+ r:['d~متابعة التزام المتطوعين وجودة أدائهم في أنشطة اليوم','d~توزيع مهام المنسقين ومتابعة ما تأخر~mytasks','w0~مراجعة احتياج البرامج من المتطوعين وتوزيعهم عليها~programs','w4~مراجعة الساعات التطوعية الموثقة في المنصة الوطنية','m4~التقرير الشهري للتطوع: الأعداد والساعات ونسب الإنجاز~qrep','m15~اجتماع مراجعة الأداء مع المتطوعين ومشرفي البرامج','m22~تحليل رضا المتطوعين ومعالجة الملاحظات~impact','q12~مراجعة الالتزام بسياسات الحوكمة التطوعية~gov','q18~تطوير مبادرة تطوعية جديدة~programs','y12-10~إعداد خطة التطوع السنوية~plan','y01-15~التقرير السنوي لأعمال التطوع~annual'],
+ e:['الدورات التعريفية قبل البرامج','خطابات الشكر وشهادات المشاركة بعد كل برنامج','تهيئة المواقع والدعم اللوجستي']},
+{k:'volc',title:'منسق التطوع',unit:'إدارة التطوع',dept:'vol',role:'member',rep:'مدير إدارة التطوع',m:'منسق التطوع',p:'تسجيل المتطوعين وتفعيلهم وتوثيق أعمالهم',
+ r:['d~فرز طلبات التسجيل الجديدة والتحقق من اكتمالها','d~الرد على اتصالات المتطوعين واستفساراتهم','d~تسجيل حضور المتطوعين في أنشطة اليوم','d~رفع الساعات التطوعية بعد التحقق منها','w0~نشر الفرص التطوعية في المنصة الوطنية','w3~إعداد قوائم المتطوعين للفعاليات القادمة وإرسالها للمشرفين~programs','w4~التقرير الأسبوعي: الأعداد والساعات ومستوى الإنجاز','m12~تحديث قاعدة بيانات المتطوعين وتصنيفهم','m20~تقييم رضا المتطوعين ورفع النتائج'],
+ e:['اللقاء التعريفي قبل كل نشاط','شهادات المشاركة بعد اكتمال المهام','متابعة الأدوات والاحتياجات أثناء الأنشطة']},
+{k:'finh',title:'مدير إدارة المالية والمحاسبة',unit:'الإدارة المالية',dept:'fin',role:'head',rep:'المدير التنفيذي',m:'المدير المالي',p:'الإشراف على العمليات المالية وضبط الصرف والتقارير',
+ r:['d~مراجعة الإيرادات والمصروفات اليومية~expenses','d~البت في طلبات الصرف بعد التحقق من مستنداتها~expenses','d~تنفيذ التحويلات المعتمدة ضمن الصلاحيات~expenses','w1~متابعة السلف والعهد غير المسوّاة~expenses','w4~مراجعة التزامات الموردين والجهات الحكومية~expenses','m2~اعتماد المطابقة البنكية للشهر السابق~expenses','m7~التقرير المالي الشهري وعرضه على المدير التنفيذي~expenses','m22~إعداد الرواتب والاستقطاعات والتأمينات ورفعها','m26~مطابقة التبرعات والدعم مع سجل المنح~grants','q10~التقرير المالي الربعي~qrep','q18~مراجعة الالتزام باللائحة المالية ومتطلبات الجهات الإشرافية~gov','y01-10~تجهيز وثائق المراجعة السنوية للمحاسب القانوني','y11-10~إعداد الموازنة السنوية مع الإدارات~expenses','y12-20~جرد الأصول الثابتة واحتساب الاستهلاك'],
+ e:['تقارير خاصة بطلب المجلس أو المدير التنفيذي','تطوير السياسات واللوائح المالية']},
+{k:'acc',title:'محاسب',unit:'الإدارة المالية',dept:'fin',role:'member',rep:'المدير المالي والمحاسبة',m:'المحاسب|محاسب',p:'تنفيذ العمليات المحاسبية اليومية وإعداد القيود',
+ r:['d~تسجيل القيود اليومية في النظام المحاسبي','d~التحقق من صحة مستندات الإيرادات والمصروفات~expenses','d~تجهيز أوامر الصرف لفواتير الموردين المتحقق منها~expenses','d~حفظ المستندات المالية~archive','w2~متابعة تسوية السلف والعهد~expenses','m1~المطابقة البنكية للشهر السابق~expenses','m5~التقرير المالي الشهري ورفعه للمدير المالي~expenses','m20~كشوف الرواتب مع الموارد البشرية','q8~المشاركة في إعداد القوائم المالية','y12-15~تحديث سجل الأصول واحتساب الاستهلاك','y01-08~تجهيز مستندات الفحص السنوي'],
+ e:['تقارير تحليل المصروفات والتبرعات عند الطلب','الحوالات وسداد الالتزامات المعتمدة']},
+{k:'prjh',title:'مدير إدارة البرامج والمشاريع',unit:'إدارة المشاريع والبرامج',dept:'prj',role:'head',rep:'المدير التنفيذي',m:'مدير المشاريع|مدير البرامج',p:'تخطيط البرامج وتنفيذها ومتابعتها وتقييمها حتى الإغلاق',
+ r:['d~متابعة خطوات البرامج المستحقة اليوم والمتأخرة~programs','d~معالجة المعوقات والمخاطر الواردة من الفرق~programs','w0~اجتماع فريق البرامج وتوزيع مهام الأسبوع~mytasks','w3~مراجعة الصرف مقابل موازنة كل برنامج~expenses','w4~التقرير التشغيلي الأسبوعي للبرامج~programs','m4~التقرير الشهري للبرامج ومؤشراتها~qrep','m12~دراسة طلبات المشاريع الجديدة ورفع التوصيات~programs','m18~متابعة العقود والاتفاقيات مع الشركاء','q12~التقرير الربعي والتقييم المستمر للأثر~impact','y11-15~الخطة التشغيلية السنوية للبرامج وربطها بالأهداف~plan'],
+ e:['تصميم البرنامج: الأهداف والمخرجات والمؤشرات والموازنة','تنسيق المتطوعين مع إدارة التطوع','التقرير النهائي عند إغلاق كل مشروع']},
+{k:'wom',title:'مشرفة القسم النسائي للبرامج',unit:'إدارة المشاريع والبرامج',dept:'prj',role:'member',rep:'مدير إدارة المشاريع والبرامج',m:'مشرفة القسم|القسم النسائي',p:'الإشراف على البرامج النسائية وجودة تنفيذها ورضا المستفيدات',
+ r:['d~إعداد جدول اليوم والتأكد من توفر الاحتياجات~programs','d~متابعة حضور المتطوعات وتوزيع المهام عليهن','d~استقبال المستفيدات ومعالجة الإشكالات','d~التقرير اليومي لسير البرامج النسائية~programs','w4~التقرير الأسبوعي للبرامج النسائية~programs','w2~تنسيق التغطية الإعلامية للفعاليات القادمة','m3~التقرير الشهري ومتابعة الموازنة التشغيلية~expenses','m10~إرفاق الفواتير والمستندات مع المالية~expenses','m15~تحديث قاعدة بيانات المستفيدات','m22~تحليل تقييم المستفيدات وتحسين البرامج~impact','q10~رفع الاحتياجات التطويرية والتدريبية للقسم','y11-10~خطة البرامج النسائية~plan'],
+ e:['معالجة الحالات الطارئة أثناء الأنشطة','التحقق من الأمن والسلامة قبل كل نشاط','اقتراح مبادرات موجهة للنساء']},
+{k:'prjs',title:'أخصائي المشاريع',unit:'إدارة المشاريع والبرامج',dept:'prj',role:'member',rep:'مدير إدارة البرامج والمشاريع',m:'مشرف البرامج|منسق برامج|أخصائي المشاريع',p:'تنفيذ المشاريع ومتابعتها وتقييمها وفق الخطط المعتمدة',
+ r:['d~تحديث حالة خطوات المشروع المستحقة~programs','d~متابعة حضور المستفيدين واحتياجاتهم','d~رفع الشواهد والتقرير اليومي للنشاط~mytasks','w2~التنسيق مع المالية والإعلام والتطوع لأنشطة الأسبوع القادم~programs','w4~التقرير الأسبوعي للمشروع: الإنجاز والمخاطر~programs','m3~التقرير الشهري وتحليل مؤشرات المشروع~kpis','m11~مراجعة الصرف مقابل الموازنة المعتمدة~expenses','m20~استطلاع رضا المستفيدين وتحليله~impact','m24~تحديث ملف المشروع وحفظ سجلاته~archive'],
+ e:['تحليل الاحتياج ووثائق المشروع قبل البدء','توزيع المهام على المتطوعين أثناء التنفيذ','المشاركة في التقرير الختامي']},
+{k:'data',title:'محلل بيانات',unit:'إدارة المشاريع والبرامج',dept:'prj',role:'member',rep:'مشرفة القسم النسائي للبرامج',m:'محلل',p:'جمع البيانات وتحليلها ودعم القرار بالمؤشرات',
+ r:['d~جمع البيانات الواردة من الإدارات والمشاريع','d~تنظيف البيانات والتحقق من جودتها','w3~تحديث لوحات المؤشرات~kpis','w4~التقرير الأسبوعي الداعم للقرار~dash','m4~التقرير الشهري: المخطط مقابل المنجز~kpis','m14~تحليل نتائج الاستبانات والتوصيات~impact','m21~تحديث قواعد بيانات المشاريع والمستفيدين','q11~التقرير الربعي والتوقعات~qrep','q22~مراجعة أمان البيانات وسريتها','y01-15~المشاركة في التقرير السنوي والملفات الرسمية~annual'],
+ e:['تصميم لوحة معلومات عند الطلب','تطوير مؤشرات تقييم الأنشطة مع إدارة المشاريع']},
+{k:'prjf',title:'أخصائية مشاريع',unit:'إدارة المشاريع والبرامج',dept:'prj',role:'member',rep:'مشرفة القسم النسائي للبرامج',m:'أخصائية',p:'تنفيذ مشاريع القسم النسائي ومتابعتها ورفع تقاريرها',
+ r:['d~تحديث مراحل الإنجاز في الخطة~programs','d~متابعة أنشطة اليوم والتزامها بالجودة','d~التواصل مع المستفيدات وحل المشكلات','d~رفع تقرير الأداء اليومي~mytasks','w1~تنظيم حضور المتطوعات وتوزيع المهام','w2~طلب الاحتياجات التشغيلية مسبقًا والتنسيق مع الإدارات','w4~التقرير الأسبوعي وأهم الملاحظات~programs','m3~التقرير الشهري وتحليل الانحرافات~kpis','m11~مراجعة الصرف مقابل موازنة المشروع~expenses','m20~استطلاع رضا المستفيدات ومقترحات التحسين~impact','m24~تنظيم ملفات المشروع ووثائقه~archive'],
+ e:['نماذج التشغيل: الخطة والمؤشرات والمخاطر','المشاركة في التقرير الختامي']},
+{k:'comh',title:'مدير إدارة التسويق والإعلام',unit:'إدارة التسويق والإعلام',dept:'com',role:'head',rep:'المدير التنفيذي',m:'مدير الاتصال|مدير التسويق',p:'قيادة العمل الإعلامي والتسويقي وإبراز هوية الجمعية',
+ r:['d~مراجعة المحتوى المجدول واعتماده قبل النشر','d~متابعة التفاعل والرسائل على الحسابات','w0~جدولة محتوى الأسبوع وتوزيع المهام~mytasks','w2~تنسيق حملات البرامج مع تنمية الموارد المالية~donors','w4~مراجعة تغطية الفعاليات وتوثيقها~programs','m4~تقرير الأداء الإعلامي والتسويقي~qrep','m12~تحديث الموقع الإلكتروني','m18~تحليل الإعلانات الممولة وتطويرها','q10~مراجعة تطبيق الهوية البصرية في المواد','y12-05~الخطة الإعلامية وتقويم المحتوى السنوي~plan'],
+ e:['البيانات والتصاريح الإعلامية','العروض التقديمية للإدارات','تغطية الاجتماعات والمناسبات الرسمية']},
+{k:'media',title:'أخصائي الإعلام',unit:'إدارة التسويق والإعلام',dept:'com',role:'member',rep:'مدير إدارة التسويق والإعلام',m:'مصمم إعلامي|أخصائي الإعلام',p:'إعداد المحتوى وإدارة المنصات وتوثيق الفعاليات',
+ r:['d~إعداد محتوى اليوم ونشره بعد المراجعة','d~متابعة الحسابات والرد على التفاعل','d~تصوير الفعاليات وحفظ المواد في الأرشيف','w0~اقتراح أفكار محتوى للأسبوع','w3~تصميم المواد الإعلامية المطلوبة للبرامج~programs','w4~النشرة الأسبوعية والأخبار','m3~تقرير الأداء الإعلامي: النمو والوصول والتفاعل','m22~تنظيم الأرشيف الإعلامي~archive'],
+ e:['نصوص الإعلانات والفيديو','دعم الإدارات بالتغطية والتصوير']},
+{k:'frd',title:'مدير تنمية الموارد المالية',unit:'تنمية الموارد المالية',dept:'frd',role:'head',rep:'المدير التنفيذي',m:'مدير تنمية الموارد|أخصائي تنمية الموارد|علاقات المانحين',p:'استقطاب الموارد المالية وإدارة علاقات الداعمين',
+ r:['d~متابعة ردود المانحين والخطوات المستحقة اليوم~donors','d~التواصل مع جهة داعمة أو شريك محتمل~donors','d~تحديث سجل الداعمين بعد كل تواصل~donors','w0~البحث عن فرص تمويل جديدة ومواعيد التقديم~donors','w2~إعداد ملف رعاية أو مقترح شراكة~donors','w4~متابعة الدفعات المستحقة وتوثيقها مع المالية~grants','m4~تقرير الموارد المالية: الرعاة وقيمة الدعم وفرص النمو~donors','m15~متابعة شروط الرعاية وتقارير الداعمين~grants','m22~مراجعة بيانات دخول منصات المانحين وحائزيها~donors','q10~التقرير الربعي للإنجاز~qrep','q20~تطوير مبادرة لزيادة الدخل: حملة أو منصة أو وقف~social','y11-25~خطة تنمية الموارد المالية السنوية~plan'],
+ e:['العروض التقديمية للرعايات','استثمار الفعاليات في جذب الداعمين','الحملات التمويلية مع التسويق والإعلام']},
+{k:'soc',title:'مسؤول الاستثمار الاجتماعي',unit:'تنمية الموارد المالية',dept:'frd',role:'member',rep:'مدير تنمية الموارد المالية',m:'الاستثمار الاجتماعي',nw:1,p:'بناء دخل مستدام غير مقيّد من الشراكات والخدمات المدفوعة والأصول، مع أثر اجتماعي يمكن قياسه',
+ r:['d~تنفيذ خطوات اليوم في مسار الفرص~social','d~تسجيل نتيجة كل تواصل والخطوة التالية~social','w0~إضافة ثلاث فرص جديدة مؤهلة~social','w2~إعداد عرض قيمة لشريك أو خدمة مدفوعة~social','w4~تحديث مراحل الفرص~social','m3~تقرير العائد وحصة الدخل غير المقيّد~social','m17~متابعة التزامات الشركاء وتجديدها~social','q15~مراجعة المحفظة: الاستمرار أو الإيقاف~social','q22~قياس العائد الاجتماعي للفرص المنفذة~impact','y12-01~خطة الاستثمار الاجتماعي ومستهدفاتها~planview'],
+ e:['دراسة جدوى قبل كل فرصة جديدة','اتفاقيات الشراكة ومراجعتها مع المالية والحوكمة','عرض الفرص على المدير التنفيذي ثم المجلس']},
+{k:'pmoh',title:'مدير مكتب إدارة المشاريع',unit:'مكتب إدارة المشاريع',dept:'pmo',role:'head',rep:'المدير التنفيذي',m:'مكتب المشاريع|مكتب إدارة المشاريع',nw:1,p:'ضمان أن يبدأ كل برنامج باحتياج مثبت، ويُدار بمنهجية واحدة، ويُغلق بنتائج موثقة',
+ r:['d~مراجعة البرامج المتعثرة والخطوات المتأخرة~programs','d~البت في طلبات البوابات وطلبات التغيير~programs','w0~اجتماع محفظة البرامج مع مديريها~programs','w4~مراجعة التحديثات الأسبوعية وشواهدها~programs','m4~تقرير المحفظة: الإنجاز والصرف والمخاطر~programs','m14~مراجعة مخاطر البرامج العالية مع مديريها~risks','m24~مراجعة إغلاق البرامج المنتهية ودروسها~programs','q12~مواءمة المحفظة مع الأهداف وترتيب الأولويات~planview','q22~تدقيق الالتزام بالمنهجية على برنامجين~programs','y11-20~محفظة برامج السنة الجديدة وموازنتها~programs'],
+ e:['دراسة أفكار البرامج الجديدة ورفع التوصية','اعتماد المواثيق والخطط قبل الانطلاق','إيقاف برنامج أو تعليقه مع خطة معالجة مكتوبة','تدريب مديري البرامج على المنهجية']},
+{k:'pmos',title:'أخصائي مكتب إدارة المشاريع',unit:'مكتب إدارة المشاريع',dept:'pmo',role:'member',rep:'مدير مكتب إدارة المشاريع',m:'محلل مشاريع|أخصائي مكتب',nw:1,p:'تشغيل المتابعة اليومية للبرامج: التحقق من التحديثات والشواهد وتجهيز البوابات والتقارير',
+ r:['d~متابعة الخطوات المستحقة اليوم وتذكير المكلّفين بها~programs','d~التحقق من شواهد البرامج المرفوعة واكتمالها~programs','w2~تجهيز البرامج الجاهزة لقرار البوابة~programs','w4~حصر التحديثات الأسبوعية الناقصة~programs','m3~تجهيز بيانات تقرير المحفظة~programs','m12~تحديث سجل المخاطر وطلبات التغيير~programs','m22~متابعة متطلبات التوثيق والتقارير الختامية~programs','q16~تحديث مكتبة الدروس المستفادة والنماذج~programs'],
+ e:['مساعدة مدير البرنامج في الميثاق والخطة والمخاطر','فحص تكرار المستفيدين قبل اعتماد الأعداد','تجهيز ملف الإغلاق وتسليمه']},
+{k:'corp',title:'أخصائي الاتصال المؤسسي',unit:'إدارة التسويق والإعلام',dept:'com',role:'member',rep:'مدير إدارة التسويق والإعلام',m:'أخصائي التواصل|الاتصال المؤسسي$',p:'توحيد الرسائل الاتصالية وبناء العلاقات مع أصحاب المصلحة',
+ r:['d~الرد على استفسارات الجهات الواردة~mail','d~رصد ما يُنشر عن الجمعية في المنصات','w1~إعداد الرسائل الداخلية والتنبيهات للموظفين','w3~تلبية احتياجات الإدارات الاتصالية~tasks','m5~تقرير مؤشرات الاتصال والسمعة الرقمية','m14~النشرة الداخلية','m21~التواصل مع شركاء النجاح وأصحاب المصلحة','q12~مراجعة توحيد الرسائل مع الهوية المؤسسية','y12-05~خطة الاتصال المؤسسي~plan'],
+ e:['البيانات الصحفية والمحتوى الموجه للجهات الرسمية','دعم الفعاليات والزيارات الرسمية']},
+{k:'hrh',title:'مدير الموارد البشرية والشؤون الإدارية',unit:'الموارد البشرية والشؤون الإدارية',dept:'hr',role:'head',rep:'المدير التنفيذي',m:'مدير الموارد البشرية',p:'إدارة شؤون الموظفين والخدمات الإدارية وفق الأنظمة',
+ r:['d~مراجعة الحضور والإجازات والحالات الاستثنائية~attendance','d~معالجة طلبات الموظفين والمعاملات الإدارية~inbox','w1~متابعة التوظيف والتعاقد والتهيئة','w3~متابعة المشتريات الإدارية والخدمات العامة','m5~تقرير أداء الإدارة واحتياجاتها~qrep','m15~مراجعة العقود المنتهية خلال 60 يومًا: الموظفون والتأمين والصيانة','m21~مراجعة مسير الرواتب والخصومات قبل الاعتماد','q12~قياس بيئة العمل والتواصل الداخلي','q20~مراجعة الالتزام بنظام العمل واللوائح~gov','y01-25~خطة التدريب والتطوير السنوية~training','y11-20~دورة تقييم الأداء السنوي~jobs','y12-10~تحديث الهيكل التنظيمي~org'],
+ e:['التحقيقات الداخلية والإجراءات النظامية','المراسلات والتعاميم الخاصة بالموظفين']},
+{k:'sup',title:'الخدمات المساندة',unit:'الموارد البشرية والشؤون الإدارية',dept:'hr',role:'member',rep:'مدير الموارد البشرية والشؤون الإدارية',m:'الخدمات المساندة',p:'الدعم الإداري واللوجستي لكل الإدارات',
+ r:['d~جولة الجاهزية: النظافة والقاعات والمرافق','d~تجهيز الاجتماعات والضيافة واستقبال الزوار','d~استلام البريد وتوزيعه على الإدارات','d~معالجة البلاغات التشغيلية العاجلة~support','w0~جدول النقل والسائقين وحجوزات القاعات','w3~حصر احتياجات الإدارات من القرطاسية والمواد','m5~تقرير الخدمات المساندة','m12~الصيانة الوقائية: الكهرباء والتكييف والشبكات','m20~جرد المخزون وتوثيق الصرف','q15~فحص الأمن والسلامة في المبنى'],
+ e:['طلبات الشراء بالتنسيق مع المالية','التعاقد مع شركات الصيانة']},
+{k:'hrs',title:'أخصائي الموارد البشرية',unit:'الموارد البشرية والشؤون الإدارية',dept:'hr',role:'member',rep:'مدير الموارد البشرية والشؤون الإدارية',m:'أخصائي الموارد البشرية',p:'تنفيذ عمليات شؤون الموظفين وملفاتهم',
+ r:['d~تقرير الحضور والانصراف~attendance','d~تحديث أرصدة الإجازات والطلبات','d~إعداد خطابات الموظفين المطلوبة','w1~معالجة طلبات التوظيف واستكمال ملفات التعيين','w4~تحديث بيانات الموظفين والتأمينات والتأمين الطبي','m3~تقرير الحضور الشهري~attendance','m18~تجهيز مسير الرواتب والمزايا','m25~التقرير الشهري للموارد البشرية','q14~مراجعة اكتمال ملفات الموظفين وسريتها','q22~متابعة خطة التدريب~training'],
+ e:['مباشرة العمل وإنهاء الخدمة','شكاوى الموظفين والقضايا العمالية','الترقيات والعلاوات']},
+{k:'exch',title:'مدير التميز المؤسسي',unit:'إدارة التميز المؤسسي',dept:'exc',role:'head',rep:'المدير التنفيذي',m:'مدير التميز',p:'قيادة الجودة والحوكمة وقياس الأداء والتحسين المستمر',
+ r:['d~متابعة التزام الإدارات بالإجراءات وتحديث مؤشراتها~kpis','d~متابعة مهام فريق الجودة والحوكمة~mytasks','w2~مراجعة إجراء تشغيلي واقتراح تحسينه','w4~متابعة مبادرات التميز~programs','m5~تقرير الأداء المؤسسي~reports','m15~مراجعة سجل المخاطر التشغيلية~risks','q10~تقرير الحوكمة والامتثال~gov','q20~قياس النضج المؤسسي وبرنامج التحسين~gov','y01-20~خطة تدريب الجودة ونشر ثقافة التحسين~training','y12-01~خطة التميز المؤسسي~plan'],
+ e:['التهيئة لشهادات الجودة','دعم الإدارات في الحوكمة والقياس']},
+{k:'qual',title:'أخصائي الجودة والحوكمة',unit:'إدارة التميز المؤسسي',dept:'exc',role:'member',rep:'مدير إدارة التميز المؤسسي',m:'أخصائي الجودة|أخصائي قياس',p:'تطبيق الجودة والحوكمة والتدقيق الداخلي وتحديث المؤشرات',
+ r:['d~جمع بيانات المؤشرات ومتابعة الناقص منها~kpis','d~متابعة إغلاق ملاحظات التدقيق~mytasks','w1~مساعدة إدارة في توثيق إجراءاتها','w3~تدقيق داخلي على عينة من المعاملات','m4~تحديث بطاقة الأداء المتوازن ولوحاتها~dash','m12~رصد المخاطر وتحديث سجلها~risks','m22~تقرير الامتثال والجودة~gov','q15~تقرير المراجعة الداخلية~gov','y10-20~مراجعة الأدلة والسياسات التنظيمية~gov'],
+ e:['متطلبات شهادات الجودة','نشر ثقافة الجودة']},
+{k:'govc',title:'تقويم الجمعية العمومية والمجلس واللجنة التنفيذية',unit:'أمانة المجلس',dept:'',role:'exec',rep:'مجلس الإدارة',m:'^—$',p:'المواعيد النظامية لأعمال الجمعية العمومية والمجلس واللجان',
+ r:['b10~عقد اجتماع اللجنة التنفيذية وتوقيع محضره~meetings','q12~مراجعة المجلس لفاعلية الرقابة الداخلية والحوكمة~gov','y01-31~إعداد التقرير السنوي واعتماده من المجلس~annual','y02-28~استلام تقرير مراجع الحسابات عن القوائم المالية','y03-15~الدعوة لانعقاد الجمعية العمومية~meetings','y04-15~تزويد المركز بالحساب الختامي والتقارير المدققة قبل نهاية أبريل~gov','y11-28~رفع الموازنة التقديرية والخطة للجمعية العمومية~expenses','y12-15~تقييم أداء المجلس واللجان والمسؤول التنفيذي~gov'],
+ e:['انتخاب المجلس وتجديد العضوية','تفويض المجلس في الاستثمار والعقار','تعيين المحاسب القانوني وتحديد أتعابه']}
+];
+const JB_F={d:'يومي',w:'أسبوعي',m:'شهري',b:'كل شهرين',q:'ربعي',y:'سنوي'};
+const JB_FREQ={w:'weekly',m:'monthly',b:'bimonthly',q:'quarterly',y:'yearly'};
+const JB_ST={draft:'مسودة',active:'مفعّلة'};
+const jbById=id=>(S.jobs||[]).find(x=>x&&x.id===id);
+const jbHR=u=>inDept5(u||curU(),'hr',true);
+const jbEdit=(j,u)=>{u=u||curU();return mgr5(u)||jbHR(u)||(!!j&&!!j.dept&&inDept5(u,j.dept,true))};
+const jbSee=(j,u)=>{u=u||curU();return jbEdit(j,u)||u.role==='auditor'||(j.users||[]).includes(u.id)};
+const jbWhen=i=>i.f==='d'?'يومي':i.f==='w'?'أسبوعي · '+WDAYS[i.day]:i.f==='y'?'سنوي · '+fmtD('2026-'+String(i.mon+1).padStart(2,'0')+'-'+String(i.day).padStart(2,'0')):JB_F[i.f]+' · يوم '+i.day;
+function jbItem(l,n){const m=/^(d|w|m|b|q|y)(\d+)?(?:-(\d+))?~([^~]+)(?:~(\w+))?$/.exec(l);if(!m)return null;const f=m[1];return {id:'i'+n,f,day:f==='y'?+m[3]:+m[2]||0,mon:f==='y'?+m[2]-1:0,t:m[4],go:m[5]||''}}
+function jbFromTpl(t){const re=new RegExp(t.m);return {id:g15Id(S.jobs,'JB'),k:t.k,title:t.title,unit:t.unit,dept:t.dept,role:t.role,rep:t.rep,purpose:t.p,nw:!!t.nw,items:t.r.map((l,i)=>jbItem(l,i+1)),refs:t.e,users:S.users.filter(u=>u.active!==false&&!['admin','board','donor','auditor'].includes(u.role)&&re.test(u.title||'')&&(!t.dept||!u.dept||uDepts(u).includes(t.dept))).map(u=>u.id),status:'draft',at:TODAY_S}}
+const jbTask=u=>u&&u.dept||'';
+// المهام الدورية تُنشأ في «المهام المتكررة» لكل مكلّف، واليومية قائمة تحقق في «يومي»
+function jbSync(j){let n=0;const on=j.status==='active',want={};if(on)(j.users||[]).forEach(uid=>{const u=uById(uid);if(!u||u.active===false)return;(j.items||[]).filter(i=>i.f!=='d').forEach(i=>{want[j.id+'|'+i.id+'|'+uid]={title:i.t,dept:jbTask(u)||j.dept||'',owner:u.name,asg:uid,freq:JB_FREQ[i.f],day:i.f==='w'?1:i.day,wd:i.f==='w'?i.day:0,mon:i.mon||0}})});
+  S.recur.filter(r=>r.job===j.id).forEach(r=>{const w=want[r.jk];if(w){Object.assign(r,w);if(!r.active){r.active=true;r.from=TODAY_S}delete want[r.jk]}else if(r.active){r.active=false;S.tasks.filter(t=>t.rec===r.id&&t.status==='open'&&t.due>=TODAY_S).forEach(t=>dropTask5(t.rk,'أُوقفت من بطاقة الوصف الوظيفي'))}});
+  Object.entries(want).forEach(([jk,w])=>{S.recur.push({id:'R'+(S.rId++),act:'',...w,from:TODAY_S,active:true,created:TODAY_S,job:j.id,jk});n++});genRecurring();return n}
+const jbDaily=uid=>(S.jobs||[]).filter(j=>j&&j.status==='active'&&(j.users||[]).includes(uid)).flatMap(j=>(j.items||[]).filter(i=>i.f==='d').map(i=>({...i,key:j.id+'.'+i.id,job:j.title})));
+const dkRec=(uid,d)=>(S.dayck||[]).find(x=>x&&x.id===uid+'|'+d.slice(0,7));
+const dkDone=(uid,d)=>((dkRec(uid,d)||{}).d||{})[d.slice(8)]||[];
+const jbDays=n=>{const o=[];let d=TODAY_S;while(o.length<n){if(!isWE(d))o.unshift(d);d=addD(d,-1)}return o};
+const jbRate=(uid,ds)=>{const L=jbDaily(uid);if(!L.length)return null;return avg(ds.map(d=>dkDone(uid,d).filter(k=>L.some(i=>i.key===k)).length/L.length))};
+// ما ينتظر المستخدم فعلًا في صفحة التنفيذ، يظهر بجانب بند الروتين
+const JB_LIVE={review:()=>(S.ev||[]).filter(e=>e.status==='submitted'&&!e.superseded).length,inbox:()=>(S.reqs||[]).filter(q=>canDecide(q)).length,expenses:()=>FX().filter(x=>canApproveFx(x)||canPayFx(x)).length,
+ programs:()=>(S.programs||[]).filter(p=>p.stage==='run'&&pgEdit(p)).reduce((s,p)=>s+pgProg(p).late,0),donors:()=>grSee()?apFollow().filter(f=>f.due<=TODAY_S).length:0,social:()=>grSee()?soToday().filter(x=>x.nd<=TODAY_S).length:0,
+ mytasks:()=>S.tasks.filter(t=>t.status==='open'&&t.due<TODAY_S&&uDepts(curU()).includes(t.dept)).length,risks:()=>(S.risks||[]).filter(r=>rkStale(r)&&(mgr5()||uDepts(curU()).includes(r.dept))).length};
+const jbLive=go=>{try{return JB_LIVE[go]?JB_LIVE[go]():0}catch(e){return 0}};
+let jbSel={tab:'cards'};
+const JB_LINE=[[/^يومي$/,()=>'d'],[/^أسبوعي\s+(.+)$/,m=>{const i=WDAYS.findIndex(w=>normAr(w)===normAr(m[1]));return i>=0&&i<5?'w'+i:null}],[/^شهري\s+(\d+)$/,m=>+m[1]>=1&&+m[1]<=28?'m'+m[1]:null],[/^كل شهرين\s+(\d+)$/,m=>+m[1]<=28?'b'+m[1]:null],[/^ربعي\s+(\d+)$/,m=>+m[1]<=28?'q'+m[1]:null],[/^سنوي\s+(\d\d-\d\d)$/,m=>'y'+m[1]]];
+const jbLine=i=>(i.f==='d'?'يومي':i.f==='w'?'أسبوعي '+WDAYS[i.day]:i.f==='y'?'سنوي '+String(i.mon+1).padStart(2,'0')+'-'+String(i.day).padStart(2,'0'):JB_F[i.f]+' '+i.day)+' | '+i.t+(i.go?' | '+i.go:'');
+function jbParse(j,txt){const items=[],refs=[],bad=[];let n=Math.max(0,...(j.items||[]).map(i=>+i.id.slice(1)));txt.split('\n').map(x=>toEn(x)).filter(Boolean).forEach((l,ix)=>{const c=l.split('|').map(x=>x.trim());if(!c[1]){bad.push(ix+1);return}if(c[0]==='عند الحاجة'){refs.push(c[1]);return}
+   const h=JB_LINE.map(([re,f])=>{const m=re.exec(c[0]);return m&&f(m)}).find(Boolean);if(!h){bad.push(ix+1);return}const i=jbItem(h+'~'+c[1].replace(/~/g,'-'),0);i.go=/^\w+$/.test(c[2]||'')?c[2]:'';const e=(j.items||[]).find(x=>x.t===i.t&&!items.some(y=>y.id===x.id));i.id=e?e.id:'i'+(++n);items.push(i)});return {items,refs,bad}}
+function jbView(j){const u=curU(),ed=jbEdit(j,u),G=Object.keys(JB_F).map(f=>[f,(j.items||[]).filter(i=>i.f===f)]).filter(x=>x[1].length),pageT=k=>{const n=[NAV.exec,NAV.sup,NAV.dept,NAV.admin,NAV.member].flat().find(x=>x&&x[0]===k);return n?n[1]:''};
+  dlg5(esc(j.title),`<div style="display:flex;gap:8px;flex-wrap:wrap">${g15Pill(JB_ST[j.status],j.status==='active'?'var(--ok)':'var(--idle)')}<span class="tag">${esc(j.unit||deptName(j.dept))}</span><span class="tag">يتبع: ${esc(j.rep||'—')}</span><span class="tag">الدور المقترح: ${ROLE7_NAME[j.role]||'—'}</span></div><p>${esc(j.purpose||'')}</p>
+   <h3 style="margin:10px 0 6px">شاغل الوظيفة</h3>${(j.users||[]).map(id=>{const x=uById(id);return x?`<div class="it"><span><b>${esc(x.name)}</b><span class="sub">${esc(x.title||'')}</span></span>${x.role!==j.role&&j.dept!==''?`<span class="tag">دوره في المنصة: ${ROLE7_NAME[x.role]}</span>`:''}</div>`:''}).join('')||'<p class="muted">لا حساب مرتبط بهذه الوظيفة.</p>'}
+   ${G.map(([f,L])=>`<h3 style="margin:14px 0 6px">${f==='d'?'الروتين اليومي':'المهام ال'+({w:'أسبوعية',m:'شهرية',b:'كل شهرين',q:'ربعية',y:'سنوية'}[f]).replace(/^كل شهرين$/,'متكررة كل شهرين')}</h3><div class="list">${L.map(i=>`<div class="it"><span>${esc(i.t)}</span><span class="sub">${[f==='d'?'':jbWhen(i).split(' · ')[1],i.go&&pageT(i.go)?`<a href="#${i.go}" data-act="close">${pageT(i.go)}</a>`:''].filter(Boolean).join(' · ')}</span></div>`).join('')}</div>`).join('')}
+   ${(j.refs||[]).length?`<h3 style="margin:14px 0 6px">مسؤوليات عند الحاجة</h3><ul style="margin:0;padding-inline-start:18px">${j.refs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`,
+   ed?`<button class="btn pri" data-act="jb-on" data-id="${j.id}">${j.status==='active'?'إيقاف البطاقة':'تفعيل المهام'}</button><button class="btn" data-act="jb-edit" data-id="${j.id}">تعديل</button>`:'')}
+function jbForm(j){const nw=!j;j=j||{dept:uDepts(curU())[0]||'hr',role:'member',items:[],users:[]};const L=(j.items||[]).map(jbLine).concat((j.refs||[]).map(x=>'عند الحاجة | '+x)).join('\n'),near=staff5().sort((a,b)=>(uDepts(b).includes(j.dept)?1:0)-(uDepts(a).includes(j.dept)?1:0));
+  dlg5(nw?'بطاقة وظيفية جديدة':'تعديل البطاقة',`<div class="grid g3">${i5('jbT','المسمى الوظيفي',j.title)}${s5('jbD','الإدارة',depO5(),j.dept,'الإدارة العليا')}${s5('jbR','الدور المقترح في المنصة',{exec:ROLE7_NAME.exec,sup:ROLE7_NAME.sup,head:ROLE7_NAME.head,member:ROLE7_NAME.member},j.role)}</div>
+   <div class="grid g2">${i5('jbP','يتبع إلى',j.rep)}${i5('jbW','الغرض من الوظيفة',j.purpose)}</div>
+   <div class="field"><label>شاغل الوظيفة</label><div class="chk" id="jbU" style="max-height:150px;overflow:auto">${near.map(u=>`<label class="qr-chk"><input type="checkbox" value="${u.id}" ${(j.users||[]).includes(u.id)?'checked':''}> ${esc(u.name)} · ${esc(u.title||'')}</label>`).join('')}</div></div>
+   ${t5('jbL','المهام: سطر لكل مهمة',L,12,'يومي | متابعة طلبات الصرف | expenses\nأسبوعي الخميس | التقرير الأسبوعي\nشهري 5 | التقرير الشهري\nربعي 10 | مراجعة المخاطر\nسنوي 11-15 | إعداد الموازنة\nعند الحاجة | تمثيل الإدارة في اللجان')}`,sv5('jb-save',j.nw&&!j.id?'':j.id))}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^jb-/.test(t.dataset.act))return;ev.preventDefault();const a=t.dataset.act.slice(3),u=curU(),j=t.dataset.id&&jbById(t.dataset.id);
+  if(a==='tick'){const m=TODAY_S.slice(0,7),id=u.id+'|'+m,dd=TODAY_S.slice(8);let r=dkRec(u.id,TODAY_S);if(!r){r={id,uid:u.id,m,d:{}};g15Arr('dayck').push(r)}const L=r.d[dd]=(r.d[dd]||[]).slice(),k=t.dataset.k,i=L.indexOf(k);i>=0?L.splice(i,1):L.push(k);r.d[dd]=L;save();render(true);return}
+  if(a==='tab'){jbSel.tab=t.dataset.t;render(true);return}
+  if(a==='open'){if(j&&jbSee(j,u))jbView(j);return}
+  if(a==='tpl'){if(!(mgr5(u)||jbHR(u)))return;const add=JD_TPL.filter(x=>!(S.jobs||[]).some(y=>y&&y.k===x.k));add.forEach(x=>g15Arr('jobs').push(jbFromTpl(x)));log('إضافة بطاقات الوصف الوظيفي',add.length+' بطاقة','');save();render(true);toast(add.length?`أُضيفت ${add.length} بطاقة كمسودات. راجع شاغل كل وظيفة ثم فعّل مهامها.`:'كل البطاقات المعتمدة مضافة.');return}
+  if(a==='all'){if(!(mgr5(u)||jbHR(u)))return;const L=(S.jobs||[]).filter(x=>x.status!=='active'&&(x.users||[]).length);const n=L.reduce((s,x)=>s+(+(x.items||[]).filter(i=>i.f!=='d').length)*x.users.length,0);dlg5('تفعيل كل البطاقات',`<p style="margin:0">ستُفعَّل ${N(L.length)} بطاقة مرتبطة بموظف، وتُنشأ لها ${N(n)} مهمة متكررة، ويظهر الروتين اليومي لكل موظف في «يومي». البطاقات بلا شاغل تبقى مسودات.</p>`,`<button class="btn pri" data-act="jb-all-ok">تفعيل</button><button class="btn" data-act="close">إلغاء</button>`,false);return}
+  if(a==='all-ok'){if(!(mgr5(u)||jbHR(u)))return;let n=0,c=0;(S.jobs||[]).filter(x=>x.status!=='active'&&(x.users||[]).length).forEach(x=>{x.status='active';n+=jbSync(x);c++});log('تفعيل بطاقات الوصف الوظيفي',c+' بطاقة',n+' مهمة متكررة');save();closeModal();render(true);toast(`فُعّلت ${c} بطاقة و${n} مهمة متكررة.`);return}
+  if(a==='new'){if(mgr5(u)||jbHR(u)||u.role==='head')jbForm(null);return}
+  if(a==='save'){const title=g15Val('jbT'),dept=g15Val('jbD');if(!title){toast('اكتب المسمى الوظيفي.');return}const o=j||{id:g15Id(S.jobs,'JB'),status:'draft',at:TODAY_S,items:[]};if(!jbEdit(j||{dept},u)||!jbEdit({dept},u)){toast('البطاقات في إدارتك فقط.');return}
+    const {items,refs,bad}=jbParse(o,document.getElementById('jbL').value);if(bad.length){toast('راجع السطر '+bad.slice(0,5).join('، ')+'. مثال: أسبوعي الخميس | التقرير الأسبوعي');return}Object.assign(o,{title,dept,unit:dept?deptName(dept):o.unit||'الإدارة العليا',role:g15Val('jbR'),rep:g15Val('jbP'),purpose:g15Val('jbW'),items,refs,users:[...document.querySelectorAll('#jbU input:checked')].map(x=>x.value)});
+    if(!j)g15Arr('jobs').push(o);if(o.status==='active')jbSync(o);log(j?'تعديل بطاقة وظيفية':'بطاقة وظيفية جديدة',title,'');save();closeModal();render(true);toast('حُفظت البطاقة.');return}
+  if(!j||!jbEdit(j,u))return;
+  if(a==='edit')jbForm(j);
+  else if(a==='on'){if(j.status!=='active'&&!(j.users||[]).length){toast('اختر شاغل الوظيفة أولًا من «تعديل».');return}j.status=j.status==='active'?'draft':'active';const n=jbSync(j);if(j.status==='active')j.users.forEach(id=>notify('u:'+id,`فُعّلت بطاقتك الوظيفية «${j.title}». روتينك اليومي في «يومي».`,{hash:'myday'}));log(j.status==='active'?'تفعيل بطاقة وظيفية':'إيقاف بطاقة وظيفية',j.title,'');save();closeModal();render(true);toast(j.status==='active'?`فُعّلت البطاقة: ${n} مهمة متكررة، و${j.items.filter(i=>i.f==='d').length} بنود يومية.`:'أُوقفت البطاقة ومهامها القادمة.')}
+});
+
+/* --- 6) استيراد ملف بيانات التأسيس (برامج، مانحون، طلبات، أندية، فرص). الأرقام الفعلية تبقى خارج الكود، وتُحفظ في SharePoint --- */
+function imp5Form(){dlg5('استيراد ملف بيانات',`<p style="margin:0 0 10px">يضيف البرامج والمانحين والطلبات والأندية والفرص من ملف JSON واحد. ما هو مسجل بالاسم نفسه لا يتكرر.</p><div class="field"><label for="im5F">الملف</label><input id="im5F" type="file" accept=".json,application/json"></div>`,'',false)}
+function imp5(d){const R={},nm=(k,f,v)=>(S[k]||[]).find(x=>x&&normAr(x[f])===normAr(v)),add=(k,p,f,L,mk)=>(Array.isArray(L)?L:[]).forEach(x=>{if(!x||!x[f]||nm(k,f,x[f]))return;const o=mk({...x,id:g15Id(S[k],p),by:curU().id});if(o){g15Arr(k).push(o);R[k]=(R[k]||0)+1}});
+  const day=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:'';
+  add('programs','PG','name',d.programs,x=>{const o={goal:'',aud:'',why:'',...x,stage:'idea',dept:DEPTS.some(q=>q.id===x.dept)?x.dept:'prj',start:day(x.start),end:day(x.end),budget:+x.budget||0,manager:'',link:true,at:g15Now(),gates:[],chg:[],les:[],wk:[],ck:{},ben:{target:+(x.ben||{}).target||0},outs:(x.outs||[]).map((q,i)=>({id:'o'+(i+1),t:String(q.t),qty:+q.qty||0,due:day(q.due)||day(x.end)})),risks:(x.risks||[]).map((q,i)=>({id:'r'+(i+1),t:String(q.t),p:+q.p||3,i:+q.i||3,resp:q.resp||'',st:'open'}))};const st=(x.steps||[]).filter(q=>q&&q.t&&day(q.due)&&(day(q.start)||q.due)<=q.due).map((q,i)=>({id:'s'+(i+1),t:String(q.t),start:day(q.start)||q.due,due:q.due,dept:DEPTS.some(z=>z.id===q.dept)?q.dept:o.dept,asg:''}));o.steps=st.length?st:o.start&&o.end?pgTemplate(o):[];return o});
+  add('donors','DN','name',d.donors,x=>({type:'found',link:/^https?:\/\//.test(x.link||'')?x.link:'',...x,cred:{},at:g15Now()}));
+  (d.apps||[]).forEach(x=>{const dn=nm('donors','name',x.donor||''),p=x.prog&&nm('programs','name',x.prog);if(!dn||!x.t||(S.apps||[]).some(o=>o.t===x.t&&o.donor===dn.id))return;g15Arr('apps').push({id:g15Id(S.apps,'AP'),t:x.t,donor:dn.id,prog:p?p.id:'',status:AP_ST[x.status]&&x.status!=='supported'?x.status:'draft',ask:+x.ask||0,year:+x.year||+TODAY_S.slice(0,4),at:day(x.at),exp:day(x.exp),owner:'',log:[],by:curU().id});R.apps=(R.apps||0)+1});
+  add('clubs','CL','name',d.clubs,x=>({type:'school',pack:'base',...x,stage:'found',at:TODAY_S,fnd:[],mem:{},crit:{},reps:[]}));
+  add('social','SO','t',d.social,x=>({kind:'csr',val:0,cost:0,...x,st:'idea',got:[],nn:0,at:TODAY_S,hist:[]}));return R}
+document.addEventListener('change',ev=>{if(ev.target.id!=='im5F'||!mgr5())return;const f=ev.target.files[0];if(!f)return;f.text().then(tx=>{let d;try{d=JSON.parse(tx)}catch(e){toast('الملف ليس بصيغة صحيحة.');return}const R=imp5(d),L={programs:'برنامج',donors:'جهة مانحة',apps:'طلب دعم',clubs:'نادٍ',social:'فرصة'},m=Object.entries(R).map(([k,n])=>n+' '+L[k]).join('، ');log('استيراد ملف بيانات',f.name,m);save();closeModal();render(true);toast(m?'أُضيف: '+m+'.':'لا جديد في الملف.')})});
+
+/* --- الفحص اليومي: يكمل مهام البرامج والأندية والطلبات مرة واحدة لكل يوم ومستخدم --- */
+function scan5(){const u=curU();if(!u||['board','donor','auditor'].includes(u.role))return 0;let n=0;
+  (S.programs||[]).forEach(p=>{if(p&&pgEdit(p,u))n+=pgSync(p)});(S.clubs||[]).forEach(c=>{if(c&&clCan(c,u))n+=clSync(c)});if(grCan(u)){(S.apps||[]).forEach(x=>{if(x)n+=apSync(x)});(S.social||[]).forEach(x=>{if(x)n+=soSync(x)})}
+  if(n)save();return n}
+{const _rd=render;let last='';render=function(){const r=_rd.apply(this,arguments);try{const k=TODAY_S+'|'+S.uid;if(k!==last&&(!FB.on||FB.ready)){last=k;scan5()}}catch(e){console.error(e)}return r}}
+
+/* --- القوائم والصلاحيات والدليل --- */
+// هذه الصفحات مبنية بـReact وحدها؛ يظهر هذا النص إن لم تُحمَّل
+['programs','donors','clubs','social','jobs'].forEach(k=>{VIEWS[k]=()=>'<div class="card empty"><p class="muted" style="margin:0">تعذّر تحميل هذه الصفحة. حدّث المتصفح، وإن تكرر ذلك أرسل طلب دعم.</p></div>'});
+const NV5={programs:['programs','البرامج والمشاريع','PR-01'],clubs:['clubs','الأندية','CB-01'],donors:['donors','المانحون وطلبات الدعم','DN-01'],social:['social','الاستثمار الاجتماعي','SI-01'],jobs:['jobs','بطاقات الوصف الوظيفي','JB-01']};
+if(typeof NAV_OF==='object')Object.assign(NAV_OF,{programs:'ops',clubs:'ops',donors:'ops',social:'ops',jobs:'ops'});
+['exec','sup','admin','aud'].forEach(r=>{g15Nav(NAV[r],NV5.programs,'tasks');g15Nav(NAV[r],NV5.clubs,'programs');g15Nav(NAV[r],NV5.donors,'expenses');g15Nav(NAV[r],NV5.social,'grants');g15Nav(NAV[r],NV5.jobs,'recurring')});
+g15Nav(NAV.dept,NV5.programs,'mytasks');g15Nav(NAV.dept,NV5.clubs,'programs');g15Nav(NAV.dept,NV5.jobs,'team');
+g15Nav(NAV.member,NV5.programs,'mywork');g15Nav(NAV.member,NV5.clubs,'programs');g15Nav(NAV.member,['jobs','بطاقتي الوظيفية','JB-01'],'clubs');
+{const _ni=navItems;navItems=function(){const l=_ni(),u=curU();if(!u)return l;const put=(it,after)=>{if(l.some(x=>x[0]===it[0]))return;const i=l.findIndex(x=>x[0]===after);l.splice(i>=0?i+1:l.length,0,it)};
+  if(['dept','member'].includes(S.role)&&grTeam(u)){put(NV5.donors,'grants');put(NV5.social,'grants')}
+  if(S.role==='stk'&&u.role==='board'){put(NV5.programs,'board');put(NV5.clubs,'programs')}return l}}
+{const add=(k,label,v,note)=>{if(!PERMS.some(x=>x[0]===k))PERMS.push([k,label,v,note])};
+ add('prog.view','عرض البرامج والأندية','YYYYYY-Y');
+ add('prog.edit','إدارة خطة البرنامج ومخرجاته ومخاطره وقياسه','YYYPP---','مسؤول الإدارة المنفذة ومدير البرنامج ومكتب المشاريع');
+ add('prog.gate','قرار بوابة المرحلة وطلبات التغيير','YYYP----','مسؤول مكتب إدارة المشاريع');
+ add('donor.manage','دليل المانحين وطلبات الدعم والاستثمار الاجتماعي','YYYPP---','فريق تنمية الموارد المالية');
+ add('donor.view','عرض المانحين والاستثمار الاجتماعي','YYYPP--Y','فريق تنمية الموارد المالية');
+ add('club.manage','تأسيس الأندية ومتابعتها','YYYPP---','مسؤول البرامج ومنسق النادي');
+ add('job.manage','بطاقات الوصف الوظيفي وتفعيل مهامها','YYYP----','الموارد البشرية للكل، ومسؤول الإدارة لإدارته');
+ add('job.daily','تأشير الروتين اليومي','YYYYY---','لنفسه فقط');}
+if(typeof GUIDE==='object'){
+ GUIDE.programs={p:'كل برنامج من الفكرة إلى الإغلاق، بخطة تتحول إلى مهام للإدارات.',s:['أضف البرنامج، وحدد هدفه ومدته وموازنته ومدير البرنامج.','اكتب الخطة والمخرجات والمخاطر، أو ابدأ بخطة أولية جاهزة.','أكمل بنود البوابة ثم ارفع البرنامج للقرار. لا ينطلق برنامج قبل اكتمالها.','عند الانطلاق تُنشأ مهام الخطوات والتوثيق ومهام الإدارات المساندة، وتُحسب نسبة الإنجاز من حالتها.','سجّل التحديث الأسبوعي، ثم القياس البعدي والدروس، ويتولى التقرير الختامي سبع مراحل بمواعيدها.']};
+ GUIDE.donors={p:'دليل المانحين وطلبات الدعم من المسودة إلى التحصيل.',s:['أضف الجهة ورابط منصتها ومن يحمل كلمة المرور ومكان حفظها.','أنشئ طلب الدعم واربطه ببرنامج.','بعد كل تواصل سجّل متابعة وخطوة تالية بموعد، فتصلك مهمة بها.','عند اعتماد الدعم تُنشأ المنحة تلقائيًا، وتدخل دفعاتها في معادلة الدعم والتحصيل.']};
+ GUIDE.clubs={p:'تأسيس الأندية وتشغيلها ومتابعتها.',s:['أضف النادي، فتُنشأ مهام خطوات التأسيس الخمس بمواعيدها.','بعد الانطلاق يصل المنسق طلب التقرير الشهري تلقائيًا.','حدّث الأعضاء بمستوياتهم، وقيّم معايير النادي الفعال.']};
+ GUIDE.social={p:'الاستثمار الاجتماعي: فرص الدخل المستدام وعائدها.',s:['ابدأ يومك بقائمة «خطوات اليوم».','لكل فرصة مفتوحة خطوة تالية وموعد، وتتحول إلى مهمة.','سجّل الإيراد المحصّل لتُحسب حصة الدخل غير المقيّد.']};
+ GUIDE.jobs={p:'بطاقات الوصف الوظيفي المعتمدة، محوّلة إلى مهام.',s:['أضف البطاقات المعتمدة مرة واحدة.','راجع شاغل كل وظيفة ومواعيد مهامها.','فعّل البطاقة: المهام الدورية تصل في مواعيدها، والروتين اليومي يظهر في «يومي».']};}
+{const _su=setUser;setUser=function(){pgSel={id:'',tab:'card'};dnSel.tab='over';jbSel.tab='cards';return _su.apply(this,arguments)}}
+
+/* --- بيانات توضيحية للنسخة التجريبية فقط (أسماء وأرقام غير حقيقية) --- */
+function seed35(){if(!DEMO_MODE||(S.programs||[]).length)return;const D=k=>addD(TODAY_S,k),H=d=>(headOf(d)||{}).id||'',M=(d,i)=>(staffOf(d).filter(u=>u.role==='member')[i||0]||{}).id||H(d),was=S.seeding;S.seeding=true;
+  const P=(o)=>{const p={id:g15Id(S.programs,'PG'),stage:'idea',by:H('prj'),at:D(-90)+'T08:00:00Z',steps:[],outs:[],risks:[],chg:[],les:[],gates:[],wk:[],ck:{},dept:'prj',link:true,ben:{},...o};g15Arr('programs').push(p);return p};
+  const a=P({name:'مهارات الشباب (تجريبي)',manager:M('prj'),goal:'G1',start:D(-60),end:D(60),budget:180000,aud:'الشباب من 15 إلى 24 سنة',why:'تنمية مهارات الشباب الحياتية بقياس قبلي وبعدي.',funder:'مؤسسة نموذجية أ',ben:{target:300,uniq:142,pre:54},outs:[{id:'o1',t:'ورشة تدريبية',qty:12,due:D(30)},{id:'o2',t:'حقيبة تدريبية',qty:1,due:D(-20),done:D(-22)}],risks:[{id:'r1',t:'ضعف الحضور في فترة الاختبارات',p:3,i:4,resp:'جدولة مسائية وتذكير أسبوعي',st:'open'}],les:[{id:'l1',t:'التسجيل المبكر رفع الحضور',kind:'win',rec:'فتح التسجيل قبل ثلاثة أسابيع',at:D(-15),by:M('prj')}],wk:[{at:D(-5),by:M('prj'),d:'تنفيذ ورشتين وحضور 48 مستفيدًا',n:'مراجعة منتصف المدة',b:''}]});
+  a.steps=pgTemplate(a);a.stage='run';a.runAt=a.start;a.gates=[{stage:'idea',dec:'go',by:H('pmo'),at:D(-80)+'T08:00:00Z',note:''},{stage:'charter',dec:'go',by:H('pmo'),at:D(-60)+'T08:00:00Z',note:''}];pgSync(a);S.tasks.filter(t=>t.prog===a.id&&t.due<D(-6)).forEach(t=>{t.status='done';t.doneAt=t.due});
+  const b=P({name:'ملتقى الأسرة (تجريبي)',manager:M('prj',1),goal:'G2',start:D(25),end:D(95),budget:75000,aud:'الأسر وأبناؤهم',ben:{target:120},stage:'charter',outs:[{id:'o1',t:'ملتقى',qty:1,due:D(90)}],ck:{charter:{sign:true}}});b.steps=pgTemplate(b);
+  P({name:'منصة المبادرات (تجريبي)',goal:'G3',aud:'الجهات الشريكة',budget:40000,why:'فكرة مقدمة من فريق التطوع.'});
+  S.donors=[['مؤسسة نموذجية أ','found','يفتح في يناير'],['وقف نموذجي ب','waqf','طوال العام'],['شركة نموذجية ج','corp','الربع الأول']].map(([name,type,win],i)=>({id:'DN'+(i+1),name,type,win,link:'https://example.org',contact:'',owner:M('frd',1),fields:'الشباب',cred:i?{}:{acc:'grants@example.org',holder:H('frd'),chg:D(-120),where:'خزنة المانحين'},at:D(-90)}));
+  S.apps=[['دعم مهارات الشباب','DN2','PG1','study',120000,-20],['رعاية ملتقى الأسرة','DN3','PG2','submitted',50000,-6],['تمويل منصة المبادرات','DN2','PG3','draft',40000,null]].map(([t,donor,prog,status,ask,at],i)=>({id:'AP'+(i+1),t,donor,prog,status,ask,year:+TODAY_S.slice(0,4),at:at==null?'':D(at),exp:at==null?'':D(at+25),owner:M('frd',1),log:i?[]:[{id:'l1',at:D(-4),by:M('frd',1),t:'اتصال: الطلب لدى اللجنة',next:'الاتصال بعد اجتماع اللجنة',nd:D(1)}]}));S.apps.forEach(apSync);
+  S.clubs=[{id:'CL1',name:'نادي الحي (تجريبي)',type:'hood',pack:'plus',host:'مركز الحي',city:'جدة',ages:'13–23',mgr:'مدير النادي',owner:M('prj',1),prog:'PG1',target:80,stage:'active',at:D(-120),act:D(-80),fnd:[1,2,3,4,5].map(i=>D(-120+i*8)),mem:{b:41,s:14,g:5,l:2},crit:{0:3,1:4,2:3,3:3,4:2,5:3,6:2},reps:[{m:prevKey(prevM5()),act:9,att:310,hrs:120,ini:2,note:'إقبال جيد',by:M('prj',1),at:D(-35)}]},{id:'CL2',name:'نادي المدرسة (تجريبي)',type:'school',pack:'base',host:'مدرسة ثانوية',city:'مكة',ages:'15–18',mgr:'',owner:M('prj',1),prog:'',target:60,stage:'found',at:D(-12),fnd:[D(-10)],mem:{},crit:{},reps:[]}];S.clubs.forEach(clSync);
+  S.social=[{id:'SO1',t:'برنامج تدريب للشركات',kind:'service',partner:'شركة نموذجية ج',val:60000,cost:18000,st:'nego',next:'إرسال العرض المالي',nd:D(0),nn:1,owner:M('frd'),note:'',got:[],at:D(-30),hist:[]},{id:'SO2',t:'رعاية سنوية للأندية',kind:'spons',partner:'شركة نموذجية د',val:45000,cost:5000,st:'live',next:'تقرير الراعي',nd:D(6),nn:1,owner:M('frd'),note:'',got:[{at:D(-25),amt:20000}],at:D(-70),hist:[]},{id:'SO3',t:'قاعة تدريب للتأجير',kind:'asset',partner:'',val:90000,cost:40000,st:'study',next:'دراسة الجدوى',nd:D(12),nn:1,owner:H('frd'),note:'',got:[],at:D(-10),hist:[]}];S.social.forEach(soSync);
+  JD_TPL.forEach(t=>g15Arr('jobs').push(jbFromTpl(t)));S.jobs.filter(j=>['volc','frd'].includes(j.k)).forEach(j=>{j.status='active';jbSync(j)});S.seeding=was}
+{const _sd=seedDemoKpis;seedDemoKpis=function(){const r=_sd();try{seed35()}catch(e){console.error(e)}return r}}
+Object.assign(URLST,{programs:['p',()=>pgSel.id,v=>{pgSel.id=v},''],donors:['t',()=>dnSel.tab,v=>{dnSel.tab=v},'over'],jobs:['t',()=>jbSel.tab,v=>{jbSel.tab=v},'cards']});
+
+/* --- 7) أدوات مساعدة للموظف: حاسبة، وتاريخ هجري وميلادي، وعملات، وأيام عمل، وضريبة، وتفقيط --- */
+// حاسبة بلا eval: + − × ÷ وأقواس، والنسبة تُحسب من الرقم السابق (200 + 15% = 230)
+function calc5(src){const s=toEn(src).replace(/[×xX*]/g,'*').replace(/[÷]/g,'/').replace(/[−–]/g,'-').replace(/[,٬\s]/g,'').replace(/٫/g,'.').replace(/٪/g,'%');if(!s)return null;let i=0;
+  const num=()=>{const m=/^\d*\.?\d+|^\d+\.?/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;return +m[0]};
+  const atom=()=>{if(s[i]==='-'){i++;const a=atom();return {v:-a.v,p:a.p}}if(s[i]==='+'){i++;return atom()}let v;if(s[i]==='('){i++;v=sum();if(s[i]!==')')throw 0;i++}else v=num();let p=false;while(s[i]==='%'){i++;v/=100;p=true}return {v,p}};
+  const mul=()=>{let a=atom();while(s[i]==='*'||s[i]==='/'){const o=s[i++],b=atom();if(o==='/'&&b.v===0)throw 0;a={v:o==='*'?a.v*b.v:a.v/b.v,p:false}}return a};
+  const sum=()=>{let a=mul().v;while(s[i]==='+'||s[i]==='-'){const o=s[i++],b=mul(),x=b.p?a*b.v:b.v;a=o==='+'?a+x:a-x}return a};
+  try{const v=sum();return i===s.length&&isFinite(v)?Math.round(v*1e10)/1e10:null}catch(e){return null}}
+// تقويم أم القرى من المتصفح نفسه
+const HM5=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const _hf5=(()=>{try{return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{timeZone:'UTC',day:'numeric',month:'numeric',year:'numeric'})}catch(e){return null}})();
+function g2h5(iso){if(!_hf5||!/^\d{4}-\d\d-\d\d$/.test(iso||''))return null;const p={};_hf5.formatToParts(dOf(iso)).forEach(x=>p[x.type]=parseInt(x.value,10));return {y:p.year,m:p.month,d:p.day}}
+function h2g5(y,m,d){y=+y;m=+m;d=+d;if(!(y>=1318&&y<=1500&&m>=1&&m<=12&&d>=1&&d<=30))return null;let t=isoD(new Date(Date.UTC(622,6,16)+Math.round((y-1)*354.36708+(m-1)*29.530589+d-1)*DAY));t=addD(t,-4);for(let i=0;i<9;i++,t=addD(t,1)){const h=g2h5(t);if(h&&h.y===y&&h.m===m&&h.d===d)return t}return null}
+// أيام العمل من الأحد إلى الخميس، شاملة الطرفين
+function wdBetween5(a,b){if(a>b)[a,b]=[b,a];let n=0,all=0;for(let d=a;d<=b&&all<4000;d=addD(d,1)){all++;if(!isWE(d))n++}return {work:n,all}}
+// تفقيط المبالغ بالريال والهللة
+const TF5=(()=>{const M=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة'],F=['','واحدة','اثنتان','ثلاث','أربع','خمس','ست','سبع','ثمان','تسع','عشر'],T=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'],H=['','مئة','مئتان','ثلاثمئة','أربعمئة','خمسمئة','ستمئة','سبعمئة','ثمانمئة','تسعمئة'];
+  const two=(n,f)=>{const A=f?F:M;if(n<=10)return A[n];if(n<20){const u=n-10;return f?(u===1?'إحدى':u===2?'اثنتا':u===8?'ثماني':F[u])+' عشرة':(u===1?'أحد':u===2?'اثنا':M[u])+' عشر'}const u=n%10,t=T[(n-u)/10];return u?(u===1?(f?'إحدى':'واحد'):A[u])+' و'+t:t};
+  const three=(n,f)=>{const h=Math.floor(n/100),r=n%100;return [H[h],r?two(r,f):''].filter(Boolean).join(' و')};
+  const unit=(n,o,f)=>{const r=n%100;return n===1?o[0]:n===2?o[1]:three(n,f).replace(r?/$^/:/مئتان$/,'مئتا')+' '+(r>=3&&r<=10?o[2]:r>=11?o[3]:n===100||r===0?o[4]:o[4])};
+  const S5=[['مليار','ملياران','مليارات','مليارًا','مليار'],['مليون','مليونان','ملايين','مليونًا','مليون'],['ألف','ألفان','آلاف','ألفًا','ألف']];
+  return v=>{const c=Math.round(Math.abs(+v||0)*100);let n=Math.floor(c/100);const h=c%100;if(!isFinite(+v)||n>=1e12)return '';const out=[];
+    if(n===1)out.push('ريال واحد');else if(n===2)out.push('ريالان');else if(n){const P=[];[1e9,1e6,1e3].forEach((q,i)=>{const k=Math.floor(n/q)%1000;if(k)P.push(unit(k,S5[i]))});const r=n%1000,l=n%100;if(r)P.push(three(r));let s=P.join(' و');if(!r)s=s.replace(/(مئتان|ألفان|مليونان|ملياران)$/,x=>x.slice(0,-1)).replace(/(ألف|مليون|مليار)ًا$/,'$1');else if(r===200)s=s.replace(/مئتان$/,'مئتا');out.push(s+' '+(l>=3&&l<=10?'ريالات':l>=11?'ريالًا':'ريال'))}
+    if(h)out.push(h===1?'هللة واحدة':h===2?'هللتان':two(h,true)+' '+(h<=10?'هللات':'هللة'));return out.length?'فقط '+out.join(' و')+' لا غير':''}})();
+// العملات: سعر اليوم من مصدر عام، وعند تعذره تبقى العملات المربوطة بالدولار بسعرها الرسمي
+const CU5={SAR:'ريال سعودي',USD:'دولار أمريكي',EUR:'يورو',GBP:'جنيه إسترليني',AED:'درهم إماراتي',KWD:'دينار كويتي',QAR:'ريال قطري',BHD:'دينار بحريني',OMR:'ريال عماني',JOD:'دينار أردني',EGP:'جنيه مصري',TRY:'ليرة تركية',MYR:'رينغيت ماليزي',IDR:'روبية إندونيسية',INR:'روبية هندية',PKR:'روبية باكستانية'};
+const CU5_PEG={SAR:1,USD:1/3.75,AED:3.6725/3.75,QAR:3.64/3.75,BHD:.376/3.75,OMR:.3845/3.75};
+const CU5_URL='https://open.er-api.com/v6/latest/SAR';
+async function fx5Load(){try{const c=JSON.parse(localStorage.getItem('masar-fx5')||'null');if(c&&c.d===TODAY_S&&c.r)return c}catch(e){}
+  try{const j=await(await fetch(CU5_URL,{credentials:'omit',referrerPolicy:'no-referrer'})).json();if(j&&j.result==='success'&&j.rates&&j.rates.USD>0){const r={};Object.keys(CU5).forEach(k=>{if(j.rates[k]>0)r[k]=j.rates[k]});const c={d:TODAY_S,at:String(j.time_last_update_utc||'').slice(5,16),r,live:true};try{localStorage.setItem('masar-fx5',JSON.stringify(c))}catch(e){}return c}}catch(e){}
+  return {r:CU5_PEG,live:false}}
+const fx5=(v,a,b,r)=>r[a]&&r[b]?(+v||0)/r[a]*r[b]:null;
+VIEWS.tools=()=>'<div class="card empty"><p class="muted" style="margin:0">تعذّر تحميل هذه الصفحة. حدّث المتصفح.</p></div>';
+if(typeof NAV_OF==='object')NAV_OF.tools='day';
+{const it=['tools','أدوات مساعدة','TL-01'],_ni=navItems;navItems=function(){const l=_ni(),u=curU();if(!u||u.role==='donor'||l.some(x=>x[0]==='tools'))return l;const i=l.findIndex(x=>x[0]==='planner'),o=l.slice();o.splice(i>=0?i+1:o.length,0,it);return o}}
+if(typeof GUIDE==='object')GUIDE.tools={p:'أدوات سريعة للعمل اليومي.',s:['الحاسبة تقبل الكتابة من لوحة المفاتيح، والنسبة تُحسب من الرقم السابق.','تحويل التاريخ بتقويم أم القرى في الاتجاهين.','أسعار العملات من مصدر عام وللاسترشاد، والمعتمد في القيود سعر البنك.','أيام العمل من الأحد إلى الخميس، ولا تستثني الإجازات الرسمية.']};
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
 <script src="assets/masar-shell.js"></script>

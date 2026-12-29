@@ -87,7 +87,7 @@ export function Recurring() {
           <div className="field"><label htmlFor="rcTitle">اسم المهمة</label><input id="rcTitle" required placeholder="مثال: رفع التقرير الشهري للبرامج" /></div>
           <div className="field"><label htmlFor="rcDept">الإدارة</label><select id="rcDept">{a.DEPTS.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select></div>
           <div className="field"><label htmlFor="rcOwner">المسؤول</label><input id="rcOwner" placeholder="مسؤول الإدارة" /></div>
-          <div className="field"><label htmlFor="rcFreq">التكرار</label><select id="rcFreq" data-freq="rc">{['monthly', 'weekly', 'quarterly'].map(k => <option key={k} value={k}>{a.FREQ[k]}</option>)}</select><span className="muted" style={{ fontSize: 11.5 }} id="rcFreqHint" dangerouslySetInnerHTML={{ __html: a.FREQ_HINT.monthly }} /></div>
+          <div className="field"><label htmlFor="rcFreq">التكرار</label><select id="rcFreq" data-freq="rc">{['monthly', 'weekly', 'bimonthly', 'quarterly', 'yearly'].map(k => <option key={k} value={k}>{a.FREQ[k]}</option>)}</select><span className="muted" style={{ fontSize: 11.5 }} id="rcFreqHint" dangerouslySetInnerHTML={{ __html: a.FREQ_HINT.monthly }} /></div>
           <div className="field"><label htmlFor="rcDue">أول موعد</label><input id="rcDue" type="date" defaultValue={a.addD(T, 3)} required /></div>
           <div className="field"><label htmlFor="rcAct">النشاط المرتبط</label><select id="rcAct" dangerouslySetInnerHTML={{ __html: a.actOptions(a.DEPTS[0].id) }} /></div>
           <div><button className="btn pri" type="submit">إنشاء وتوليد المواعيد</button></div>

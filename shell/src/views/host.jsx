@@ -15,6 +15,8 @@ import { Org, Users, Accounts, Recurring, Storage, Config } from './Settings.jsx
 import { Legacy } from './common.jsx';
 import { Dept, Inits, Gantt, MyEv, Changes, Depts, Exec, Pers, Critical, Plan, Snaps, Kpis, Strategy, PlanView, MidReview, Impact } from './Plan.jsx';
 import { Grants, MyGrant, Expenses, Awards, Attendance, Training, Team, Survey, Surveys, Support } from './Ops.jsx';
+import { Programs, Donors, Clubs, Social, Jobs } from './Programs.jsx';
+import Tools from './Tools.jsx';
 import { Archive, Import, Inbox, Profile } from './Misc.jsx';
 
 export const REACT_VIEWS = { myday: MyDay, review: Review, dash: Dash, mywork: MyWork, mytasks: MyTasks, tasks: OpsTasks, planner: Planner, mail: Mail, teams: Teams,
@@ -24,7 +26,8 @@ export const REACT_VIEWS = { myday: MyDay, review: Review, dash: Dash, mywork: M
   dept: Dept, inits: Inits, gantt: Gantt, myev: MyEv, changes: Changes, depts: Depts, exec: Exec, pers: Pers, critical: Critical,
   plan: Plan, snaps: Snaps, kpis: Kpis, strategy: Strategy, planview: PlanView, midreview: MidReview, impact: Impact,
   grants: Grants, mygrant: MyGrant, expenses: Expenses, awards: Awards, attendance: Attendance, training: Training, team: Team, survey: Survey, surveys: Surveys, support: Support,
-  archive: Archive, import: Import, inbox: Inbox, profile: Profile };
+  archive: Archive, import: Import, inbox: Inbox, profile: Profile,
+  programs: Programs, donors: Donors, clubs: Clubs, social: Social, jobs: Jobs, tools: Tools };
 
 // إن تعطلت شاشة React لأي سبب تُعرض الشاشة السابقة بدلها ويُسجَّل الخطأ
 class Boundary extends Component {

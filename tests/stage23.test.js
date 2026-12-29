@@ -131,7 +131,7 @@ const path = require('path');
   ok(await m.evaluate(() => !document.querySelector('.msheet')), 'mobile: sheet closes with Escape');
   await m.tap('#shellRail .mrail-btn[data-sec="ops"]'); await m.waitForTimeout(300);
   await m.tap('.msheet .mpan-row a'); await m.waitForTimeout(400);
-  ok(await m.evaluate(() => !document.querySelector('.msheet') && /^#(tasks|review|archive|snaps)$/.test(location.hash)), 'mobile: picking a page closes the sheet and opens it');
+  ok(await m.evaluate(() => !document.querySelector('.msheet') && /^#(programs|clubs|tasks|review|archive|snaps)$/.test(location.hash)), 'mobile: picking a page closes the sheet and opens it');
 
   ok(errs.length === 0, 'no page errors: ' + errs.join(' | '));
   console.log(`stage23: ${pass} passed, ${fail} failed`); await b.close(); process.exit(fail ? 1 : 0);

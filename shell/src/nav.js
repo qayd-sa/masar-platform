@@ -3,11 +3,11 @@
 import { Sun, ChartColumn, Target, ListChecks, Wallet, Landmark, FileText, Settings, LifeBuoy } from 'lucide-react';
 
 export const SECTIONS = [
-  { id: 'today', title: 'عملي اليوم', short: 'اليوم', Icon: Sun, keys: ['myday', 'planner', 'mywork', 'inbox', 'myev', 'mail', 'teams'] },
+  { id: 'today', title: 'عملي اليوم', short: 'اليوم', Icon: Sun, keys: ['myday', 'planner', 'mywork', 'inbox', 'myev', 'mail', 'teams', 'tools'] },
   { id: 'perf', title: 'المتابعة والأداء', short: 'الأداء', Icon: ChartColumn, keys: ['dash', 'exec', 'dept', 'depts', 'pers', 'critical', 'kpis', 'impact', 'attendance'] },
   { id: 'plan', title: 'الخطة والمبادرات', short: 'الخطة', Icon: Target, keys: ['planview', 'strategy', 'midreview', 'plan', 'import', 'inits', 'gantt', 'changes', 'surveys', 'survey'] },
-  { id: 'ops', title: 'التشغيل والشواهد', short: 'التشغيل', Icon: ListChecks, keys: ['tasks', 'mytasks', 'review', 'archive', 'team', 'snaps'] },
-  { id: 'fin', title: 'المالية والمنح', short: 'المالية', Icon: Wallet, keys: ['expenses', 'grants', 'mygrant'] },
+  { id: 'ops', title: 'البرامج والتشغيل', short: 'التشغيل', Icon: ListChecks, keys: ['programs', 'clubs', 'tasks', 'mytasks', 'review', 'archive', 'team', 'snaps', 'jobs'] },
+  { id: 'fin', title: 'المالية وتنمية الموارد', short: 'المالية', Icon: Wallet, keys: ['expenses', 'donors', 'grants', 'social', 'mygrant'] },
   { id: 'gov', title: 'الحوكمة والمجلس', short: 'الحوكمة', Icon: Landmark, keys: ['gov', 'meetings', 'decisions', 'risks', 'coi', 'ia', 'revnotes', 'audit'] },
   { id: 'reports', title: 'التقارير', short: 'التقارير', Icon: FileText, keys: ['board', 'boardarch', 'reports', 'qrep', 'annual', 'exports'] },
   { id: 'admin', title: 'الإعداد والإدارة', short: 'الإعداد', Icon: Settings, keys: ['org', 'users', 'accounts', 'recurring', 'storage', 'config'], bottom: true },
