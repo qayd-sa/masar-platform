@@ -252,6 +252,7 @@ const KV_DECISION = ['status', 'reason', 'decidedAt', 'decidedBy', 'esc'];
 // متابعة المصروفات: الإدارة المالية ترفع الموازنة وتسجّل وتصرف، ومسؤولها يعتمد طلبات الصرف.
 // الإدارة التنفيذية تعتمد طلبات مسؤول المالية نفسه والصرف الاستثنائي بعد موافقة المالية. لا يعتمد أحد طلبه
 const FIN_DEPT = 'fin';
+const PO_LOCK = ['amount', 'bg', 'party', 'iban', 'pm', 'by', 'decidedBy', 'decidedAt'], FD_USE = ['files', 'use', 'stl'];
 const finTeam = (me, users, headOnly) => { if (!['head', 'member'].includes(me.role) || (headOnly && me.role !== 'head')) return false;
   const u = users.find(x => x && x.id === me.uid); return !!u && u.active !== false && uDepts(u).includes(FIN_DEPT); };
 const slaH = data => { const h = +(data && data.settings && data.settings.slaHours); return h >= 12 && h <= 240 ? h : 72; }; // مهلة التصعيد بالساعات من إعدادات المنصة
@@ -350,13 +351,17 @@ function canItem(me, users, k, old, it, data) {
         if (!isFH) return false;
         return old.basis === 'extra' ? it.status !== 'approved' : it.status !== 'escal';                       // الاستثنائي يُحال للتنفيذية بعد موافقة المالية
       } else if (old.status !== it.status) {
-        return isFT && old.status === 'approved' && it.status === 'paid';
-      } else if (isFT) return true;
+        if (!isFT || old.status !== 'approved') return false;
+        if (it.status === 'pending') return it.by === old.by;                                                  // إعادة أمر الصرف للاعتماد قبل صرفه
+        return it.status === 'paid' && PO_LOCK.every(f => f === 'amount' || same(old[f], it[f])) && (+it.amount || 0) <= (+old.amount || 0) + 0.001;   // لا يُصرف أكثر من المعتمد ولا لمستفيد آخر
+      } else if (isFT) return old.status !== 'approved' || PO_LOCK.every(f => same(old[f], it[f]));            // أمر الصرف المعتمد لا يُعدّل إلا بإعادته للاعتماد
       if (r === 'exec') return false;
       if (!['head', 'member'].includes(r)) return false;
       const u = users.find(x => x && x.id === me.uid), b = ((data && data.budgets) || []).find(x => x && x.id === (it || old).bg);
       const mine = !!b && !b.closed && (b.owner === me.uid || (r === 'head' && uDepts(u).includes(b.dept)));
       if (create) return mine && it.by === me.uid && it.kind === 'out' && it.status === 'pending';
+      if (old.feed && old.status === 'paid' && (mine || old.by === me.uid) && same(without(old, FD_USE), without(it, FD_USE)))   // تسوية التغذية بفواتيرها، ولا تُعدَّل بعد إقفالها
+        return !old.stl || (same(old.use, it.use) && same(without(old.stl, ['k']), without(it.stl || {}, ['k'])));
       if (old.by !== me.uid) return false;
       if (same(without(old, ['files']), without(it, ['files']))) return true;                    // إرفاق فاتورة لطلبه
       return old.status === 'pending' && ['pending', 'cancelled'].includes(it.status) && it.by === me.uid && it.kind === 'out' && it.bg === old.bg && mine;
