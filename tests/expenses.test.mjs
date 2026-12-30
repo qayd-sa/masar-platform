@@ -113,6 +113,17 @@ r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ ...fx('FXM'), status:
 r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ id: 'FXH', bg: 'BG2', kind: 'out', amount: 30, status: 'approved', by: 'u_fin_1' }], { new: ['FXH'] })] }); ok(!fx('FXH'), 'finance cannot create pre-approved request');
 r = await call('save', 'prj1@org.sa', { ops: [up('fin', [{ ...fx('FX1'), files: [{ name: 'فاتورة.pdf', sp: 'p/FX1_f.pdf' }] }])] }); ok(fx('FX1').files.length === 1, 'requester attaches invoice to own request');
 r = await call('save', 'prj1@org.sa', { ops: [up('fin', [{ ...fx('FX1'), amount: 1 }])] }); ok(fx('FX1').amount === 200, 'requester cannot change a paid amount');
+// المرحلة 37: أمر الصرف المعتمد لا يُعدّل، ولا يُصرف أكثر منه، والتغذية تُسوّى بفواتيرها
+r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ id: 'FXQ', bg: 'BG1', kind: 'out', amount: 20, party: 'مورد', iban: 'SA1', status: 'pending', basis: 'plan', by: 'u_fin_1' }], { new: ['FXQ'] })] });
+r = await call('save', 'finh@org.sa', { ops: [up('fin', [{ ...fx('FXQ'), status: 'approved', decidedBy: 'u_fin_h' }])] }); ok(fx('FXQ').status === 'approved', 'order approved');
+r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ ...fx('FXQ'), iban: 'SA2' }])] }); ok(fx('FXQ').iban === 'SA1', 'approved IBAN cannot be changed');
+r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ ...fx('FXQ'), status: 'paid', amount: 25 }])] }); ok(fx('FXQ').status === 'approved', 'cannot pay above the approved amount');
+r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ ...fx('FXQ'), status: 'paid', iban: 'SA2' }])] }); ok(fx('FXQ').status === 'approved', 'cannot pay a different IBAN');
+r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ ...fx('FXQ'), status: 'pending', iban: 'SA2', decidedBy: undefined }])] }); ok(fx('FXQ').status === 'pending' && fx('FXQ').iban === 'SA2', 'returned for approval, then editable');
+r = await call('save', 'finh@org.sa', { ops: [up('fin', [{ ...fx('FXM'), status: 'approved', decidedBy: 'u_fin_h' }])] }); r = await call('save', 'acc@org.sa', { ops: [up('fin', [{ ...fx('FXM'), status: 'paid', ref: 'ح-1', paidBy: 'u_fin_1' }])] }); ok(fx('FXM').status === 'paid', 'feed transferred');
+r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ ...fx('FXM'), use: [{ id: 'U1', amount: 10, party: 'م' }] }])] }); ok((fx('FXM').use || []).length === 1, 'department documents its feed');
+r = await call('save', 'volh@org.sa', { ops: [up('fin', [{ ...fx('FXM'), use: [] }])] }); ok(fx('FXM').use.length === 1, 'another department cannot');
+r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ ...fx('FXM'), stl: { at: now, by: 'u_prj_h', left: 45 } }])] }); r = await call('save', 'prjh@org.sa', { ops: [up('fin', [{ ...fx('FXM'), use: [] }])] }); ok(fx('FXM').stl && fx('FXM').use.length === 1, 'closed settlement is locked');
 r = await call('save', 'acc@org.sa', { ops: [{ k: 'fin', up: [], del: ['FX3'] }] }); ok(!!fx('FX3'), 'finance cannot delete');
 r = await call('save', 'exec@org.sa', { ops: [{ k: 'fin', up: [], del: ['FXG'] }] }); ok(!!fx('FXG'), 'exec cannot delete budget entries');
 r = await call('save', 'boss@org.sa', { ops: [{ k: 'fin', up: [], del: ['FXG'] }] }); ok(!fx('FXG'), 'admin deletes');

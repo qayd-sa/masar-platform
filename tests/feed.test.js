@@ -47,7 +47,7 @@ function feedWb(o={}){const wb=XLS.utils.book_new(), add=(n,rows)=>XLS.utils.boo
  // تغذية الحساب من مسؤول الإدارة
  await as('u_prj_h'); await E(()=>{FS.tab='feed';render()});
  ok(await p.locator('#view [data-act="fx-feed"]').count()>=1,'dept head can upload account feed');
- await p.click('#view [data-act="fx-feed"]'); await p.setInputFiles('#fxFeedFile',{name:'تغذية الحساب.xlsx',mimeType:'application/octet-stream',buffer:feedWb()}); await p.waitForTimeout(500);
+ await E(()=>document.querySelector('#view [data-act="fx-feed"]').click()); await p.setInputFiles('#fxFeedFile',{name:'تغذية الحساب.xlsx',mimeType:'application/octet-stream',buffer:feedWb()}); await p.waitForTimeout(500);
  ok(await E(()=>document.getElementById('fdFrom').value+'_'+document.getElementById('fdTo').value)==='2031-11_2031-12','period read from title');
  const sel=await E(()=>[...document.querySelectorAll('.fd-bg')].map(s=>s.selectedOptions[0].text.split(' · ')[0]));
  ok(sel[0]==='برنامج الأمل'&&sel[1]==='برنامج سفراء الخير'&&sel[2].startsWith('—'),'match by name, or by name in brackets; unmatched left unsent');
@@ -59,7 +59,7 @@ function feedWb(o={}){const wb=XLS.utils.book_new(), add=(n,rows)=>XLS.utils.boo
  ok(await E(()=>S.notifs.some(n=>n.to==='dept:fin'&&n.t.includes('تغذية حساب'))),'finance notified');
  ok((await txt('#view')).includes('تغذية نوفمبر وديسمبر 2031')&&(await txt('#view')).includes('المخطط للفترة'),'feed tab shows period vs plan');
  // إعادة الرفع بمبلغ يتجاوز المتاح: صرف استثنائي بمبرر
- await p.click('#view [data-act="fx-feed"]'); await p.setInputFiles('#fxFeedFile',{name:'تغذية 2.xlsx',mimeType:'application/octet-stream',buffer:feedWb({amal:3000})}); await p.waitForTimeout(500);
+ await E(()=>document.querySelector('#view [data-act="fx-feed"]').click()); await p.setInputFiles('#fxFeedFile',{name:'تغذية 2.xlsx',mimeType:'application/octet-stream',buffer:feedWb({amal:3000})}); await p.waitForTimeout(500);
  await p.selectOption('.fd-bg[data-i="0"]',amal.id); await p.waitForTimeout(150);
  ok((await txt('#fxFeedOut')).includes('يُحدَّث')&&await p.locator('#fdWhy').count()===1,'re-upload updates and asks justification when over');
  await p.click('#fxFeedGo'); await p.waitForTimeout(100); ok(await E(()=>!!document.getElementById('fxFeedOut')),'blocked without justification');
@@ -70,14 +70,14 @@ function feedWb(o={}){const wb=XLS.utils.book_new(), add=(n,rows)=>XLS.utils.boo
  await as('u_fin_h'); await E(()=>{FS.tab='feed';render()}); const sf=fx.find(x=>x.bg!==amal.id).id;
  await p.click(`#view [data-act="fx-approve"][data-id="${sf}"]`); await p.click('[data-act="fx-decide"]'); await p.waitForTimeout(150);
  ok(await E(id=>FX().find(x=>x.id===id).status,sf)==='approved','finance approves from feed tab');
- await as('u_prj_h'); await E(()=>{FS.tab='feed';render()}); await p.click('#view [data-act="fx-feed"]');
+ await as('u_prj_h'); await E(()=>{FS.tab='feed';render()}); await E(()=>document.querySelector('#view [data-act="fx-feed"]').click());
  await p.setInputFiles('#fxFeedFile',{name:'تغذية 3.xlsx',mimeType:'application/octet-stream',buffer:feedWb()}); await p.waitForTimeout(500);
  ok((await txt('#fxFeedOut')).includes('لن يُعدَّل'),'approved request is locked');
  await p.click('[data-act="close"]');
  // النموذج المعبّأ من الموازنة يُقرأ مرة أخرى
- const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#view [data-act="fx-feedtpl"]')]);
+ const [dl]=await Promise.all([p.waitForEvent('download'),E(()=>document.querySelector('#view [data-act="fx-feedtpl"]').click())]);
  const tw=XLS.readFile(await dl.path()); ok(tw.SheetNames[0]==='تغذية الحساب'&&XLS.utils.sheet_to_json(tw.Sheets['تغذية الحساب'],{header:1})[2][1]>0,'template in association format, prefilled from plan');
- await p.click('#view [data-act="fx-feed"]'); await p.setInputFiles('#fxFeedFile',await dl.path()); await p.waitForTimeout(500);
+ await E(()=>document.querySelector('#view [data-act="fx-feed"]').click()); await p.setInputFiles('#fxFeedFile',await dl.path()); await p.waitForTimeout(500);
  ok(await E(()=>[...document.querySelectorAll('.fd-bg')].every(s=>s.value)),'template round-trip links every program');
  await p.click('[data-act="close"]');
  console.log(`feed: ${pass} passed, ${fail} failed`); if(errs.length) console.log('ERRS',errs); await b.close(); if(fail||errs.length) process.exit(1);
