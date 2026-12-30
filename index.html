@@ -1061,7 +1061,7 @@ input.kf-auto{background:var(--soft);font-weight:700}
 .pz-win{background:color-mix(in srgb,var(--green) 14%,var(--surface));color:var(--green);font-weight:700;border-radius:var(--r-md,12px);padding:10px 14px;margin-top:8px}
 @media (max-width:640px){.pf-grid{grid-template-columns:minmax(0,1fr)}.pf-ck b{font-size:18px}}
 </style>
-<link rel="stylesheet" href="assets/masar-shell.css?v=11a9e3a4d2">
+<link rel="stylesheet" href="assets/masar-shell.css?v=80a2fa84dd">
 </head><body>
 <div class="app">
   <aside class="side">
@@ -4361,11 +4361,11 @@ VIEWS.expenses=()=>{
   if(FS.sel) return fxDetail(b);
   const ys=fxYears(), y=fxYear(), sc=finScope(me);
   const pendN=FX().filter(x=>canApproveFx(x)&&canSeeBg(bgById(x.bg))).length, payN=FX().filter(x=>canPayFx(x)).length;
-  const tabs=[['over','نظرة عامة']].concat(sc==='all'||uDepts(me).length>1?[['depts','الإدارات']]:[]).concat([['bgs',sc==='all'?'بنود الموازنة':'بنود الإدارة'],['req','طلبات الصرف'+(pendN+payN?` (${pendN+payN})`:'')],['feed','تغذية الحساب'],['tx','الحركات'],['month','التقرير الشهري']]);
+  const tabs=[['over','نظرة عامة']].concat(sc==='all'||uDepts(me).length>1?[['depts','الإدارات']]:[]).concat([['bgs',sc==='all'?'بنود الموازنة':'بنود الإدارة'],['req','أوامر الصرف'+(pendN+payN?` (${pendN+payN})`:'')],['feed','تغذية الحساب'],['tx','الحركات'],['month','التقرير الشهري']]);
   const scopeTxt=sc==='all'?'الجمعية كلها':sc==='dept'?'ميزانيات '+uDepts(me).map(deptName).join('، '):'الميزانيات المسندة إليك';
   const ttl=sc==='dept'?'الأداء المالي · '+uDepts(me).map(deptName).join('، '):sc==='own'?'متابعة المصروفات · بنودي':'متابعة المصروفات';
   return `<div class="ph"><div><h1>${esc(ttl)}<span class="scr">F-01</span></h1><p>${sc==='dept'?'موازنة الإدارة المعتمدة وما صُرف منها وطلبات الصرف':'الموازنة المعتمدة للبرامج والأنشطة والمصاريف التشغيلية: المرصود والإيراد والمصروف الفعلي'} · ${esc(scopeTxt)} · المبالغ بالريال السعودي</p></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${canBudget()?'<button class="btn pri" data-act="fx-annual">رفع الموازنة السنوية</button>':''}${BG().some(b=>canSeeBg(b)&&canRequest(b))?'<button class="btn'+(canBudget()?'':' pri')+'" data-act="fx-feed">رفع تغذية الحساب</button>':''}${canBudget()?'<button class="btn" data-act="fx-newbg">بند</button>':''}${FX().length||BG().length?'<button class="btn" data-act="fx-xlsx">تصدير Excel</button>':''}</div></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${canBudget()?'<button class="btn'+(['req','feed'].includes(FS.tab)?'':' pri')+'" data-act="fx-annual">رفع الموازنة السنوية</button>':''}${FS.tab!=='feed'&&BG().some(b=>canSeeBg(b)&&canRequest(b))?'<button class="btn'+(canBudget()||FS.tab==='req'?'':' pri')+'" data-act="po-feed">تجهيز التغذية</button>':''}${canBudget()?'<button class="btn" data-act="fx-newbg">بند</button>':''}${FX().length||BG().length?'<button class="btn" data-act="fx-xlsx">تصدير Excel</button>':''}</div></div>
   <div class="fx-tools">
    <div class="seg" role="tablist" aria-label="أقسام متابعة المصروفات">${tabs.map(([k,t])=>`<button class="${FS.tab===k?'on':''}" data-act="fx-tab" data-v="${k}" role="tab" aria-selected="${FS.tab===k}">${t}</button>`).join('')}</div>
    <span style="flex:1"></span>
@@ -4458,9 +4458,9 @@ function fxTxTable(xs,opt={}){
   if(!xs.length) return `<p class="muted" style="margin:0">${opt.empty||'لا توجد حركات.'}</p>`;
   return `<div class="tbl-wrap"><table class="fx-tbl"><thead><tr><th>التاريخ</th>${opt.bg?'<th>الميزانية</th>':''}<th>النوع / الحالة</th><th>المصدر / البند</th><th>الجهة</th><th>البيان</th><th>السند / الفاتورة</th><th class="n">المبلغ</th><th>سجّلها</th><th></th></tr></thead><tbody>
   ${xs.map(x=>{const b=bgById(x.bg)||{};return `<tr><td class="fx-num">${esc(x.date||'')}</td>${opt.bg?`<td><a href="#expenses" data-act="fx-open" data-id="${x.bg}">${esc(b.name||'—')}</a><span class="sub">${esc(deptName(b.dept||''))}</span></td>`:''}
-   <td>${fxPill(x)}${x.basis==='extra'?'<span class="sub" style="color:var(--bad)">صرف استثنائي</span>':x.over?'<span class="sub" style="color:var(--bad)">يتجاوز المتاح</span>':''}</td><td>${esc(x.kind==='in'?FSRC[x.src]||'':x.cat||'')}</td><td>${esc(x.party||'')}</td>
+   <td>${fxPill(x)}${x.basis==='extra'?'<span class="sub" style="color:var(--bad)">صرف استثنائي</span>':x.over?'<span class="sub" style="color:var(--bad)">يتجاوز المتاح</span>':''}${stChip(x)}${(m=>m.length?`<span class="sub" style="color:var(--warn)">ينقصه: ${m.join('، ')}</span>`:'')(miss7(x))}</td><td>${esc(x.kind==='in'?FSRC[x.src]||'':x.cat||'')}</td><td>${esc(x.party||'')}</td>
    <td>${esc(x.note||'')}${x.reason?`<span class="sub">${x.status==='rejected'?'سبب الرفض':'ملاحظة القرار'}: ${esc(x.reason)}</span>`:''}${x.over?`<span class="sub">المبرر: ${esc(x.over)}</span>`:''}</td>
-   <td class="fx-num">${esc(x.ref||'')}${(x.files||[]).map(f=>`<span class="sub">${fxFileBtn(f,x)}</span>`).join('')}</td>
+   <td class="fx-num">${x.po?`<b><bdi dir="ltr">${x.po.no}</bdi></b><span class="sub">${esc(x.ref||'')}</span>`:esc(x.ref||'')}${(x.files||[]).map(f=>`<span class="sub">${fxFileBtn(f,x)}</span>`).join('')}</td>
    <td class="n ${x.kind==='in'?'fx-pos':''}"><span class="fx-num">${x.kind==='in'?'+':'−'}${money(x.amount)}</span></td><td><span class="sub" style="margin:0">${esc(uName(x.by))}${x.decidedBy?`<br>القرار: ${esc(uName(x.decidedBy))}`:''}${x.paidBy?`<br>الصرف: ${esc(uName(x.paidBy))}`:''}</span></td>
    <td><span class="fx-acts">${fxRowActs(x,opt.queue)}</span></td></tr>`}).join('')}
   </tbody></table></div>`;
@@ -4468,9 +4468,12 @@ function fxTxTable(xs,opt={}){
 function fxRowActs(x,queue){const a=[],more=[];
   if(canApproveFx(x)) a.push(`<button class="btn ok" data-act="fx-approve" data-id="${x.id}">اعتماد</button><button class="btn" data-act="fx-reject" data-id="${x.id}">رفض</button>`);
   if(canPayFx(x)) a.push(`<button class="btn pri" data-act="fx-pay" data-id="${x.id}">تسجيل الصرف</button>`);
+  if(x.feed&&x.status==='paid'&&canSeeBg(bgById(x.bg))) a.push(`<button class="btn" data-act="st-open" data-id="${x.id}">التسوية</button>`);
+  if(!x.feed&&isPO(x)&&['approved','paid'].includes(x.status)) more.push(`<button class="btn" data-act="po-print" data-id="${x.id}">طباعة أمر الصرف</button>`);
+  if(canPayFx(x)) more.push(`<button class="btn" data-act="po-back" data-id="${x.id}">إعادة للاعتماد</button>`);
   if(canAttachFx(x)) more.push(`<label class="btn" style="cursor:pointer">إرفاق فاتورة<input type="file" class="fx-file" data-id="${x.id}" hidden></label>`);
   if(canCancelFx(x)) more.push(`<button class="btn" data-act="fx-cancel" data-id="${x.id}">إلغاء الطلب</button>`);
-  if(canLedger()&&!['pending','cancelled'].includes(x.status)) more.push(`<button class="btn" data-act="fx-edit" data-id="${x.id}">تعديل</button>`);
+  if(canLedger()&&!['pending','cancelled','approved','escal'].includes(x.status)) more.push(`<button class="btn" data-act="fx-edit" data-id="${x.id}">تعديل</button>`);
   if(curU().role==='admin') more.push(`<button class="btn" data-act="fx-del" data-id="${x.id}">حذف</button>`);
   if(!more.length) return a.join('');
   if(!a.length&&more.length===1) return more[0];
@@ -4614,14 +4617,14 @@ function fxTxForm(kind,b,x){ // kind: in | out (مصروف مباشر) | req (ط
    <div class="field"><label for="txParty">${kind==='in'?'المتبرع / الجهة المانحة':'المورّد / المستفيد من الدفع'}</label><input id="txParty" maxlength="120" value="${esc(x?x.party||'':'')}"></div>
    ${kind==='req'?'':`<div class="field"><label for="txRef">${kind==='in'?'رقم سند القبض':'رقم سند الصرف / الفاتورة'}</label><input id="txRef" maxlength="60" value="${esc(x?x.ref||'':'')}"></div>`}
    <div class="field" style="grid-column:1/-1"><label for="txNote">${kind==='req'?'الغرض من الصرف (إلزامي)':'البيان'}</label><textarea id="txNote" rows="2" maxlength="500" ${kind==='req'?'required':''}>${esc(x?x.note||'':'')}</textarea></div>
-   ${kind==='in'?'':`<div class="field" style="grid-column:1/-1"><label for="txFile">${kind==='req'?'عرض السعر أو المستند المؤيد (اختياري)':'الفاتورة أو سند الصرف'}</label><input id="txFile" type="file" multiple></div>`}
+   ${kind==='in'?'':poFields(x,kind)}${kind==='in'?'':`<div class="field" style="grid-column:1/-1"><label for="txFile">${kind==='req'?'عرض السعر أو المستند المؤيد (اختياري)':'الفاتورة أو سند الصرف'}</label><input id="txFile" type="file" multiple></div>`}
    ${kind==='req'?`<fieldset class="field fx-basis" style="grid-column:1/-1"><legend>برنامج الصرف</legend>
      <label><input type="radio" name="txBasis" value="plan" ${!x||x.basis!=='extra'?'checked':''}> <b>حسب الموازنة المعتمدة</b> <span class="muted">ضمن المتاح في البند${s?` (${fxAvail(b.id,x&&x.id)>0?money(fxAvail(b.id,x&&x.id))+' ر.س':'لا يوجد متاح'})`:''}، ويعتمده مسؤول الإدارة المالية</span></label>
      <label><input type="radio" name="txBasis" value="extra" ${x&&x.basis==='extra'?'checked':''}> <b>صرف استثنائي خارج الموازنة</b> <span class="muted">يتجاوز المتاح أو غير مدرج في الموازنة: تعتمده الإدارة المالية ثم الإدارة التنفيذية</span></label></fieldset>`:''}
    ${kind==='in'?'':`<div class="field" id="txOverW" style="grid-column:1/-1" ${x&&x.over?'':'hidden'}><label for="txOver">${kind==='req'?'مبرر الصرف الاستثنائي (إلزامي)':'المبلغ يتجاوز المتاح في الميزانية. اذكر المبرر'}</label><input id="txOver" maxlength="200" value="${esc(x?x.over||'':'')}"></div>`}
   </div>${kind==='req'?'<p class="note" style="margin:10px 0 0">يصل الطلب إلى مسؤول الإدارة المالية للاعتماد، ثم تصرفه الإدارة المالية وترفق الفاتورة. يصلك إشعار بالبريد وفي المنصة بكل خطوة.</p>':''}
   ${kind==='out'&&!ed?'<p class="note" style="margin:10px 0 0">المصروف المباشر يُسجَّل مصروفًا فورًا (للمصروفات المنفّذة أو الدورية كالإيجار). لما يحتاج اعتمادًا استخدم «طلب صرف».</p>':''}</div>
-  <footer><button class="btn pri" type="submit">${kind==='req'&&!ed?'إرسال للاعتماد':'حفظ'}</button><button class="btn" type="button" data-act="close">إلغاء</button></footer></form>`,true);
+  <footer><button class="btn pri" type="submit">${kind==='req'&&!ed?'إرسال للاعتماد':'حفظ'}</button><button class="btn" type="button" data-act="close">إلغاء</button></footer></form>`,true);poHint();
 }
 function fxAvail(bgId,exceptId){const b=bgById(bgId); if(!b) return Infinity; const s=bgStats(b); const x=exceptId&&FX().find(t=>t.id===exceptId);
   return s.rem+(x&&x.kind==='out'&&['approved','paid'].includes(x.status)?+x.amount:0)}
@@ -4632,6 +4635,7 @@ async function saveTxForm(){
   const date=v('txDate'); if(!date){toast('أدخل التاريخ.');return}
   if(c.kind!=='in'&&!v('txCat').trim()){toast('اختر بند الصرف.');return}
   if(c.kind==='req'&&!v('txNote').trim()){toast('اذكر الغرض من الصرف.');return}
+  const pe=poCheck(); if(pe){toast(pe);return}
   const old=c.id&&FX().find(t=>t.id===c.id);
   const exceeds=c.kind!=='in'&&amount>fxAvail(bgId,c.id)+0.001, over=v('txOver').trim();
   const basisEl=document.querySelector('input[name="txBasis"]:checked'), basis=c.kind==='req'?(basisEl?basisEl.value:'plan'):'';
@@ -4642,6 +4646,7 @@ async function saveTxForm(){
   const base={bg:bgId,amount,date,party:v('txParty').trim(),note:v('txNote').trim()};
   if(c.kind==='in') Object.assign(base,{kind:'in',src:v('txSrc'),ref:v('txRef').trim(),status:'rec'});
   else Object.assign(base,{kind:'out',cat:v('txCat').trim(),over:(basis==='extra'||exceeds)?over:''},c.kind==='req'?{basis}:{ref:v('txRef').trim()});
+  Object.assign(base,poVals()||{});
   const before=bgState(b); let x;
   if(old){x=old; Object.assign(x,base,{upAt:new Date().toISOString(),upBy:me.id}); if(old.kind==='in')x.status='rec'; log('تعديل حركة مالية',b.name,money(amount)+' ر.س')}
   else {
@@ -4682,17 +4687,17 @@ async function fxAddFiles(x,files,quiet){
 function fxDecide(x,ok){
   const b=bgById(x.bg);
   modal(`<header><h3>${ok?'اعتماد':'رفض'} طلب صرف · ${esc(b.name)}</h3><button class="btn" data-act="close">إغلاق</button></header>
-  <div class="body"><div class="list" style="font-size:13px"><div class="it"><span>المبلغ</span><b>${M(x.amount)} ر.س</b></div><div class="it"><span>البند · المستفيد</span><span>${esc(x.cat||'')} · ${esc(x.party||'—')}</span></div><div class="it"><span>الغرض</span><span>${esc(x.note||'')}</span></div><div class="it"><span>برنامج الصرف</span><b>${FBASIS[x.basis]||'—'}</b></div>${x.finBy?`<div class="it"><span>موافقة المالية</span><span>${esc(uName(x.finBy))}${x.finNote?' · '+esc(x.finNote):''}</span></div>`:''}<div class="it"><span>مقدّم الطلب</span><span>${esc(uName(x.by))} · ${fmtD(x.at)}</span></div><div class="it"><span>المتاح في الميزانية قبل الطلب</span><b class="${fxAvail(x.bg)<x.amount?'fx-neg':''}">${M(fxAvail(x.bg))} ر.س</b></div></div>
+  <div class="body"><div class="list" style="font-size:13px"><div class="it"><span>المبلغ</span><b>${M(x.amount)} ر.س</b></div><div class="it"><span>البند · المستفيد</span><span>${esc(x.cat||'')} · ${esc(x.party||'—')}</span></div><div class="it"><span>الغرض</span><span>${esc(x.note||'')}</span></div>${payRows7(x)}<div class="it"><span>برنامج الصرف</span><b>${FBASIS[x.basis]||'—'}</b></div>${x.finBy?`<div class="it"><span>موافقة المالية</span><span>${esc(uName(x.finBy))}${x.finNote?' · '+esc(x.finNote):''}</span></div>`:''}<div class="it"><span>مقدّم الطلب</span><span>${esc(uName(x.by))} · ${fmtD(x.at)}</span></div><div class="it"><span>المتاح في الميزانية قبل الطلب</span><b class="${fxAvail(x.bg)<x.amount?'fx-neg':''}">${M(fxAvail(x.bg))} ر.س</b></div></div>
    ${x.over?`<div class="warnbox" style="margin-top:10px">${x.basis==='extra'?'صرف استثنائي':'يتجاوز المتاح'}. المبرر: ${esc(x.over)}</div>`:''}${ok&&x.basis==='extra'&&x.status==='pending'&&fxStage(x)==='fin'?'<p class="note" style="margin:10px 0 0">بعد موافقتك يُحال الطلب للإدارة التنفيذية للاعتماد النهائي.</p>':''}
-   <div class="field" style="margin-top:10px"><label for="fxWhy">${ok?'ملاحظة (اختياري)':'سبب الرفض (إلزامي)'}</label><input id="fxWhy" maxlength="200"></div></div>
+   ${flagBox7(x)}<div class="field" style="margin-top:10px"><label for="fxWhy">${ok?'ملاحظة (اختياري)':'سبب الرفض (إلزامي)'}</label><input id="fxWhy" maxlength="200"></div></div>
   <footer><button class="btn ${ok?'ok':'pri'}" data-act="fx-decide" data-id="${x.id}" data-ok="${ok?1:0}">${ok?'اعتماد':'رفض الطلب'}</button><button class="btn" data-act="close">إلغاء</button></footer>`);
 }
 function fxPayForm(x){const b=bgById(x.bg); fxCtx={pay:x.id};
   modal(`<header><h3>تسجيل صرف · ${esc(b.name)}</h3><button class="btn" data-act="close">إغلاق</button></header>
-  <form id="fxPayForm"><div class="body"><p style="margin:0 0 10px">${M(x.amount)} ر.س · ${esc(x.cat||'')} · ${esc(x.party||'')}</p><div class="grid g2">
+  <form id="fxPayForm"><div class="body"><p style="margin:0 0 10px">${M(x.amount)} ر.س · ${esc(x.cat||'')} · ${esc(x.party||'')}${x.po?' · '+x.po.no:''}</p>${x.iban?`<p style="margin:0 0 10px"><bdi dir="ltr" class="fx-num">${esc(ibanF(x.iban))}</bdi></p>`:''}${flagBox7(x)}<div class="grid g2" style="margin-top:10px">
    <div class="field"><label for="payDate">تاريخ الصرف</label><input id="payDate" type="date" required value="${TODAY_S}"></div>
    <div class="field"><label for="payRef">رقم سند الصرف / الشيك / التحويل</label><input id="payRef" required maxlength="60"></div>
-   <div class="field"><label for="payAmt">المبلغ المصروف فعليًا</label><input id="payAmt" type="number" min="0.01" step="0.01" required value="${x.amount}"></div>
+   <div class="field"><label for="payAmt">المبلغ المصروف فعليًا</label><input id="payAmt" type="number" min="0.01" step="0.01" max="${x.amount}" required value="${x.amount}"></div>
    <div class="field"><label for="payFile">الفاتورة (يمكن رفع أكثر من ملف)</label><input id="payFile" type="file" multiple></div></div></div>
   <footer><button class="btn pri" type="submit">تسجيل الصرف</button><button class="btn" type="button" data-act="close">إلغاء</button></footer></form>`);
 }
@@ -4700,6 +4705,8 @@ async function savePayForm(){
   const x=FX().find(t=>t.id===fxCtx.pay); if(!x||!canPayFx(x)) return; const b=bgById(x.bg), me=curU(), before=bgState(b);
   const ref=document.getElementById('payRef').value.trim(), date=document.getElementById('payDate').value, amt=Math.round((+document.getElementById('payAmt').value||0)*100)/100;
   if(!ref||!date||!(amt>0)){toast('أكمل التاريخ ورقم السند والمبلغ.');return}
+  if(amt>x.amount+0.001){toast('المبلغ أكبر من المعتمد. أعد الأمر للاعتماد إن تغيّر المبلغ.');return}
+  poIssue(x);
   const files=[...document.getElementById('payFile').files]; closeModal();
   if(amt!==x.amount) x.reqAmount=x.amount;
   Object.assign(x,{status:'paid',ref,date,amount:amt,paidBy:me.id,paidAt:new Date().toISOString()});
@@ -4968,8 +4975,8 @@ function fxFeed(){
   if(!BG().some(b=>canSeeBg(b))) return fxEmpty();
   const ks=fdKeys(); if(!FS.fk||!ks.includes(FS.fk)) FS.fk=ks[0]||''; const k=FS.fk, canUp=BG().some(b=>canSeeBg(b)&&canRequest(b));
   const head=`<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap"><div><h2 style="margin:0">تغذية الحساب</h2>
-    <p class="muted" style="margin:4px 0 0;font-size:12.5px;max-width:720px">ترفع الإدارة ملف تغذية الحساب للفترة القادمة (المبلغ المطلوب لكل برنامج وبنوده التفصيلية). يصبح كل برنامج طلب صرف على بنده في الموازنة المعتمدة، يعتمده مسؤول المالية (والتنفيذية إن تجاوز المتاح)، ثم تسجّل المالية التحويل.</p></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">${canUp?'<button class="btn pri" data-act="fx-feed">رفع ملف تغذية الحساب</button>':''}<button class="btn" data-act="fx-feedtpl">تنزيل النموذج معبّأً</button></div></div>
+    <p class="muted" style="margin:4px 0 0;font-size:12.5px;max-width:720px">تُجهَّز من برنامج الصرف في الموازنة، ويعتمدها مسؤول المالية ثم التنفيذية إن تجاوزت المتاح. بعد التحويل تُوثَّق الدفعات بفواتيرها، ويُخصم المتبقي من التغذية التالية.</p></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">${canUp?'<button class="btn pri" data-act="po-feed">تجهيز التغذية</button><details class="fx-more"><summary class="btn">من ملف Excel</summary><div><button class="btn" data-act="fx-feed">رفع ملف</button><button class="btn" data-act="fx-feedtpl">تنزيل النموذج معبّأً</button></div></details>':''}</div></div>
    ${ks.length?`<div class="seg" role="tablist" aria-label="فترات التغذية" style="margin-top:12px;flex-wrap:wrap">${ks.map(x=>`<button class="${x===k?'on':''}" data-act="fx-fk" data-v="${x}" role="tab" aria-selected="${x===k}">${esc(fdLabel(x))}</button>`).join('')}</div>`:''}</div>`;
   if(!k) return head+'<div class="card" style="margin-top:12px"><p class="muted" style="margin:0">لم تُرفع أي تغذية بعد.</p></div>';
   const xs=fdReqs(k).filter(x=>canSeeBg(bgById(x.bg))).sort((a,b)=>(bgById(a.bg).name).localeCompare(bgById(b.bg).name,'ar'));
@@ -4982,8 +4989,8 @@ function fxFeed(){
    ${xs.map(x=>{const b=bgById(x.bg), pl=fdPlan(b,k), prev=fdFed(b,k), d=pl==null?null:x.amount-pl;return `<tr><td><a href="#expenses" data-act="fx-open" data-id="${b.id}"><b>${esc(b.name)}</b></a><span class="sub">${esc(deptName(b.dept))}${x.feedName&&x.feedName!==b.name?' · في الملف: '+esc(x.feedName):''}</span>
      ${(x.items||[]).length?`<details class="fd-items"><summary>${N(x.items.length)} بند تفصيلي</summary><table class="fx-tbl"><tbody>${x.items.map(i=>`<tr><td>${esc(i.item)}<span class="sub">${esc(i.desc||'')}${i.note?' · '+esc(i.note):''}${i.prog&&i.prog!==x.feedName?' · '+esc(i.prog):''}</span></td><td class="n">${i.rep===''?'':N(i.rep)+' × '+money(i.price)}</td><td class="n">${M(i.total)}</td></tr>`).join('')}</tbody></table></details>`:''}</td>
     <td>${esc(x.party||'—')}</td><td class="n"><b>${M(x.amount)}</b></td><td class="n">${pl==null?'<span class="muted">—</span>':M(pl)}${d&&pl!=null?`<span class="sub ${d>0?'fx-neg':''}">${d>0?'+':'−'}${money(Math.abs(d))}</span>`:''}</td><td class="n">${prev?M(prev):'—'}</td><td class="n">${M(b.amount)}<span class="sub">المتاح ${money(fxAvail(b.id,x.id))}</span></td>
-    <td>${fxPill(x)}${x.basis==='extra'?'<span class="sub" style="color:var(--bad)">تتجاوز المتاح</span>':''}</td><td><span class="fx-acts">${fxRowActs(x)}</span></td></tr>`}).join('')||'<tr><td colspan="8" class="muted">لا طلبات ظاهرة لك في هذه الفترة.</td></tr>'}</tbody>
-   ${xs.length>1?`<tfoot><tr><td colspan="2"><b>الإجمالي (${N(xs.length)})</b></td><td class="n"><b>${M(T.req)}</b></td><td class="n"><b>${M(T.pl)}</b></td><td colspan="4"></td></tr></tfoot>`:''}</table></div></div>`;
+    <td>${fxPill(x)}${x.basis==='extra'?'<span class="sub" style="color:var(--bad)">تتجاوز المتاح</span>':''}${stChip(x)}</td><td><span class="fx-acts">${fxRowActs(x)}</span></td></tr>`}).join('')||'<tr><td colspan="8" class="muted">لا طلبات ظاهرة لك في هذه الفترة.</td></tr>'}</tbody>
+   ${xs.length>1?`<tfoot><tr><td colspan="2"><b>الإجمالي (${N(xs.length)})</b></td><td class="n"><b>${M(T.req)}</b></td><td class="n"><b>${M(T.pl)}</b></td><td colspan="4"></td></tr></tfoot>`:''}</table></div>${fdFoot(k)}</div>`;
 }
 // قراءة ملف تغذية الحساب
 const FD_MONTHS={'يناير':1,'فبراير':2,'مارس':3,'أبريل':4,'ابريل':4,'مايو':5,'يونيو':6,'يوليو':7,'أغسطس':8,'اغسطس':8,'سبتمبر':9,'أكتوبر':10,'اكتوبر':10,'نوفمبر':11,'ديسمبر':12};
@@ -5100,10 +5107,11 @@ document.addEventListener('click',ev=>{const t=ev.target.closest('[data-act]'); 
      const toExec=ok&&x.status==='pending'&&x.basis==='extra'&&fxStage(x)==='fin'&&me.role!=='admin';
      if(toExec) Object.assign(x,{status:'escal',finBy:me.id,finAt:new Date().toISOString(),finNote:why});
      else Object.assign(x,{status:ok?'approved':'rejected',decidedBy:me.id,decidedAt:new Date().toISOString(),reason:why});
+     if(x.status==='approved') poIssue(x);
      if(toExec){notify('exec',`صرف استثنائي ${money(x.amount)} ر.س على «${b.name}» وافقت عليه الإدارة المالية وينتظر اعتمادكم: ${x.over||''}`,{hash:'expenses'}); notify('u:'+x.by,`وافقت الإدارة المالية على طلبك الاستثنائي ${money(x.amount)} ر.س على «${b.name}»، وهو الآن لدى الإدارة التنفيذية`,{hash:'expenses'})}
      else notify('u:'+x.by,ok?`اعتُمد طلب الصرف ${money(x.amount)} ر.س على «${b.name}»، وهو الآن لدى الإدارة المالية للصرف`:`رُفض طلب الصرف ${money(x.amount)} ر.س على «${b.name}»: ${why}`,{hash:'expenses'});
      if(ok&&!toExec) fxNotifyFin(`اعتُمد طلب صرف ${money(x.amount)} ر.س على «${b.name}» وهو بانتظار الصرف`,null);
-     log(toExec?'موافقة المالية على صرف استثنائي':ok?'اعتماد طلب صرف':'رفض طلب صرف',b.name,money(x.amount)+' ر.س'+(why?' · '+why:'')); fxCheck(b,before); save(); closeModal(); render(true); toast(toExec?'وافقت عليه، وأُحيل للإدارة التنفيذية للاعتماد النهائي.':ok?'اعتُمد الطلب.':'رُفض الطلب.'); break;}
+     log(toExec?'موافقة المالية على صرف استثنائي':ok?'اعتماد طلب صرف':'رفض طلب صرف',b.name,money(x.amount)+' ر.س'+(why?' · '+why:'')); fxCheck(b,before); save(); closeModal(); render(true); toast(toExec?'وافقت عليه، وأُحيل للإدارة التنفيذية للاعتماد النهائي.':ok?`اعتُمد، وصدر ${x.feed?'أمر التغذية':'أمر الصرف'} ${x.po.no}.`:'رُفض الطلب.'); break;}
    case 'fx-pay': if(canPayFx(x)) fxPayForm(x); break;
    case 'fx-cancel': if(canCancelFx(x)&&confirm('إلغاء طلب الصرف؟')){x.status='cancelled';x.decidedAt=new Date().toISOString(); log('إلغاء طلب صرف',(bgById(x.bg)||{}).name||'',money(x.amount)); save(); render(true)} break;
    case 'fx-csv-bg': fxCsvBudgets(); break;
@@ -5254,6 +5262,9 @@ function ensureFin(){
    X('BGD8','in',100000,py+'-02-20',{src:'g',party:'مؤسسة خيرية مانحة',ref:'ق-901'}),
    X('BGD8','out',97000,py+'-03-15',{cat:'مواد غذائية',party:'مورّد مواد غذائية',ref:'ص-401'})];
   S.fin.forEach(x=>{x.by=U(x.by)||f1});
+  { const g=id=>S.budgets.find(b=>b.id===id), z=(p,i)=>S.fin.filter(x=>x.party===p&&x.kind==='out').forEach(x=>{x.iban=i;x.pm='trf'}); z('شركة نقل','SA1380000000000000000101'); z('مالك المقر','SA1410000000000000000202');
+    g('BGD6').per=[{id:'PD1',party:'مالك المقر',amount:8000,day:10,cat:'إيجارات',iban:'SA1410000000000000000202',note:'إيجار المقر الشهري',from:y+'-10',by:fh}];
+    S.fin.push({id:'FXD90',bg:'BGD3',kind:'out',cat:'تغذية الحساب',amount:1500,date:d('09-01'),feed:y+'-09_'+y+'-09',party:'',note:'تغذية الحساب · سبتمبر '+y,items:[{item:'مواد ومطبوعات',desc:'',unit:'',rep:'',price:'',total:1500,note:''}],files:f('فاتورة-مطبوعات.pdf'),by:U('u_prj_h')||f1,at:d('08-25')+'T08:00:00.000Z',reqAt:d('08-25')+'T08:00:00.000Z',basis:'plan',status:'paid',decidedBy:fh,decidedAt:d('08-27')+'T08:00:00.000Z',paidBy:f1,paidAt:d('09-01')+'T08:00:00.000Z',ref:'ح-2201',po:{no:'FD-'+y+'-0001',at:d('08-27')},use:[{id:'U1',at:d('09-12'),party:'مطبعة',cat:'مواد ومطبوعات',amount:900,inv:'771',f:'فاتورة-مطبوعات.pdf',by:U('u_prj_h')||f1}]}); }
 }
 
 /* ============ المرحلة 6: «يومي» ومخطط الأسبوع والمهام المجدولة والتنبيه الصوتي ============ */
@@ -9527,7 +9538,7 @@ function fList(go,t,u){u=u||curU();const D=t.dept,wide=!D||fWide(u),mine=d=>wide
   if(['mytasks','tasks','depts','exec'].includes(go))return S.tasks.filter(x=>x!==t&&x.status==='open'&&x.due<TODAY_S&&mine(x.dept)).sort((a,b)=>a.due.localeCompare(b.due)).map(x=>row(x.title,uName(x.asg)+' · منذ '+fmtD(x.due),'task-open',x.id));
   return null}
 const fPage=k=>{const n=[NAV.exec,NAV.sup,NAV.dept,NAV.admin,NAV.member].flat().find(x=>x&&x[0]===k)||navItems().find(x=>x[0]===k);return n?n[1]:''};
-function fKind(t){if(t.status!=='open')return t.res?'done':'';const i=fItem(t);if(t.src==='program'&&t.prog&&pgById(t.prog))return 'prog';if(t.src==='app'||t.src==='social'||t.src==='club')return 'src';
+function fKind(t){if(t.status!=='open')return t.res?'done':'';const i=fItem(t);if(t.src==='program'&&t.prog&&pgById(t.prog))return 'prog';if(t.src==='app'||t.src==='social'||t.src==='club'||(t.src==='fin'&&t.rk))return 'src';
   if(/^(ال)?(تقرير|إعداد تقرير|رفع التقرير|التقرير|رفع تقرير)|تقرير (الأداء|المحفظة|العائد|الموارد)/.test(t.title))return 'report';if(/اجتماع/.test(t.title))return 'meet';if(i&&i.go&&fList(i.go,t))return 'list';return i?'step':''}
 const fRows=L=>`<div class="list">${L.slice(0,8).map(r=>`<div class="it"><span><b>${esc(r.l||'')}</b><span class="sub">${esc(r.s||'')}</span></span>${r.act?`<button class="btn" data-act="${r.act}" data-id="${r.id}">فتح</button>`:''}</div>`).join('')}</div>${L.length>8?`<p class="muted" style="margin:6px 0 0">و${N(L.length-8)} غيرها في الصفحة.</p>`:''}`;
 const fGo=(k,l)=>k&&navItems().some(x=>x[0]===k)?`<a class="btn" href="#${k}" data-act="close">${l||'فتح '+fPage(k)}</a>`:'';
@@ -9546,6 +9557,7 @@ function fPanel(t){const k=fKind(t),w=canWork(t);if(!k)return '';const i=fItem(t
       return box('مسودة التقرير الختامي جاهزة',`<textarea id="fxR" class="f5-rep" rows="14" aria-label="نص التقرير">${esc(t.draft||tx)}</textarea><div class="f5-a"><button class="btn pri" data-act="f5-finish" data-id="${t.id}">اعتماد التقرير وإنهاء المهمة</button><button class="btn" data-act="f5-print" data-id="${t.id}">طباعة أو PDF</button><button class="btn" data-act="f5-save" data-id="${t.id}">حفظ المسودة</button></div>`)}
     const s=c[1]==='s'&&(p.steps||[]).find(q=>q.id===c[2]),nx=s&&(p.steps||[]).filter(q=>q.start>=s.due&&q!==s).sort((a,z)=>a.start.localeCompare(z.start))[0];if(nx)b.push(`<p style="margin:8px 0 0"><b>الخطوة التالية بعدك:</b> ${esc(nx.t)} · ${deptName(nx.dept||p.dept)} · تبدأ ${fmtD(nx.start)}</p>`);if(p.why)b.push(`<details><summary>عن البرنامج</summary><div class="f5-pre">${esc(p.why)}</div></details>`);
     return box(h,b.join('')+fRes(t)+`<div class="f5-a"><button class="btn pri" data-act="f5-finish" data-id="${t.id}">${fin}</button><button class="btn" data-act="pg-open" data-id="${p.id}">فتح البرنامج</button></div>`)}
+  if(k==='src'&&t.src==='fin'){const c=t.rk.split('|');return box(c[0]==='FD'?'التغذية مجهّزة من الموازنة':'توثيق ما صُرف من التغذية',`<p style="margin:0">${c[0]==='FD'?'المبالغ معبّأة من برنامج الصرف المعتمد. راجعها وعدّل ما يلزم ثم أرسلها، فتُغلق هذه المهمة وحدها.':'أضف كل دفعة بفاتورتها ثم أقفل التسوية، فيُخصم المتبقي من التغذية التالية.'}</p><div class="f5-a"><button class="btn pri" data-act="po-go" data-id="${c[0]}~${c[1]}">${c[0]==='FD'?'مراجعة التغذية':'فتح التسوية'}</button></div>`)}
   if(k==='src'){const m=t.src==='app'?['ap-open',t.app,'تسجيل المتابعة']:t.src==='social'?['so-open',t.soc,'تحديث الفرصة']:['cl-open',t.club,'فتح النادي'];return box('التنفيذ من مصدرها',`<p style="margin:0">سجّل ما تم من البطاقة نفسها، فتُغلق هذه المهمة وتُجدول الخطوة التالية.</p><div class="f5-a"><button class="btn pri" data-act="${m[0]}" data-id="${m[1]}">${m[2]}</button></div>`)}
   return box('التنفيذ',`${fRes(t)}<div class="f5-a"><button class="btn pri" data-act="f5-finish" data-id="${t.id}">إنهاء المهمة</button>${i&&i.go?fGo(i.go):''}</div>${prev}`)}
 // نافذة المهمة: المساعد أولًا، وأربعة أزرار الطلب تحت «أحتاج دعمًا»
@@ -9573,6 +9585,7 @@ function fFocus(u){u=u||curU();const O=[];S.tasks.forEach(t=>{if(t.status!=='ope
     if(t.src==='board'){s+=20;w='قرار من المجلس · '+w}if(t.src==='program'&&/\|s\|/.test(t.rk||'')){const p=pgById(t.prog),me=p&&(p.steps||[]).find(x=>p.id+'|s|'+x.id===t.rk),nx=me&&(p.steps||[]).some(x=>x!==me&&x.start>=me.due&&x.start<=addD(TODAY_S,7));if(nx){s+=15;w+=' · تنتظرها خطوة بعدك'}}O.push({s,t,w})});
   const A=(S.reqs||[]).filter(q=>canDecide(q,u)).length;if(A)O.push({s:45,go:'inbox',l:`${A===1?'طلب واحد ينتظر':A+' طلبات تنتظر'} قرارك`,w:'زملاؤك متوقفون عليها'});
   const F=FX().filter(x=>canApproveFx(x,u)).length;if(F&&navItems().some(x=>x[0]==='expenses'))O.push({s:44,go:'expenses',l:`${F===1?'طلب صرف ينتظر':F+' طلبات صرف تنتظر'} اعتمادك`,w:'لا يُصرف قبل قرارك'});
+  const I=FX().filter(x=>x.by===u.id&&x.status==='paid'&&miss7(x).length).length;if(I&&navItems().some(x=>x[0]==='expenses'))O.push({s:30,go:'expenses',l:I===1?'أرفق فاتورة أمر صرف':`أرفق فواتير ${I} أوامر صرف`,w:'صُرف المبلغ وتنقصه الفاتورة'});
   const G=(S.programs||[]).filter(p=>p.req&&pgGate(u)).length;if(G)O.push({s:43,go:'programs',l:`${G===1?'برنامج ينتظر':G+' برامج تنتظر'} قرار البوابة`,w:'لا ينتقل للمرحلة التالية قبل قرارك'});
   return O.sort((a,b)=>b.s-a.s).slice(0,3)}
 // الروتين: البند الذي له صفحة حية ولا شيء ينتظر فيها يُحتسب منجزًا آليًا
@@ -9586,7 +9599,127 @@ function fRemind(){const u=curU();if(!u||!['admin','exec','sup','head','member']
 {const _s=scan5;scan5=function(){const r=_s.apply(this,arguments);const k='masar-rem|'+TODAY_S+'|'+S.uid;let done=false;try{done=sessionStorage.getItem(k)}catch(e){}if(!done&&!S.seeding){try{sessionStorage.setItem(k,'1')}catch(e){}const x=fRemind()+fAutoTick();if(x)save()}return r}}
 if(typeof GUIDE==='object'&&GUIDE.myday&&GUIDE.myday.s)GUIDE.myday.s.push('«ابدأ بهذه» ترتب أهم ثلاثة أمور عليك الآن: المتأخر، وما ينتظره غيرك، وما ينتظر قرارك.','افتح أي مهمة لتجد مسودتها أو قائمتها جاهزة، و«أحتاج دعمًا» إن توقفت.');
 
+
+/* ============ المرحلة 37: أوامر الصرف الرسمية، والتغذية التي تُجهَّز من الموازنة وتُسوّى بفواتيرها ============
+   أمر الصرف يصدر مرقّمًا عند الاعتماد النهائي، والتنبيهات تُحسب من الحركات نفسها. لا تحويل بنكيًا من المنصة: المالية تحوّل ثم تسجّل. */
+Object.assign(TSRC,{fin:'مالية'});
+const PM7={trf:'تحويل بنكي',sadad:'سداد',card:'بطاقة الجمعية',chq:'شيك',cash:'نقدًا من العهدة'};
+const cl7=v=>toEn(v).replace(/[\s\-]/g,'').toUpperCase();
+function ibanOk(v){const s=cl7(v);if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)||(s.startsWith('SA')&&!/^SA\d{22}$/.test(s)))return false;let m=0;for(const d of (s.slice(4)+s.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55))m=(m*10+ +d)%97;return m===1}
+const ibanF=v=>cl7(v).replace(/(.{4})/g,'$1 ').trim();
+const isPO=x=>!!x&&x.kind==='out'&&!!(x.reqAt||x.po);
+const live7=x=>x&&x.kind==='out'&&!['rejected','cancelled'].includes(x.status);
+const party7=(p,ex)=>{const k=normAr(p);return k?FX().filter(x=>live7(x)&&x.id!==ex&&!x.feed&&normAr(x.party)===k).sort((a,b)=>(b.date||'').localeCompare(a.date||'')):[]};
+// آخر بيانات دفع معتمدة للمستفيد نفسه
+const payee7=(p,ex)=>party7(p,ex).find(x=>x.iban&&['approved','paid'].includes(x.status));
+// تكرار محتمل: رقم الفاتورة نفسه، أو المبلغ نفسه خلال 30 يومًا (عدا الصرف الدوري)
+function dup7(x){if(!x.party||x.feed)return null;const inv=cl7(x.inv||'');return party7(x.party,x.id).find(y=>(inv&&cl7(y.inv||y.ref||'')===inv)||(!x.pk&&!y.pk&&Math.abs((+y.amount||0)-(+x.amount||0))<.01&&Math.abs(dOf(y.date||TODAY_S)-dOf(x.date||TODAY_S))<=30*DAY))||null}
+function miss7(x){if(!isPO(x)||x.feed)return [];const M=[];if(x.status==='paid'){if(!(x.files||[]).length)M.push('الفاتورة')}else if(live7(x)){if(!(x.files||[]).length)M.push('مستند مؤيد');if((x.pm||'trf')==='trf'&&!ibanOk(x.iban||''))M.push('الآيبان')}return M}
+function flags7(x){const F=[],d=dup7(x),l=x.iban&&payee7(x.party,x.id);if(d)F.push(`قد يكون مكررًا: ${money(d.amount)} ر.س للمستفيد نفسه بتاريخ ${fmtD(d.date)}${d.po?' ('+d.po.no+')':''}.`);if(l&&cl7(l.iban)!==cl7(x.iban))F.push('الآيبان يختلف عن آخر دفعة لهذا المستفيد. تحقق منه باتصال مباشر قبل الاعتماد.');const m=miss7(x);if(m.length)F.push('ينقصه: '+m.join('، ')+'.');return F}
+const flagBox7=x=>{const F=flags7(x);return F.length?`<div class="warnbox" data-flags style="margin-top:10px">${F.map(esc).join('<br>')}</div>`:''};
+const payRows7=x=>isPO(x)&&!x.feed?`<div class="it"><span>طريقة الدفع</span><span>${PM7[x.pm||'trf']}${x.iban?` · <bdi dir="ltr" class="fx-num">${esc(ibanF(x.iban))}</bdi>`:''}</span></div>${x.inv?`<div class="it"><span>رقم الفاتورة</span><span>${esc(x.inv)}</span></div>`:''}`:'';
+/* --- رقم أمر الصرف: تسلسل سنوي. تغذية الفترة الواحدة أمر واحد --- */
+function poIssue(x){if(!x||x.po||x.kind!=='out')return;const y=TODAY_S.slice(0,4),p=(x.feed?'FD-':'PO-')+y+'-';if(x.feed){const s=FX().find(z=>z!==x&&z.feed===x.feed&&z.po&&z.status==='approved');if(s){x.po={no:s.po.no,at:TODAY_S};return}}
+  const n=Math.max(0,...FX().filter(z=>z.po&&z.po.no.startsWith(p)).map(z=>+z.po.no.slice(p.length)||0));x.po={no:p+String(n+1).padStart(4,'0'),at:TODAY_S}}
+/* --- حقول الدفع في نموذج الطلب، تُملأ من آخر دفعة للمستفيد --- */
+const poFields=(x,k)=>k==='req'||isPO(x)?`<div class="field"><label for="poM">طريقة الدفع</label><select id="poM">${g15Opts(PM7,(x&&x.pm)||'trf')}</select></div><div class="field"><label for="poI">آيبان المستفيد</label><input id="poI" dir="ltr" maxlength="42" placeholder="SA" autocomplete="off" value="${esc(x&&x.iban?ibanF(x.iban):'')}"></div>
+   <div class="field"><label for="poV">رقم الفاتورة أو عرض السعر</label><input id="poV" maxlength="60" value="${esc(x&&x.inv||'')}"></div><div class="field"><label for="poT">الرقم الضريبي للمورّد (إن وُجد)</label><input id="poT" dir="ltr" maxlength="15" inputmode="numeric" value="${esc(x&&x.vat||'')}"></div><div id="poHint" role="status" style="grid-column:1/-1"></div>`:'';
+const poVals=()=>{const g=k=>(document.getElementById(k)||{}).value||'';return document.getElementById('poM')?{pm:g('poM'),iban:g('poM')==='trf'?cl7(g('poI')):'',inv:g('poV').trim(),vat:cl7(g('poT'))}:null};
+const poCheck=()=>{const v=poVals();return !v?'':v.iban&&!ibanOk(v.iban)?'الآيبان غير صحيح. راجع الأرقام.':v.vat&&!/^3\d{13}3$/.test(v.vat)?'الرقم الضريبي 15 رقمًا يبدأ بـ3 وينتهي بـ3.':''};
+function poHint(fill){const v=poVals(),h=document.getElementById('poHint');if(!v||!h)return;const g=k=>document.getElementById(k),party=g('txParty').value,id=(fxCtx||{}).id,l=payee7(party,id);let t='';
+  if(fill&&l&&!v.iban&&v.pm==='trf'){g('poI').value=ibanF(l.iban);if(!v.vat&&l.vat)g('poT').value=l.vat;v.iban=cl7(l.iban);t='مُلئ الآيبان من آخر دفعة معتمدة لهذا المستفيد.'}
+  g('poI').closest('.field').hidden=v.pm!=='trf';const w=[],d=dup7({id,party,amount:+g('txAmt').value||0,date:g('txDate').value,inv:v.inv});if(party.trim()&&(+g('txAmt').value||v.inv)&&d)w.push(`يشبه طلبًا سابقًا: ${money(d.amount)} ر.س بتاريخ ${fmtD(d.date)}${d.po?' ('+d.po.no+')':''}. تأكد أنه ليس مكررًا.`);
+  if(v.iban&&!ibanOk(v.iban))w.push('الآيبان غير مكتمل أو غير صحيح.');else if(l&&v.iban&&cl7(l.iban)!==v.iban)w.push('الآيبان يختلف عن آخر دفعة لهذا المستفيد.');
+  h.innerHTML=(w.length?`<div class="warnbox">${w.map(esc).join('<br>')}</div>`:'')+(t?`<p class="muted" style="margin:0">${t}</p>`:'')}
+document.addEventListener('change',ev=>{if(['txParty','poM','poI','poV','txAmt','txDate'].includes(ev.target.id))poHint(ev.target.id==='txParty'||ev.target.id==='poM')});
+/* --- طباعة أمر الصرف وأمر التغذية --- */
+const dY7=s=>s?fmtG(dOf(String(s).slice(0,10)),{day:'numeric',month:'long',year:'numeric'}):'';
+const hj7=s=>{const h=g2h5(s);return h?`${h.d} ${HM5[h.m-1]} ${h.y}هـ`:''};
+function doc7(title,no,at,body,xs){const f=window.open('','_blank');if(!f){toast('اسمح بالنوافذ المنبثقة للطباعة.');return}
+  const R=[...new Map(xs.flatMap(x=>[['مقدّم الطلب',x.by,x.reqAt||x.at],['موافقة الإدارة المالية',x.finBy,x.finAt],['الاعتماد النهائي',x.decidedBy,x.decidedAt]]).filter(r=>r[1]).map(r=>[r[0]+r[1]+String(r[2]).slice(0,10),r])).values()].sort((a,b)=>String(a[2]).localeCompare(String(b[2])));
+  f.document.write(`<!doctype html><html dir="rtl" lang="ar"><meta charset="utf-8"><title>${esc(title)} ${esc(no)}</title><style>@page{size:A4;margin:16mm}body{font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;font-size:11.5pt;line-height:1.7;color:#0b2e3a;margin:0}header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0b2e3a;padding-bottom:10px;margin-bottom:14px}header img{height:64px}h1{font-size:19pt;margin:0}table{width:100%;border-collapse:collapse;margin:0 0 14px}td,th{border:1px solid #b9c9cf;padding:7px 10px;text-align:right;vertical-align:top}th{background:#eef4f6;font-weight:600}.k th{width:27%}.n{white-space:nowrap;direction:ltr;text-align:left;font-variant-numeric:tabular-nums}.sg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}.sg div{border-top:1px solid #0b2e3a;padding-top:6px;min-height:54px}h2{font-size:12.5pt;margin:0 0 6px}small{color:#4c6670}</style>
+  <header><div><h1>${esc(title)}</h1><small>جمعية التنمية الإيجابية</small></div><img src="${ASSOC_LOGO}" alt=""><div>الرقم: <b><bdi dir="ltr">${esc(no)}</bdi></b><br>التاريخ: ${dY7(at)} م<br>${hj7(at)}</div></header>${body}
+  <h2>سجل الاعتماد في مَسار</h2><table><tr><th>الخطوة</th><th>الاسم</th><th>التاريخ</th></tr>${R.map(r=>`<tr><td>${r[0]}</td><td>${esc(uName(r[1]))}</td><td>${dY7(r[2])}</td></tr>`).join('')}</table>
+  <div class="sg"><div>المحاسب</div><div>المدير المالي</div><div>المدير التنفيذي</div></div></html>`);f.document.close();f.focus();setTimeout(()=>f.print(),400)}
+const kv7=L=>`<table class="k">${L.filter(r=>r[1]).map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('')}</table>`;
+function poPrint(x){const b=bgById(x.bg)||{};doc7('أمر صرف',x.po.no,x.po.at,kv7([['المستفيد',esc(x.party||'—')],['المبلغ',`<b>${money(x.amount)} ريال</b><br>${TF5(x.amount)}`],['طريقة الدفع',PM7[x.pm||'trf']],['الآيبان',x.iban?`<bdi dir="ltr">${ibanF(x.iban)}</bdi>`:''],['الرقم الضريبي',esc(x.vat||'')],['وذلك مقابل',esc(x.note||'')],['رقم الفاتورة',esc(x.inv||'')],['بند الموازنة',`${esc(b.name||'')} · ${esc(deptName(b.dept||''))} · ${esc(b.year||'')}`],['بند الصرف',esc(x.cat||'')],['أساس الصرف',esc(FBASIS[x.basis]||'')+(x.over?'<br><small>'+esc(x.over)+'</small>':'')],['المرفقات',(x.files||[]).map(f=>esc(f.name)).join('، ')||'لا يوجد'],['سند الصرف',x.status==='paid'?esc(x.ref||'')+' · '+dY7(x.date):'']]),[x])}
+function fdPrint(k){const xs=fdReqs(k).filter(x=>['approved','paid'].includes(x.status)&&canSeeBg(bgById(x.bg)));if(!xs.length)return;xs.forEach(poIssue);const t=xs.reduce((s,x)=>s+(+x.amount||0),0);doc7('أمر تغذية الحساب',[...new Set(xs.map(x=>x.po.no))].join(' / '),xs[0].po.at,kv7([['الفترة',esc(fdLabel(k))],['الإجمالي',`<b>${money(t)} ريال</b><br>${TF5(t)}`]])+`<table><tr><th>البرنامج أو البند</th><th>الإدارة</th><th>الجهة الداعمة</th><th>المبلغ</th></tr>${xs.map(x=>{const b=bgById(x.bg);return `<tr><td>${esc(b.name)}</td><td>${esc(deptName(b.dept))}</td><td>${esc(x.party||'—')}</td><td class="n">${money(x.amount)}</td></tr>`}).join('')}</table>`,xs)}
+/* --- قائمة الطلبات والأوامر --- */
+const poTable=(L,e)=>L.length?r5(L.map(x=>{const b=bgById(x.bg)||{},m=miss7(x);return `<tr><td><b>${esc(x.party||(x.feed?'تغذية الحساب':x.cat||'—'))}</b><span class="sub">${esc(x.note||'')}</span>${x.over?`<span class="sub">المبرر: ${esc(x.over)}</span>`:''}${x.reason?`<span class="sub">${x.status==='rejected'?'سبب الرفض':'ملاحظة القرار'}: ${esc(x.reason)}</span>`:''}${(x.files||[]).map(f=>`<span class="sub">${fxFileBtn(f,x)}</span>`).join('')}</td>
+  <td><a href="#expenses" data-act="fx-open" data-id="${x.bg}">${esc(b.name||'—')}</a><span class="sub">${esc(uName(x.by))} · ${fmtD(x.date)}</span></td><td class="n"><b>${M(x.amount)}</b>${x.po?`<span class="sub"><bdi dir="ltr">${x.po.no}</bdi></span>`:''}</td>
+  <td>${fxPill(x)}${x.basis==='extra'?'<span class="sub" style="color:var(--bad)">صرف استثنائي</span>':''}${stChip(x)}${m.length?`<span class="sub" style="color:var(--warn)">ينقصه: ${m.join('، ')}</span>`:''}</td><td><span class="fx-acts">${fxRowActs(x)}</span></td></tr>`}).join(''),'',['المستفيد والغرض','البند ومقدّم الطلب','المبلغ','الحالة','']):`<p class="muted" style="margin:0">${e||'لا شيء هنا.'}</p>`;
+fxRequests=function(){const me=curU(),ids=new Set(visBgs({noQ:true}).map(b=>b.id)),by=(a,b)=>(a.at||'').localeCompare(b.at||''),of=f=>FX().filter(x=>ids.has(x.bg)&&f(x)).sort(by),A=of(x=>canApproveFx(x)),P=of(x=>canPayFx(x)),I=of(x=>x.status==='paid'&&miss7(x).length&&(x.by===me.id||canLedger())),mine=FX().filter(x=>x.kind==='out'&&x.by===me.id&&ids.has(x.bg)&&(x.status!=='paid'||x.reqAt)).sort((a,b)=>by(b,a)),D=me.role==='head'&&!inFin(me)?of(x=>x.kind==='out'&&x.reqAt&&x.by!==me.id&&['pending','approved'].includes(x.status)):[],can=BG().some(b=>canSeeBg(b)&&canRequest(b)),per=BG().some(b=>(b.per||[]).length);
+  const box=(h,L,e)=>`<div class="card" style="margin-top:12px"><h2>${h} <small>${N(L.length)}</small></h2>${poTable(L,e)}</div>`,sum=L=>money(L.reduce((s,x)=>s+(+x.amount||0),0));
+  return `<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h2 style="margin:0">طلبات الصرف وأوامره</h2><p class="muted" style="margin:4px 0 0">${[A.length?`بانتظار اعتمادك ${sum(A)} ر.س`:'',P.length?`بانتظار الصرف ${sum(P)} ر.س`:'',I.length?`${N(I.length)} مصروف بلا فاتورة`:''].filter(Boolean).join(' · ')||'لا شيء ينتظرك الآن.'}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${can?'<button class="btn pri" data-act="fx-newreq">طلب صرف جديد</button>':''}${canLedger()||per?'<button class="btn" data-act="po-per">الصرف الدوري</button>':''}${canLedger()&&P.length?'<button class="btn" data-act="po-bank">ملف التحويلات</button>':''}</div></div></div>
+  ${A.length||me.role==='admin'||finHeadU(me)||me.role==='exec'?box('بانتظار اعتمادك',A,'لا طلبات بانتظار الاعتماد.'):''}${canLedger()?box('أوامر معتمدة بانتظار الصرف',P,'لا أوامر بانتظار الصرف.'):''}${I.length?box('صُرفت وتنقصها الفاتورة',I):''}${D.length?box('طلبات فريق الإدارة',D):''}${box('طلباتي',mine,'لم تقدّم طلبات صرف بعد.')}`};
+async function poBank(){try{const X=await loadXLSX(),L=FX().filter(x=>canPayFx(x)&&!x.feed);L.forEach(poIssue);const ws=X.utils.aoa_to_sheet([['رقم الأمر','المستفيد','الآيبان','المبلغ','طريقة الدفع','الغرض','البند','الإدارة','رقم الفاتورة','ينقصه'],...L.map(x=>{const b=bgById(x.bg)||{};return [x.po.no,x.party||'',x.iban||'',+x.amount||0,PM7[x.pm||'trf'],x.note||'',b.name||'',deptName(b.dept||''),x.inv||'',miss7(x).join('، ')]})]);ws['!cols']=[14,28,28,12,12,40,28,20,16,18].map(w=>({wch:w}));const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'أوامر الصرف');wb.Workbook={Views:[{RTL:true}]};X.writeFile(wb,`أوامر-صرف-${TODAY_S}.xlsx`);log('تصدير ملف التحويلات',L.length+' أمر','');save();toast('نُزّل ملف الأوامر المعتمدة.')}catch(e){toast('تعذّر إنشاء الملف: '+esc(e.message||''))}}
+/* --- الصرف الدوري (إيجار، اتصالات): طلب يُنشأ قبل موعده بخمسة أيام --- */
+const perL=()=>BG().filter(b=>canSeeBg(b)).flatMap(b=>(b.per||[]).map(p=>({b,p})));
+function perForm(){const ed=canBudget(),L=perL();dlg5('الصرف الدوري',`<p class="muted" style="margin:0 0 10px">يُنشأ طلب الصرف قبل موعده بخمسة أيام ويمر بالاعتماد المعتاد.</p>${r5(L.map(({b,p})=>`<tr><td><b>${esc(p.party)}</b><span class="sub">${esc(p.note||p.cat)}</span></td><td>${esc(b.name)}</td><td class="n">${M(p.amount)}</td><td>يوم ${p.day}</td><td>${ed?`<button class="btn" data-act="po-perdel" data-id="${b.id}|${p.id}">إيقاف</button>`:''}</td></tr>`).join(''),'لا صرف دوري بعد.',['المستفيد','البند','المبلغ شهريًا','الموعد',''])}
+  ${ed?`<h3 style="margin:16px 0 8px">إضافة</h3><div class="grid g3">${i5('prP','المستفيد','')}${s5('prB','بند الموازنة',Object.fromEntries(BG().filter(b=>!b.closed&&String(b.year)>=TODAY_S.slice(0,4)).map(b=>[b.id,b.name+' · '+b.year])),'')}${i5('prC','بند الصرف','إيجارات')}</div><div class="grid g3">${i5('prA','المبلغ الشهري (ريال)','','number','min="1" step="0.01"')}${i5('prD','يوم الاستحقاق من الشهر','1','number','min="1" max="28"')}${i5('prI','الآيبان','','','dir="ltr" maxlength="42"')}</div>${i5('prN','الغرض','')}`:''}`,ed?sv5('po-persave','','إضافة'):'')}
+function perScan(u){if(!inFin(u)||(u.role==='head'&&S.users.some(x=>inFin(x)&&x.role==='member')))return 0;let n=0;const m=TODAY_S.slice(0,7),nx=isoD(new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),1))).slice(0,7);
+  BG().forEach(b=>{if(!b.closed)(b.per||[]).forEach(p=>[m,nx].forEach(k=>{const due=k+'-'+String(p.day).padStart(2,'0'),pk=p.id+'|'+k;if(k<p.from||(b.end&&due>b.end)||String(b.year)!==k.slice(0,4)||TODAY_S<addD(due,-5)||FX().some(x=>x.pk===pk))return;const over=p.amount>fxAvail(b.id)+.001,l=payee7(p.party);
+    FX().push({id:'FXP'+pk.replace(/[^A-Za-z0-9]/g,''),pk,bg:b.id,kind:'out',cat:p.cat,amount:p.amount,date:due,party:p.party,iban:p.iban||(l||{}).iban||'',pm:'trf',note:(p.note||p.cat)+' · '+mLabel(k),files:[],by:u.id,at:g15Now(),reqAt:g15Now(),status:'pending',basis:over?'extra':'plan',over:over?'صرف دوري يتجاوز المتاح في البند':''});notify('dept:'+FIN_DEPT,`طلب صرف دوري جاهز للاعتماد: ${money(p.amount)} ر.س إلى ${p.party} · ${mLabel(k)}`,{hash:'expenses'});n++}))});return n}
+/* --- التغذية من الموازنة: تُجهَّز بلا ملف، ويُخصم منها ما بقي من تغذية أُقفلت --- */
+const mAdd7=(k,n)=>isoD(new Date(Date.UTC(+k.slice(0,4),+k.slice(5,7)-1+n,1))).slice(0,7);
+const fdOwn=u=>BG().filter(b=>!b.closed&&b.type!=='fund'&&canSeeBg(b,u)&&canRequest(b,u));
+function fdNext(u){const O=fdOwn(u||curU()).map(b=>b.id),now=TODAY_S.slice(0,7),al=[...new Set(FX().filter(x=>live7(x)&&x.feed&&x.feed.includes('_')).map(x=>x.feed))].sort(),my=new Set(FX().filter(x=>live7(x)&&x.feed&&O.includes(x.bg)).map(x=>x.feed)),w=al.find(k=>k.split('_')[0]>now&&!my.has(k));if(w)return w;
+  const last=[...my].sort().pop(),len=al.length?Math.min(3,fdMs(al[al.length-1]).length):1,a=last&&last.split('_')[1]>now?mAdd7(last.split('_')[1],1):mAdd7(now,1);return fdKey(a,mAdd7(a,len-1))}
+const stSum=x=>(x.use||[]).reduce((s,i)=>s+(+i.amount||0),0),stLeft=x=>Math.round(((+x.amount||0)-stSum(x))*100)/100;
+const stOpenL=b=>FX().filter(x=>x.bg===b.id&&x.feed&&x.kind==='out'&&x.status==='paid'&&!x.stl);
+const carry7=(b,k)=>FX().filter(x=>x.bg===b.id&&x.feed&&x.stl&&x.stl.left>0&&(!x.stl.k||x.stl.k===k));
+let fd7=null;
+function fdRows(k){const y=k.slice(0,4),L=fdOwn().filter(b=>String(b.year)===y);return L.map(b=>{const ex=fdReqs(k).find(x=>x.bg===b.id&&x.status!=='rejected'),pl=fdPlan(b,k)||0,c=carry7(b,k).reduce((s,x)=>s+x.stl.left,0),av=fxAvail(b.id,ex&&ex.id),lock=!!ex&&ex.status!=='pending';return {b,ex,pl,c,av,lock,v:ex?+ex.amount:Math.max(0,Math.round(Math.min(pl-c,Math.max(av,0))*100)/100)}}).filter(r=>r.pl>0||r.ex||(r.av>0&&!(r.b.end&&r.b.end<k.slice(0,7)+'-01'))).sort((a,z)=>z.v-a.v)}
+function fdAuto(k){k=k||fdNext();const R=fdRows(k);fd7={k,R};const [a,z]=k.split('_'),op=[...new Set(R.flatMap(r=>stOpenL(r.b)).filter(x=>x.feed.split('_')[1]<TODAY_S.slice(0,7)).map(x=>x.feed))];
+  dlg5('تجهيز تغذية الحساب',`<div class="grid g2">${i5('f7A','من شهر',a,'month')}${i5('f7Z','إلى شهر',z,'month')}</div><p class="muted" style="margin:10px 0">المبالغ من برنامج الصرف المعتمد في الموازنة بعد خصم المتبقي من تغذية أُقفلت. عدّل ما يلزم ثم أرسل.</p>${op.length?`<div class="warnbox" style="margin-bottom:10px">تغذية سابقة لم تُقفل تسويتها: ${op.map(x=>esc(fdLabel(x))).join('، ')}.</div>`:''}
+   ${r5(R.map((r,i)=>`<tr data-r="${i}"><td><b>${esc(r.b.name)}</b><span class="sub">${esc(deptName(r.b.dept))}</span></td><td>${r.lock?`${M(r.v)}<span class="sub">${esc(FXST[r.ex.status])}</span>`:`<input class="f7v" type="number" min="0" step="0.01" inputmode="decimal" value="${r.v}" aria-label="المطلوب لـ ${esc(r.b.name)}">`}</td><td class="n">${M(r.pl)}</td><td class="n">${r.c?'−'+M(r.c):'—'}</td><td class="n">${M(r.av)}</td></tr>`).join(''),`لا بنود في موازنة ${k.slice(0,4)} يمكنك طلب تغذيتها. ارفع موازنة السنة أولًا.`,['البرنامج أو البند','المطلوب','المخطط للفترة','المتبقي السابق','المتاح في البند'])}
+   <div class="field" id="f7W" hidden style="margin-top:10px"><label for="fdWhy">مبرر تجاوز المتاح (إلزامي)</label><input id="fdWhy" maxlength="200"></div><p style="margin:12px 0 0">الإجمالي: <b id="f7T"></b> ر.س</p>`,sv5('po-fdsend','','إرسال للاعتماد'));fdCalc()}
+function fdCalc(){if(!fd7||!document.getElementById('f7T'))return;let t=0,ov=false;document.querySelectorAll('.f7v').forEach(i=>{const r=fd7.R[+i.closest('tr').dataset.r];r.v=Math.round((+i.value||0)*100)/100;t+=r.v;const o=r.v>r.av+.001;i.classList.toggle('fx-neg',o);ov=ov||o});document.getElementById('f7T').textContent=money(t);document.getElementById('f7W').hidden=!ov;const s=document.querySelector('[data-act="po-fdsend"]');if(s)s.disabled=!(t>0)}
+function fdSend(){fdCalc();const k=fd7.k,ms=fdMs(k),L=fd7.R.filter(r=>!r.lock&&r.v>0);if(!L.length)return;if(!document.getElementById('f7W').hidden&&!document.getElementById('fdWhy').value.trim()){toast('اذكر مبرر تجاوز المتاح.');document.getElementById('fdWhy').focus();return}
+  fxFd={file:'من الموازنة المعتمدة',errs:[],warn:[],key:k,progs:L.map(r=>{const it=(r.b.items||[]).map(i=>({item:i.item,desc:i.desc||'',unit:i.unit||'',rep:'',price:'',note:'',total:Math.round(ms.filter(m=>m.slice(0,4)===String(r.b.year)).reduce((s,m)=>s+(+(i.plan||[])[+m.slice(5,7)-1]||0),0)*100)/100})).filter(i=>i.total>0),d=Math.round((r.v-it.reduce((s,i)=>s+i.total,0))*100)/100;if(it.length&&Math.abs(d)>.01)it.push({item:r.c&&Math.abs(d+r.c)<.01?'خصم المتبقي من تغذية سابقة':'تعديل على المخطط',desc:'',unit:'',rep:'',price:'',note:'',total:d});return {name:r.b.name,sup:(r.b.rev||[]).map(q=>q.who).filter(Boolean).join('، '),amount:r.v,items:it,bg:r.b.id}})};
+  L.forEach(r=>carry7(r.b,k).forEach(x=>{x.stl.k=k}));const u=curU();uDepts(u).forEach(d=>doneTask5('FD|'+k+'|'+d,'أُرسلت التغذية للاعتماد'));fxFeedGo()}
+/* --- تسوية التغذية: كل دفعة منها بفاتورتها، والمتبقي يُخصم من التالية --- */
+const canStl=(x,u)=>{u=u||curU();const b=x&&bgById(x.bg);return !!b&&!!x.feed&&x.kind==='out'&&x.status==='paid'&&(canLedger(u)||x.by===u.id||b.owner===u.id||(u.role==='head'&&uDepts(u).includes(b.dept)))};
+const stChip=x=>x.feed&&x.status==='paid'?`<span class="sub">${x.stl?'أُقفلت التسوية':`وُثّق ${Math.round(stSum(x)/(+x.amount||1)*100)}%`}</span>`:'';
+function stForm(x){const b=bgById(x.bg),l=stLeft(x),ed=canStl(x)&&!x.stl;dlg5('تسوية التغذية · '+esc(b.name),`<div class="stats"><div class="stat"><span class="v">${M(x.amount)}</span><span class="l">المحوَّل · ${esc(fdLabel(x.feed))}</span></div><div class="stat"><span class="v">${M(stSum(x))}</span><span class="l">الموثّق بفواتير</span></div><div class="stat"><span class="v">${M(l)}</span><span class="l">المتبقي</span></div></div>
+   ${r5((x.use||[]).map(i=>`<tr><td>${fmtD(i.at)}</td><td><b>${esc(i.party)}</b><span class="sub">${esc(i.cat||'')}</span></td><td>${esc(i.inv||'—')}${i.f?`<span class="sub">${(f=>f?fxFileBtn(f,x):esc(i.f))((x.files||[]).find(f=>f.name===i.f))}</span>`:'<span class="sub fx-neg">بلا فاتورة</span>'}</td><td class="n">${M(i.amount)}</td><td>${ed?`<button class="btn" data-act="st-del" data-id="${x.id}|${i.id}">حذف</button>`:''}</td></tr>`).join(''),'لم تُسجّل دفعات من هذه التغذية بعد.',['التاريخ','المستفيد','الفاتورة','المبلغ',''])}
+   ${x.stl?`<p class="note">أقفلها ${esc(uName(x.stl.by))} في ${fmtD(x.stl.at)}. المتبقي ${money(x.stl.left)} ر.س${x.stl.k?' خُصم من تغذية '+esc(fdLabel(x.stl.k)):' يُخصم من التغذية التالية'}.</p>`:''}
+   ${ed?`<h3 style="margin:16px 0 8px">إضافة دفعة</h3><div class="grid g3">${i5('stP','المستفيد','')}${f5('stC','البند',`<input id="stC" list="stCs"><datalist id="stCs">${[...new Set((x.items||[]).map(i=>i.item))].map(i=>`<option value="${esc(i)}">`).join('')}</datalist>`)}${i5('stA','المبلغ (ريال)','','number','min="0.01" step="0.01"')}</div><div class="grid g3">${i5('stD','التاريخ',TODAY_S,'date')}${i5('stI','رقم الفاتورة','')}${f5('stF','صورة الفاتورة','<input id="stF" type="file" accept="image/*,.pdf">')}</div>`:''}`,ed?`${sv5('st-add',x.id,'إضافة الدفعة')}<button class="btn" data-act="st-close" data-id="${x.id}">إقفال التسوية</button>`:'')}
+/* --- تحويل التغذية دفعة واحدة --- */
+const fdReady=k=>fdReqs(k).filter(x=>canPayFx(x));
+const fdFoot=k=>{const R=fdReady(k),O=fdReqs(k).some(x=>['approved','paid'].includes(x.status)&&canSeeBg(bgById(x.bg))),u=curU(),all=finScope(u)==='all',W=all?DEPTS.filter(d=>BG().some(b=>b.dept===d.id&&b.type!=='fund'&&!b.closed&&(fdPlan(b,k)||0)>0)&&!fdReqs(k).some(x=>bgById(x.bg).dept===d.id)):[];
+  return `${W.length?`<p class="note" style="margin:12px 0 0">لم تُرسل تغذيتها بعد: ${W.map(d=>esc(d.name)).join('، ')}. ${canLedger()?`<button class="btn" data-act="po-nudge" data-id="${k}">تذكيرها</button>`:''}</p>`:''}${R.length||O?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${R.length?`<button class="btn" data-act="po-fdpay" data-id="${k}">تسجيل تحويل التغذية (${money(R.reduce((s,x)=>s+(+x.amount||0),0))})</button>`:''}${O?`<button class="btn" data-act="po-fdprint" data-id="${k}">طباعة أمر التغذية</button>`:''}</div>`:''}`};
+function fdPayForm(k){const R=fdReady(k);dlg5('تسجيل تحويل التغذية · '+esc(fdLabel(k)),`<p style="margin:0 0 10px"><b>${money(R.reduce((s,x)=>s+(+x.amount||0),0))} ر.س</b> على ${N(R.length)} بند معتمد. سجّل بعد تنفيذ التحويل في البنك.</p><div class="grid g3">${i5('fpR','رقم الحوالة','')}${i5('fpD','تاريخ التحويل',TODAY_S,'date')}${f5('fpF','إشعار التحويل','<input id="fpF" type="file" accept="image/*,.pdf">')}</div>`,sv5('po-fdpaid',k,'تسجيل التحويل'))}
+document.addEventListener('input',ev=>{if(ev.target.classList&&ev.target.classList.contains('f7v'))fdCalc()});
+document.addEventListener('change',ev=>{if(!['f7A','f7Z'].includes(ev.target.id))return;const a=g15Val('f7A'),z=g15Val('f7Z');if(a&&z&&a<=z&&a.slice(0,4)===z.slice(0,4))fdAuto(fdKey(a,z));else toast('اختر فترة صحيحة داخل سنة مالية واحدة.')});
+document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-act]');if(!t||!/^(po|st)-/.test(t.dataset.act))return;const a=t.dataset.act,id=t.dataset.id||'',u=curU(),x=FX().find(z=>z.id===id.split('|')[0]);ev.preventDefault();
+  if(a==='po-print'&&x&&canSeeBg(bgById(x.bg))&&['approved','paid'].includes(x.status)){const nw=!x.po;poIssue(x);poPrint(x);log('طباعة أمر صرف',x.po.no,money(x.amount)+' ر.س');save();if(nw)render(true)}
+  else if(a==='po-back'&&x&&canPayFx(x)){if(!confirm('إعادة الأمر للاعتماد؟ يلزم اعتماده من جديد بعد التعديل.'))return;Object.assign(x,{status:'pending'});['po','decidedBy','decidedAt','finBy','finAt','finNote','reason'].forEach(k=>delete x[k]);notify('u:'+x.by,`أعادت المالية طلبك ${money(x.amount)} ر.س للاعتماد من جديد`,{hash:'expenses'});log('إعادة أمر صرف للاعتماد',(bgById(x.bg)||{}).name||'',money(x.amount));save();render(true);toast('أُعيد للاعتماد.')}
+  else if(a==='po-bank'&&canLedger())poBank();
+  else if(a==='po-per'&&finScope(u))perForm();
+  else if(a==='po-persave'&&canBudget()){const b=bgById(g15Val('prB')),am=+g15Val('prA'),d=+g15Val('prD'),pt=g15Val('prP').trim(),ib=cl7(g15Val('prI'));if(!b||!(am>0)||!pt||!(d>=1&&d<=28)){toast('أكمل المستفيد والبند والمبلغ واليوم.');return}if(ib&&!ibanOk(ib)){toast('الآيبان غير صحيح. راجع الأرقام.');return}
+    (b.per=b.per||[]).push({id:'P'+Date.now().toString(36).toUpperCase(),party:pt,amount:am,day:d,cat:g15Val('prC').trim()||'أخرى',iban:ib,note:g15Val('prN').trim(),from:TODAY_S.slice(0,7),by:u.id});log('إضافة صرف دوري',b.name,pt+' · '+money(am));perScan(u);save();render(true);perForm();toast('أُضيف الصرف الدوري.')}
+  else if(a==='po-perdel'&&canBudget()){const [g,p]=id.split('|'),b=bgById(g),q=b&&(b.per||[]).find(z=>z.id===p);if(!q||!confirm('إيقاف الصرف الدوري إلى «'+q.party+'»؟'))return;b.per=b.per.filter(z=>z!==q);log('إيقاف صرف دوري',b.name,q.party);save();render(true);perForm()}
+  else if(a==='po-feed'){if(fdOwn().length)fdAuto(id.includes('_')?id:'');else toast('لا بنود موازنة يمكنك طلب تغذيتها.')}
+  else if(a==='po-fdsend'&&fd7)fdSend();
+  else if(a==='po-fdprint'){fdPrint(id);log('طباعة أمر تغذية',fdLabel(id),'');save()}
+  else if(a==='po-fdpay'&&canLedger())fdPayForm(id);
+  else if(a==='po-fdpaid'&&canLedger()){const R=fdReady(id),ref=g15Val('fpR').trim(),d=g15Val('fpD'),f=[...document.getElementById('fpF').files];if(!ref||!d){toast('أكمل رقم الحوالة وتاريخها.');return}closeModal();const at=g15Now(),w={};if(f.length)await fxAddFiles(R[0],f,true);R.forEach((q,i)=>{poIssue(q);if(f.length&&i)q.files=[...(q.files||[]),...(R[0].files||[]).slice(-f.length)];Object.assign(q,{status:'paid',ref,date:d,paidBy:u.id,paidAt:at});w[q.by]=(w[q.by]||0)+(+q.amount||0)});Object.entries(w).forEach(([k,v])=>notify('u:'+k,`حُوّلت تغذية ${fdLabel(id)}: ${money(v)} ر.س. سجّل دفعاتك بفواتيرها أولًا بأول.`,{hash:'expenses'}));log('تحويل تغذية الحساب',fdLabel(id),R.length+' بند · '+ref);save();render(true);toast('سُجّل التحويل على كل البنود المعتمدة.')}
+  else if(a==='po-nudge'&&canLedger()){let n=0;DEPTS.forEach(d=>{if(BG().some(b=>b.dept===d.id&&b.type!=='fund'&&(fdPlan(b,id)||0)>0)&&!fdReqs(id).some(q=>bgById(q.bg).dept===d.id)){notify('dept:'+d.id,`بانتظار تغذية الحساب لإدارتك عن ${fdLabel(id)}. افتح متابعة المصروفات واضغط «تجهيز التغذية».`,{hash:'expenses'});n++}});save();toast(`أُرسل التذكير إلى ${n} إدارة.`)}
+  else if(a==='po-go'){closeModal();const k=id.split('~');FS.tab='feed';FS.sel=null;if(k[1])FS.fk=k[1];if(hashView()!=='expenses')location.hash='expenses';else render(true);if(k[0]==='FD')setTimeout(()=>fdAuto(k[1]),60)}
+  else if(a==='st-open'&&x&&x.feed&&canSeeBg(bgById(x.bg)))stForm(x);
+  else if(a==='st-add'&&x&&canStl(x)&&!x.stl){const p=g15Val('stP').trim(),am=Math.round((+g15Val('stA')||0)*100)/100,inv=g15Val('stI').trim(),f=[...document.getElementById('stF').files];if(!p||!(am>0)||!g15Val('stD')){toast('أكمل المستفيد والمبلغ والتاريخ.');return}if(am>stLeft(x)+.001){toast(`المبلغ أكبر من المتبقي (${money(stLeft(x))}). قدّم طلب صرف للفرق.`);return}
+    if(inv&&(x.use||[]).some(i=>cl7(i.inv||'')===cl7(inv)&&normAr(i.party)===normAr(p))){toast('هذه الفاتورة مسجلة من قبل في التسوية.');return}const e={id:'U'+Date.now().toString(36),at:g15Val('stD'),party:p,cat:g15Val('stC').trim(),amount:am,inv,by:u.id};if(f.length){await fxAddFiles(x,f,true);e.f=f[0].name}(x.use=x.use||[]).push(e);log('دفعة من التغذية',(bgById(x.bg)||{}).name||'',p+' · '+money(am));save();render(true);stForm(x)}
+  else if(a==='st-del'&&x&&canStl(x)&&!x.stl){const e=(x.use||[]).find(i=>i.id===id.split('|')[1]);if(!e||!confirm('حذف هذه الدفعة من التسوية؟'))return;x.use=x.use.filter(i=>i!==e);log('حذف دفعة من التغذية',(bgById(x.bg)||{}).name||'',e.party+' · '+money(e.amount));save();render(true);stForm(x)}
+  else if(a==='st-close'&&x&&canStl(x)&&!x.stl){const nf=(x.use||[]).filter(i=>!i.f).length,l=stLeft(x);if(!confirm(`إقفال التسوية؟ المتبقي ${money(l)} ر.س يُخصم من التغذية التالية.${nf?` وفيها ${nf} دفعة بلا فاتورة.`:''}`))return;x.stl={at:TODAY_S,by:u.id,left:l};if(!fdReqs(x.feed).some(q=>q.status==='paid'&&!q.stl&&bgById(q.bg).dept===bgById(x.bg).dept))doneTask5('ST|'+x.feed+'|'+bgById(x.bg).dept,'أُقفلت التسوية');notify('dept:'+FIN_DEPT,`أُقفلت تسوية تغذية «${bgById(x.bg).name}» (${fdLabel(x.feed)}): المتبقي ${money(l)} ر.س`,{hash:'expenses'});log('إقفال تسوية تغذية',bgById(x.bg).name,money(l));save();closeModal();render(true);toast('أُقفلت التسوية.')}
+});
+/* --- المهام: تجهيز التغذية من يوم 20، والتسوية بعد انتهاء الفترة --- */
+function finSync(u){let n=perScan(u);if(u.role!=='head')return n;uDepts(u).forEach(d=>{const B=BG().filter(b=>b.dept===d&&!b.closed&&b.type!=='fund');if(!B.length)return;
+    if(+TODAY_S.slice(8)>=20){const k=fdNext(u);if(k.split('_')[0]===mAdd7(TODAY_S.slice(0,7),1)&&B.some(b=>(fdPlan(b,k)||0)>0)&&!fdReqs(k).some(x=>B.some(b=>b.id===x.bg)))n+=mkTask5({rk:'FD|'+k+'|'+d,title:'مراجعة تغذية '+fdLabel(k)+' وإرسالها',due:addWD(TODAY_S.slice(0,8)+'24',1),asg:u.id,dept:d,src:'fin'})}
+    [...new Set(B.flatMap(stOpenL).map(x=>x.feed))].forEach(k=>{const e=isoD(mEnd(k.split('_')[1]));if(e<TODAY_S)n+=mkTask5({rk:'ST|'+k+'|'+d,title:'تسوية تغذية '+fdLabel(k),due:addWD(e,7),asg:u.id,dept:d,src:'fin'})})});return n}
+{const _s=scan5;scan5=function(){const u=curU();let n=0;if(u&&!S.seeding&&['head','member'].includes(u.role))n=finSync(u);const r=_s.apply(this,arguments);if(n)save();return r}}
+if(typeof GUIDE==='object'&&GUIDE.expenses&&GUIDE.expenses.s)GUIDE.expenses.s.push('طلب الصرف يعتمده مسؤول المالية، والاستثنائي تعتمده بعده الإدارة التنفيذية. عند الاعتماد يصدر أمر صرف مرقّم جاهز للطباعة.','«تجهيز التغذية» يملأ المبالغ من الموازنة. بعد التحويل سجّل كل دفعة بفاتورتها من «التسوية».');
 load(); if(!S.tasks||!S.reports) seedOps(); if(!S.users) seedV3(); if(!S.settings.storage) S.settings.storage={provider:'sharepoint',root:'شواهد مَسار 2026',order:'dept',naming:'code'}; migrateV4(); ensureReports(); if(!LIVE_CAL) ensureKpis(); seedDemoKpis(); ensureFin(); genRecurring(); ensureAsg(); lateScan(); save(); render(); demoBar(); (DEMO_MODE?Promise.resolve(false):msOn()?msStart():fbStart()).catch(e=>{if(msOn()){FB.on=true;FB.mode='ms';FB.ready=true;FB.err=e&&e.message;FB.user=null;render();return}FB.on=false;render();toast('تعذّر الاتصال بالخادم. تعمل المنصة على بيانات هذا المتصفح.')});
 </script>
-<script src="assets/masar-shell.js?v=7faa13c691"></script>
+<script src="assets/masar-shell.js?v=035e93867f"></script>
 </body></html>

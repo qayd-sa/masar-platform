@@ -49,15 +49,15 @@ export function Expenses() {
   if (FS.sel) return <Div html={a.fxDetail(b)} />;
   const ys = a.fxYears(), y = a.fxYear(), sc = a.finScope(me), ud = a.uDepts(me), FX = a.FX(), BG = a.BG();
   const pendN = FX.filter(x => a.canApproveFx(x) && a.canSeeBg(a.bgById(x.bg))).length, payN = FX.filter(x => a.canPayFx(x)).length, multi = sc === 'all' || ud.length > 1;
-  const tabs = [['over', 'نظرة عامة']].concat(multi ? [['depts', 'الإدارات']] : []).concat([['bgs', sc === 'all' ? 'بنود الموازنة' : 'بنود الإدارة'], ['req', 'طلبات الصرف' + (pendN + payN ? ` (${pendN + payN})` : '')], ['feed', 'تغذية الحساب'], ['tx', 'الحركات'], ['month', 'التقرير الشهري']]);
+  const tabs = [['over', 'نظرة عامة']].concat(multi ? [['depts', 'الإدارات']] : []).concat([['bgs', sc === 'all' ? 'بنود الموازنة' : 'بنود الإدارة'], ['req', 'أوامر الصرف' + (pendN + payN ? ` (${pendN + payN})` : '')], ['feed', 'تغذية الحساب'], ['tx', 'الحركات'], ['month', 'التقرير الشهري']]);
   const scopeTxt = sc === 'all' ? 'الجمعية كلها' : sc === 'dept' ? 'ميزانيات ' + ud.map(a.deptName).join('، ') : 'الميزانيات المسندة إليك';
   const ttl = sc === 'dept' ? 'الأداء المالي · ' + ud.map(a.deptName).join('، ') : sc === 'own' ? 'متابعة المصروفات · بنودي' : 'متابعة المصروفات';
-  const bud = a.canBudget(), body = ({ over: a.fxOverview, depts: a.fxDepts, bgs: a.fxBudgets, req: a.fxRequests, feed: a.fxFeed, tx: a.fxLedger, month: a.fxMonthly }[FS.tab] || a.fxOverview)();
+  const own = ['req', 'feed'].includes(FS.tab), bud = a.canBudget(), body = ({ over: a.fxOverview, depts: a.fxDepts, bgs: a.fxBudgets, req: a.fxRequests, feed: a.fxFeed, tx: a.fxLedger, month: a.fxMonthly }[FS.tab] || a.fxOverview)();
   return (
     <>
       <Ph t={ttl} scr="F-01" ctx={scopeTxt + ' · بالريال السعودي'} p={sc === 'dept' ? 'موازنة الإدارة المعتمدة وما صُرف منها وطلبات الصرف' : 'الموازنة المعتمدة للبرامج والأنشطة والمصاريف التشغيلية: المرصود والإيراد والمصروف الفعلي'}>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{bud && <button className="btn pri" data-act="fx-annual">رفع الموازنة السنوية</button>}
-          {BG.some(x => a.canSeeBg(x) && a.canRequest(x)) && <button className={'btn' + (bud ? '' : ' pri')} data-act="fx-feed">رفع تغذية الحساب</button>}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{bud && <button className={own ? 'btn' : 'btn pri'} data-act="fx-annual">رفع الموازنة السنوية</button>}
+          {FS.tab !== 'feed' && BG.some(x => a.canSeeBg(x) && a.canRequest(x)) && <button className={'btn' + (bud || own ? '' : ' pri')} data-act="po-feed">تجهيز التغذية</button>}
           {bud && <button className="btn" data-act="fx-newbg">بند</button>}{(FX.length || BG.length) ? <button className="btn" data-act="fx-xlsx">تصدير Excel</button> : null}</div></Ph>
       <div className="fx-tools" key={'fx' + y + '|' + FS.dept + '|' + FS.type}>
         <div className="seg" role="tablist" aria-label="أقسام متابعة المصروفات">{tabs.map(([k, t]) => <button key={k} className={FS.tab === k ? 'on' : ''} data-act="fx-tab" data-v={k} role="tab" aria-selected={FS.tab === k}>{t}</button>)}</div>
